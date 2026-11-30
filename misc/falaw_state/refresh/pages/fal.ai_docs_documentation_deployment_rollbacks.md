@@ -2,15 +2,29 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Rollbacks & Revisions
 
 > Manage app revisions, roll back to previous versions, and restart runners.
 
 Every time you run `fal deploy`, a new **revision** is created. Your app's alias (e.g., `my-model`) always points to one active revision. You can switch between revisions to roll back to a previous version instantly.
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=483&end=570&autoplay=1'><img src='/docs/images/video-thumbs/rollbacks.jpg' alt='Deployment Rollbacks - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
 
 ## Viewing Revisions
 
@@ -29,17 +43,24 @@ Navigate to [**Dashboard > Apps > \[your-app\] > Versions**](https://fal.ai/dash
 * All revisions with creation timestamps
 * Status badges: **Deployed**, **Failed**, **Deploying**, **Suspended**
 * The current active revision marked with a **Current** badge
+* The message and annotations attached at deploy time (see [Annotating Deployments](https://fal.ai/docs/documentation/deployment/deploy-to-production.md#annotating-deployments))
+
+You can search revisions by message or annotation using the search box above the table. Click a revision to open its detail page with the full message and all annotations.
+
+> [!TIP]
+>
+> Attach a message to every deploy so you can tell revisions apart at a glance when deciding what to roll back to.
 
 ***
 
 ## Rollouts
 
-A rollout **restarts all runners** without changing the revision. Your app stays on the same code, but all runners are recycled.
+A rollout **replaces all runners** without changing the revision. Your app stays on the same code, but every runner is recycled onto the app's current configuration.
 
 ### CLI
 
 ```bash theme={null}
-# Graceful rollout (runners finish current requests before stopping)
+# Graceful rollout (replacements start before the old runners drain)
 fal apps rollout my-model
 
 # Force rollout (runners are killed immediately)
@@ -52,10 +73,11 @@ fal apps rollout my-model --force
 * **Clearing bad state** -- A runner is stuck or has corrupted in-memory state
 * **Memory cleanup** -- Long-running runners have accumulated memory that won't be freed
 * **After a config change** -- You changed scaling params via CLI and want runners to restart cleanly
+* **After a machine-type change** -- Existing runners keep the old machine type until they are replaced; see [Changing Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md#rolling-out-existing-runners)
 
-<Warning>
-  A force rollout (`--force`) kills runners immediately, dropping any in-progress requests. Use graceful rollouts in production unless you need an emergency restart.
-</Warning>
+> [!WARNING]
+>
+> A force rollout (`--force`) kills runners immediately, dropping any in-progress requests. Use graceful rollouts in production unless you need an emergency restart.
 
 ***
 
@@ -80,9 +102,9 @@ fal apps set-rev my-model <revision_id>
 3. Click **Rollback**
 4. Confirm in the dialog
 
-<Note>
-  When you roll back, runtime-tunable scaling parameters (`keep_alive`, `min_concurrency`, etc.) are inherited from the currently active revision. Code-specific parameters (`max_multiplexing`, `startup_timeout`, `machine_type`) come from the target revision's code.
-</Note>
+> [!NOTE]
+>
+> When you roll back, runtime-tunable scaling parameters (`keep_alive`, `min_concurrency`, etc.) are inherited from the currently active revision. Code-specific parameters (`max_multiplexing`, `startup_timeout`, `machine_type`) come from the target revision's code.
 
 ### Rollback Strategies
 
@@ -99,9 +121,9 @@ fal apps set-rev my-model <revision_id> --strategy recreate
 * **Rolling** starts a runner on the target revision first and waits for it to complete `setup()` and become healthy before switching the alias. Use this when you want the safest rollback with the least user-visible interruption.
 * **Recreate** switches the alias to the target revision immediately. No runner is started proactively, so the next request may cold start the rolled-back revision. Use this when speed matters more than avoiding a brief interruption.
 
-<Note>
-  These strategies control how the rollback is applied. A rollback still switches your app to a different revision; a rollout still restarts runners without changing revisions.
-</Note>
+> [!NOTE]
+>
+> These strategies control how the rollback is applied. A rollback still switches your app to a different revision; a rollout still replaces runners without changing revisions.
 
 ### When to Roll Back
 
@@ -125,18 +147,18 @@ fal apps delete-rev my-model <revision_id>
 
 On the **Versions** page, use the delete option on any non-current revision.
 
-<Note>
-  You cannot delete the currently active revision. Switch to a different revision first if you need to delete it.
-</Note>
+> [!NOTE]
+>
+> You cannot delete the currently active revision. Switch to a different revision first if you need to delete it.
 
 ***
 
 ## Rollback vs Rollout
 
-|                    | Rollback                                          | Rollout                               |
-| ------------------ | ------------------------------------------------- | ------------------------------------- |
-| **What changes**   | Switches to a different revision (different code) | Restarts runners on the same revision |
-| **Use case**       | Revert to a previous version                      | Refresh runner state                  |
-| **Rebuild needed** | No (previous image already exists)                | No                                    |
-| **Downtime**       | Brief (new runners start on the old revision)     | Brief (runners restart)               |
-| **CLI**            | `fal apps set-rev`                                | `fal apps rollout`                    |
+| | Rollback | Rollout |
+| - | - | - |
+| **What changes** | Switches to a different revision (different code) | Replaces runners on the same revision |
+| **Use case** | Revert to a previous version | Refresh runner state |
+| **Rebuild needed** | No (previous image already exists) | No |
+| **Downtime** | Brief (new runners start on the old revision) | None with a graceful rollout; `--force` drops in-flight requests |
+| **CLI** | `fal apps set-rev` | `fal apps rollout` |

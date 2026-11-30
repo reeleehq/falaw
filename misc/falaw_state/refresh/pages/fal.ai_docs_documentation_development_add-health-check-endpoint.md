@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Add Health Check Endpoint
 
 > Add a health check endpoint to your fal app so the platform can detect and replace unhealthy runners.
 
-Health check endpoints let fal verify that your [runners](/docs/documentation/deployment/runners) are functioning correctly. When a health check fails repeatedly, fal automatically terminates the unhealthy runner and provisions a new one. This is useful for apps that depend on external services, database connections, or other resources that can become unavailable during a runner's lifetime.
+Health check endpoints let fal verify that your [runners](https://fal.ai/docs/documentation/deployment/runners.md) are functioning correctly. When a health check fails repeatedly, fal automatically terminates the unhealthy runner and provisions a new one. This is useful for apps that depend on external services, database connections, or other resources that can become unavailable during a runner's lifetime.
 
-You define a health check by adding an `@fal.endpoint` with the `health_check` parameter. The endpoint should be lightweight and raise an exception if the runner is in an unrecoverable state. For more on how runners start up and shut down, see [App Lifecycle](/docs/documentation/development/app-lifecycle). For how status codes affect runner lifecycle and retries, see [Retries and Error Handling](/docs/documentation/serverless/reliability/retries).
+You define a health check by adding an `@fal.endpoint` with the `health_check` parameter. The endpoint should be lightweight and raise an exception if the runner is in an unrecoverable state. For more on how runners start up and shut down, see [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md). For how status codes affect runner lifecycle and retries, see [Retries and Error Handling](https://fal.ai/docs/documentation/serverless/reliability/retries.md).
 
 ## Basic Usage
 
@@ -18,10 +36,8 @@ Use the `health_check` keyword argument in the `@fal.endpoint()` decorator to de
 import fal
 from pydantic import BaseModel
 
-
 class HealthResponse(BaseModel):
     status: str
-
 
 class MyApp(fal.App):
     def setup(self):
@@ -48,26 +64,26 @@ class MyApp(fal.App):
         return HealthResponse(status="ok")
 ```
 
-<Note>
-  Only one endpoint can be designated as the health check endpoint per app.
-</Note>
+> [!NOTE]
+>
+> Only one endpoint can be designated as the health check endpoint per app.
 
 ## Configuration
 
-| Parameter              | Type | Default | Description                                                                                                                                                |
-| ---------------------- | ---- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `start_period_seconds` | int  | `30`    | Minimum time the runner has been running before health check failures count. Replaced by `startup_timeout` if that value is higher.                        |
-| `timeout_seconds`      | int  | `5`     | Timeout in seconds for the health check request.                                                                                                           |
-| `failure_threshold`    | int  | `3`     | Number of consecutive failures before the runner is considered unhealthy and terminated.                                                                   |
-| `call_regularly`       | bool | `True`  | If true, fal calls the health check every 15 seconds. If false, health checks only run when manually triggered via the `x-fal-runner-health-check` header. |
+| Parameter | Type | Default | Description |
+| - | - | - | - |
+| `start_period_seconds` | int | `30` | Minimum time the runner has been running before health check failures count. Replaced by `startup_timeout` if that value is higher. |
+| `timeout_seconds` | int | `5` | Timeout in seconds for the health check request. |
+| `failure_threshold` | int | `3` | Number of consecutive failures before the runner is considered unhealthy and terminated. |
+| `call_regularly` | bool | `True` | If true, fal calls the health check every 15 seconds. If false, health checks only run when manually triggered via the `x-fal-runner-health-check` header. |
 
 ## How It Works
 
 By default, fal calls your health check endpoint every 15 seconds. During the `start_period_seconds` window after a runner starts, failures are ignored to give your app time to initialize. After that, if the health check fails or times out for `failure_threshold` consecutive calls, the runner is terminated and replaced. To signal an unhealthy state, raise an exception inside the health check method. Returning a normal response means the runner is healthy.
 
-<Warning>
-  The health check endpoint can be called while another request is being processed. Avoid heavy computations or acquiring GPU resources in your health check, as it could interfere with in-flight requests.
-</Warning>
+> [!WARNING]
+>
+> The health check endpoint can be called while another request is being processed. Avoid heavy computations or acquiring GPU resources in your health check, as it could interfere with in-flight requests.
 
 ## Manual Health Checks
 

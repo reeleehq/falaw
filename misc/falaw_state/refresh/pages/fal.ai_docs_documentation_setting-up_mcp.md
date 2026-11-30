@@ -2,209 +2,195 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Run MCP
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
 
-> Connect AI coding assistants to fal's 1,000+ models via the Model Context Protocol
+# fal MCP server
 
-fal provides an [MCP](https://modelcontextprotocol.io) server that gives any compatible AI assistant direct access to the full fal platform: search models, check schemas, run inference, upload files, and browse documentation — all without leaving your editor. Your assistant becomes an expert in every fal model and can generate working code on the first try.
+> Connect the fal MCP server to ChatGPT, Claude, Claude Code, Codex CLI, Cursor, Grok Bot, Pi, Replit, and other clients using OAuth, or install it with one command.
 
-The server is hosted at `mcp.fal.ai/mcp` and works with any client that supports the [Model Context Protocol](https://modelcontextprotocol.io) over Streamable HTTP with a bearer token — including Claude Code, Cursor, Windsurf, and more. Every request uses your own [API key](/docs/documentation/setting-up/authentication/index) — nothing is stored on the server.
+Connect your favorite app to fal and start making images, videos, and audio. The fal MCP server lets your assistant find models, check schemas and pricing, upload inputs, and run generations.
 
-<Tip>
-  Looking to **debug and operate** your fal account instead of running models? That's the [Platform MCP](/docs/documentation/setting-up/platform-mcp) — connect both, they complement each other.
-</Tip>
+For a product overview and demos, see the official [fal MCP Server page](https://fal.ai/mcp).
 
-<video src="https://v3b.fal.media/files/b/0a92d4b8/L7L_neuq7UyBerLwvPJGI_videodonemcpfull.mp4" controls playsinline style={{width: '100%', borderRadius: '8px', margin: '20px 0'}} />
+Use the fal plugin in ChatGPT, Cursor, or Grok Bot, or connect an OAuth-compatible MCP client to:
 
-<Note>
-  You need a fal API key to use the MCP server. If you don't have one yet, [create one here](https://fal.ai/dashboard/keys).
-</Note>
+```text theme={null}
+https://mcp.fal.ai/mcp-relay
+```
+
+The transport is **Streamable HTTP** and authentication is **OAuth**. Sign in through your browser. You don't need to create an API key or add an authorization header for these connections.
+
+> [!NOTE]
+>
+> This is the model-generation connection. The separate [Platform MCP](https://fal.ai/docs/documentation/setting-up/platform-mcp.md) provides account operations and serverless debugging. The [documentation MCP](#documentation-only-mcp) searches public documentation without accessing your account or generating media.
 
 ## Setup
 
-<Tabs>
-  <Tab title="Claude Code">
-    <Note>
-      This setup is for **Claude Code**, the terminal/IDE client. Claude Desktop and Claude on the web (claude.ai Custom Connectors) require OAuth 2.0 authentication, which is not yet supported by the fal MCP server. OAuth support is coming soon.
-    </Note>
+Connect with browser sign-in using `https://mcp.fal.ai/mcp-relay`.
 
-    Run this command in your terminal:
+### Coding agents: one command
 
-    ```bash theme={null}
-    claude mcp add --transport http fal-ai \
-      https://mcp.fal.ai/mcp \
-      --header "Authorization: Bearer YOUR_FAL_KEY"
-    ```
+On macOS or Linux, run this command in your terminal:
 
-    That's it. Claude Code will now have access to all fal tools.
+```bash theme={null}
+curl -fsSL https://fal.ai/mcp/install.sh | bash
+```
 
-    ![Claude Code MCP setup](https://v3b.fal.media/files/b/0a92d4b8/BBV-rMYye2QM8VRO0AER8_gif02.gif)
-  </Tab>
+The installer adds fal to each of these agents that it finds on your computer:
 
-  <Tab title="Claude Desktop/Web">
-    <Note>
-      Claude Desktop and Claude on the web (claude.ai Custom Connectors) require OAuth 2.0 authentication, which is not yet supported by the fal MCP server. OAuth support is coming soon. In the meantime, use **Claude Code**, **Cursor**, or **Windsurf** to connect.
-    </Note>
-  </Tab>
+* Claude Code, Codex CLI, and Cursor
+* VS Code and Devin Desktop (formerly Windsurf)
+* Gemini CLI, Grok Build, and opencode
 
-  <Tab title="Cursor">
-    <Steps>
-      <Step title="Open MCP Settings">
-        Use `Cmd+Shift+P` (`Ctrl+Shift+P` on Windows) and search for **"Open MCP settings"**.
-      </Step>
+The installer skips agents that already have fal. It does not write an API key. If a config file has comments or trailing commas, the installer does not change it and prints the entry to add yourself. After it finishes, sign in once in each agent. The installer shows the sign-in step for each agent.
 
-      <Step title="Add the fal server">
-        Add the following to your `mcp.json` file:
+To set up a coding agent by hand, use its guide:
 
-        ```json theme={null}
-        {
-          "mcpServers": {
-            "fal-ai": {
-              "url": "https://mcp.fal.ai/mcp",
-              "headers": {
-                "Authorization": "Bearer YOUR_FAL_KEY"
-              }
-            }
-          }
-        }
-        ```
-      </Step>
+> [card] [Claude Code](https://fal.ai/docs/documentation/setting-up/mcp/claude-code.md)
+>
+> Add the remote server, then authenticate with /mcp
 
-      <Step title="Restart Cursor">
-        Save the file and restart Cursor to activate the connection.
-      </Step>
-    </Steps>
+> [card] [Codex CLI](https://fal.ai/docs/documentation/setting-up/mcp/codex-cli.md)
+>
+> Add the server and run codex mcp login fal
 
-    ![Cursor MCP setup](https://v3b.fal.media/files/b/0a92d4b8/cKhQPgvoGw3B3m376BK0o_gif01.gif)
-  </Tab>
+> [card] [Cursor](https://fal.ai/docs/documentation/setting-up/mcp/cursor.md)
+>
+> Install from the Cursor Marketplace, or add the server URL
 
-  <Tab title="Windsurf">
-    Open **Settings → MCP** and add a new server:
+> [card] [Pi](https://fal.ai/docs/documentation/setting-up/mcp/pi.md)
+>
+> Add the server. Run `pi mcp login fal`.
 
-    ```json theme={null}
-    {
-      "mcpServers": {
-        "fal-ai": {
-          "serverUrl": "https://mcp.fal.ai/mcp",
-          "headers": {
-            "Authorization": "Bearer YOUR_FAL_KEY"
-          }
-        }
-      }
-    }
-    ```
-  </Tab>
+If you set up fal from inside a coding agent, paste this message into the agent instead. The agent then uses its own MCP command, which it can run without approval for an install script:
 
-  <Tab title="Other MCP Clients">
-    The fal MCP server uses the **Streamable HTTP** transport at:
+```text theme={null}
+Add the fal MCP server to this coding agent with its own MCP command, not an install script. The server is https://mcp.fal.ai/mcp-relay (remote, Streamable HTTP, OAuth sign-in). In Claude Code: claude mcp add --transport http --scope user fal https://mcp.fal.ai/mcp-relay. In Codex: codex mcp add fal --url https://mcp.fal.ai/mcp-relay. Then tell me how to sign in.
+```
 
-    ```
-    https://mcp.fal.ai/mcp
-    ```
+### Apps and chat agents
 
-    Authentication is via the `Authorization` header:
+The installer cannot reach these. Connect fal inside each app.
 
-    ```
-    Authorization: Bearer YOUR_FAL_KEY
-    ```
+> [card] [ChatGPT](https://fal.ai/docs/documentation/setting-up/mcp/chatgpt.md)
+>
+> Install the fal plugin and connect your account
 
-    Any MCP client that supports Streamable HTTP transport can connect. Refer to your client's documentation for the exact configuration format.
-  </Tab>
-</Tabs>
+> [card] [Claude](https://fal.ai/docs/documentation/setting-up/mcp/claude.md)
+>
+> Add a connector and sign in through your browser
 
-***
+> [card] [Grok Bot](https://fal.ai/docs/documentation/setting-up/mcp/grok-bot.md)
+>
+> Add the fal plugin and sign in through your browser
 
-## Available Tools
+> [card] [Replit](https://fal.ai/docs/documentation/setting-up/mcp/replit.md)
+>
+> Open the install link and sign in
 
-The MCP server exposes 11 tools organized in three categories. Your AI assistant picks the right tool automatically based on what you ask.
+> [card] [Muse and Instinct](https://fal.ai/docs/documentation/setting-up/mcp/chat-agents.md)
+>
+> Ask the agent in chat to add fal
 
-### Discovery
+> [card] [Other tools](https://fal.ai/docs/documentation/setting-up/mcp/other-clients.md)
+>
+> Copy the URL into a Streamable HTTP and OAuth client
 
-| Tool                   | What it does                                                          |
-| ---------------------- | --------------------------------------------------------------------- |
-| **`search_models`**    | Search fal's catalog of 1,000+ models by keyword or category          |
-| **`get_model_schema`** | Get the full input/output parameters for any model                    |
-| **`get_pricing`**      | Check the cost of running a model before you use it                   |
-| **`search_docs`**      | Search the fal documentation for guides, examples, and API references |
+> [card] [genmedia CLI](https://fal.ai/docs/documentation/setting-up/genmedia.md)
+>
+> A separate terminal connection using a local API key
 
-### Execution
+### Check the connection
 
-| Tool                 | What it does                                                       |
-| -------------------- | ------------------------------------------------------------------ |
-| **`run_model`**      | Run any model and wait for the result (images, video, audio, etc.) |
-| **`submit_job`**     | Submit a long-running job and return immediately with a request ID |
-| **`check_job`**      | Check the status of a submitted job                                |
-| **`get_job_result`** | Fetch the result of a completed job                                |
-| **`cancel_job`**     | Cancel a queued or running job                                     |
+Ask your assistant:
 
-### Utility
+```text theme={null}
+Use fal to search for image generation models. Do not run a model.
+```
 
-| Tool                  | What it does                                                          |
-| --------------------- | --------------------------------------------------------------------- |
-| **`upload_file`**     | Upload a file (local path or URL) to fal's CDN for use as model input |
-| **`recommend_model`** | Describe what you want to build and get model recommendations         |
+A successful connection returns model search results. If authentication fails, complete the client's browser sign-in and authorization. Never paste an OAuth token or API key into chat.
 
-***
+## Try your first generation
 
-## Examples
+When fal tools are available, paste one of these prompts into your app:
 
-Here are concrete examples of what you can ask your AI assistant once the MCP server is connected.
+> [tab] Image
+>
+> ```text theme={null}
+> Use fal to create a warm, minimal image for a coffee subscription website. Choose a suitable model. Show the estimated cost. Ask for approval before generation. After approval, wait for completion. Return the image with a download link.
+> ```
 
-### Generate an image
+> [tab] Video
+>
+> ```text theme={null}
+> Use fal to create a short cinematic video of ocean waves at sunset. Choose a suitable model. Show the estimated cost. Ask for approval before generation. After approval, wait for completion. Return the video with a download link.
+> ```
 
-> "Generate a photorealistic image of a mountain lake at golden hour using fal"
+> [tab] Audio
+>
+> ```text theme={null}
+> Use fal to create a calm speech recording that says: Welcome to our website. Choose a text-to-speech model. Show the estimated cost. Ask for approval before generation. After approval, wait for completion. Return the audio with a download link.
+> ```
 
-The assistant will:
+Generations use fal credits. Confirm the estimated cost before approving generation. These prompts ask the assistant to request approval; they do not add a server-side approval gate.
 
-1. Use `search_models` to find image generation models
-2. Use `get_model_schema` to check the parameters for the chosen model
-3. Use `run_model` to generate the image
-4. Return the image URL
+## Active MCP account
 
-### Generate a video from an image
+In [MCP & connectors](https://fal.ai/dashboard/ai-tools), select the **Active MCP account**. Uploads and new generations use this account and its credits across your connected apps. You can also open [Account settings](https://fal.ai/dashboard/account/details), open an account's row menu, and choose **Use for MCP**.
 
-> "Take this image and turn it into a 5-second cinematic video"
+Your personal account is the default until you choose another. The preference applies to new operations across your OAuth MCP connections, including the plugin. No reconnect or plugin reinstall is needed. The website's account switcher is separate.
 
-The assistant will:
+Existing jobs stay with the account that started them. If access to the selected account fails, operations stop instead of using personal credits. API-key connections, including genmedia, keep using the account that owns their key.
 
-1. Use `upload_file` to upload your image to fal's CDN
-2. Use `recommend_model` to find the best image-to-video model
-3. Use `submit_job` (since video generation takes longer)
-4. Use `check_job` to poll for completion, then `get_job_result` to fetch the output
+## How it works
 
-### Check pricing before running
+Your client discovers OAuth through the relay, opens browser sign-in, and uses the authorized connection to call fal tools. The relay resolves your active MCP account for new operations. Credentials should stay in the client's connection settings, outside prompts and project files.
 
-> "How much does it cost to generate a video with Kling 3.0?"
+The tools cover model discovery, generation, queue management, and uploads. Tool availability can change; use your client's tool list to see what is enabled.
 
-The assistant will call `get_pricing` with `fal-ai/kling-video/v3/pro/image-to-video` and return the per-run cost.
+## Documentation-only MCP
 
-### Find the right model
+To search public guides and API references without connecting an account, use:
 
-> "What's the best model for removing backgrounds from product photos?"
+```text theme={null}
+https://fal.ai/docs/mcp
+```
 
-The assistant will call `recommend_model` with your task description and return a ranked list of models with tips on how to use them.
+This is a separate documentation server. It does not run models or use your fal credits. Connect the model-generation relay above when you want your assistant to generate media.
 
-### Search the docs
+## Available tools
 
-> "How do I set up webhooks with fal?"
+The model-generation server provides these tools:
 
-The assistant will call `search_docs` and return relevant guides and code examples from the fal documentation.
-
-***
-
-## How It Works
-
-The MCP server is a stateless API hosted on Vercel. Each request is fully isolated:
-
-1. Your AI assistant sends a request to `mcp.fal.ai/mcp` with your API key
-2. The server calls the [fal Platform API](https://fal.ai/docs) on your behalf
-3. Results are returned to your assistant, which formats them for you
-
-Your API key is sent per-request in the `Authorization` header and is never stored. The server has no sessions, no state, and no access to anything beyond what the fal public API provides with your key.
-
-<Tip>
-  The MCP server uses the same [Model APIs](/docs/documentation/model-apis/overview) you would call directly with the fal client SDK. Anything you can do with the SDK, your AI assistant can do through MCP.
-</Tip>
+| Tool | What it does |
+| - | - |
+| `search_models` | Search the model catalog by keyword or category |
+| `get_model_schema` | Check a model's input and output parameters |
+| `get_pricing` | Check model pricing before generation |
+| `search_docs` | Search fal documentation |
+| `recommend_model` | Find models for a task |
+| `run_model` | Run a model with a bounded wait; return its result or a request ID to continue polling |
+| `submit_job` | Submit a long-running job and return its request ID |
+| `check_job` | Check an existing job |
+| `get_job_result` | Retrieve a completed job's output |
+| `cancel_job` | Cancel a queued or running job |
+| `upload_file` | Prepare a signed upload or upload a public URL or base64 data |
 
 ***
 
@@ -216,12 +202,12 @@ Search fal's model catalog by keyword, category, or both.
 
 **Parameters:**
 
-| Parameter  | Type              | Description                                                                                                                               |
-| ---------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `query`    | string (optional) | Free-text search, e.g. `"flux"`, `"video generation"`, `"upscale"`                                                                        |
+| Parameter | Type | Description |
+| - | - | - |
+| `query` | string (optional) | Free-text search, e.g. `"flux"`, `"video generation"`, `"upscale"` |
 | `category` | string (optional) | Filter by category: `text-to-image`, `image-to-video`, `text-to-video`, `text-to-speech`, `image-to-3d`, `image-editing`, `llm`, and more |
-| `limit`    | number (optional) | Max results to return (default 20, max 100)                                                                                               |
-| `cursor`   | string (optional) | Pagination cursor. Pass the `next_cursor` value from a previous `search_models` response to fetch the next page.                          |
+| `limit` | number (optional) | Max results to return (default 20, max 100) |
+| `cursor` | string (optional) | Pagination cursor. Pass the `next_cursor` value from a previous `search_models` response to fetch the next page. |
 
 **Example response:**
 
@@ -249,22 +235,24 @@ Get the full input/output schema for a specific model. Use this before `run_mode
 
 **Parameters:**
 
-| Parameter     | Type   | Description                            |
-| ------------- | ------ | -------------------------------------- |
+| Parameter | Type | Description |
+| - | - | - |
 | `endpoint_id` | string | The model ID, e.g. `"fal-ai/flux/dev"` |
 
 ***
 
 ### run\_model
 
-Run any fal model. Submits to the queue, polls until complete, and returns the result.
+Run a fal model through the queue. The server waits up to 45 seconds by default. It returns `completed` with the result or `processing` with a request ID and URLs to check the job.
 
 **Parameters:**
 
-| Parameter     | Type   | Description                                                              |
-| ------------- | ------ | ------------------------------------------------------------------------ |
-| `endpoint_id` | string | The model ID, e.g. `"fal-ai/flux/dev"`                                   |
-| `input`       | object | Model parameters as JSON. Use `get_model_schema` to see accepted fields. |
+| Parameter | Type | Description |
+| - | - | - |
+| `endpoint_id` | string | The model ID, e.g. `"fal-ai/flux/dev"` |
+| `input` | object | Model parameters as JSON. Use `get_model_schema` to see accepted fields. |
+| `expiration_seconds` | number (optional) | Positive CDN lifetime in seconds for generated media. Omit to use the account default. |
+| `store_payload` | boolean (optional) | Set to `false` to disable request payload storage in fal and omit `recipe.input` from the response. See [Response recipe](#response-recipe). |
 
 **Example:**
 
@@ -278,9 +266,11 @@ Run any fal model. Submits to the queue, polls until complete, and returns the r
 }
 ```
 
-<Note>
-  For long-running models (video, 3D, training), use `submit_job` + `check_job` + `get_job_result` instead to avoid timeouts.
-</Note>
+> [!NOTE]
+>
+> For long-running models (video, 3D, training), use `submit_job` → `check_job` → `get_job_result` from the start.
+>
+> If `run_model` returns `processing`, keep its `request_id` and pass its `status_url` to `check_job`. Respect `poll_after_seconds` when present. Once `check_job` returns `status: "COMPLETED"`, call `get_job_result` with the returned `response_url`. Do not resubmit to check progress: another `run_model` or `submit_job` call creates a new billable job.
 
 ***
 
@@ -290,25 +280,55 @@ Submit a job without waiting for the result. Returns immediately with a `request
 
 **Parameters:**
 
-| Parameter     | Type   | Description              |
-| ------------- | ------ | ------------------------ |
-| `endpoint_id` | string | The model ID             |
-| `input`       | object | Model parameters as JSON |
+| Parameter | Type | Description |
+| - | - | - |
+| `endpoint_id` | string | The model ID |
+| `input` | object | Model parameters as JSON |
+| `expiration_seconds` | number (optional) | Positive CDN lifetime in seconds for generated media. Omit to use the account default. |
+| `store_payload` | boolean (optional) | Set to `false` to disable request payload storage in fal and omit `recipe.input` from the response. See [Response recipe](#response-recipe). |
+
+***
+
+### Response recipe
+
+Both `run_model` and `submit_job` return a `recipe` object with the endpoint ID
+and submitted inputs. These response excerpts show how `store_payload` changes
+that object.
+
+```json Default theme={null}
+{
+  "recipe": {
+    "endpoint_id": "fal-ai/flux/dev",
+    "input": { "prompt": "a mountain lake" }
+  }
+}
+```
+
+```json store_payload=false theme={null}
+{
+  "recipe": {
+    "endpoint_id": "fal-ai/flux/dev",
+    "input_omitted": true
+  }
+}
+```
+
+With `store_payload: false`, `recipe.input` is absent and `recipe.input_omitted`
+is `true`.
 
 ***
 
 ### check\_job
 
-Check the status of a running job. Fetching the result and cancelling are separate
-tools -- see `get_job_result` and `cancel_job` below.
+Check a job's status. Use `get_job_result` to fetch the output or `cancel_job` to cancel it.
 
 **Parameters:**
 
-| Parameter     | Type              | Description                                                                                                       |
-| ------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `endpoint_id` | string            | The model ID                                                                                                      |
-| `request_id`  | string            | The request ID from `run_model` or `submit_job`                                                                   |
-| `status_url`  | string (optional) | Status URL returned by `submit_job`, or by `run_model` when it returns `processing`. Used instead of deriving it. |
+| Parameter | Type | Description |
+| - | - | - |
+| `endpoint_id` | string | The model ID |
+| `request_id` | string | The request ID from `run_model` or `submit_job` |
+| `status_url` | string (optional) | Status URL returned by `submit_job`, or by `run_model` when it returns `processing`. Used instead of deriving it. |
 
 ***
 
@@ -318,10 +338,10 @@ Fetch the result of a completed job.
 
 **Parameters:**
 
-| Parameter      | Type              | Description                                                                                                         |
-| -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `endpoint_id`  | string            | The model ID                                                                                                        |
-| `request_id`   | string            | The request ID from `run_model` or `submit_job`                                                                     |
+| Parameter | Type | Description |
+| - | - | - |
+| `endpoint_id` | string | The model ID |
+| `request_id` | string | The request ID from `run_model` or `submit_job` |
 | `response_url` | string (optional) | Response URL returned by `submit_job`, or by `run_model` when it returns `processing`. Used instead of deriving it. |
 
 ***
@@ -332,50 +352,57 @@ Cancel a queued or running job.
 
 **Parameters:**
 
-| Parameter     | Type              | Description                                                                                                       |
-| ------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `endpoint_id` | string            | The model ID                                                                                                      |
-| `request_id`  | string            | The request ID from `run_model` or `submit_job`                                                                   |
-| `cancel_url`  | string (optional) | Cancel URL returned by `submit_job`, or by `run_model` when it returns `processing`. Used instead of deriving it. |
+| Parameter | Type | Description |
+| - | - | - |
+| `endpoint_id` | string | The model ID |
+| `request_id` | string | The request ID from `run_model` or `submit_job` |
+| `cancel_url` | string (optional) | Cancel URL returned by `submit_job`, or by `run_model` when it returns `processing`. Used instead of deriving it. |
 
 ***
 
 ### upload\_file
 
-Upload a file to fal's CDN so it can be used as input to models. Accepts a URL to a remote file.
+Upload a file to fal's CDN for use as model input. Choose a signed local upload with `prepare_upload`, a public `url`, or complete base64 `data`.
 
 **Parameters:**
 
-| Parameter   | Type              | Description                    |
-| ----------- | ----------------- | ------------------------------ |
-| `url`       | string            | URL of a remote file to upload |
-| `file_name` | string (optional) | Custom filename for the upload |
+| Parameter | Type | Description |
+| - | - | - |
+| `prepare_upload` | boolean (optional) | Return a signed upload URL for a client-side upload |
+| `file_size` | number (optional) | Size in bytes, required with `prepare_upload`; 1 byte to 90 MB |
+| `url` | string (optional) | Public HTTP(S) file URL |
+| `data` | string (optional) | Complete base64-encoded file contents |
+| `file_name` | string (optional) | Filename including extension. Required with `prepare_upload`; include it with `data` to identify the content type. |
 
-Returns a `cdn_url` that you can pass to any model parameter that accepts a URL (e.g. `image_url`, `audio_url`).
+For a local file up to 90 MB, call `upload_file` with `prepare_upload: true`, its basename as `file_name`, and its size as `file_size`. Upload the raw bytes from your client to the returned `upload_url` with HTTP PUT and the returned headers. Do not add an Authorization header or follow redirects; keep the signed upload URL private. Use `file_url` as model input only after the PUT succeeds. This flow uses your OAuth connection; no separate API key is needed.
+
+Use base64 for small files (under 1 MB), or provide a public file URL. The hosted server cannot read a local path. An app must expose the attachment bytes or a URL before your assistant can upload it.
+
+URL and base64 uploads return a `cdn_url` for model input (for example, `image_url` or `audio_url`). Prepared uploads return `upload_url` and `file_url`; use `file_url` only after a successful 2xx PUT.
 
 ***
 
 ### get\_pricing
 
-Get the cost of running a model.
+Get model pricing before generation. Results can be cached for five minutes. If the response is throttled, respect `retry_after_seconds` before retrying.
 
 **Parameters:**
 
-| Parameter     | Type   | Description                       |
-| ------------- | ------ | --------------------------------- |
-| `endpoint_id` | string | The model ID to check pricing for |
+| Parameter | Type | Description |
+| - | - | - |
+| `endpoint_id` | string | One model ID, or up to 50 comma-separated model IDs |
 
 ***
 
 ### recommend\_model
 
-Describe what you want to create and get model recommendations ranked by popularity.
+Describe what you want to create and get curated starting recommendations and model candidates. Candidate rank follows Explore discovery order; it is not a quality or speed score.
 
 **Parameters:**
 
-| Parameter | Type   | Description                                                                                                                             |
-| --------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `task`    | string | What you want to do, e.g. `"generate a photorealistic portrait"`, `"create a 10s cinematic video"`, `"remove background from an image"` |
+| Parameter | Type | Description |
+| - | - | - |
+| `task` | string | What you want to do, e.g. `"generate a photorealistic portrait"`, `"create a 10s cinematic video"`, `"remove background from an image"` |
 
 ***
 
@@ -385,28 +412,30 @@ Search the fal documentation for guides, API references, and code examples.
 
 **Parameters:**
 
-| Parameter | Type   | Description                                                                              |
-| --------- | ------ | ---------------------------------------------------------------------------------------- |
-| `query`   | string | What you're looking for, e.g. `"how to upload a file"`, `"queue API"`, `"LoRA training"` |
+| Parameter | Type | Description |
+| - | - | - |
+| `query` | string | What you're looking for, e.g. `"how to upload a file"`, `"queue API"`, `"LoRA training"` |
 
 ***
 
 ## FAQ
 
-<Tabs>
-  <Tab title="What models can I use?">
-    All 1,000+ models in the [fal catalog](https://fal.ai/models) — image generation, video, audio, speech, 3D, LLMs, and more. Use `search_models` or `recommend_model` to find what you need.
-  </Tab>
+> [tab] My credits are on a team account
+>
+> Select the team as **Active MCP account** in [MCP & connectors](https://fal.ai/dashboard/ai-tools), or choose **Use for MCP** from its row menu in [Account settings](https://fal.ai/dashboard/account/details). The website account switcher is separate. API-key connections keep using the account that owns their key.
 
-  <Tab title="Is my API key stored?">
-    No. The hosted server is fully stateless. Your key is sent per-request in the `Authorization` header and is never stored or logged.
-  </Tab>
+> [tab] What models can I use?
+>
+> Models in the [fal catalog](https://fal.ai/models) include image, video, audio, speech, 3D, and language models. Use `search_models` or `recommend_model` to find what you need.
 
-  <Tab title="Does it cost extra?">
-    No. The MCP server is free. You only pay for the fal model runs you trigger, at the same [pricing](https://fal.ai/pricing) as direct API calls.
-  </Tab>
+> [tab] Do I need an API key?
+>
+> No for the fal plugin and OAuth MCP relay. Complete browser sign-in instead. SDK calls, genmedia CLI, and the separate Platform MCP still use their own authentication; OAuth instructions here do not replace those connections.
 
-  <Tab title="What about rate limits?">
-    The MCP server respects the same [concurrency limits](/docs/documentation/model-apis/concurrency-limits) as direct API calls. There are no additional rate limits on the MCP endpoint itself.
-  </Tab>
-</Tabs>
+> [tab] Does it cost extra?
+>
+> No. The MCP server is free. You only pay for the fal model runs you trigger, at the same [pricing](https://fal.ai/pricing) as direct API calls.
+
+> [tab] What about rate limits?
+>
+> The MCP server respects the same [concurrency limits](https://fal.ai/docs/documentation/model-apis/concurrency-limits.md) as direct API calls. Respect any throttling or retry guidance returned by the connection.

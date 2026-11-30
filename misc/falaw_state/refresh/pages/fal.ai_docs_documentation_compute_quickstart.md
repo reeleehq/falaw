@@ -2,15 +2,33 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Quickstart with Compute
 
 > Get up and running with fal Compute in minutes. This guide will walk you through provisioning your first GPU instance and connecting to it.
 
-<Warning>
-  **Enterprise**
-
-  To request access and learn more about fal Compute, please visit the [dashboard](https://fal.ai/dashboard) to get started.
-</Warning>
+> [!WARNING]
+>
+> **Enterprise**
+>
+> To request access and learn more about fal Compute, please visit the [dashboard](https://fal.ai/dashboard) to get started.
 
 ## Prerequisites
 
@@ -34,28 +52,26 @@ cat ~/.ssh/id_rsa.pub
 
 ## Step 1: Create Your Instance
 
-<Steps>
-  <Step title="Access the Dashboard">
-    * Navigate to the [fal Compute Dashboard](https://fal.ai/dashboard/compute)
-    * Click the **“Create”** button
-  </Step>
+**1. Access the Dashboard**
 
-  <Step title="Configure Your Instance">
-    * **Instance Type**: Choose between:
-      * `1xH100-SXM`: Single GPU for development and smaller workloads
-      * `8xH100-SXM`: Eight GPUs for large-scale training and inference
-    * **Sector Selection**:
-      * **Default**: For single-instance workloads
-      * **Specific Sector**: For multi-node clusters with InfiniBand connectivity
-    * **SSH Key**: Paste your public SSH key for secure access
-  </Step>
+* Navigate to the [fal Compute Dashboard](https://fal.ai/dashboard/compute)
+* Click the **“Create”** button
 
-  <Step title="Launch Instance">
-    * Review your configuration
-    * Click **“Create”** to provision your instance
-    * Wait for the instance to reach “ready” state (typically 2-3 minutes)
-  </Step>
-</Steps>
+**2. Configure Your Instance**
+
+* **Instance Type**: Choose between:
+  * `1xH100-SXM`: Single GPU for development and smaller workloads
+  * `8xH100-SXM`: Eight GPUs for large-scale training and inference
+* **Sector Selection**:
+  * **Default**: For single-instance workloads
+  * **Specific Sector**: For multi-node clusters with InfiniBand connectivity
+* **SSH Key**: Paste your public SSH key for secure access
+
+**3. Launch Instance**
+
+* Review your configuration
+* Click **“Create”** to provision your instance
+* Wait for the instance to reach “ready” state (typically 2-3 minutes)
 
 ## Step 2: Connect to Your Instance
 
@@ -135,7 +151,7 @@ print(f"GPU count: {torch.cuda.device_count()}")
 
 if torch.cuda.is_available():
     # Create large tensors on GPU
-    device = torch.device("cuda")
+    device = torch.device('cuda')
 
     # Simple matrix multiplication test
     print("Running GPU compute test...")

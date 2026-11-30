@@ -2,15 +2,33 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Event Streaming
 
 > Learn how to stream real-time results during distributed inference and training
 
 Streaming allows you to send intermediate results from your distributed workers back to the client in real-time. This is particularly useful for long-running operations like image generation, video creation, or model training where users benefit from seeing progress updates.
 
-<Note>
-  For a complete working example of streaming with multi-GPU inference, see the [Parallel SDXL Tutorial](/docs/serverless/tutorials/deploy-multi-gpu-inference).
-</Note>
+> [!NOTE]
+>
+> For a complete working example of streaming with multi-GPU inference, see the [Parallel SDXL Tutorial](https://fal.ai/docs/serverless/tutorials/deploy-multi-gpu-inference.md).
 
 ## How Streaming Works
 
@@ -53,24 +71,20 @@ In your `DistributedWorker`, use `add_streaming_result()` to send intermediate r
 from fal.distributed import DistributedWorker
 import torch.distributed as dist
 
-
 class StreamingWorker(DistributedWorker):
     def __call__(self, prompt: str, steps: int = 20):
         for step in range(steps):
             # Do some processing
             result = self.model.step(prompt)
-
+            
             # Only rank 0 streams to avoid duplicates
             if self.rank == 0:
-                self.add_streaming_result(
-                    {
-                        "step": step,
-                        "progress": (step + 1) / steps,
-                        "message": f"Processing step {step + 1}/{steps}",
-                    },
-                    as_text_event=True,
-                )
-
+                self.add_streaming_result({
+                    "step": step,
+                    "progress": (step + 1) / steps,
+                    "message": f"Processing step {step + 1}/{steps}"
+                }, as_text_event=True)
+        
         # Return final result
         return {"output": final_result}
 ```
@@ -90,16 +104,15 @@ import fal
 from fal.distributed import DistributedRunner
 from fastapi.responses import StreamingResponse
 
-
 class MyApp(fal.App):
     num_gpus = 2
-
+    
     def setup(self):
         self.runner = DistributedRunner(
             worker_cls=StreamingWorker,
             world_size=self.num_gpus,
         )
-
+    
     @fal.endpoint("/stream")
     async def stream(self, request: MyRequest) -> StreamingResponse:
         """Endpoint that streams results"""
@@ -149,15 +162,15 @@ import fal_client
 
 for event in fal_client.stream(
     "username/app-name",
-    arguments={"prompt": "A sunset", "steps": 20},
+    arguments={"prompt": "A sunset", "steps": 20}
     # path="/stream"  # Optional: defaults to "/stream", change if your endpoint uses a different path
 ):
     print(f"Step {event['step']}: {event['progress'] * 100}%")
 ```
 
-<Note>
-  If your endpoint uses a path other than `/stream`, specify it with the `path` parameter to match your `@fal.endpoint()` decorator.
-</Note>
+> [!NOTE]
+>
+> If your endpoint uses a path other than `/stream`, specify it with the `path` parameter to match your `@fal.endpoint()` decorator.
 
 ## Advanced: Streaming with Gather
 
@@ -169,7 +182,7 @@ class MultiGPUStreamingWorker(DistributedWorker):
         for step in range(0, num_steps, 5):  # Stream every 5 steps
             # Generate intermediate result on this GPU
             intermediate = self.model.step(prompt)
-
+            
             # Gather from all workers
             if self.rank == 0:
                 gather_list = [
@@ -178,24 +191,21 @@ class MultiGPUStreamingWorker(DistributedWorker):
                 ]
             else:
                 gather_list = None
-
+            
             dist.gather(intermediate, gather_list, dst=0)
-
+            
             # Only rank 0 streams the combined result
             if self.rank == 0:
                 combined = self.combine_results(gather_list)
-                self.add_streaming_result(
-                    {
-                        "step": step,
-                        "preview": combined,
-                        "num_gpus": self.world_size,
-                    },
-                    as_text_event=True,
-                )
-
+                self.add_streaming_result({
+                    "step": step,
+                    "preview": combined,
+                    "num_gpus": self.world_size,
+                }, as_text_event=True)
+            
             # Synchronize before next step
             dist.barrier()
-
+        
         return {"final": final_result}
 ```
 
@@ -236,12 +246,10 @@ Stream minimal data for responsiveness:
 
 ```python theme={null}
 # Good: Small progress updates
-self.add_streaming_result(
-    {
-        "step": step,
-        "progress": 0.5,
-    }
-)
+self.add_streaming_result({
+    "step": step,
+    "progress": 0.5,
+})
 
 # Avoid: Large data in every update
 # self.add_streaming_result({"large_array": [...]})
@@ -260,14 +268,14 @@ buffer = io.BytesIO()
 image.save(buffer, format="JPEG")
 image_b64 = base64.b64encode(buffer.getvalue()).decode()
 
-self.add_streaming_result(
-    {"preview": f"data:image/jpeg;base64,{image_b64}"}, as_text_event=True
-)
+self.add_streaming_result({
+    "preview": f"data:image/jpeg;base64,{image_b64}"
+}, as_text_event=True)
 ```
 
 ## Complete Example
 
-See the [Multi-GPU Inference Tutorial](/docs/serverless/tutorials/deploy-multi-gpu-inference) for a complete working example with streaming, including:
+See the [Multi-GPU Inference Tutorial](https://fal.ai/docs/serverless/tutorials/deploy-multi-gpu-inference.md) for a complete working example with streaming, including:
 
 * Real-time preview generation
 * Progress updates every 5 steps
@@ -276,12 +284,10 @@ See the [Multi-GPU Inference Tutorial](/docs/serverless/tutorials/deploy-multi-g
 
 ## Next Steps
 
-<CardGroup cols={2}>
-  <Card title="Multi-GPU Inference Tutorial" icon="bolt" href="/docs/serverless/tutorials/deploy-multi-gpu-inference">
-    Complete streaming example with SDXL
-  </Card>
+> [card] [Multi-GPU Inference Tutorial](https://fal.ai/docs/serverless/tutorials/deploy-multi-gpu-inference.md)
+>
+> Complete streaming example with SDXL
 
-  <Card title="Real-time Endpoints" icon="signal-stream" href="/docs/serverless/development/realtime">
-    Learn about fal's real-time framework
-  </Card>
-</CardGroup>
+> [card] [Real-time Endpoints](https://fal.ai/docs/serverless/development/realtime.md)
+>
+> Learn about fal's real-time framework

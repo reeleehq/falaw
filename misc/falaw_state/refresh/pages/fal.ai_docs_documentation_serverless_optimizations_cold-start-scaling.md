@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Adjust Scaling Parameters
 
 > Reduce cold starts by keeping warm runners available.
@@ -53,9 +71,9 @@ class MyApp(fal.App):
 
 **Trade-offs:** Higher cost during all traffic levels
 
-<Note>
-  Takes precedence over `min_concurrency` when higher.
-</Note>
+> [!NOTE]
+>
+> Takes precedence over `min_concurrency` when higher.
 
 ## `concurrency_buffer_perc`
 
@@ -72,9 +90,9 @@ class MyApp(fal.App):
 
 **Trade-offs:** No buffer during zero traffic, expensive during high traffic
 
-<Note>
-  Actual buffer is the maximum of `concurrency_buffer` and `concurrency_buffer_perc / 100 * request volume`.
-</Note>
+> [!NOTE]
+>
+> Actual buffer is the maximum of `concurrency_buffer` and `concurrency_buffer_perc / 100 * request volume`.
 
 ## `max_multiplexing`
 
@@ -108,7 +126,7 @@ class MyApp(fal.App):
 
 ## `startup_timeout`
 
-**Default:** Varies
+**Default:** 600 seconds
 
 Maximum time allowed for `setup()` to complete.
 
@@ -131,9 +149,9 @@ To reset all parameters back to code values, deploy with `--reset-scale`:
 fal deploy --reset-scale
 ```
 
-<Card title="Deploy Behavior & Priority" icon="arrow-right" href="/docs/documentation/deployment/scale-your-application#deploy-behavior-and---reset-scale">
-  Full explanation of how code, CLI, and dashboard settings interact
-</Card>
+> [card] [Deploy Behavior & Priority](https://fal.ai/docs/documentation/deployment/scaling-configuration.md#how-parameters-behave-across-deploys)
+>
+> Full explanation of how code, CLI, and dashboard settings interact
 
 ## Cost Considerations
 
@@ -143,6 +161,6 @@ More warm runners = lower latency but higher cost. Balance based on your needs:
 * **Cost-sensitive apps**: Optimize cold start duration instead (container images, caching)
 * **Variable traffic**: Use buffers and scaling delays
 
-<Card title="Full Scaling Reference" icon="arrow-right" href="/docs/documentation/deployment/scale-your-application">
-  Complete guide to scaling configuration including CLI and dashboard methods
-</Card>
+> [card] [Full Scaling Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md)
+>
+> Complete guide to scaling configuration including CLI and dashboard methods

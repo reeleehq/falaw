@@ -2,21 +2,35 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Manage Environments
 
 > Organize your fal Serverless applications, secrets, and configurations across different stages of your development workflow using environments. Create isolated spaces for development, staging, and production deployments.
 
 Environments let you isolate applications, secrets, and configurations for different stages of your workflow. By default, all resources are deployed to the `main` environment. You can create additional environments like `staging` or `dev` to test changes separately from production.
 
-<Note>
-  **Each app is attached to a single environment.** To deploy the same application code to multiple environments (e.g., dev, staging, and main), you must create a separate app deployment for each environment. Apps cannot be promoted or moved between environments—instead, deploy your code to each target environment independently.
-</Note>
+> [!NOTE]
+>
+> **Each app is attached to a single environment.** To deploy the same application code to multiple environments (e.g., dev, staging, and main), you must create a separate app deployment for each environment. Apps cannot be promoted or moved between environments—instead, deploy your code to each target environment independently.
 
 See how environments isolate secrets and keep development separate from production, with analytics and requests scoped per environment:
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/Fw1DkM7eNPI?start=1775&end=2105&autoplay=1'><img src='/docs/docs/images/video-thumbs/environments.jpg' alt='Environments - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
 
 ## Why Use Environments?
 
@@ -41,11 +55,11 @@ View all your environments:
 fal environments list
 ```
 
-| Name    | Description         | Default | Created At                 |
-| ------- | ------------------- | ------- | -------------------------- |
-| main    |                     | Yes     | 2024-01-01 00:00:00.000000 |
-| staging | Staging environment |         | 2024-01-15 10:30:00.000000 |
-| dev     | Development         |         | 2024-01-15 11:00:00.000000 |
+| Name | Description | Default | Created At |
+| - | - | - | - |
+| main | | Yes | 2024-01-01 00:00:00.000000 |
+| staging | Staging environment | | 2024-01-15 10:30:00.000000 |
+| dev | Development | | 2024-01-15 11:00:00.000000 |
 
 ## Using Environments
 
@@ -106,15 +120,15 @@ fal run path/to/myapp.py::MyApp --env staging
 
 ## Deleting Environments
 
-<Warning>
-  **Deleting an environment is destructive and cannot be undone.**
-
-  When you delete an environment, the following resources are **permanently deleted**:
-
-  * All applications deployed to that environment
-  * All secrets stored in that environment
-  * All revision history for apps in that environment
-</Warning>
+> [!WARNING]
+>
+> **Deleting an environment is destructive and cannot be undone.**
+>
+> When you delete an environment, the following resources are **permanently deleted**:
+>
+> * All applications deployed to that environment
+> * All secrets stored in that environment
+> * All revision history for apps in that environment
 
 ```bash theme={null}
 fal environments delete staging
@@ -126,9 +140,9 @@ You'll be prompted to confirm by typing the environment name. Use `--yes` to ski
 fal environments delete staging --yes
 ```
 
-<Note>
-  The `main` environment cannot be deleted.
-</Note>
+> [!NOTE]
+>
+> The `main` environment cannot be deleted.
 
 ## Environment Workflow Example
 
@@ -157,9 +171,9 @@ curl https://fal.run/your-user/my-app
 fal apps delete my-app --env staging
 ```
 
-<Tip>
-  When you deploy an app to a non-main environment, its endpoint URL includes an environment suffix (e.g., `my-app--staging`). Apps in the `main` environment have no suffix (e.g., `my-app`).
-</Tip>
+> [!TIP]
+>
+> When you deploy an app to a non-main environment, its endpoint URL includes an environment suffix (e.g., `my-app--staging`). Apps in the `main` environment have no suffix (e.g., `my-app`).
 
 ## Best Practices
 
@@ -171,12 +185,10 @@ fal apps delete my-app --env staging
 
 ## Reference
 
-<CardGroup cols={2}>
-  <Card title="CLI Reference" icon="terminal" href="/docs/reference/cli/environments">
-    Complete CLI documentation for `fal environments`
-  </Card>
+> [card] [CLI Reference](https://fal.ai/docs/reference/cli/environments.md)
+>
+> Complete CLI documentation for `fal environments`
 
-  <Card title="Secrets Guide" icon="key" href="/docs/documentation/development/manage-secrets-securely">
-    Managing secrets across environments
-  </Card>
-</CardGroup>
+> [card] [Secrets Guide](https://fal.ai/docs/documentation/development/manage-secrets-securely.md)
+>
+> Managing secrets across environments

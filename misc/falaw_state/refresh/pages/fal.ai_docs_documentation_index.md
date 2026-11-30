@@ -2,211 +2,196 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Documentation
 
 > Learn how to build and deploy AI applications with fal
 
-<div id="docs-hero-page">
-  <div className="fal-hero-section">
-    <div className="fal-hero-text">
-      <h1 className="fal-hero-title">
-        Build with fal
-      </h1>
+# Build with fal
 
-      <p className="fal-hero-subtitle">The generative media platform powering the world's top AI apps.</p>
+The generative media platform powering the world's top AI apps.
 
-      <p className="fal-hero-body">
-        Call <strong>1,000+ optimized models</strong> through a unified API, or deploy your own on the same infrastructure. Image, video, audio, music, speech, 3D, and real-time streaming. Built to scale to billions of requests.
-      </p>
+Call **1,000+ optimized models** through a unified API, or deploy your own on the same infrastructure. Image, video, audio, music, speech, 3D, and real-time streaming. Built to scale to billions of requests.
 
-      <button type="button" className="fal-hero-search" onClick={() => document.getElementById('search-bar-entry')?.click()}>
-        <svg className="fal-hero-search-icon" viewBox="0 0 20 20" fill="currentColor">
-          <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clipRule="evenodd" />
-        </svg>
+Search or ask...
 
-        <span className="fal-hero-search-text">Search or ask...</span>
-      </button>
+99.99%+Uptime
 
-      <div className="fal-stats-row">
-        <div className="fal-stat-item">
-          <div className="fal-stat-value">99.99%+</div>
-          <div className="fal-stat-label">Uptime</div>
-        </div>
+Billions+Requests/day
 
-        <div className="fal-stat-item">
-          <div className="fal-stat-value">Billions+</div>
-          <div className="fal-stat-label">Requests/day</div>
-        </div>
+1,000+Endpoints
 
-        <div className="fal-stat-item">
-          <div className="fal-stat-value">1,000+</div>
-          <div className="fal-stat-label">Endpoints</div>
-        </div>
-      </div>
-    </div>
+![Build with fal](https://mintcdn.com/fal-d8505a2e/QFO2a4qD7yLWEJFa/images/Hero_image_light.png?fit=max\&auto=format\&n=QFO2a4qD7yLWEJFa\&q=85\&s=be84ce69a57abe69927c7453e497768f)
 
-    <div className="fal-hero-image">
-      <img src="https://mintcdn.com/fal-d8505a2e/QFO2a4qD7yLWEJFa/images/Hero_image_light.png?fit=max&auto=format&n=QFO2a4qD7yLWEJFa&q=85&s=be84ce69a57abe69927c7453e497768f" alt="Build with fal" className="fal-hero-img-light" width="2140" height="1552" data-path="images/Hero_image_light.png" />
+![Build with fal](https://mintcdn.com/fal-d8505a2e/QFO2a4qD7yLWEJFa/images/Hero_image_dark.png?fit=max\&auto=format\&n=QFO2a4qD7yLWEJFa\&q=85\&s=c818dcf171b90cd6b31c46254c72e333)
 
-      <img src="https://mintcdn.com/fal-d8505a2e/QFO2a4qD7yLWEJFa/images/Hero_image_dark.png?fit=max&auto=format&n=QFO2a4qD7yLWEJFa&q=85&s=c818dcf171b90cd6b31c46254c72e333" alt="Build with fal" className="fal-hero-img-dark" width="2140" height="1552" data-path="images/Hero_image_dark.png" />
-    </div>
-  </div>
+> [card] [Model APIs](https://fal.ai/docs/documentation/model-apis/overview.md)
+>
+> **Call 1,000+ models with one API.** Image, video, audio, and multimodal generation. Optimized and production-ready.
 
-  <CardGroup cols={3}>
-    <Card title="Model APIs" icon="cube" href="/docs/documentation/model-apis/overview" className="fal-feature-card">
-      **Call 1,000+ models with one API.** Image, video, audio, and multimodal generation. Optimized and production-ready.
-    </Card>
+> [card] [Serverless](https://fal.ai/docs/documentation/serverless.md)
+>
+> **Deploy your own models.** Same infrastructure, same autoscaling, same reliability. From zero to thousands of GPUs.
 
-    <Card title="Serverless" icon="rocket" href="/docs/documentation/serverless" className="fal-feature-card">
-      **Deploy your own models.** Same infrastructure, same autoscaling, same reliability. From zero to thousands of GPUs.
-    </Card>
+> [card] [Compute](https://fal.ai/docs/documentation/compute.md)
+>
+> **Dedicated GPU instances.** Full SSH access for training, fine-tuning, and persistent workloads.
 
-    <Card title="Compute" icon="microchip" href="/docs/documentation/compute" className="fal-feature-card">
-      **Dedicated GPU instances.** Full SSH access for training, fine-tuning, and persistent workloads.
-    </Card>
-  </CardGroup>
+> [card] [fal Agent](https://fal.ai/docs/documentation/agent.md)
+>
+> **Your creative partner across every model.** Plan, generate, and edit images, video, audio, and 3D in one conversation.
 
-  <Card title="Platform APIs" icon="layer-group" href="/docs/api-reference/platform-apis">
-    REST APIs for model metadata, pricing, usage tracking, logs, files, and metrics
-  </Card>
+> [card] [Platform APIs](https://fal.ai/docs/api-reference/platform-apis.md)
+>
+> REST APIs for model metadata, pricing, usage tracking, logs, files, and metrics
 
-  ## Start with a Model API Call
+## Start with a Model API Call
 
-  Most users start here. Pick a model from the [Marketplace](https://fal.ai/models), get an [API key](https://fal.ai/dashboard/keys), and make a request. Three lines of code, no infrastructure to manage.
+Most users start here. Pick a model from the [Marketplace](https://fal.ai/models), get an [API key](https://fal.ai/dashboard/keys), and make a request. Three lines of code, no infrastructure to manage.
 
-  <CodeGroup>
-    ```python Python theme={null}
-    import fal_client
+```python Python theme={null}
+import fal_client
 
-    result = fal_client.subscribe(
-        "fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"}
-    )
-    print(result["images"][0]["url"])
-    ```
+result = fal_client.subscribe("fal-ai/nano-banana-2", 
+    arguments={"prompt": "a sunset over mountains"}
+)
+print(result["images"][0]["url"])
+```
 
-    ```javascript JavaScript theme={null}
-    import { fal } from "@fal-ai/client";
+```javascript JavaScript theme={null}
+import { fal } from "@fal-ai/client";
 
-    const result = await fal.subscribe("fal-ai/nano-banana-2", {
-      input: { prompt: "a sunset over mountains" }
-    });
-    console.log(result.data.images[0].url);
-    ```
+const result = await fal.subscribe("fal-ai/nano-banana-2", {
+  input: { prompt: "a sunset over mountains" }
+});
+console.log(result.data.images[0].url);
+```
 
-    ```bash cURL theme={null}
-    curl -X POST https://queue.fal.run/fal-ai/nano-banana-2 \
-      -H "Authorization: Key $FAL_KEY" \
-      -H "Content-Type: application/json" \
-      -d '{"prompt": "a sunset over mountains"}'
-    ```
-  </CodeGroup>
+```bash cURL theme={null}
+curl -X POST https://queue.fal.run/fal-ai/nano-banana-2 \
+  -H "Authorization: Key $FAL_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "a sunset over mountains"}'
+```
 
-  Every model supports [synchronous and async queue](/docs/documentation/model-apis/inference) calls out of the box. Many also support [streaming](/docs/documentation/model-apis/inference/streaming) and [real-time WebSocket](/docs/documentation/model-apis/inference/real-time) connections. You can compare models side-by-side in the [Sandbox](https://fal.ai/sandbox) before committing to one.
+Every model supports [synchronous and async queue](https://fal.ai/docs/documentation/model-apis/inference.md) calls out of the box. Many also support [streaming](https://fal.ai/docs/documentation/model-apis/inference/streaming.md) and [real-time WebSocket](https://fal.ai/docs/documentation/model-apis/inference/real-time.md) connections. You can compare models side-by-side in the [Sandbox](https://fal.ai/sandbox) before committing to one.
 
-  <Card title="Model APIs Quickstart" icon="arrow-right" href="/docs/documentation/model-apis/overview">
-    Browse models, see pricing, and start generating
-  </Card>
+> [card] [Model APIs Quickstart](https://fal.ai/docs/documentation/model-apis/overview.md)
+>
+> Browse models, see pricing, and start generating
 
-  ***
+***
 
-  ## Deploy Your Own Models
+## Deploy Your Own Models
 
-  For teams that need to run custom models, proprietary pipelines, or fine-tuned variants, [fal Serverless](/docs/documentation/serverless) lets you deploy on the same engine that powers the Marketplace. fal has been running this infrastructure for over 3 years, and every model on the platform goes through the same lifecycle below.
+For teams that need to run custom models, proprietary pipelines, or fine-tuned variants, [fal Serverless](https://fal.ai/docs/documentation/serverless.md) lets you deploy on the same engine that powers the Marketplace. Your apps run on [serverless GPUs](https://fal.ai/serverless) that scale with your traffic. fal has been running this infrastructure for over 3 years, and every model on the platform goes through the same lifecycle below.
 
-  <Steps>
-    <Step title="Develop">
-      A [fal.App](/docs/documentation/development/app-setup) is a Python class where your `setup()` method runs once per [runner](/docs/documentation/deployment/runners) to load model weights and initialize resources. Your [`@fal.endpoint`](/docs/documentation/development/handle-inputs-and-outputs) methods then serve incoming [requests](/docs/documentation/deployment/requests) using the initialized state. You declare hardware needs and [environment](/docs/documentation/development/container-setup) alongside your code, so infrastructure is versioned with your app.
+**1. Develop**
 
-      ```python theme={null}
-      import fal
-      from pydantic import BaseModel
+A [fal.App](https://fal.ai/docs/documentation/development/app-setup.md) is a Python class where your `setup()` method runs once per [runner](https://fal.ai/docs/documentation/deployment/runners.md) to load model weights and initialize resources. Your [`@fal.endpoint`](https://fal.ai/docs/documentation/development/handle-inputs-and-outputs) methods then serve incoming [requests](https://fal.ai/docs/documentation/deployment/requests.md) using the initialized state. You declare hardware needs and [environment](https://fal.ai/docs/documentation/development/container-setup.md) alongside your code, so infrastructure is versioned with your app.
 
+```python theme={null}
+import fal
+from pydantic import BaseModel
 
-      class Input(BaseModel):
-          prompt: str
+class Input(BaseModel):
+    prompt: str
 
+class MyModel(fal.App):
+    machine_type = "GPU-H100"
+    
+    def setup(self):
+        self.model = load_my_model()
+    
+    @fal.endpoint("/")
+    def generate(self, input: Input):
+        return self.model(input.prompt)
+```
 
-      class MyModel(fal.App):
-          machine_type = "GPU-H100"
+**2. Test**
 
-          def setup(self):
-              self.model = load_my_model()
+[`fal run`](https://fal.ai/docs/documentation/development/getting-started/quick-start) spins up a cloud GPU [runner](https://fal.ai/docs/documentation/deployment/runners.md) and gives you a temporary URL so you can test on the same hardware you'll use in production. It also generates a [playground UI](https://fal.ai/docs/documentation/model-apis/playground.md) automatically. For CI, [`AppClient`](https://fal.ai/docs/documentation/development/test-models-and-endpoints) lets you run tests against ephemeral deployments.
 
-          @fal.endpoint("/")
-          def generate(self, input: Input):
-              return self.model(input.prompt)
-      ```
-    </Step>
+```bash theme={null}
+fal run my_app.py
+```
 
-    <Step title="Test">
-      [`fal run`](/docs/documentation/development/getting-started/quick-start) spins up a cloud GPU [runner](/docs/documentation/deployment/runners) and gives you a temporary URL so you can test on the same hardware you'll use in production. It also generates a [playground UI](/docs/documentation/model-apis/playground) automatically. For CI, [`AppClient`](/docs/documentation/development/test-models-and-endpoints) lets you run tests against ephemeral deployments.
+**3. Deploy**
 
-      ```bash theme={null}
-      fal run my_app.py
-      ```
-    </Step>
+[`fal deploy`](https://fal.ai/docs/documentation/deployment/deploy-to-production) creates a persistent, authenticated endpoint with autoscaling and built-in [retries](https://fal.ai/docs/documentation/serverless/reliability/retries.md). Every deploy creates a new revision for instant [rollbacks](https://fal.ai/docs/documentation/deployment/rollbacks.md). For staging and production separation, fal supports [multiple environments](https://fal.ai/docs/documentation/deployment/manage-environments.md) per app.
 
-    <Step title="Deploy">
-      [`fal deploy`](/docs/documentation/deployment/deploy-to-production) creates a persistent, authenticated endpoint with autoscaling and built-in [retries](/docs/documentation/serverless/reliability/retries). Every deploy creates a new revision for instant [rollbacks](/docs/documentation/deployment/rollbacks). For staging and production separation, fal supports [multiple environments](/docs/documentation/deployment/manage-environments) per app.
+Open the persistent app in the [Apps dashboard](https://fal.ai/dashboard/apps). Follow [Testing Your Own Apps](https://fal.ai/docs/documentation/model-apis/playground.md#your-own-apps) to test its endpoints in the browser.
 
-      ```bash theme={null}
-      fal deploy my_app.py
-      ```
-    </Step>
+```bash theme={null}
+fal deploy my_app.py
+```
 
-    <Step title="Observe">
-      The [dashboard](https://fal.ai/dashboard) gives you real-time logs, request-level [analytics](/docs/documentation/serverless/observability/app-analytics), and [error tracking](/docs/documentation/serverless/observability/error-analytics) out of the box. Trace individual requests, spot latency regressions, and monitor runner utilization. For external stacks, fal supports [Prometheus metrics](/docs/documentation/serverless/observability/exporting-metrics) and [log drains](/docs/documentation/serverless/observability/log-drains) to any HTTPS endpoint.
-    </Step>
+**4. Observe**
 
-    <Step title="Scale">
-      fal scales [runners](/docs/documentation/deployment/runners) from zero to thousands of GPUs based on demand, with a multi-layer [caching](/docs/documentation/deployment/caching) system that reduces cold starts over time. [Scaling parameters](/docs/documentation/deployment/scale-your-application) let you control the tradeoff: `min_concurrency` keeps runners warm, `max_concurrency` caps spend, and `concurrency_buffer` pre-warms ahead of spikes. See [optimizing cold starts](/docs/documentation/serverless/optimizations/optimize-cold-starts) and [machine types](/docs/documentation/deployment/machine-types) for latency-sensitive workloads.
+The [dashboard](https://fal.ai/dashboard) gives you real-time logs, request-level [analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics.md), and [error tracking](https://fal.ai/docs/documentation/serverless/observability/error-analytics.md) out of the box. Trace individual requests, spot latency regressions, and monitor runner utilization. For external stacks, fal supports [Prometheus metrics](https://fal.ai/docs/documentation/serverless/observability/exporting-metrics.md) and [log drains](https://fal.ai/docs/documentation/serverless/observability/log-drains.md) to any HTTPS endpoint.
 
-      ```python theme={null}
-      class MyModel(fal.App):
-          min_concurrency = 2
-          max_concurrency = 100
-          concurrency_buffer = 3
-      ```
-    </Step>
+**5. Scale**
 
-    <Step title="Distribute">
-      Endpoints start as private. You can deploy in `public` mode for open access, or [`shared` mode](/docs/documentation/deployment/deploy-to-production) where callers pay for their own usage. To list on the [Marketplace](https://fal.ai/models) for broader distribution and revenue, see [publishing to the marketplace](/docs/documentation/serverless/publishing-to-marketplace).
+fal scales [runners](https://fal.ai/docs/documentation/deployment/runners.md) from zero to thousands of GPUs based on demand, with a multi-layer [caching](https://fal.ai/docs/documentation/deployment/caching.md) system that reduces cold starts over time. [Scaling parameters](https://fal.ai/docs/documentation/deployment/scale-your-application.md) let you control the tradeoff: `min_concurrency` keeps runners warm, `max_concurrency` caps spend, and `concurrency_buffer` pre-warms ahead of spikes. See [optimizing cold starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md) and [machine types](https://fal.ai/docs/documentation/deployment/machine-types.md) for latency-sensitive workloads.
 
-      ```python theme={null}
-      class MyModel(fal.App):
-          app_auth = "shared"
-      ```
-    </Step>
-  </Steps>
+```python theme={null}
+class MyModel(fal.App):
+    min_concurrency = 2
+    max_concurrency = 100
+    concurrency_buffer = 3
+```
 
-  <Card title="Serverless Quickstart" icon="arrow-right" href="/docs/documentation/development/getting-started/quick-start">
-    Deploy your first model in minutes
-  </Card>
+**6. Distribute**
 
-  ***
+Endpoints start as private. You can deploy in `public` mode for open access, or [`shared` mode](https://fal.ai/docs/documentation/deployment/deploy-to-production) where callers pay for their own usage. To list on the [Marketplace](https://fal.ai/models) for broader distribution and revenue, see [publishing to the marketplace](https://fal.ai/docs/documentation/serverless/publishing-to-marketplace.md).
 
-  ## Train Your Own Models
+```python theme={null}
+class MyModel(fal.App):
+    app_auth = "shared"
+```
 
-  For training runs, fine-tuning, and workloads that need sustained GPU access, [fal Compute](/docs/documentation/compute) gives you dedicated instances with full SSH control. No cold starts, no autoscaling, just raw GPU power billed at a fixed hourly rate.
+> [card] [Serverless Quickstart](https://fal.ai/docs/documentation/development/getting-started/quick-start.md)
+>
+> Deploy your first model in minutes
 
-  <CardGroup cols={2}>
-    <Card title="H100 SXM" icon="microchip">
-      Single-GPU instances for development, fine-tuning, and single-GPU training
-    </Card>
+***
 
-    <Card title="8x H100 SXM" icon="server">
-      Multi-GPU instances connected over InfiniBand for distributed training
-    </Card>
-  </CardGroup>
+## Train Your Own Models
 
-  |              | Compute                           | Serverless                         |
-  | :----------- | :-------------------------------- | :--------------------------------- |
-  | **Best for** | Training, fine-tuning, batch jobs | API endpoints, on-demand inference |
-  | **Billing**  | Per-hour, fixed rate              | Per-second of execution            |
-  | **Scaling**  | Manual                            | Automatic                          |
-  | **Access**   | Full SSH                          | Managed runners                    |
+For training runs, fine-tuning, and workloads that need sustained GPU access, [fal Compute](https://fal.ai/docs/documentation/compute.md) gives you dedicated instances with full SSH control. No cold starts, no autoscaling, just raw GPU power billed at a fixed hourly rate.
 
-  <Card title="Compute Quickstart" icon="arrow-right" href="/docs/documentation/compute/quickstart">
-    Provision your first GPU instance in minutes
-  </Card>
-</div>
+> [card] H100 SXM
+>
+> Single-GPU instances for development, fine-tuning, and single-GPU training
+
+> [card] 8x H100 SXM
+>
+> Multi-GPU instances connected over InfiniBand for distributed training
+
+| | Compute | Serverless |
+| :- | :- | :- |
+| **Best for** | Training, fine-tuning, batch jobs | API endpoints, on-demand inference |
+| **Billing** | Per-hour, fixed rate | Per-second of execution |
+| **Scaling** | Manual | Automatic |
+| **Access** | Full SSH | Managed runners |
+
+> [card] [Compute Quickstart](https://fal.ai/docs/documentation/compute/quickstart.md)
+>
+> Provision your first GPU instance in minutes

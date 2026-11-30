@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # fal
 
 > API reference for fal
@@ -51,157 +69,157 @@ and lifecycle management.
 
 > **Inherits from:** `BaseServable`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name          | Type   | Default | Description |
-  | :------------ | :----- | :------ | :---------- |
-  | `_allow_init` | `bool` | `False` | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `_allow_init` | `bool` | `False` | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name                               | Type                                                 | Default                                                                                                                | Description                                                                                                                                                                                                                                                                                                                       |
-  | :--------------------------------- | :--------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `requirements`                     | `ClassVar[list[str] \| list[list[str]]]`             | `[]`                                                                                                                   | Pip packages to install in the environment. Supports standard pip syntax including version specifiers. Use a list of strings for a single install step, or a list of lists to install in multiple steps. Example: `["numpy==1.24.0", "torch\>=2.0.0"]` or `[["setuptools", "wheel"], ["numpy==1.24.0"]]`                          |
-  | `requirements_context_dir`         | `ClassVar[Optional[str]]`                            | `None`                                                                                                                 | Base directory for resolving local-path requirements such as `.[extra]` or `../shared[extra]`. Defaults to the directory containing the app file.                                                                                                                                                                                 |
-  | `local_python_modules`             | `ClassVar[list[str]]`                                | `[]`                                                                                                                   | List of local Python module names to include in the deployment. Use for custom code not available on PyPI. Example: `["my_utils", "models"]`                                                                                                                                                                                      |
-  | `machine_type`                     | `ClassVar[str \| list[str]]`                         | `'S'`                                                                                                                  | Compute instance type for your application. CPU options: 'XS', 'S' (default), 'M', 'L'. GPU options: 'GPU-A6000', 'GPU-A100', 'GPU-H100', 'GPU-H200', 'GPU-B200'. Use a string for a single type, or a list to define fallback types (tried in order until one is available). Example: `"GPU-A100"` or `["GPU-H100", "GPU-A100"]` |
-  | `num_gpus`                         | `ClassVar[int \| None]`                              | `None`                                                                                                                 | Number of GPUs to allocate. Only applies to GPU machine types.                                                                                                                                                                                                                                                                    |
-  | `regions`                          | `ClassVar[Optional[list[str]]]`                      | `None`                                                                                                                 | Allowed regions for deployment. None means any region. Example: `["us-east", "eu-west"]`                                                                                                                                                                                                                                          |
-  | `host_kwargs`                      | `ClassVar[dict[str, Any]]`                           | `\{'_scheduler': 'nomad', '_scheduler_options': \{'storage_region': 'us-east'\}, 'resolver': 'uv', 'keep_alive': 60\}` | Advanced configuration dictionary passed to the host. For internal use. Prefer using class attributes instead.                                                                                                                                                                                                                    |
-  | `app_name`                         | `ClassVar[Optional[str]]`                            | `None`                                                                                                                 | Custom name for the application. Defaults to class name.                                                                                                                                                                                                                                                                          |
-  | `app_auth`                         | `ClassVar[Optional[AuthModeLiteral]]`                | `None`                                                                                                                 | Authentication mode. Options: 'private' (API key required), 'public' (no auth), 'shared' (shareable link).                                                                                                                                                                                                                        |
-  | `app_files`                        | `ClassVar[list[str]]`                                | `[]`                                                                                                                   | List of files/directories to include in deployment. Example: `["./models", "./config.yaml"]`                                                                                                                                                                                                                                      |
-  | `app_files_ignore`                 | `ClassVar[list[str]]`                                | `['\\.pyc$', '__pycache__/', '\\.git/', '\\.DS_Store$']`                                                               | Regex patterns to exclude from deployment. Default excludes `.pyc`, `__pycache__`, `.git`, `.DS_Store`.                                                                                                                                                                                                                           |
-  | `app_files_context_dir`            | `ClassVar[Optional[str]]`                            | `None`                                                                                                                 | Base directory for resolving app\_files paths. Defaults to the directory containing the app file.                                                                                                                                                                                                                                 |
-  | `request_timeout`                  | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Maximum seconds for a single request. None for default.                                                                                                                                                                                                                                                                           |
-  | `startup_timeout`                  | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Maximum seconds for app startup/setup. None for default.                                                                                                                                                                                                                                                                          |
-  | `metrics_port`                     | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Internal metrics server port for platform scrapes. When omitted, served/exposed deployments default to 9090.                                                                                                                                                                                                                      |
-  | `min_concurrency`                  | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Minimum warm instances to keep running. Set to 1+ to avoid cold starts. Default is 0 (scale to zero).                                                                                                                                                                                                                             |
-  | `max_concurrency`                  | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Maximum instances to scale up to.                                                                                                                                                                                                                                                                                                 |
-  | `concurrency_buffer`               | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Additional instances to keep warm above current load.                                                                                                                                                                                                                                                                             |
-  | `concurrency_buffer_perc`          | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Percentage buffer of instances above current load.                                                                                                                                                                                                                                                                                |
-  | `scaling_delay`                    | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Seconds to wait for a request to be picked up by a runner before triggering a scale up. Useful for apps with slow startup times.                                                                                                                                                                                                  |
-  | `max_multiplexing`                 | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | Maximum concurrent requests per instance.                                                                                                                                                                                                                                                                                         |
-  | `kind`                             | `ClassVar[Optional[str]]`                            | `None`                                                                                                                 | Deployment kind. For internal use.                                                                                                                                                                                                                                                                                                |
-  | `image`                            | `ClassVar[Optional[ContainerImage]]`                 | `None`                                                                                                                 | Custom container image for the application. Use ContainerImage to specify a Dockerfile.                                                                                                                                                                                                                                           |
-  | `local_file_path`                  | `ClassVar[Optional[str]]`                            | `None`                                                                                                                 | -                                                                                                                                                                                                                                                                                                                                 |
-  | `skip_retry_conditions`            | `ClassVar[Optional[list[RetryConditionLiteral]]]`    | `None`                                                                                                                 | -                                                                                                                                                                                                                                                                                                                                 |
-  | `retry_config`                     | `ClassVar[Optional[RetryConfig \| RetryConfigDict]]` | `None`                                                                                                                 | -                                                                                                                                                                                                                                                                                                                                 |
-  | `termination_grace_period_seconds` | `ClassVar[Optional[int]]`                            | `None`                                                                                                                 | -                                                                                                                                                                                                                                                                                                                                 |
-  | `secrets`                          | `ClassVar[Optional[list[str]]]`                      | `None`                                                                                                                 | Names of user secrets to expose to the app as environment variables. When omitted, the server applies the default behavior (follows the user's preferences). Pass an explicit list to opt in to only the secrets listed. Example: `["OPENAI_API_KEY", "HF_TOKEN"]`                                                                |
-  | `data_mounts`                      | `ClassVar[Optional[list[str]]]`                      | `None`                                                                                                                 | Persistent data mount paths to expose to the application. Use `["/data"]` for full access, or specific subdirectories like `["/data/.cache"]`. When omitted (None), the server applies a default based on the user model.                                                                                                         |
-  | `isolate_channel`                  | `async_grpc.Channel \| None`                         | `None`                                                                                                                 | -                                                                                                                                                                                                                                                                                                                                 |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `requirements` | `ClassVar[list[str] \| list[list[str]]]` | `[]` | Pip packages to install in the environment. Supports standard pip syntax including version specifiers. Use a list of strings for a single install step, or a list of lists to install in multiple steps. Example: `["numpy==1.24.0", "torch\>=2.0.0"]` or `[["setuptools", "wheel"], ["numpy==1.24.0"]]` |
+> | `requirements_context_dir` | `ClassVar[Optional[str]]` | `None` | Base directory for resolving local-path requirements such as `.[extra]` or `../shared[extra]`. Defaults to the directory containing the app file. |
+> | `local_python_modules` | `ClassVar[list[str]]` | `[]` | List of local Python module names to include in the deployment. Use for custom code not available on PyPI. Example: `["my_utils", "models"]` |
+> | `machine_type` | `ClassVar[str \| list[str]]` | `'S'` | Compute instance type for your application. CPU options: 'XS', 'S' (default), 'M', 'L'. GPU options: 'GPU-A6000', 'GPU-A100', 'GPU-H100', 'GPU-H200', 'GPU-B200'. Use a string for a single type, or a list to define fallback types (tried in order until one is available). Example: `"GPU-A100"` or `["GPU-H100", "GPU-A100"]` |
+> | `num_gpus` | `ClassVar[int \| None]` | `None` | Number of GPUs to allocate. Only applies to GPU machine types. |
+> | `regions` | `ClassVar[Optional[list[str]]]` | `None` | Allowed regions for deployment. None means any region. Example: `["us-east", "eu-west"]` |
+> | `host_kwargs` | `ClassVar[dict[str, Any]]` | `\{'_scheduler': 'nomad', '_scheduler_options': \{'storage_region': 'us-east'\}, 'resolver': 'uv', 'keep_alive': 60\}` | Advanced configuration dictionary passed to the host. For internal use. Prefer using class attributes instead. |
+> | `app_name` | `ClassVar[Optional[str]]` | `None` | Custom name for the application. Defaults to class name. |
+> | `app_auth` | `ClassVar[Optional[AuthModeLiteral]]` | `None` | Authentication mode. Options: 'private' (API key required), 'public' (no auth), 'shared' (shareable link). |
+> | `app_files` | `ClassVar[list[str]]` | `[]` | List of files/directories to include in deployment. Example: `["./models", "./config.yaml"]` |
+> | `app_files_ignore` | `ClassVar[list[str]]` | `['\\.pyc$', '__pycache__/', '\\.git/', '\\.DS_Store$']` | Regex patterns to exclude from deployment. Default excludes `.pyc`, `__pycache__`, `.git`, `.DS_Store`. |
+> | `app_files_context_dir` | `ClassVar[Optional[str]]` | `None` | Base directory for resolving app\_files paths. Defaults to the directory containing the app file. |
+> | `request_timeout` | `ClassVar[Optional[int]]` | `None` | Maximum seconds for a single request. None for default. |
+> | `startup_timeout` | `ClassVar[Optional[int]]` | `None` | Maximum seconds for app startup/setup. None for default. |
+> | `metrics_port` | `ClassVar[Optional[int]]` | `None` | Internal metrics server port for platform scrapes. When omitted, served/exposed deployments default to 9090. |
+> | `min_concurrency` | `ClassVar[Optional[int]]` | `None` | Minimum warm instances to keep running. Set to 1+ to avoid cold starts. Default is 0 (scale to zero). |
+> | `max_concurrency` | `ClassVar[Optional[int]]` | `None` | Maximum instances to scale up to. |
+> | `concurrency_buffer` | `ClassVar[Optional[int]]` | `None` | Additional instances to keep warm above current load. |
+> | `concurrency_buffer_perc` | `ClassVar[Optional[int]]` | `None` | Percentage buffer of instances above current load. |
+> | `scaling_delay` | `ClassVar[Optional[int]]` | `None` | Seconds to wait for a request to be picked up by a runner before triggering a scale up. Useful for apps with slow startup times. |
+> | `max_multiplexing` | `ClassVar[Optional[int]]` | `None` | Maximum concurrent requests per instance. |
+> | `kind` | `ClassVar[Optional[str]]` | `None` | Deployment kind. For internal use. |
+> | `image` | `ClassVar[Optional[ContainerImage]]` | `None` | Custom container image for the application. Use ContainerImage to specify a Dockerfile. |
+> | `local_file_path` | `ClassVar[Optional[str]]` | `None` | - |
+> | `skip_retry_conditions` | `ClassVar[Optional[list[RetryConditionLiteral]]]` | `None` | - |
+> | `retry_config` | `ClassVar[Optional[RetryConfig \| RetryConfigDict]]` | `None` | - |
+> | `termination_grace_period_seconds` | `ClassVar[Optional[int]]` | `None` | - |
+> | `secrets` | `ClassVar[Optional[list[str]]]` | `None` | Names of user secrets to expose to the app as environment variables. When omitted, the server applies the default behavior (follows the user's preferences). Pass an explicit list to opt in to only the secrets listed. Example: `["OPENAI_API_KEY", "HF_TOKEN"]` |
+> | `data_mounts` | `ClassVar[Optional[list[str]]]` | `None` | Persistent data mount paths to expose to the application. Use `["/data"]` for full access, or specific subdirectories like `["/data/.cache"]`. When omitted (None), the server applies a default based on the user model. |
+> | `isolate_channel` | `async_grpc.Channel \| None` | `None` | - |
 
-<Accordion title="Properties" defaultOpen>
-  | Name              | Type                       | Description |
-  | :---------------- | :------------------------- | :---------- |
-  | `current_request` | `Optional[RequestContext]` | -           |
-</Accordion>
+> [accordion] Properties
+>
+> | Name | Type | Description |
+> | :- | :- | :- |
+> | `current_request` | `Optional[RequestContext]` | - |
 
-<Accordion title="Methods" defaultOpen>
-  #### build\_metadata
-
-  ```python theme={null}
-  def build_metadata(cls) -> 'dict[str, Any]'
-  ```
-
-  **Returns:** `dict[str, Any]`
-
-  #### collect\_routes
-
-  ```python theme={null}
-  def collect_routes(self) -> 'dict[RouteSignature, Callable[..., Any]]'
-  ```
-
-  **Returns:** `dict[RouteSignature, Callable[Ellipsis, Any]]`
-
-  #### get\_endpoints
-
-  ```python theme={null}
-  def get_endpoints(cls) -> 'list[str]'
-  ```
-
-  **Returns:** `list[str]`
-
-  #### get\_health\_check\_config
-
-  ```python theme={null}
-  def get_health_check_config(cls) -> 'Optional[ApplicationHealthCheckConfig]'
-  ```
-
-  **Returns:** `Optional[ApplicationHealthCheckConfig]`
-
-  #### handle\_exit
-
-  ```python theme={null}
-  def handle_exit(self)
-  ```
-
-  Handle exit signal.
-
-  #### health
-
-  ```python theme={null}
-  def health(self)
-  ```
-
-  #### lifespan
-
-  ```python theme={null}
-  def lifespan(self, app: 'fastapi.FastAPI')
-  ```
-
-  | Parameter | Type      | Default | Description |
-  | :-------- | :-------- | :------ | :---------- |
-  | `app`     | `FastAPI` | -       | -           |
-
-  #### provide\_hints
-
-  ```python theme={null}
-  def provide_hints(self) -> 'list[str]'
-  ```
-
-  Provide hints for routing the application.
-
-  **Returns:** `list[str]`
-
-  #### run\_local
-
-  ```python theme={null}
-  def run_local(cls, *args, exposed_port: 'int | None' = None, exposed_metrics_port: 'int | None' = None, **kwargs)
-  ```
-
-  | Parameter              | Type            | Default | Description |
-  | :--------------------- | :-------------- | :------ | :---------- |
-  | `args`                 | -               | -       | -           |
-  | `exposed_port`         | `Optional[int]` | `None`  | -           |
-  | `exposed_metrics_port` | `Optional[int]` | `None`  | -           |
-  | `kwargs`               | -               | -       | -           |
-
-  #### setup
-
-  ```python theme={null}
-  def setup(self)
-  ```
-
-  Setup the application before serving.
-
-  #### spawn
-
-  ```python theme={null}
-  def spawn(cls) -> 'AppSpawnInfo'
-  ```
-
-  **Returns:** `AppSpawnInfo`
-
-  #### teardown
-
-  ```python theme={null}
-  def teardown(self)
-  ```
-
-  Teardown the application after serving.
-</Accordion>
+> [accordion] Methods
+>
+> #### build\_metadata
+>
+> ```python theme={null}
+> def build_metadata(cls) -> 'dict[str, Any]'
+> ```
+>
+> **Returns:** `dict[str, Any]`
+>
+> #### collect\_routes
+>
+> ```python theme={null}
+> def collect_routes(self) -> 'dict[RouteSignature, Callable[..., Any]]'
+> ```
+>
+> **Returns:** `dict[RouteSignature, Callable[Ellipsis, Any]]`
+>
+> #### get\_endpoints
+>
+> ```python theme={null}
+> def get_endpoints(cls) -> 'list[str]'
+> ```
+>
+> **Returns:** `list[str]`
+>
+> #### get\_health\_check\_config
+>
+> ```python theme={null}
+> def get_health_check_config(cls) -> 'Optional[ApplicationHealthCheckConfig]'
+> ```
+>
+> **Returns:** `Optional[ApplicationHealthCheckConfig]`
+>
+> #### handle\_exit
+>
+> ```python theme={null}
+> def handle_exit(self)
+> ```
+>
+> Handle exit signal.
+>
+> #### health
+>
+> ```python theme={null}
+> def health(self)
+> ```
+>
+> #### lifespan
+>
+> ```python theme={null}
+> def lifespan(self, app: 'fastapi.FastAPI')
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `app` | `FastAPI` | - | - |
+>
+> #### provide\_hints
+>
+> ```python theme={null}
+> def provide_hints(self) -> 'list[str]'
+> ```
+>
+> Provide hints for routing the application.
+>
+> **Returns:** `list[str]`
+>
+> #### run\_local
+>
+> ```python theme={null}
+> def run_local(cls, *args, exposed_port: 'int | None' = None, exposed_metrics_port: 'int | None' = None, **kwargs)
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `args` | - | - | - |
+> | `exposed_port` | `Optional[int]` | `None` | - |
+> | `exposed_metrics_port` | `Optional[int]` | `None` | - |
+> | `kwargs` | - | - | - |
+>
+> #### setup
+>
+> ```python theme={null}
+> def setup(self)
+> ```
+>
+> Setup the application before serving.
+>
+> #### spawn
+>
+> ```python theme={null}
+> def spawn(cls) -> 'AppSpawnInfo'
+> ```
+>
+> **Returns:** `AppSpawnInfo`
+>
+> #### teardown
+>
+> ```python theme={null}
+> def teardown(self)
+> ```
+>
+> Teardown the application after serving.
 
 ### HealthCheck
 
@@ -209,25 +227,25 @@ and lifecycle management.
 class fal.HealthCheck
 ```
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name                   | Type             | Default | Description                                                                                                                                                                                                                                                      |
-  | :--------------------- | :--------------- | :------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `start_period_seconds` | `Optional[int]`  | `None`  | Minimum time the runner has been running before considering the runner unhealthy when health check fails. To prevent the health check from failing too early, this will be replaced by startup\_timeout of the application if it's less than it. Defaults to 30. |
-  | `timeout_seconds`      | `Optional[int]`  | `None`  | Timeout in seconds for the health check request. Defaults to 5 seconds.                                                                                                                                                                                          |
-  | `failure_threshold`    | `Optional[int]`  | `None`  | Number of consecutive failures before considering the runner as unhealthy. Defaults to 3.                                                                                                                                                                        |
-  | `call_regularly`       | `Optional[bool]` | `None`  | Perform health check every 15s. If false, only do it when the x-fal-runner-health-check header is present. Defaults to True.                                                                                                                                     |
-  | `method`               | `Optional[str]`  | `None`  | HTTP method to use for the health check request.                                                                                                                                                                                                                 |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `start_period_seconds` | `Optional[int]` | `None` | Minimum time the runner has been running before considering the runner unhealthy when health check fails. To prevent the health check from failing too early, this will be replaced by startup\_timeout of the application if it's less than it. Defaults to 30. |
+> | `timeout_seconds` | `Optional[int]` | `None` | Timeout in seconds for the health check request. Defaults to 5 seconds. |
+> | `failure_threshold` | `Optional[int]` | `None` | Number of consecutive failures before considering the runner as unhealthy. Defaults to 3. |
+> | `call_regularly` | `Optional[bool]` | `None` | Perform health check every 15s. If false, only do it when the x-fal-runner-health-check header is present. Defaults to True. |
+> | `method` | `Optional[str]` | `None` | HTTP method to use for the health check request. |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name                   | Type             | Default | Description |
-  | :--------------------- | :--------------- | :------ | :---------- |
-  | `start_period_seconds` | `Optional[int]`  | `None`  | -           |
-  | `timeout_seconds`      | `Optional[int]`  | `None`  | -           |
-  | `failure_threshold`    | `Optional[int]`  | `None`  | -           |
-  | `call_regularly`       | `Optional[bool]` | `None`  | -           |
-  | `method`               | `Optional[str]`  | `None`  | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `start_period_seconds` | `Optional[int]` | `None` | - |
+> | `timeout_seconds` | `Optional[int]` | `None` | - |
+> | `failure_threshold` | `Optional[int]` | `None` | - |
+> | `call_regularly` | `Optional[bool]` | `None` | - |
+> | `method` | `Optional[str]` | `None` | - |
 
 ### FalServerlessKeyCredentials
 
@@ -237,37 +255,37 @@ class fal.FalServerlessKeyCredentials
 
 > **Inherits from:** `Credentials`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name         | Type  | Default | Description |
-  | :----------- | :---- | :------ | :---------- |
-  | `key_id`     | `str` | -       | -           |
-  | `key_secret` | `str` | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `key_id` | `str` | - | - |
+> | `key_secret` | `str` | - | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name         | Type  | Default | Description |
-  | :----------- | :---- | :------ | :---------- |
-  | `key_id`     | `str` | -       | -           |
-  | `key_secret` | `str` | -       | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `key_id` | `str` | - | - |
+> | `key_secret` | `str` | - | - |
 
-<Accordion title="Methods" defaultOpen>
-  #### to\_grpc
-
-  ```python theme={null}
-  def to_grpc(self) -> 'grpc.ChannelCredentials'
-  ```
-
-  **Returns:** `ChannelCredentials`
-
-  #### to\_headers
-
-  ```python theme={null}
-  def to_headers(self) -> 'dict[str, str]'
-  ```
-
-  **Returns:** `dict[str, str]`
-</Accordion>
+> [accordion] Methods
+>
+> #### to\_grpc
+>
+> ```python theme={null}
+> def to_grpc(self) -> 'grpc.ChannelCredentials'
+> ```
+>
+> **Returns:** `ChannelCredentials`
+>
+> #### to\_headers
+>
+> ```python theme={null}
+> def to_headers(self) -> 'dict[str, str]'
+> ```
+>
+> **Returns:** `dict[str, str]`
 
 ### ContainerImage
 
@@ -277,107 +295,107 @@ class fal.ContainerImage
 
 ContainerImage represents a Docker image that can be built from a Dockerfile.
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name                | Type                                        | Default             | Description |
-  | :------------------ | :------------------------------------------ | :------------------ | :---------- |
-  | `dockerfile_str`    | `str`                                       | -                   | -           |
-  | `build_args`        | `dict[str, str]`                            | `\<factory\>`       | -           |
-  | `registries`        | `dict[str, dict[str, str]]`                 | `\<factory\>`       | -           |
-  | `builder`           | `Optional[Literal[depot, service, worker]]` | `None`              | -           |
-  | `compression`       | `str`                                       | `'gzip'`            | -           |
-  | `force_compression` | `bool`                                      | `False`             | -           |
-  | `secrets`           | `dict[str, str]`                            | `\<factory\>`       | -           |
-  | `entrypoint`        | `str \| list[str] \| NoneType`              | `None`              | -           |
-  | `cmd`               | `str \| list[str] \| NoneType`              | `None`              | -           |
-  | `use_isolate`       | `Optional[bool]`                            | `None`              | -           |
-  | `context_dir`       | `PathLike`                                  | `current directory` | -           |
-  | `dockerignore`      | `Optional[list[str]]`                       | `None`              | -           |
-  | `dockerignore_path` | `Optional[PathLike]`                        | `None`              | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `dockerfile_str` | `str` | - | - |
+> | `build_args` | `dict[str, str]` | `\<factory\>` | - |
+> | `registries` | `dict[str, dict[str, str]]` | `\<factory\>` | - |
+> | `builder` | `Optional[Literal[depot, service, worker]]` | `None` | - |
+> | `compression` | `str` | `'gzip'` | - |
+> | `force_compression` | `bool` | `False` | - |
+> | `secrets` | `dict[str, str]` | `\<factory\>` | - |
+> | `entrypoint` | `str \| list[str] \| NoneType` | `None` | - |
+> | `cmd` | `str \| list[str] \| NoneType` | `None` | - |
+> | `use_isolate` | `Optional[bool]` | `None` | - |
+> | `context_dir` | `PathLike` | `current directory` | - |
+> | `dockerignore` | `Optional[list[str]]` | `None` | - |
+> | `dockerignore_path` | `Optional[PathLike]` | `None` | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name                | Type                                        | Default             | Description |
-  | :------------------ | :------------------------------------------ | :------------------ | :---------- |
-  | `dockerfile_str`    | `str`                                       | -                   | -           |
-  | `build_args`        | `dict[str, str]`                            | -                   | -           |
-  | `registries`        | `dict[str, dict[str, str]]`                 | -                   | -           |
-  | `builder`           | `Optional[Literal[depot, service, worker]]` | `None`              | -           |
-  | `compression`       | `str`                                       | `'gzip'`            | -           |
-  | `force_compression` | `bool`                                      | `False`             | -           |
-  | `secrets`           | `dict[str, str]`                            | -                   | -           |
-  | `entrypoint`        | `str \| list[str] \| NoneType`              | `None`              | -           |
-  | `cmd`               | `str \| list[str] \| NoneType`              | `None`              | -           |
-  | `use_isolate`       | `Optional[bool]`                            | `None`              | -           |
-  | `context_dir`       | `PathLike`                                  | `current directory` | -           |
-  | `dockerignore`      | `Optional[list[str]]`                       | `None`              | -           |
-  | `dockerignore_path` | `Optional[PathLike]`                        | `None`              | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `dockerfile_str` | `str` | - | - |
+> | `build_args` | `dict[str, str]` | - | - |
+> | `registries` | `dict[str, dict[str, str]]` | - | - |
+> | `builder` | `Optional[Literal[depot, service, worker]]` | `None` | - |
+> | `compression` | `str` | `'gzip'` | - |
+> | `force_compression` | `bool` | `False` | - |
+> | `secrets` | `dict[str, str]` | - | - |
+> | `entrypoint` | `str \| list[str] \| NoneType` | `None` | - |
+> | `cmd` | `str \| list[str] \| NoneType` | `None` | - |
+> | `use_isolate` | `Optional[bool]` | `None` | - |
+> | `context_dir` | `PathLike` | `current directory` | - |
+> | `dockerignore` | `Optional[list[str]]` | `None` | - |
+> | `dockerignore_path` | `Optional[PathLike]` | `None` | - |
 
-<Accordion title="Methods" defaultOpen>
-  #### add\_dockerignore
-
-  ```python theme={null}
-  def add_dockerignore(self, patterns: List[str] | None = None, path: os.PathLike | None = None) -> None
-  ```
-
-  Add or update dockerignore patterns. Sets the internal dockerignore patterns using gitignore-style matching.
-  You can provide either a list of patterns or a path to a .dockerignore file.
-
-  | Parameter  | Type                  | Default | Description                      |
-  | :--------- | :-------------------- | :------ | :------------------------------- |
-  | `patterns` | `Optional[list[str]]` | `None`  | List of gitignore-style patterns |
-  | `path`     | `Optional[PathLike]`  | `None`  | Path to a .dockerignore file     |
-
-  **Returns:** `NoneType`
-
-  **Raises:**
-
-  * `ValueError`: If both patterns and path are provided, or neither
-
-  #### from\_dockerfile
-
-  ```python theme={null}
-  def from_dockerfile(cls, path: str, **kwargs) -> 'ContainerImage'
-  ```
-
-  | Parameter | Type  | Default | Description |
-  | :-------- | :---- | :------ | :---------- |
-  | `path`    | `str` | -       | -           |
-  | `kwargs`  | -     | -       | -           |
-
-  **Returns:** `ContainerImage`
-
-  #### from\_dockerfile\_str
-
-  ```python theme={null}
-  def from_dockerfile_str(cls, text: str, **kwargs) -> 'ContainerImage'
-  ```
-
-  | Parameter | Type  | Default | Description |
-  | :-------- | :---- | :------ | :---------- |
-  | `text`    | `str` | -       | -           |
-  | `kwargs`  | -     | -       | -           |
-
-  **Returns:** `ContainerImage`
-
-  #### get\_copy\_add\_sources
-
-  ```python theme={null}
-  def get_copy_add_sources(self) -> List[str]
-  ```
-
-  Get list of src paths/patterns from COPY/ADD commands. This method only parses the Dockerfile - it doesn't access the filesystem.
-
-  **Returns:** `list[str]`
-
-  #### to\_dict
-
-  ```python theme={null}
-  def to_dict(self) -> dict
-  ```
-
-  **Returns:** `dict`
-</Accordion>
+> [accordion] Methods
+>
+> #### add\_dockerignore
+>
+> ```python theme={null}
+> def add_dockerignore(self, patterns: List[str] | None = None, path: os.PathLike | None = None) -> None
+> ```
+>
+> Add or update dockerignore patterns. Sets the internal dockerignore patterns using gitignore-style matching.
+> You can provide either a list of patterns or a path to a .dockerignore file.
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `patterns` | `Optional[list[str]]` | `None` | List of gitignore-style patterns |
+> | `path` | `Optional[PathLike]` | `None` | Path to a .dockerignore file |
+>
+> **Returns:** `NoneType`
+>
+> **Raises:**
+>
+> * `ValueError`: If both patterns and path are provided, or neither
+>
+> #### from\_dockerfile
+>
+> ```python theme={null}
+> def from_dockerfile(cls, path: str, **kwargs) -> 'ContainerImage'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `path` | `str` | - | - |
+> | `kwargs` | - | - | - |
+>
+> **Returns:** `ContainerImage`
+>
+> #### from\_dockerfile\_str
+>
+> ```python theme={null}
+> def from_dockerfile_str(cls, text: str, **kwargs) -> 'ContainerImage'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `text` | `str` | - | - |
+> | `kwargs` | - | - | - |
+>
+> **Returns:** `ContainerImage`
+>
+> #### get\_copy\_add\_sources
+>
+> ```python theme={null}
+> def get_copy_add_sources(self) -> List[str]
+> ```
+>
+> Get list of src paths/patterns from COPY/ADD commands. This method only parses the Dockerfile - it doesn't access the filesystem.
+>
+> **Returns:** `list[str]`
+>
+> #### to\_dict
+>
+> ```python theme={null}
+> def to_dict(self) -> dict
+> ```
+>
+> **Returns:** `dict`
 
 ***
 
@@ -389,12 +407,12 @@ ContainerImage represents a Docker image that can be built from a Dockerfile.
 def function(kind: 'str' = 'virtualenv', *, host: 'Host | None' = None, local_python_modules: 'list[str] | None' = None, **config: 'Any')
 ```
 
-| Parameter              | Type                  | Default        | Description |
-| :--------------------- | :-------------------- | :------------- | :---------- |
-| `kind`                 | `str`                 | `'virtualenv'` | -           |
-| `host`                 | `Optional[Host]`      | `None`         | -           |
-| `local_python_modules` | `Optional[list[str]]` | `None`         | -           |
-| `config`               | `Any`                 | -              | -           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `kind` | `str` | `'virtualenv'` | - |
+| `host` | `Optional[Host]` | `None` | - |
+| `local_python_modules` | `Optional[list[str]]` | `None` | - |
+| `config` | `Any` | - | - |
 
 ### cached
 
@@ -404,9 +422,9 @@ def cached(func: 'Callable[ArgsT, ReturnT]') -> 'Callable[ArgsT, ReturnT]'
 
 Cache the result of the given function in-memory.
 
-| Parameter | Type                       | Default | Description |
-| :-------- | :------------------------- | :------ | :---------- |
-| `func`    | `Callable[ArgsT, ReturnT]` | -       | -           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `func` | `Callable[ArgsT, ReturnT]` | - | - |
 
 **Returns:** `Callable[ArgsT, ReturnT]`
 
@@ -418,11 +436,11 @@ def endpoint(path: 'str', *, is_websocket: 'bool' = False, health_check: 'Health
 
 Designate the decorated function as an application endpoint.
 
-| Parameter      | Type                    | Default | Description |
-| :------------- | :---------------------- | :------ | :---------- |
-| `path`         | `str`                   | -       | -           |
-| `is_websocket` | `bool`                  | `False` | -           |
-| `health_check` | `Optional[HealthCheck]` | `None`  | -           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `path` | `str` | - | - |
+| `is_websocket` | `bool` | `False` | - |
+| `health_check` | `Optional[HealthCheck]` | `None` | - |
 
 **Returns:** `Callable[EndpointT, EndpointT]`
 
@@ -434,17 +452,17 @@ def realtime(path: 'str', *, buffering: 'int | None' = None, session_timeout: 'f
 
 Designate the decorated function as a realtime application endpoint.
 
-| Parameter         | Type                             | Default                            | Description |
-| :---------------- | :------------------------------- | :--------------------------------- | :---------- |
-| `path`            | `str`                            | -                                  | -           |
-| `buffering`       | `Optional[int]`                  | `None`                             | -           |
-| `session_timeout` | `Optional[float]`                | `None`                             | -           |
-| `input_modal`     | `Optional[Any]`                  | `\<object object at 0x104aca070\>` | -           |
-| `output_modal`    | `Optional[Any]`                  | `\<object object at 0x104aca070\>` | -           |
-| `max_batch_size`  | `int`                            | `1`                                | -           |
-| `content_type`    | `str`                            | `'application/msgpack'`            | -           |
-| `encode_message`  | `Optional[Callable[Any, bytes]]` | `None`                             | -           |
-| `decode_message`  | `Optional[Callable[bytes, Any]]` | `None`                             | -           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `path` | `str` | - | - |
+| `buffering` | `Optional[int]` | `None` | - |
+| `session_timeout` | `Optional[float]` | `None` | - |
+| `input_modal` | `Optional[Any]` | `\<object object at 0x104aca070\>` | - |
+| `output_modal` | `Optional[Any]` | `\<object object at 0x104aca070\>` | - |
+| `max_batch_size` | `int` | `1` | - |
+| `content_type` | `str` | `'application/msgpack'` | - |
+| `encode_message` | `Optional[Callable[Any, bytes]]` | `None` | - |
+| `decode_message` | `Optional[Callable[bytes, Any]]` | `None` | - |
 
 **Returns:** `Callable[EndpointT, EndpointT]`
 
@@ -454,10 +472,10 @@ Designate the decorated function as a realtime application endpoint.
 def sync_dir(local_dir: 'str | Path', remote_dir: 'str', force_upload=False) -> 'str'
 ```
 
-| Parameter      | Type          | Default | Description |
-| :------------- | :------------ | :------ | :---------- |
-| `local_dir`    | `str \| Path` | -       | -           |
-| `remote_dir`   | `str`         | -       | -           |
-| `force_upload` | -             | `False` | -           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `local_dir` | `str \| Path` | - | - |
+| `remote_dir` | `str` | - | - |
+| `force_upload` | - | `False` | - |
 
 **Returns:** `str`

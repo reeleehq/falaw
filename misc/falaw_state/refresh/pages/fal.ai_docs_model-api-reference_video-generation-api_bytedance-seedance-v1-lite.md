@@ -2,457 +2,461 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Bytedance Seedance V1 Lite API
 
 > API reference for Bytedance Seedance V1 Lite. Seedance 1.0 Lite
 
-<Tabs>
-  <Tab title="Image To Video">
-    **Endpoint:** `POST https://fal.run/fal-ai/bytedance/seedance/v1/lite/image-to-video`
-    **Endpoint ID:** `fal-ai/bytedance/seedance/v1/lite/image-to-video`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/bytedance/seedance/v1/lite/image-to-video/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/bytedance/seedance/v1/lite/image-to-video",
-          arguments={
-              "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
-              "image_url": "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png",
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/bytedance/seedance/v1/lite/image-to-video", {
-        input: {
-            prompt: "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
-            image_url: "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png"
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/bytedance/seedance/v1/lite/image-to-video \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
-        "image_url": "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png"
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="prompt" type="string" required>
-      The text prompt used to generate the video
-    </ParamField>
-
-    <ParamField body="aspect_ratio" type="AspectRatioEnum" default="auto">
-      The aspect ratio of the generated video Default value: `"auto"`
-
-      Possible values: `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `auto`
-    </ParamField>
-
-    <ParamField body="resolution" type="ResolutionEnum" default="720p">
-      Video resolution - 480p for faster generation, 720p for higher quality Default value: `"720p"`
-
-      Possible values: `480p`, `720p`, `1080p`
-    </ParamField>
-
-    <ParamField body="duration" type="DurationEnum" default="5">
-      Duration of the video in seconds Default value: `"5"`
-
-      Possible values: `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
-    </ParamField>
-
-    <ParamField body="camera_fixed" type="boolean" default="false">
-      Whether to fix the camera position
-    </ParamField>
-
-    <ParamField body="seed" type="integer">
-      Random seed to control video generation. Use -1 for random.
-    </ParamField>
-
-    <ParamField body="enable_safety_checker" type="boolean" default="true">
-      If set to true, the safety checker will be enabled. Default value: `true`
-    </ParamField>
-
-    <ParamField body="num_frames" type="integer">
-      The number of frames to generate. If provided, will override duration.
-
-      Range: `29` to `289`
-    </ParamField>
-
-    <ParamField body="image_url" type="string" required>
-      The URL of the image used to generate video
-    </ParamField>
-
-    <ParamField body="end_image_url" type="string">
-      The URL of the image the video ends with. Defaults to None.
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="video" type="File" required>
-      Generated video file
-    </ParamField>
-
-    <ParamField body="seed" type="integer" required>
-      Seed used for generation
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
-      "aspect_ratio": "auto",
-      "resolution": "720p",
-      "duration": "5",
-      "camera_fixed": false,
-      "enable_safety_checker": true,
-      "image_url": "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png"
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "video": {
-        "url": "https://v3.fal.media/files/penguin/qmLZSvOIzTKs6bDFXiEtH_video.mp4"
-      },
-      "seed": 42
-    }
-    ```
-  </Tab>
-
-  <Tab title="Text To Video">
-    **Endpoint:** `POST https://fal.run/fal-ai/bytedance/seedance/v1/lite/text-to-video`
-    **Endpoint ID:** `fal-ai/bytedance/seedance/v1/lite/text-to-video`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/bytedance/seedance/v1/lite/text-to-video/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/bytedance/seedance/v1/lite/text-to-video",
-          arguments={
-              "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden."
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/bytedance/seedance/v1/lite/text-to-video", {
-        input: {
-            prompt: "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden."
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/bytedance/seedance/v1/lite/text-to-video \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden."
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="prompt" type="string" required>
-      The text prompt used to generate the video
-    </ParamField>
-
-    <ParamField body="aspect_ratio" type="AspectRatioEnum" default="16:9">
-      The aspect ratio of the generated video Default value: `"16:9"`
-
-      Possible values: `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `9:21`
-    </ParamField>
-
-    <ParamField body="resolution" type="ResolutionEnum" default="720p">
-      Video resolution - 480p for faster generation, 720p for higher quality Default value: `"720p"`
-
-      Possible values: `480p`, `720p`, `1080p`
-    </ParamField>
-
-    <ParamField body="duration" type="DurationEnum" default="5">
-      Duration of the video in seconds Default value: `"5"`
-
-      Possible values: `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
-    </ParamField>
-
-    <ParamField body="camera_fixed" type="boolean" default="false">
-      Whether to fix the camera position
-    </ParamField>
-
-    <ParamField body="seed" type="integer">
-      Random seed to control video generation. Use -1 for random.
-    </ParamField>
-
-    <ParamField body="enable_safety_checker" type="boolean" default="true">
-      If set to true, the safety checker will be enabled. Default value: `true`
-    </ParamField>
-
-    <ParamField body="num_frames" type="integer">
-      The number of frames to generate. If provided, will override duration.
-
-      Range: `29` to `289`
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="video" type="File" required>
-      Generated video file
-    </ParamField>
-
-    <ParamField body="seed" type="integer" required>
-      Seed used for generation
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
-      "aspect_ratio": "16:9",
-      "resolution": "720p",
-      "duration": "5",
-      "camera_fixed": false,
-      "enable_safety_checker": true
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "video": {
-        "url": "https://v3.fal.media/files/penguin/qmLZSvOIzTKs6bDFXiEtH_video.mp4"
-      },
-      "seed": 42
-    }
-    ```
-  </Tab>
-
-  <Tab title="Reference To Video">
-    **Endpoint:** `POST https://fal.run/fal-ai/bytedance/seedance/v1/lite/reference-to-video`
-    **Endpoint ID:** `fal-ai/bytedance/seedance/v1/lite/reference-to-video`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/bytedance/seedance/v1/lite/reference-to-video/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/bytedance/seedance/v1/lite/reference-to-video",
-          arguments={
-              "prompt": "The girl catches the puppy and hugs it.",
-              "reference_image_urls": [
-                  "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
-                  "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg",
-              ],
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/bytedance/seedance/v1/lite/reference-to-video", {
-        input: {
-            prompt: "The girl catches the puppy and hugs it.",
-            reference_image_urls: [
-              "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
-              "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg"
-            ]
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/bytedance/seedance/v1/lite/reference-to-video \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "prompt": "The girl catches the puppy and hugs it.",
-        "reference_image_urls": [
-          "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
-          "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg"
-        ]
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="prompt" type="string" required>
-      The text prompt used to generate the video
-    </ParamField>
-
-    <ParamField body="aspect_ratio" type="AspectRatioEnum" default="auto">
-      The aspect ratio of the generated video Default value: `"auto"`
-
-      Possible values: `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `auto`
-    </ParamField>
-
-    <ParamField body="resolution" type="ResolutionEnum" default="720p">
-      Video resolution - 480p for faster generation, 720p for higher quality Default value: `"720p"`
-
-      Possible values: `480p`, `720p`
-    </ParamField>
-
-    <ParamField body="duration" type="DurationEnum" default="5">
-      Duration of the video in seconds Default value: `"5"`
-
-      Possible values: `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
-    </ParamField>
-
-    <ParamField body="camera_fixed" type="boolean" default="false">
-      Whether to fix the camera position
-    </ParamField>
-
-    <ParamField body="seed" type="integer">
-      Random seed to control video generation. Use -1 for random.
-    </ParamField>
-
-    <ParamField body="enable_safety_checker" type="boolean" default="true">
-      If set to true, the safety checker will be enabled. Default value: `true`
-    </ParamField>
-
-    <ParamField body="num_frames" type="integer">
-      The number of frames to generate. If provided, will override duration.
-
-      Range: `29` to `289`
-    </ParamField>
-
-    <ParamField body="reference_image_urls" type="list<string>" required>
-      Reference images to generate the video with.
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="video" type="File" required>
-      Generated video file
-    </ParamField>
-
-    <ParamField body="seed" type="integer" required>
-      Seed used for generation
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "prompt": "The girl catches the puppy and hugs it.",
-      "aspect_ratio": "auto",
-      "resolution": "720p",
-      "duration": "5",
-      "camera_fixed": false,
-      "enable_safety_checker": true,
-      "reference_image_urls": [
-        "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
-        "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg"
-      ]
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "video": {
-        "url": "https://storage.googleapis.com/falserverless/example_outputs/seedance_reference_output.mp4"
-      },
-      "seed": 42
-    }
-    ```
-  </Tab>
-</Tabs>
+> [tab] Image To Video
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/bytedance/seedance/v1/lite/image-to-video`
+> **Endpoint ID:** `fal-ai/bytedance/seedance/v1/lite/image-to-video`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/bytedance/seedance/v1/lite/image-to-video/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/bytedance/seedance/v1/lite/image-to-video",
+>     arguments={
+>         "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
+>         "image_url": "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png"
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/bytedance/seedance/v1/lite/image-to-video", {
+>   input: {
+>       prompt: "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
+>       image_url: "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png"
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/bytedance/seedance/v1/lite/image-to-video \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
+>   "image_url": "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png"
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **prompt** `string` *required*
+>
+> The text prompt used to generate the video
+>
+> **aspect\_ratio** `AspectRatioEnum` (default: auto)
+>
+> The aspect ratio of the generated video Default value: `"auto"`
+>
+> Possible values: `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `auto`
+>
+> **resolution** `ResolutionEnum` (default: 720p)
+>
+> Video resolution - 480p for faster generation, 720p for higher quality Default value: `"720p"`
+>
+> Possible values: `480p`, `720p`, `1080p`
+>
+> **duration** `DurationEnum` (default: 5)
+>
+> Duration of the video in seconds Default value: `"5"`
+>
+> Possible values: `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
+>
+> **camera\_fixed** `boolean` (default: false)
+>
+> Whether to fix the camera position
+>
+> **seed** `integer`
+>
+> Random seed to control video generation. Use -1 for random.
+>
+> **enable\_safety\_checker** `boolean` (default: true)
+>
+> If set to true, the safety checker will be enabled. Default value: `true`
+>
+> **num\_frames** `integer`
+>
+> The number of frames to generate. If provided, will override duration.
+>
+> Range: `29` to `289`
+>
+> **image\_url** `string` *required*
+>
+> The URL of the image used to generate video
+>
+> **end\_image\_url** `string`
+>
+> The URL of the image the video ends with. Defaults to None.
+>
+> ### Output Schema
+>
+> **video** `File` *required*
+>
+> Generated video file
+>
+> **seed** `integer` *required*
+>
+> Seed used for generation
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
+>   "aspect_ratio": "auto",
+>   "resolution": "720p",
+>   "duration": "5",
+>   "camera_fixed": false,
+>   "enable_safety_checker": true,
+>   "image_url": "https://fal.media/files/koala/f_xmiodPjhiKjdBkFmTu1.png"
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "video": {
+>     "url": "https://v3.fal.media/files/penguin/qmLZSvOIzTKs6bDFXiEtH_video.mp4"
+>   },
+>   "seed": 42
+> }
+> ```
+
+> [tab] Text To Video
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/bytedance/seedance/v1/lite/text-to-video`
+> **Endpoint ID:** `fal-ai/bytedance/seedance/v1/lite/text-to-video`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/bytedance/seedance/v1/lite/text-to-video/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/bytedance/seedance/v1/lite/text-to-video",
+>     arguments={
+>         "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden."
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/bytedance/seedance/v1/lite/text-to-video", {
+>   input: {
+>       prompt: "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden."
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/bytedance/seedance/v1/lite/text-to-video \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden."
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **prompt** `string` *required*
+>
+> The text prompt used to generate the video
+>
+> **aspect\_ratio** `AspectRatioEnum` (default: 16:9)
+>
+> The aspect ratio of the generated video Default value: `"16:9"`
+>
+> Possible values: `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `9:21`
+>
+> **resolution** `ResolutionEnum` (default: 720p)
+>
+> Video resolution - 480p for faster generation, 720p for higher quality Default value: `"720p"`
+>
+> Possible values: `480p`, `720p`, `1080p`
+>
+> **duration** `DurationEnum` (default: 5)
+>
+> Duration of the video in seconds Default value: `"5"`
+>
+> Possible values: `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
+>
+> **camera\_fixed** `boolean` (default: false)
+>
+> Whether to fix the camera position
+>
+> **seed** `integer`
+>
+> Random seed to control video generation. Use -1 for random.
+>
+> **enable\_safety\_checker** `boolean` (default: true)
+>
+> If set to true, the safety checker will be enabled. Default value: `true`
+>
+> **num\_frames** `integer`
+>
+> The number of frames to generate. If provided, will override duration.
+>
+> Range: `29` to `289`
+>
+> ### Output Schema
+>
+> **video** `File` *required*
+>
+> Generated video file
+>
+> **seed** `integer` *required*
+>
+> Seed used for generation
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "prompt": "A little dog is running in the sunshine. The camera follows the dog as it plays in a garden.",
+>   "aspect_ratio": "16:9",
+>   "resolution": "720p",
+>   "duration": "5",
+>   "camera_fixed": false,
+>   "enable_safety_checker": true
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "video": {
+>     "url": "https://v3.fal.media/files/penguin/qmLZSvOIzTKs6bDFXiEtH_video.mp4"
+>   },
+>   "seed": 42
+> }
+> ```
+
+> [tab] Reference To Video
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/bytedance/seedance/v1/lite/reference-to-video`
+> **Endpoint ID:** `fal-ai/bytedance/seedance/v1/lite/reference-to-video`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/bytedance/seedance/v1/lite/reference-to-video/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/bytedance/seedance/v1/lite/reference-to-video",
+>     arguments={
+>         "prompt": "The girl catches the puppy and hugs it.",
+>         "reference_image_urls": [
+>             "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
+>             "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg"
+>         ]
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/bytedance/seedance/v1/lite/reference-to-video", {
+>   input: {
+>       prompt: "The girl catches the puppy and hugs it.",
+>       reference_image_urls: [
+>         "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
+>         "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg"
+>       ]
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/bytedance/seedance/v1/lite/reference-to-video \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "prompt": "The girl catches the puppy and hugs it.",
+>   "reference_image_urls": [
+>     "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
+>     "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg"
+>   ]
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **prompt** `string` *required*
+>
+> The text prompt used to generate the video
+>
+> **aspect\_ratio** `AspectRatioEnum` (default: auto)
+>
+> The aspect ratio of the generated video Default value: `"auto"`
+>
+> Possible values: `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`, `auto`
+>
+> **resolution** `ResolutionEnum` (default: 720p)
+>
+> Video resolution - 480p for faster generation, 720p for higher quality Default value: `"720p"`
+>
+> Possible values: `480p`, `720p`
+>
+> **duration** `DurationEnum` (default: 5)
+>
+> Duration of the video in seconds Default value: `"5"`
+>
+> Possible values: `2`, `3`, `4`, `5`, `6`, `7`, `8`, `9`, `10`, `11`, `12`
+>
+> **camera\_fixed** `boolean` (default: false)
+>
+> Whether to fix the camera position
+>
+> **seed** `integer`
+>
+> Random seed to control video generation. Use -1 for random.
+>
+> **enable\_safety\_checker** `boolean` (default: true)
+>
+> If set to true, the safety checker will be enabled. Default value: `true`
+>
+> **num\_frames** `integer`
+>
+> The number of frames to generate. If provided, will override duration.
+>
+> Range: `29` to `289`
+>
+> **reference\_image\_urls** `list\<string\>` *required*
+>
+> Reference images to generate the video with.
+>
+> ### Output Schema
+>
+> **video** `File` *required*
+>
+> Generated video file
+>
+> **seed** `integer` *required*
+>
+> Seed used for generation
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "prompt": "The girl catches the puppy and hugs it.",
+>   "aspect_ratio": "auto",
+>   "resolution": "720p",
+>   "duration": "5",
+>   "camera_fixed": false,
+>   "enable_safety_checker": true,
+>   "reference_image_urls": [
+>     "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference.jpeg",
+>     "https://storage.googleapis.com/falserverless/example_inputs/seedance_reference_2.jpeg"
+>   ]
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "video": {
+>     "url": "https://storage.googleapis.com/falserverless/example_outputs/seedance_reference_output.mp4"
+>   },
+>   "seed": 42
+> }
+> ```
 
 ## Seedance 1.0 - High-Quality AI Video Generation by ByteDance
 
@@ -716,9 +720,9 @@ Ready to transform your ideas into compelling videos? Sign up at [fal.ai](https:
 
 ## Related
 
-* [Seedance 1.0 Pro](/model-api-reference/video-generation-api/seedance-1.0-pro) — Video Generation
-* [Bytedance](/model-api-reference/video-generation-api/bytedance) — Video Generation
-* [Seedance 1.0 Lite](/model-api-reference/video-generation-api/seedance-1.0-lite) — Video Generation
+* [Seedance 1.0 Pro](https://fal.ai/docs/model-api-reference/video-generation-api/seedance-1.0-pro) — Video Generation
+* [Bytedance](https://fal.ai/docs/model-api-reference/video-generation-api/bytedance) — Video Generation
+* [Seedance 1.0 Lite](https://fal.ai/docs/model-api-reference/video-generation-api/seedance-1.0-lite) — Video Generation
 
 ## Limitations
 

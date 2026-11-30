@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Analytics
 
 > 
@@ -16,21 +34,41 @@ parameter. Only requested metrics will be populated in the response,
 allowing you to optimize query performance and data transfer.
 
 **Available Metrics:**
+
+The `expand` parameter accepts these values, grouped by category:
+
+*Volume*
 - `request_count`: Total number of requests in the time bucket
-- `success_count`: Number of successful requests (2xx responses)
-- `user_error_count`: Number of user errors (4xx responses)
-- `error_count`: Number of server errors (5xx responses)
-- `p50_prepare_duration`: 50th percentile queue/prepare time
-- `p75_prepare_duration`: 75th percentile queue/prepare time
-- `p90_prepare_duration`: 90th percentile queue/prepare time
-- `p50_duration`: 50th percentile request execution duration
-- `p75_duration`: 75th percentile request execution duration
-- `p90_duration`: 90th percentile request execution duration
+- `success_count`: Successful requests (2xx responses)
+- `user_error_count`: User errors (4xx responses)
+- `error_count`: Server errors (5xx responses)
+
+*Error type breakdown*
+- `startup_error_count`: Startup errors (startup timeout, scheduling failure)
+- `connection_error_count`: Connection errors (timeout, disconnected, refused)
+- `timeout_error_count`: Request timeout errors
+- `runtime_error_count`: Runtime errors (internal error, server error)
+
+*Queue / prepare latency*
+- `p50_prepare_duration`, `p75_prepare_duration`, `p90_prepare_duration`, `p95_prepare_duration`, `p99_prepare_duration`: Time from request submission until execution starts
+
+*Request execution latency*
+- `p25_duration`, `p50_duration`, `p75_duration`, `p90_duration`, `p95_duration`, `p99_duration`: Time spent processing the request
+
+*Cold boot*
+- `cold_boot_count`: Requests with cold boot (startup > 1s)
+- `p50_cold_boot_duration`, `p75_cold_boot_duration`, `p90_cold_boot_duration`: Cold boot duration percentiles
+
+*Billing*
+- `total_billable_duration`: Aggregate billed execution time
 
 **Key Features:**
 - Selective metric inclusion via expand parameter
 - Performance metrics (latency percentiles, duration stats)
 - Reliability metrics (success/error rates, request counts)
+- Error type breakdown (startup, connection, timeout, runtime)
+- Cold boot metrics (count, latency percentiles)
+- Billing duration tracking
 - Time-bucketed data for trend analysis
 - Single or multi-model analytics
 - Flexible date range and timeframe options
@@ -41,8 +79,10 @@ allowing you to optimize query performance and data transfer.
 - Analyze latency trends and patterns
 - Track error rates and success metrics
 
-See [Queue API docs](https://docs.fal.ai/model-apis/model-endpoints/queue) for more details.
+See [Queue API docs](https://fal.ai/docs/documentation/model-apis/inference/queue) for more details.
     
+
+**Required permissions:** `models:metrics:read`. Key presets that include them: `API`, `SERVERLESS`, `READONLY`, `FULL`. See [key permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
 
 
 
@@ -90,25 +130,58 @@ paths:
 
         **Available Metrics:**
 
+
+        The `expand` parameter accepts these values, grouped by category:
+
+
+        *Volume*
+
         - `request_count`: Total number of requests in the time bucket
 
-        - `success_count`: Number of successful requests (2xx responses)
+        - `success_count`: Successful requests (2xx responses)
 
-        - `user_error_count`: Number of user errors (4xx responses)
+        - `user_error_count`: User errors (4xx responses)
 
-        - `error_count`: Number of server errors (5xx responses)
+        - `error_count`: Server errors (5xx responses)
 
-        - `p50_prepare_duration`: 50th percentile queue/prepare time
 
-        - `p75_prepare_duration`: 75th percentile queue/prepare time
+        *Error type breakdown*
 
-        - `p90_prepare_duration`: 90th percentile queue/prepare time
+        - `startup_error_count`: Startup errors (startup timeout, scheduling
+        failure)
 
-        - `p50_duration`: 50th percentile request execution duration
+        - `connection_error_count`: Connection errors (timeout, disconnected,
+        refused)
 
-        - `p75_duration`: 75th percentile request execution duration
+        - `timeout_error_count`: Request timeout errors
 
-        - `p90_duration`: 90th percentile request execution duration
+        - `runtime_error_count`: Runtime errors (internal error, server error)
+
+
+        *Queue / prepare latency*
+
+        - `p50_prepare_duration`, `p75_prepare_duration`,
+        `p90_prepare_duration`, `p95_prepare_duration`, `p99_prepare_duration`:
+        Time from request submission until execution starts
+
+
+        *Request execution latency*
+
+        - `p25_duration`, `p50_duration`, `p75_duration`, `p90_duration`,
+        `p95_duration`, `p99_duration`: Time spent processing the request
+
+
+        *Cold boot*
+
+        - `cold_boot_count`: Requests with cold boot (startup > 1s)
+
+        - `p50_cold_boot_duration`, `p75_cold_boot_duration`,
+        `p90_cold_boot_duration`: Cold boot duration percentiles
+
+
+        *Billing*
+
+        - `total_billable_duration`: Aggregate billed execution time
 
 
         **Key Features:**
@@ -118,6 +191,12 @@ paths:
         - Performance metrics (latency percentiles, duration stats)
 
         - Reliability metrics (success/error rates, request counts)
+
+        - Error type breakdown (startup, connection, timeout, runtime)
+
+        - Cold boot metrics (count, latency percentiles)
+
+        - Billing duration tracking
 
         - Time-bucketed data for trend analysis
 
@@ -138,9 +217,13 @@ paths:
 
 
         See [Queue API
-        docs](https://docs.fal.ai/model-apis/model-endpoints/queue) for more
-        details.
+        docs](https://fal.ai/docs/documentation/model-apis/inference/queue) for
+        more details.
             
+
+        **Required permissions:** `models:metrics:read`. Key presets that
+        include them: `API`, `SERVERLESS`, `READONLY`, `FULL`. See [key
+        permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
       operationId: getAnalytics
       parameters:
         - schema:
@@ -371,6 +454,18 @@ paths:
                                 description: >-
                                   90th percentile queue/prepare time before
                                   execution in seconds
+                              p95_prepare_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  95th percentile queue/prepare time before
+                                  execution in seconds
+                              p99_prepare_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  99th percentile queue/prepare time before
+                                  execution in seconds
                               p50_duration:
                                 type: number
                                 minimum: 0
@@ -389,6 +484,76 @@ paths:
                                 description: >-
                                   90th percentile request execution duration in
                                   seconds
+                              p25_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  25th percentile request execution duration in
+                                  seconds
+                              p95_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  95th percentile request execution duration in
+                                  seconds
+                              p99_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  99th percentile request execution duration in
+                                  seconds
+                              startup_error_count:
+                                type: integer
+                                minimum: 0
+                                description: >-
+                                  Number of startup errors (startup timeout,
+                                  scheduling failure)
+                              connection_error_count:
+                                type: integer
+                                minimum: 0
+                                description: >-
+                                  Number of connection errors (connection
+                                  timeout, disconnected, refused)
+                              timeout_error_count:
+                                type: integer
+                                minimum: 0
+                                description: Number of request timeout errors
+                              runtime_error_count:
+                                type: integer
+                                minimum: 0
+                                description: >-
+                                  Number of runtime errors (internal error,
+                                  server error)
+                              cold_boot_count:
+                                type: integer
+                                minimum: 0
+                                description: >-
+                                  Number of requests with cold boot (startup
+                                  time > 1 second)
+                              p50_cold_boot_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  50th percentile cold boot duration in seconds
+                                  (only cold starts)
+                              p75_cold_boot_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  75th percentile cold boot duration in seconds
+                                  (only cold starts)
+                              p90_cold_boot_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  90th percentile cold boot duration in seconds
+                                  (only cold starts)
+                              total_billable_duration:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  Total billable execution duration in seconds
+                                  (sum of all request durations)
                             required:
                               - endpoint_id
                             description: >-
@@ -448,6 +613,18 @@ paths:
                           description: >-
                             90th percentile queue/prepare time before execution
                             in seconds
+                        p95_prepare_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            95th percentile queue/prepare time before execution
+                            in seconds
+                        p99_prepare_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            99th percentile queue/prepare time before execution
+                            in seconds
                         p50_duration:
                           type: number
                           minimum: 0
@@ -466,6 +643,76 @@ paths:
                           description: >-
                             90th percentile request execution duration in
                             seconds
+                        p25_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            25th percentile request execution duration in
+                            seconds
+                        p95_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            95th percentile request execution duration in
+                            seconds
+                        p99_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            99th percentile request execution duration in
+                            seconds
+                        startup_error_count:
+                          type: integer
+                          minimum: 0
+                          description: >-
+                            Number of startup errors (startup timeout,
+                            scheduling failure)
+                        connection_error_count:
+                          type: integer
+                          minimum: 0
+                          description: >-
+                            Number of connection errors (connection timeout,
+                            disconnected, refused)
+                        timeout_error_count:
+                          type: integer
+                          minimum: 0
+                          description: Number of request timeout errors
+                        runtime_error_count:
+                          type: integer
+                          minimum: 0
+                          description: >-
+                            Number of runtime errors (internal error, server
+                            error)
+                        cold_boot_count:
+                          type: integer
+                          minimum: 0
+                          description: >-
+                            Number of requests with cold boot (startup time > 1
+                            second)
+                        p50_cold_boot_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            50th percentile cold boot duration in seconds (only
+                            cold starts)
+                        p75_cold_boot_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            75th percentile cold boot duration in seconds (only
+                            cold starts)
+                        p90_cold_boot_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            90th percentile cold boot duration in seconds (only
+                            cold starts)
+                        total_billable_duration:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            Total billable execution duration in seconds (sum of
+                            all request durations)
                       required:
                         - endpoint_id
                       description: >-
@@ -694,16 +941,58 @@ paths:
                 error:
                   type: rate_limited
                   message: Rate limit exceeded
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - authorization_error
+                          - validation_error
+                          - not_found
+                          - rate_limited
+                          - server_error
+                          - not_implemented
+                        description: The category of error that occurred
+                      message:
+                        type: string
+                        description: Human-readable error message
+                      docs_url:
+                        type: string
+                        format: uri
+                        description: Link to relevant documentation
+                      request_id:
+                        type: string
+                        description: Unique request identifier for debugging
+                    required:
+                      - type
+                      - message
+                    description: Error details
+                required:
+                  - error
+                description: Standard error response format
+              example:
+                error:
+                  type: server_error
+                  message: An unexpected error occurred
       security:
-        - apiKey: []
+        - readonlyApiKey: []
 components:
   securitySchemes:
-    apiKey:
+    readonlyApiKey:
       type: apiKey
       in: header
       name: Authorization
       description: >-
-        API key must be prefixed with "Key ", e.g. Authorization: Key
+        Key on the `READONLY` preset, or any key whose permissions include the
+        ones this API lists. Prefix it with "Key ", e.g. Authorization: Key
         YOUR_API_KEY
 
 ````

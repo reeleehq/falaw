@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Sandbox
 
 > Sandbox is your creative playground for testing and comparing the latest AI models across all popular media generation operations. Compare models side-by-side, estimate costs before running, and share your creations.
@@ -12,19 +30,17 @@ Whether you're generating images from text, animating photos into videos, upscal
 
 ## Try it
 
-<CardGroup cols={3}>
-  <Card title="Generate an Image" href="https://fal.ai/sandbox/image/text-to-image" img="https://v3b.fal.media/files/b/0a900b9e/ptbZcVWIQ_fXGGHfv8Zez_0ea5ca41bdf143a29e21e30a53120672.jpg">
-    Text-to-image with Nano Banana 2, FLUX, Recraft, and more
-  </Card>
+> [card] [Generate an Image](https://fal.ai/sandbox/image/text-to-image)
+>
+> Text-to-image with Nano Banana 2, FLUX, Recraft, and more
 
-  <Card title="Generate a Video" href="https://fal.ai/sandbox/video/image-to-video" img="https://v3b.fal.media/files/b/tiger/IwzOGSbzp6e8N00QuLtFF_129417bb24f248298e95c3fa2b1b82fb.jpg">
-    Image-to-video with Veo 3.1, Kling, Sora 2, and more
-  </Card>
+> [card] [Generate a Video](https://fal.ai/sandbox/video/image-to-video)
+>
+> Image-to-video with Veo 3.1, Kling, Sora 2, and more
 
-  <Card title="Generate Music" href="https://fal.ai/sandbox/audio/text-to-music" img="https://v3b.fal.media/files/b/0a875694/SZffdb8layV90JxfN5fkP_d2048a658d9e4dc9973598f3542833a0.jpg">
-    Text-to-music with ElevenLabs, Beatoven, MiniMax, and more
-  </Card>
-</CardGroup>
+> [card] [Generate Music](https://fal.ai/sandbox/audio/text-to-music)
+>
+> Text-to-music with ElevenLabs, Beatoven, MiniMax, and more
 
 ## What you can do
 
@@ -38,31 +54,31 @@ Whether you're generating images from text, animating photos into videos, upscal
 
 ### Image
 
-| Operation             | Description                                        |
-| --------------------- | -------------------------------------------------- |
-| **Text to Image**     | Generate images from text prompts                  |
-| **Edit Image**        | Modify an image using a prompt and reference image |
-| **Edit Multi-Images** | Apply edits using multiple reference images        |
-| **Upscale**           | Increase image resolution with AI enhancement      |
-| **Remove Background** | Extract subjects from their backgrounds            |
+| Operation | Description |
+| - | - |
+| **Text to Image** | Generate images from text prompts |
+| **Edit Image** | Modify an image using a prompt and reference image |
+| **Edit Multi-Images** | Apply edits using multiple reference images |
+| **Upscale** | Increase image resolution with AI enhancement |
+| **Remove Background** | Extract subjects from their backgrounds |
 
 ### Video
 
-| Operation             | Description                                          |
-| --------------------- | ---------------------------------------------------- |
-| **Text to Video**     | Generate videos from text prompts                    |
-| **Image to Video**    | Animate a still image into a video                   |
+| Operation | Description |
+| - | - |
+| **Text to Video** | Generate videos from text prompts |
+| **Image to Video** | Animate a still image into a video |
 | **Start + End Frame** | Generate a video that transitions between two images |
-| **Upscale**           | Enhance video resolution                             |
-| **Remove Background** | Remove backgrounds from video clips                  |
-| **Video to Audio**    | Generate audio/sound effects for a video             |
+| **Upscale** | Enhance video resolution |
+| **Remove Background** | Remove backgrounds from video clips |
+| **Video to Audio** | Generate audio/sound effects for a video |
 
 ### Audio
 
-| Operation                 | Description                            |
-| ------------------------- | -------------------------------------- |
-| **Text to Music**         | Generate music from a description      |
-| **Text to Speech**        | Convert text into spoken audio         |
+| Operation | Description |
+| - | - |
+| **Text to Music** | Generate music from a description |
+| **Text to Speech** | Convert text into spoken audio |
 | **Text to Sound Effects** | Create sound effects from descriptions |
 
 ## Key concepts
@@ -130,27 +146,30 @@ The actual cost may vary based on output complexity (e.g., longer videos cost mo
 
 ### Running a generation
 
-<Steps>
-  <Step>
-    **Select the media type**: Choose Image, Video, or Audio from the top tabs
-  </Step>
+**Step 1**
 
-  <Step>
-    **Choose an operation**: Select the specific operation (e.g., Text to Image,
-    Image to Video)
-  </Step>
+**Select the media type**: Choose Image, Video, or Audio from the top tabs
 
-  <Step>
-    **Fill in the inputs**: Enter your prompt and any required media inputs
-  </Step>
+**Step 2**
 
-  <Step>
-    **Select models**: Choose which models to run (or use a model set)
-  </Step>
+**Choose an operation**: Select the specific operation (e.g., Text to Image,
+Image to Video)
 
-  <Step>**Set quantity**: Optionally run each model multiple times</Step>
-  <Step>**Click Run**: Submit your generation</Step>
-</Steps>
+**Step 3**
+
+**Fill in the inputs**: Enter your prompt and any required media inputs
+
+**Step 4**
+
+**Select models**: Choose which models to run (or use a model set)
+
+**Step 5**
+
+**Set quantity**: Optionally run each model multiple times
+
+**Step 6**
+
+**Click Run**: Submit your generation
 
 ### Enhancing prompts
 
@@ -197,13 +216,13 @@ After a run completes, each generation appears in the canvas area.
 
 The **Input Card** (visible when "Show Metadata" is enabled) provides quick actions:
 
-| Action       | Description                                               |
-| ------------ | --------------------------------------------------------- |
-| **Copy**     | Populate the input form with this run's settings          |
-| **Rerun**    | Immediately execute the same run again                    |
-| **Archive**  | Remove from Sandbox (still accessible in request history) |
-| **Share**    | Generate a shareable link                                 |
-| **Bookmark** | Bookmark the run for easy access later                    |
+| Action | Description |
+| - | - |
+| **Copy** | Populate the input form with this run's settings |
+| **Rerun** | Immediately execute the same run again |
+| **Archive** | Remove from Sandbox (still accessible in request history) |
+| **Share** | Generate a shareable link |
+| **Bookmark** | Bookmark the run for easy access later |
 
 You can also click individual fields in the input card to copy just that value to your current form.
 
@@ -248,10 +267,10 @@ Sandbox occasionally offers free credits for specific models:
 
 When you have free credits, the cost badge shows "Free" and generations are marked with a gift icon.
 
-<Note>
-  Free credits and free request coupons are only usable in Sandbox and the
-  Playground — they cannot be used through the API or Workflows.
-</Note>
+> [!NOTE]
+>
+> Free credits and free request coupons are only usable in Sandbox and the
+> Playground — they cannot be used through the API or Workflows.
 
 ## Sharing runs
 
@@ -271,14 +290,14 @@ Recipients can view the shared run without a fal account. If they want to remix 
 
 ## Keyboard shortcuts
 
-| Shortcut | Action                             |
-| -------- | ---------------------------------- |
-| `←` `→`  | Navigate between results in viewer |
-| `Escape` | Close viewer                       |
+| Shortcut | Action |
+| - | - |
+| `←` `→` | Navigate between results in viewer |
+| `Escape` | Close viewer |
 
 ## Using your own apps and workflows
 
-You can add your own [serverless apps](/docs/serverless) and [workflows](/docs/model-apis/model-endpoints/workflows) to Sandbox, allowing you to compare your custom models alongside platform models.
+You can add your own [serverless apps](https://fal.ai/docs/serverless.md) and [workflows](https://fal.ai/docs/model-apis/model-endpoints/workflows.md) to Sandbox, allowing you to compare your custom models alongside platform models.
 
 ### Requirements
 
@@ -291,30 +310,28 @@ Sandbox automatically validates your app's schema when you add it and will show 
 
 ### Adding your apps
 
-<Steps>
-  <Step>
-    **Click the apps icon** in the operation selector bar (next to the operation dropdown)
-  </Step>
+**Step 1**
 
-  <Step>
-    **Search for your app or workflow** using the search field
-  </Step>
+**Click the apps icon** in the operation selector bar (next to the operation dropdown)
 
-  <Step>
-    **Select apps to add** — Sandbox validates each app's schema against the operation requirements
-  </Step>
+**Step 2**
 
-  <Step>
-    **Save your selection** — Added apps appear in the model picker alongside platform models
-  </Step>
-</Steps>
+**Search for your app or workflow** using the search field
+
+**Step 3**
+
+**Select apps to add** — Sandbox validates each app's schema against the operation requirements
+
+**Step 4**
+
+**Save your selection** — Added apps appear in the model picker alongside platform models
 
 Apps are added per-operation. If your app works for multiple operations (e.g., both text-to-image and image editing), you'll need to add it to each operation separately.
 
-<Note>
-  When running your own apps in Sandbox, cost and duration metrics may not be
-  available since these are tracked differently for private endpoints.
-</Note>
+> [!NOTE]
+>
+> When running your own apps in Sandbox, cost and duration metrics may not be
+> available since these are tracked differently for private endpoints.
 
 ### Canonical input schemas
 
@@ -322,67 +339,67 @@ Each operation type has a **canonical input schema** — the standardized fields
 
 #### Image operations
 
-| Operation             | Canonical Fields                       |
-| --------------------- | -------------------------------------- |
-| **Text to Image**     | `prompt`, `aspect_ratio`               |
-| **Edit Image**        | `prompt`, `image_url`, `aspect_ratio`  |
+| Operation | Canonical Fields |
+| - | - |
+| **Text to Image** | `prompt`, `aspect_ratio` |
+| **Edit Image** | `prompt`, `image_url`, `aspect_ratio` |
 | **Edit Multi-Images** | `prompt`, `image_urls`, `aspect_ratio` |
-| **Upscale**           | `image_url`, `scale`                   |
-| **Remove Background** | `image_url`                            |
+| **Upscale** | `image_url`, `scale` |
+| **Remove Background** | `image_url` |
 
 #### Video operations
 
-| Operation             | Canonical Fields                                                 |
-| --------------------- | ---------------------------------------------------------------- |
-| **Text to Video**     | `prompt`, `duration`, `aspect_ratio`                             |
-| **Image to Video**    | `prompt`, `image_url`, `duration`, `aspect_ratio`                |
+| Operation | Canonical Fields |
+| - | - |
+| **Text to Video** | `prompt`, `duration`, `aspect_ratio` |
+| **Image to Video** | `prompt`, `image_url`, `duration`, `aspect_ratio` |
 | **Start + End Frame** | `prompt`, `start_frame`, `end_frame`, `duration`, `aspect_ratio` |
-| **Upscale**           | `video_url`, `scale`                                             |
-| **Remove Background** | `video_url`                                                      |
-| **Video to Audio**    | `video_url`, `prompt`                                            |
+| **Upscale** | `video_url`, `scale` |
+| **Remove Background** | `video_url` |
+| **Video to Audio** | `video_url`, `prompt` |
 
 #### Audio operations
 
-| Operation                 | Canonical Fields |
-| ------------------------- | ---------------- |
-| **Text to Music**         | `prompt`         |
-| **Text to Speech**        | `prompt`         |
-| **Text to Sound Effects** | `prompt`         |
+| Operation | Canonical Fields |
+| - | - |
+| **Text to Music** | `prompt` |
+| **Text to Speech** | `prompt` |
+| **Text to Sound Effects** | `prompt` |
 
 ### Supported field variations
 
 If your app uses different field names, Sandbox can automatically remap them. The table below shows which field names are recognized for each canonical field:
 
-| Canonical Field | Accepted Variations                                                                                   |
-| --------------- | ----------------------------------------------------------------------------------------------------- |
-| `prompt`        | `text`, `description`, `edit_prompt`, `instruction`, `lyrics_prompt`, `script`, `text_prompt`         |
-| `image_url`     | `image`, `source_image`, `input_image`, `control_image_url`, `reference_image_url`, `start_image_url` |
-| `image_urls`    | `images`, `source_images`, `input_images`, `control_images`, `reference_image_urls`                   |
-| `video_url`     | `video`, `source_video`, `input_video`                                                                |
-| `start_frame`   | `start_image_url`, `start_image`, `first_frame`, `first_frame_url`, `first_image_url`                 |
-| `end_frame`     | `end_image_url`, `end_image`, `last_frame`, `last_frame_url`, `tail_image_url`, `last_image_url`      |
-| `scale`         | `upscaling_factor`, `upscale_factor`                                                                  |
-| `duration`      | `video_length`                                                                                        |
+| Canonical Field | Accepted Variations |
+| - | - |
+| `prompt` | `text`, `description`, `edit_prompt`, `instruction`, `lyrics_prompt`, `script`, `text_prompt` |
+| `image_url` | `image`, `source_image`, `input_image`, `control_image_url`, `reference_image_url`, `start_image_url` |
+| `image_urls` | `images`, `source_images`, `input_images`, `control_images`, `reference_image_urls` |
+| `video_url` | `video`, `source_video`, `input_video` |
+| `start_frame` | `start_image_url`, `start_image`, `first_frame`, `first_frame_url`, `first_image_url` |
+| `end_frame` | `end_image_url`, `end_image`, `last_frame`, `last_frame_url`, `tail_image_url`, `last_image_url` |
+| `scale` | `upscaling_factor`, `upscale_factor` |
+| `duration` | `video_length` |
 
 ### Field transforms
 
 Some fields undergo value transformation in addition to name remapping:
 
-| Canonical Field | Transform Behavior                                                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `aspect_ratio`  | Values like `16:9`, `4:3`, `1:1` may be converted to `landscape_16_9`, `landscape_4_3`, `square_hd` for models using `image_size` |
-| `duration`      | Automatically matched to the closest available option if model has enumerated durations (e.g., `5s`, `10s`)                       |
-| `scale`         | May be converted to discrete values like `"2"` or `"4"` for models with `desired_increase` field                                  |
+| Canonical Field | Transform Behavior |
+| - | - |
+| `aspect_ratio` | Values like `16:9`, `4:3`, `1:1` may be converted to `landscape_16_9`, `landscape_4_3`, `square_hd` for models using `image_size` |
+| `duration` | Automatically matched to the closest available option if model has enumerated durations (e.g., `5s`, `10s`) |
+| `scale` | May be converted to discrete values like `"2"` or `"4"` for models with `desired_increase` field |
 
 ### Required output fields
 
 Your app must return the correct output structure for Sandbox to display results:
 
-| Output Type | Required Fields                                    |
-| ----------- | -------------------------------------------------- |
-| **Image**   | `images` (array), `image` (object), or `image_url` |
-| **Video**   | `video` (object) or `video_url`                    |
-| **Audio**   | `audio` (object) or `audio_url`                    |
+| Output Type | Required Fields |
+| - | - |
+| **Image** | `images` (array), `image` (object), or `image_url` |
+| **Video** | `video` (object) or `video_url` |
+| **Audio** | `audio` (object) or `audio_url` |
 
 For image outputs, the standard structure is:
 
@@ -422,17 +439,17 @@ For audio outputs:
 
 When adding apps, Sandbox shows validation status:
 
-| Icon     | Meaning                                                        |
-| -------- | -------------------------------------------------------------- |
-| ✓ Green  | Fully compatible — schema matches operation requirements       |
+| Icon | Meaning |
+| - | - |
+| ✓ Green | Fully compatible — schema matches operation requirements |
 | ⚠ Yellow | Has warnings — may work but some fields require transformation |
-| ✕ Red    | Incompatible — missing required fields or wrong output type    |
-| ℹ Blue   | Has info — some fields will be automatically transformed       |
+| ✕ Red | Incompatible — missing required fields or wrong output type |
+| ℹ Blue | Has info — some fields will be automatically transformed |
 
-<Warning>
-  Apps with validation errors (red icon) cannot be added. You'll need to update
-  your app's schema to match the operation requirements.
-</Warning>
+> [!WARNING]
+>
+> Apps with validation errors (red icon) cannot be added. You'll need to update
+> your app's schema to match the operation requirements.
 
 ## Tips for best results
 

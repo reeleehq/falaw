@@ -2,72 +2,88 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Custom Traces with OpenTelemetry
 
 > Add OpenTelemetry spans to your fal app to trace inference stages like warmup, diffusion, and image upload
 
-fal apps run on standard Python, so you can instrument them with the OpenTelemetry SDK the same way you would any other service. Add the SDK to `requirements`, initialize a tracer in `setup()`, and wrap your inference stages with spans. For exporting metrics to your monitoring stack, see [Exporting Metrics](/docs/documentation/serverless/observability/exporting-metrics). For tracing across multiple fal apps, see [Cross-Service Tracing](/docs/documentation/serverless/observability/opentelemetry-cross-service).
+fal apps run on standard Python, so you can instrument them with the OpenTelemetry SDK the same way you would any other service. Add the SDK to `requirements`, initialize a tracer in `setup()`, and wrap your inference stages with spans. For exporting metrics to your monitoring stack, see [Exporting Metrics](https://fal.ai/docs/documentation/serverless/observability/exporting-metrics.md). For tracing across multiple fal apps, see [Cross-Service Tracing](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-cross-service.md).
 
 ## Prerequisites
 
 You need an OTLP-compatible backend. Any of the following work:
 
-| Backend        | OTLP endpoint                                         | Auth header                                      |
-| -------------- | ----------------------------------------------------- | ------------------------------------------------ |
-| New Relic (US) | `https://otlp.nr-data.net:4318`                       | `api-key=<INGEST_LICENSE_KEY>`                   |
-| New Relic (EU) | `https://otlp.eu01.nr-data.net:4318`                  | `api-key=<INGEST_LICENSE_KEY>`                   |
-| Datadog (US)   | `https://otlp.datadoghq.com`                          | `dd-api-key=<API_KEY>`                           |
-| Datadog (EU)   | `https://otlp.datadoghq.eu`                           | `dd-api-key=<API_KEY>`                           |
-| Grafana Cloud  | `https://otlp-gateway-prod-<region>.grafana.net/otlp` | `Authorization=Basic <base64(instanceId:token)>` |
-| Honeycomb      | `https://api.honeycomb.io`                            | `x-honeycomb-team=<API_KEY>`                     |
+| Backend | OTLP endpoint | Auth header |
+| - | - | - |
+| New Relic (US) | `https://otlp.nr-data.net:4318` | `api-key=<INGEST_LICENSE_KEY>` |
+| New Relic (EU) | `https://otlp.eu01.nr-data.net:4318` | `api-key=<INGEST_LICENSE_KEY>` |
+| Datadog (US) | `https://otlp.datadoghq.com` | `dd-api-key=<API_KEY>` |
+| Datadog (EU) | `https://otlp.datadoghq.eu` | `dd-api-key=<API_KEY>` |
+| Grafana Cloud | `https://otlp-gateway-prod-<region>.grafana.net/otlp` | `Authorization=Basic <base64(instanceId:token)>` |
+| Honeycomb | `https://api.honeycomb.io` | `x-honeycomb-team=<API_KEY>` |
 
 Store your credentials as fal secrets so they are available as environment variables on the runner without being embedded in your code.
 
-<Tabs>
-  <Tab title="Datadog (US)">
-    ```bash theme={null}
-    fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.datadoghq.com
-    fal secrets set OTEL_EXPORTER_OTLP_HEADERS="dd-api-key=<YOUR_API_KEY>"
-    ```
-  </Tab>
+> [tab] Datadog (US)
+>
+> ```bash theme={null}
+> fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.datadoghq.com
+> fal secrets set OTEL_EXPORTER_OTLP_HEADERS="dd-api-key=<YOUR_API_KEY>"
+> ```
 
-  <Tab title="Datadog (EU)">
-    ```bash theme={null}
-    fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.datadoghq.eu
-    fal secrets set OTEL_EXPORTER_OTLP_HEADERS="dd-api-key=<YOUR_API_KEY>"
-    ```
-  </Tab>
+> [tab] Datadog (EU)
+>
+> ```bash theme={null}
+> fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.datadoghq.eu
+> fal secrets set OTEL_EXPORTER_OTLP_HEADERS="dd-api-key=<YOUR_API_KEY>"
+> ```
 
-  <Tab title="New Relic (US)">
-    ```bash theme={null}
-    fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.nr-data.net:4318
-    fal secrets set OTEL_EXPORTER_OTLP_HEADERS="api-key=<YOUR_LICENSE_KEY>"
-    ```
-  </Tab>
+> [tab] New Relic (US)
+>
+> ```bash theme={null}
+> fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.nr-data.net:4318
+> fal secrets set OTEL_EXPORTER_OTLP_HEADERS="api-key=<YOUR_LICENSE_KEY>"
+> ```
 
-  <Tab title="New Relic (EU)">
-    ```bash theme={null}
-    fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.eu01.nr-data.net:4318
-    fal secrets set OTEL_EXPORTER_OTLP_HEADERS="api-key=<YOUR_LICENSE_KEY>"
-    ```
-  </Tab>
+> [tab] New Relic (EU)
+>
+> ```bash theme={null}
+> fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.eu01.nr-data.net:4318
+> fal secrets set OTEL_EXPORTER_OTLP_HEADERS="api-key=<YOUR_LICENSE_KEY>"
+> ```
 
-  <Tab title="Grafana Cloud">
-    ```bash theme={null}
-    fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-gateway-prod-<region>.grafana.net/otlp
-    fal secrets set OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <base64(instanceId:token)>"
-    ```
-  </Tab>
+> [tab] Grafana Cloud
+>
+> ```bash theme={null}
+> fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp-gateway-prod-<region>.grafana.net/otlp
+> fal secrets set OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <base64(instanceId:token)>"
+> ```
 
-  <Tab title="Honeycomb">
-    ```bash theme={null}
-    fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://api.honeycomb.io
-    fal secrets set OTEL_EXPORTER_OTLP_HEADERS="x-honeycomb-team=<YOUR_API_KEY>"
-    ```
-  </Tab>
-</Tabs>
+> [tab] Honeycomb
+>
+> ```bash theme={null}
+> fal secrets set OTEL_EXPORTER_OTLP_ENDPOINT=https://api.honeycomb.io
+> fal secrets set OTEL_EXPORTER_OTLP_HEADERS="x-honeycomb-team=<YOUR_API_KEY>"
+> ```
 
-See [Managing Secrets](/docs/documentation/development/manage-secrets-securely) for details on how fal secrets work.
+See [Managing Secrets](https://fal.ai/docs/documentation/development/manage-secrets-securely.md) for details on how fal secrets work.
 
 ## Adding Traces to Your App
 
@@ -75,7 +91,7 @@ Add `opentelemetry-sdk` and `opentelemetry-exporter-otlp-proto-http` to your app
 
 Initialize the tracer in `setup()`. The provider and export connection are created once per runner, not once per request.
 
-The example below builds on the [Stable Diffusion XL quickstart](/docs/documentation/development/getting-started/deploy-your-first-image-generator) and adds spans around each stage of a text-to-image request.
+The example below builds on the [Stable Diffusion XL quickstart](https://fal.ai/docs/documentation/development/getting-started/deploy-your-first-image-generator.md) and adds spans around each stage of a text-to-image request.
 
 ```python Python theme={null}
 import os
@@ -185,9 +201,7 @@ The `warmup` span appears in your backend attached to the runner's startup trace
 
 The trace appears in your backend like this, with `inference` and `upload` shown as timed children of the root span:
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/zo-kE_ST4HOR1zo1/images/observability/opentelemetry-traces.png?fit=max&auto=format&n=zo-kE_ST4HOR1zo1&q=85&s=2afe2c89b16cc8ab8b5752e316f61b69" alt="Span tree showing text-to-image root span with inference and upload children in a trace backend" width="2426" height="1578" data-path="images/observability/opentelemetry-traces.png" />
-</Frame>
+![Span tree showing text-to-image root span with inference and upload children in a trace backend](https://mintcdn.com/fal-d8505a2e/zo-kE_ST4HOR1zo1/images/observability/opentelemetry-traces.png?fit=max\&auto=format\&n=zo-kE_ST4HOR1zo1\&q=85\&s=2afe2c89b16cc8ab8b5752e316f61b69)
 
 ## Span Attributes
 
@@ -219,26 +233,24 @@ with self.tracer.start_as_current_span("inference") as span:
         raise
 ```
 
-<Note>
-  `BatchSpanProcessor` exports spans asynchronously in the background. On a long-running runner, spans are batched and exported on a schedule. On shutdown, spans still in the buffer are flushed in `teardown()`. See [Production Configuration](/docs/documentation/serverless/observability/opentelemetry-production) for how to configure this flush.
-</Note>
+> [!NOTE]
+>
+> `BatchSpanProcessor` exports spans asynchronously in the background. On a long-running runner, spans are batched and exported on a schedule. On shutdown, spans still in the buffer are flushed in `teardown()`. See [Production Configuration](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-production.md) for how to configure this flush.
 
 ## What's Next
 
-<CardGroup cols={2}>
-  <Card title="Exporting Metrics" icon="chart-bar" href="/docs/documentation/serverless/observability/exporting-metrics">
-    Scrape fal's Prometheus-compatible metrics endpoint
-  </Card>
+> [card] [Exporting Metrics](https://fal.ai/docs/documentation/serverless/observability/exporting-metrics.md)
+>
+> Scrape fal's Prometheus-compatible metrics endpoint
 
-  <Card title="Cross-Service Tracing" icon="diagram-project" href="/docs/documentation/serverless/observability/opentelemetry-cross-service">
-    Connect traces across two fal apps into a single parent trace
-  </Card>
+> [card] [Cross-Service Tracing](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-cross-service.md)
+>
+> Connect traces across two fal apps into a single parent trace
 
-  <Card title="Production Configuration" icon="sliders" href="/docs/documentation/serverless/observability/opentelemetry-production">
-    Sampling, batch export tuning, and graceful flush on shutdown
-  </Card>
+> [card] [Production Configuration](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-production.md)
+>
+> Sampling, batch export tuning, and graceful flush on shutdown
 
-  <Card title="App Lifecycle" icon="rotate" href="/docs/documentation/development/app-lifecycle">
-    How setup() and teardown() fit into the runner lifecycle
-  </Card>
-</CardGroup>
+> [card] [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md)
+>
+> How setup() and teardown() fit into the runner lifecycle

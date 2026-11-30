@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Kling Video V2.1 Standard API
 
 > API reference for Kling Video V2.1 Standard. Kling 2.1 Standard is a cost-efficient endpoint for the Kling 2.1 model, delivering high-quality image-to-video generation
@@ -9,65 +27,61 @@
 **Endpoint:** `POST https://fal.run/fal-ai/kling-video/v2.1/standard/image-to-video`
 **Endpoint ID:** `fal-ai/kling-video/v2.1/standard/image-to-video`
 
-<Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/kling-video/v2.1/standard/image-to-video/playground">
-  Run this model interactively with your own prompts.
-</Card>
+> [card] [Try it in the Playground](https://fal.ai/models/fal-ai/kling-video/v2.1/standard/image-to-video/playground)
+>
+> Run this model interactively with your own prompts.
 
 ### Quick Start
 
-<CodeGroup>
-  ```python title="Python" theme={null}
-  import fal_client
+```python title="Python" theme={null}
+import fal_client
 
+def on_queue_update(update):
+    if isinstance(update, fal_client.InProgress):
+        for log in update.logs:
+           print(log["message"])
 
-  def on_queue_update(update):
-      if isinstance(update, fal_client.InProgress):
-          for log in update.logs:
-              print(log["message"])
-
-
-  result = fal_client.subscribe(
-      "fal-ai/kling-video/v2.1/standard/image-to-video",
-      arguments={
-          "prompt": "As the sun dips below the horizon, painting the sky in fiery hues of orange and purple, powerful waves relentlessly crash against jagged, dark rocks, their white foam a stark contrast to the deepening twilight; the textured surface of the rocks, wet and glistening, reflects the vibrant colors, creating a mesmerizing spectacle of nature's raw power and breathtaking beauty",
-          "image_url": "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg",
-      },
-      with_logs=True,
-      on_queue_update=on_queue_update,
-  )
-  print(result)
-  ```
-
-  ```javascript title="JavaScript" theme={null}
-  import { fal } from "@fal-ai/client";
-
-  const result = await fal.subscribe("fal-ai/kling-video/v2.1/standard/image-to-video", {
-    input: {
-        prompt: "As the sun dips below the horizon, painting the sky in fiery hues of orange and purple, powerful waves relentlessly crash against jagged, dark rocks, their white foam a stark contrast to the deepening twilight; the textured surface of the rocks, wet and glistening, reflects the vibrant colors, creating a mesmerizing spectacle of nature's raw power and breathtaking beauty",
-        image_url: "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg"
-      },
-    logs: true,
-    onQueueUpdate: (update) => {
-      if (update.status === "IN_PROGRESS") {
-        update.logs.map((log) => log.message).forEach(console.log);
-      }
+result = fal_client.subscribe(
+    "fal-ai/kling-video/v2.1/standard/image-to-video",
+    arguments={
+        "prompt": "As the sun dips below the horizon, painting the sky in fiery hues of orange and purple, powerful waves relentlessly crash against jagged, dark rocks, their white foam a stark contrast to the deepening twilight; the textured surface of the rocks, wet and glistening, reflects the vibrant colors, creating a mesmerizing spectacle of nature's raw power and breathtaking beauty",
+        "image_url": "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg"
     },
-  });
-  console.log(result.data);
-  console.log(result.requestId);
-  ```
+    with_logs=True,
+    on_queue_update=on_queue_update,
+)
+print(result)
+```
 
-  ```bash title="cURL" theme={null}
-  curl --request POST \
-    --url https://fal.run/fal-ai/kling-video/v2.1/standard/image-to-video \
-    --header "Authorization: Key $FAL_KEY" \
-    --header "Content-Type: application/json" \
-    --data '{
-    "prompt": "As the sun dips below the horizon, painting the sky in fiery hues of orange and purple, powerful waves relentlessly crash against jagged, dark rocks, their white foam a stark contrast to the deepening twilight; the textured surface of the rocks, wet and glistening, reflects the vibrant colors, creating a mesmerizing spectacle of nature'\''s raw power and breathtaking beauty",
-    "image_url": "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg"
-  }'
-  ```
-</CodeGroup>
+```javascript title="JavaScript" theme={null}
+import { fal } from "@fal-ai/client";
+
+const result = await fal.subscribe("fal-ai/kling-video/v2.1/standard/image-to-video", {
+  input: {
+      prompt: "As the sun dips below the horizon, painting the sky in fiery hues of orange and purple, powerful waves relentlessly crash against jagged, dark rocks, their white foam a stark contrast to the deepening twilight; the textured surface of the rocks, wet and glistening, reflects the vibrant colors, creating a mesmerizing spectacle of nature's raw power and breathtaking beauty",
+      image_url: "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg"
+    },
+  logs: true,
+  onQueueUpdate: (update) => {
+    if (update.status === "IN_PROGRESS") {
+      update.logs.map((log) => log.message).forEach(console.log);
+    }
+  },
+});
+console.log(result.data);
+console.log(result.requestId);
+```
+
+```bash title="cURL" theme={null}
+curl --request POST \
+  --url https://fal.run/fal-ai/kling-video/v2.1/standard/image-to-video \
+  --header "Authorization: Key $FAL_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+  "prompt": "As the sun dips below the horizon, painting the sky in fiery hues of orange and purple, powerful waves relentlessly crash against jagged, dark rocks, their white foam a stark contrast to the deepening twilight; the textured surface of the rocks, wet and glistening, reflects the vibrant colors, creating a mesmerizing spectacle of nature'\''s raw power and breathtaking beauty",
+  "image_url": "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg"
+}'
+```
 
 ## Examples
 
@@ -85,34 +99,34 @@
 
 ### Input Schema
 
-<ParamField body="prompt" type="string" required />
+**prompt** `string` *required*
 
-<ParamField body="image_url" type="string" required>
-  URL of the image to be used for the video
-</ParamField>
+**image\_url** `string` *required*
 
-<ParamField body="duration" type="DurationEnum" default="5">
-  The duration of the generated video in seconds Default value: `"5"`
+URL of the image to be used for the video
 
-  Possible values: `5`, `10`
-</ParamField>
+**duration** `DurationEnum` (default: 5)
 
-<ParamField body="negative_prompt" type="string" default="blur, distort, and low quality">
-  Default value: `"blur, distort, and low quality"`
-</ParamField>
+The duration of the generated video in seconds Default value: `"5"`
 
-<ParamField body="cfg_scale" type="float" default="0.5">
-  The CFG (Classifier Free Guidance) scale is a measure of how close you want
-  the model to stick to your prompt. Default value: `0.5`
+Possible values: `5`, `10`
 
-  Range: `0` to `1`
-</ParamField>
+**negative\_prompt** `string` (default: blur, distort, and low quality)
+
+Default value: `"blur, distort, and low quality"`
+
+**cfg\_scale** `float` (default: 0.5)
+
+The CFG (Classifier Free Guidance) scale is a measure of how close you want
+the model to stick to your prompt. Default value: `0.5`
+
+Range: `0` to `1`
 
 ### Output Schema
 
-<ParamField body="video" type="File" required>
-  The generated video
-</ParamField>
+**video** `File` *required*
+
+The generated video
 
 ### Input Example
 
@@ -307,8 +321,8 @@ Ready to get started? [Create your free account](https://fal.ai/login) and begin
 
 ## Related
 
-* [Kling 2.1 (pro)](/model-api-reference/video-generation-api/kling-2.1-pro) — Video Generation
-* [Kling 2.1 Master](/model-api-reference/video-generation-api/kling-2.1-master) — Video Generation
+* [Kling 2.1 (pro)](https://fal.ai/docs/model-api-reference/video-generation-api/kling-2.1-pro) — Video Generation
+* [Kling 2.1 Master](https://fal.ai/docs/model-api-reference/video-generation-api/kling-2.1-master) — Video Generation
 
 ## Limitations
 

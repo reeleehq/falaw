@@ -2,32 +2,50 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Machine Types
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
 
-> Available machine types, specifications, and guidance on choosing the right GPU for your workload.
+# Machine Types: GPU and CPU Specs
+
+> Compare fal Serverless GPU and CPU machine types by VRAM, RAM, CPU cores, and bandwidth. Choose a GPU for your workload and set machine_type.
 
 ## CPU Machine Types
 
 For lightweight workloads that don't require GPU acceleration -- routing, preprocessing, API proxies.
 
-| Machine Type | RAM    | CPU Cores |
-| :----------- | :----- | :-------- |
-| **XS**       | 512 MB | 0.5       |
-| **S**        | 1 GB   | 1         |
-| **M**        | 2 GB   | 2         |
-| **L**        | 15 GB  | 4         |
-| **XL**       | 30 GB  | 8         |
+| Machine Type | RAM | CPU Cores |
+| :- | :- | :- |
+| **XS** | 512 MB | 0.5 |
+| **S** | 1 GB | 1 |
+| **M** | 2 GB | 2 |
+| **L** | 15 GB | 4 |
+| **XL** | 30 GB | 8 |
 
 ## GPU Machine Types
 
-| Machine Type                                                                                                     | VRAM   | RAM    | CPU | Bandwidth | Video Enc / Dec |
-| :--------------------------------------------------------------------------------------------------------------- | :----- | :----- | :-- | :-------- | :-------------- |
-| [**GPU-A100**](https://www.nvidia.com/en-us/data-center/a100/)                                                   | 40 GB  | 60 GB  | 12  | 2.0 TB/s  | -- / 5          |
-| [**GPU-L40**](https://www.nvidia.com/en-us/data-center/l40s/)                                                    | 48 GB  | 100 GB | 6   | 0.9 TB/s  | 3 / 3 (AV1)     |
-| [**GPU-H100**](https://www.nvidia.com/en-us/data-center/h100/)                                                   | 80 GB  | 112 GB | 12  | 3.4 TB/s  | -- / 7          |
-| [**GPU-RTXPRO6000**](https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/) | 96 GB  | 100 GB | 6   | 1.8 TB/s  | 4 / 4 (AV1)     |
-| [**GPU-H200**](https://www.nvidia.com/en-us/data-center/h200/)                                                   | 141 GB | 112 GB | 12  | 4.8 TB/s  | -- / 7          |
-| [**GPU-B200**](https://www.nvidia.com/en-us/data-center/b200/)                                                   | 192 GB | 210 GB | 19  | 8.0 TB/s  | -- / 7          |
+| Machine Type | VRAM | RAM | CPU | Bandwidth | Video Enc / Dec |
+| :- | :- | :- | :- | :- | :- |
+| [**GPU-A100**](https://www.nvidia.com/en-us/data-center/a100/) | 40 GB | 60 GB | 12 | 2.0 TB/s | -- / 5 |
+| [**GPU-L40**](https://www.nvidia.com/en-us/data-center/l40s/) | 48 GB | 100 GB | 6 | 0.9 TB/s | 3 / 3 (AV1) |
+| [**GPU-H100**](https://www.nvidia.com/en-us/data-center/h100/) | 80 GB | 112 GB | 12 | 3.4 TB/s | -- / 7 |
+| [**GPU-RTXPRO6000**](https://www.nvidia.com/en-us/products/workstations/professional-desktop-gpus/rtx-pro-6000/) | 96 GB | 100 GB | 6 | 1.8 TB/s | 4 / 4 (AV1) |
+| [**GPU-H200**](https://www.nvidia.com/en-us/data-center/h200/) | 141 GB | 112 GB | 12 | 4.8 TB/s | -- / 7 |
+| [**GPU-B200**](https://www.nvidia.com/en-us/data-center/b200/) | 192 GB | 210 GB | 19 | 8.0 TB/s | -- / 7 |
 
 Video encode/decode counts refer to hardware [NVENC/NVDEC](https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new) engines -- dedicated hardware units that encode or decode video independently of the GPU's compute cores. GPUs with encoders (RTX PRO 6000, L40) can output video frames without using GPU compute time. GPUs marked `--` for encode have no hardware encoder and require software encoding on the CPU.
 
@@ -81,9 +99,9 @@ class MyApp(fal.App):
     num_gpus = 2
 ```
 
-<Card title="Multi-GPU Workloads" icon="arrow-right" href="/docs/documentation/serverless/distributed/overview">
-  Learn how to distribute inference across multiple GPUs
-</Card>
+> [card] [Multi-GPU Workloads](https://fal.ai/docs/documentation/serverless/distributed/overview.md)
+>
+> Learn how to distribute inference across multiple GPUs
 
 ## Changing Machine Types
 
@@ -100,7 +118,7 @@ class MyApp(fal.App):
 fal deploy
 ```
 
-Each `fal deploy` creates a new revision, so this moves your whole app onto the new machine type: the new revision's runners come up on the new type, and fal drains the old revision's runners as part of the deployment. See [Rollout Strategies](/docs/documentation/deployment/deploy-to-production#rollout-strategies) for how that transition is sequenced.
+Each `fal deploy` creates a new revision, so this moves your whole app onto the new machine type: the new revision's runners come up on the new type, and fal drains the old revision's runners as part of the deployment. See [Rollout Strategies](https://fal.ai/docs/documentation/deployment/deploy-to-production.md#rollout-strategies) for how that transition is sequenced.
 
 **Via CLI:**
 
@@ -123,9 +141,9 @@ Because existing runners would otherwise stay on the old type, fal asks what to 
 
 Declining is not permanent. You can roll out later at any time from the CLI, without changing the machine type again.
 
-<Note>
-  `machine_type` is a code-specific parameter -- it always comes from your code and resets on every deploy. A change made with `fal apps scale` or from the dashboard is temporary: the next `fal deploy` resets it to whatever your code specifies. Update your code to match if you want the change to survive redeploys. See [Scaling Configuration](/docs/documentation/deployment/scaling-configuration) for details.
-</Note>
+> [!NOTE]
+>
+> `machine_type` is a code-specific parameter -- it always comes from your code and resets on every deploy. A change made with `fal apps scale` or from the dashboard is temporary: the next `fal deploy` resets it to whatever your code specifies. Update your code to match if you want the change to survive redeploys. See [Scaling Configuration](https://fal.ai/docs/documentation/deployment/scaling-configuration.md) for details.
 
 ### Rolling Out Existing Runners
 
@@ -135,14 +153,14 @@ After changing the machine type with `fal apps scale` or from the dashboard, rol
 fal apps rollout my-model
 ```
 
-fal starts replacement runners on the new machine type and drains each old runner only once a replacement has finished starting up, so traffic is not interrupted. Pass `--force` to terminate the existing runners immediately instead, dropping their in-flight requests. `fal apps scale` and `fal apps rollout` both target the `main` [environment](/docs/documentation/deployment/manage-environments) unless you pass `--env` or set `FAL_ENV`. See [`fal apps rollout`](/docs/api-reference/cli/apps/rollout) for the full command reference and [Rollouts](/docs/documentation/deployment/rollbacks#rollouts) for the other reasons to roll your runners.
+fal starts replacement runners on the new machine type and drains each old runner only once a replacement has finished starting up, so traffic is not interrupted. Pass `--force` to terminate the existing runners immediately instead, dropping their in-flight requests. `fal apps scale` and `fal apps rollout` both target the `main` [environment](https://fal.ai/docs/documentation/deployment/manage-environments.md) unless you pass `--env` or set `FAL_ENV`. See [`fal apps rollout`](https://fal.ai/docs/api-reference/cli/apps/rollout) for the full command reference and [Rollouts](https://fal.ai/docs/documentation/deployment/rollbacks.md#rollouts) for the other reasons to roll your runners.
 
 Replacements are started in parallel rather than one at a time, and they are provisioned on top of `max_concurrency` rather than within it, so during the transition your app can run close to double its usual runner count. Each runner is billed at its own actual machine type from the moment it begins `setup()`, so expect a temporary cost increase until the old runners finish draining.
 
-<Note>
-  A rollout needs temporary headroom for those extra runners. It stalls while your account's GPU limits are fully consumed -- including by your other apps -- or while none of the app's configured machine types has available capacity. In either case your existing runners keep serving in the meantime.
-</Note>
+> [!NOTE]
+>
+> A rollout needs temporary headroom for those extra runners. It stalls while your account's GPU limits are fully consumed -- including by your other apps -- or while none of the app's configured machine types has available capacity. In either case your existing runners keep serving in the meantime.
 
-<Note>
-  You do not need a rollout after a `fal deploy`. A rollout applies to your app's **current** revision, so running one after a deploy recycles runners that are already on the new machine type and you pay the overlap cost above for no benefit. This is also why a rollout is a separate mechanism from the [rollout strategies](/docs/documentation/deployment/deploy-to-production#rollout-strategies) that `fal deploy` uses to move traffic between revisions.
-</Note>
+> [!NOTE]
+>
+> You do not need a rollout after a `fal deploy`. A rollout applies to your app's **current** revision, so running one after a deploy recycles runners that are already on the new machine type and you pay the overlap cost above for no benefit. This is also why a rollout is a separate mechanism from the [rollout strategies](https://fal.ai/docs/documentation/deployment/deploy-to-production.md#rollout-strategies) that `fal deploy` uses to move traffic between revisions.

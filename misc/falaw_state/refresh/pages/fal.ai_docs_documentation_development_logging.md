@@ -2,21 +2,37 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Logging
 
 > Understand how logs are captured, scoped, and surfaced across runner logs, request logs, and the Playground.
 
-Logging is essential for debugging your [fal App](/documentation/getting-started/apps-and-execution) during development and monitoring it after [deployment](/documentation/deployment/deploy-to-production). Every message your app writes to `stdout` or `stderr` is captured by fal and made available through the dashboard, CLI, and queue status API. This means `print()` statements, Python `logging` output, and even error tracebacks are all collected automatically.
+fal captures your app's `stdout` and `stderr`, including `print()` statements, Python `logging` output, and error tracebacks.
 
-The most important thing to understand about logging on fal is that logs exist at different scopes, and each scope determines who can see them and where they appear. Runner logs capture everything a runner does across its lifetime. Request logs are the subset visible to callers. Playground logs appear in real-time during testing. Knowing which scope you are working with helps you decide what information is safe to log and where to look when debugging.
+Runner logs cover a runner's lifetime. Request logs cover a single request. For deployed apps, both are restricted to the app owner. Non-owner callers do not receive them.
 
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=345&end=441&autoplay=1'><img src='/docs/images/video-thumbs/logging.jpg' alt='Logs - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
+The app owner is the personal or team account that owns the deployment.
 
 ## Runner Logs
 
-Runner logs capture the full output of a [runner](/documentation/deployment/runners) process from the moment it starts until it shuts down. This includes output from `setup()` (model loading, initialization), every request the runner handles, and any background output between requests. Runner logs are visible only to the app owner through the [dashboard](https://fal.ai/dashboard/logs) and CLI.
+Runner logs capture the full output of a [runner](https://fal.ai/docs/documentation/deployment/runners.md) process from the moment it starts until it shuts down. This includes output from `setup()` (model loading, initialization), every request the runner handles, and any background output between requests. Runner logs are visible only to the app owner through the [dashboard](https://fal.ai/dashboard/logs) and CLI.
 
 Use runner logs for internal diagnostics: model loading times, memory usage, cache behavior, and anything that spans the runner's lifetime rather than a single request.
 
@@ -28,57 +44,45 @@ class MyApp(fal.App):
         print(f"Model loaded, VRAM: {torch.cuda.memory_allocated() / 1e9:.1f}GB")
 ```
 
-You can view runner logs in the CLI with [`fal runners logs <runner-id>`](/reference/cli/runners), or in the [dashboard](https://fal.ai/dashboard/logs) filtered by runner ID.
+You can view runner logs in the CLI with [`fal runners logs <runner-id>`](https://fal.ai/docs/reference/cli/runners), or in the [dashboard](https://fal.ai/dashboard/logs) filtered by runner ID.
 
 ## Request Logs
 
-Request logs are the portion of runner logs emitted while a specific request is being processed. They are time-scoped: fal captures the start and end of each request and extracts the log messages in between. These are the logs that callers see when they poll for [queue status](/documentation/model-apis/inference/queue#check-status) with `with_logs=True` (Python) or `logs: true` (JavaScript).
+Request logs contain runner output emitted while a request is processing. Only the authenticated app owner can retrieve them through [queue status](https://fal.ai/docs/documentation/model-apis/inference/queue.md#check-status) or the Playground. Use `with_logs=True` in Python or `logs: true` in JavaScript to request them. Non-owner callers receive empty log arrays. Sharing a request link does not grant log access.
+
+Apps with `max_multiplexing > 1` return no request logs, even to the owner. Concurrent requests share a runner's output. Use [runner logs](#runner-logs) to debug these apps.
 
 ```python theme={null}
+import fal
+from pydantic import BaseModel
+
+class Input(BaseModel):
+    prompt: str
+
 class MyApp(fal.App):
     @fal.endpoint("/")
-    def run(self, prompt: str) -> dict:
-        print(f"Generating for prompt: {prompt}")  # Visible to callers
-        result = self.model(prompt)
+    def run(self, input: Input) -> dict:
+        print(f"Generating for prompt: {input.prompt}")  # Owner-only request log
+        result = self.model(input.prompt)
         print(f"Generation complete, inference time: {result.time:.2f}s")
         return {"image": result.image}
 ```
 
-Because request logs are visible to anyone calling your app, be careful about what you log during request handling. Avoid logging secrets, user data, or internal model details that should not be exposed.
+Owner-only access does not prevent log storage. Do not log secrets or customer data that must not be retained.
 
-### Private Logs
+### Log Privacy Settings
 
-If your request logs contain sensitive information, you can make them private so only you (the app owner) can see them. Callers polling the queue will see no log output — logs are still captured and visible in the dashboard and CLI, but non-owners receive empty log arrays in their status responses.
+Request logs are owner-only regardless of the **Log Privacy** setting.
 
-There are two ways to make logs private: per-app via the `private_logs` option, or account-wide via the Log Privacy setting.
+Setting `private_logs=True` excludes app output from request-log responses, even for the owner. Logs are still captured. The owner can read them through the dashboard's runner logs and `fal runners logs`.
 
-#### Per-app
-
-Set `private_logs=True` in the class definition to make logs private for that app only:
-
-```python theme={null}
-class MyApp(fal.App, private_logs=True):
-    @fal.endpoint("/")
-    def run(self, prompt: str) -> dict:
-        print("This log is only visible to the app owner")
-        return {"result": "..."}
-```
-
-A per-app `private_logs=True` always makes that app's logs private, regardless of the account-level default.
-
-#### Account-wide default
-
-Under [Dashboard → Settings → Log Privacy](https://fal.ai/dashboard/account/log-privacy), the **Default Private Logs** toggle controls the default visibility of logs across all your apps.
-
-When enabled, log visibility for non-owners is restricted on newly deployed apps — they inherit `private_logs=True` at registration time without needing to set it explicitly in code. Existing apps retain their current setting until redeployed; redeploy an app to pick up the current account default.
-
-An app that explicitly sets `private_logs=True` is always private. An app that does not set `private_logs` at all follows the account default in effect when it was deployed.
+The [Log Privacy setting](https://fal.ai/dashboard/account/log-privacy) supplies the default for apps deployed without an explicit `private_logs` value. An explicit `True` or `False` overrides that default. Changing the account default does not change existing deployments. Redeploy an app to pick up the new default.
 
 ## Playground Logs
 
-When you test your app in the [Playground](/documentation/model-apis/playground), logs appear in real-time in the output panel as your endpoint processes the request. The Playground shows request logs (the same logs callers would see via the queue API), so you can verify exactly what output your users will receive.
+The [Playground](https://fal.ai/docs/documentation/model-apis/playground.md) follows the same [request-log rules](#request-logs) as the queue API. Non-owner callers receive no request logs. As the app owner, use runner logs if request logs are unavailable.
 
-During development with [`fal run`](/reference/cli/run), logs also stream directly to your terminal, giving you immediate feedback without needing the dashboard.
+During development with [`fal run`](https://fal.ai/docs/reference/cli/run), logs also stream directly to your terminal, giving you immediate feedback without needing the dashboard.
 
 ## Writing Logs
 
@@ -87,7 +91,6 @@ For quick debugging, `print()` is the simplest approach. Both `stdout` and `stde
 ```python theme={null}
 import fal
 import sys
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -137,28 +140,28 @@ class MyApp(fal.App):
             raise
 ```
 
-<Tip>
-  Include the request ID in your log output for easier debugging. You can access it via `self.current_request.request_id` in your endpoint handler. See [Request Headers](/documentation/development/request-headers) for all available per-request context including caller identity and custom headers.
-</Tip>
+> [!TIP]
+>
+> Include the request ID in your log output for easier debugging. You can access it via `self.current_request.request_id` in your endpoint handler. See [Request Headers](https://fal.ai/docs/documentation/development/request-headers.md) for all available per-request context including caller identity and custom headers.
 
-<Warning>
-  Avoid logging secrets, API keys, or large raw payloads. Log IDs, sizes, and high-level status instead.
-</Warning>
+> [!WARNING]
+>
+> Avoid logging secrets, API keys, or large raw payloads. Log IDs, sizes, and high-level status instead.
 
 ## Log Sources
 
 When filtering logs in the dashboard or CLI, the `source` field tells you where the logs came from:
 
-* `run` - logs from runners created by [`fal run`](/reference/cli/run) during development
+* `run` - logs from runners created by [`fal run`](https://fal.ai/docs/reference/cli/run) during development
 * `gateway` - logs from runners serving deployed apps in production
-* `deploy` - logs emitted by the deployment process itself when using [`fal deploy`](/reference/cli/deploy)
+* `deploy` - logs emitted by the deployment process itself when using [`fal deploy`](https://fal.ai/docs/reference/cli/deploy)
 
 ## Where to View Logs
 
-| What you need                       | Where to look                                                                                                                                                      |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| All logs for a specific runner      | [Dashboard](https://fal.ai/dashboard/logs) filtered by runner ID, or [`fal runners logs <runner-id>`](/reference/cli/runners) in the CLI                           |
-| Logs for a specific request         | [Dashboard](https://fal.ai/dashboard/logs) filtered by request ID, or [queue status API](/documentation/model-apis/inference/queue#check-status) with logs enabled |
-| Real-time logs during development   | Terminal output from [`fal run`](/reference/cli/run)                                                                                                               |
-| Real-time logs in the browser       | [Dashboard logs page](https://fal.ai/dashboard/logs) streams all runner logs in real-time. Playground shows request-filtered logs only.                            |
-| Logs filtered by deployment version | [Dashboard](https://fal.ai/dashboard/logs) filtered by version ID                                                                                                  |
+| What you need | Where to look |
+| - | - |
+| All logs for a specific runner | [Dashboard](https://fal.ai/dashboard/logs) filtered by runner ID, or [`fal runners logs <runner-id>`](https://fal.ai/docs/reference/cli/runners) in the CLI |
+| Logs for a specific request (app owner only) | [Queue status API](https://fal.ai/docs/documentation/model-apis/inference/queue.md#check-status) with logs enabled. [Request-log restrictions](#request-logs) apply. |
+| Real-time logs during development | Terminal output from [`fal run`](https://fal.ai/docs/reference/cli/run) |
+| Real-time logs in the browser (app owner only) | [Dashboard logs page](https://fal.ai/dashboard/logs) streams runner logs in real-time. Playground shows request logs with the [restrictions above](#request-logs). |
+| Logs filtered by deployment version | [Dashboard](https://fal.ai/dashboard/logs) filtered by version ID |

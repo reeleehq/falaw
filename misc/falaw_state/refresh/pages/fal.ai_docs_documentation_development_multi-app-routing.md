@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Multi-App Routing
 
 > Use a lightweight proxy app to route requests between multiple fal apps based on input characteristics.
 
 As your workloads grow more complex, you may need different GPU types for different inputs, want to A/B test model versions, or orchestrate multi-step pipelines across specialized apps. Multi-app routing lets you deploy a lightweight CPU app as a router that inspects incoming requests and forwards them to the right backend. Each backend runs independently on its own machine type, scaling configuration, and model version.
 
-The pattern is simple: deploy your backend apps normally, then deploy a CPU-only router app that uses [`FAL_KEY`](/docs/documentation/development/environment-variables#authentication) (auto-injected into every runner) to call the backends via the fal client SDK. The router runs on cheap CPU instances and adds minimal latency, while each backend scales independently based on its own traffic. For simpler cases where you just want requests routed to runners that already have the right model loaded, see [Optimize Routing Behavior](/docs/documentation/serverless/optimizations/optimize-routing-behavior) instead.
+The pattern is simple: deploy your backend apps normally, then deploy a CPU-only router app that uses [`FAL_KEY`](https://fal.ai/docs/documentation/development/environment-variables#authentication) (auto-injected into every runner) to call the backends via the fal client SDK. The router runs on cheap CPU instances and adds minimal latency, while each backend scales independently based on its own traffic. For simpler cases where you just want requests routed to runners that already have the right model loaded, see [Optimize Routing Behavior](https://fal.ai/docs/documentation/serverless/optimizations/optimize-routing-behavior.md) instead.
 
 ## When to Use
 
@@ -48,12 +66,10 @@ import fal
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
     width: int = 1024
     height: int = 1024
-
 
 class ImageGenStandard(fal.App):
     machine_type = "GPU-A100"
@@ -61,7 +77,6 @@ class ImageGenStandard(fal.App):
     def setup(self):
         from diffusers import StableDiffusionXLPipeline
         import torch
-
         self.pipe = StableDiffusionXLPipeline.from_pretrained(
             "stabilityai/stable-diffusion-xl-base-1.0",
             torch_dtype=torch.float16,
@@ -69,9 +84,9 @@ class ImageGenStandard(fal.App):
 
     @fal.endpoint("/")
     def generate(self, input: Input) -> dict:
-        image = self.pipe(input.prompt, width=input.width, height=input.height).images[
-            0
-        ]
+        image = self.pipe(
+            input.prompt, width=input.width, height=input.height
+        ).images[0]
         return {"image": Image.from_pil(image)}
 ```
 
@@ -81,12 +96,10 @@ import fal
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class HighResInput(BaseModel):
     prompt: str
     width: int = 2048
     height: int = 2048
-
 
 class ImageGenHighRes(fal.App):
     machine_type = "GPU-H100"
@@ -94,7 +107,6 @@ class ImageGenHighRes(fal.App):
     def setup(self):
         from diffusers import StableDiffusionXLPipeline
         import torch
-
         self.pipe = StableDiffusionXLPipeline.from_pretrained(
             "stabilityai/stable-diffusion-xl-base-1.0",
             torch_dtype=torch.float16,
@@ -102,9 +114,9 @@ class ImageGenHighRes(fal.App):
 
     @fal.endpoint("/")
     def generate(self, input: HighResInput) -> dict:
-        image = self.pipe(input.prompt, width=input.width, height=input.height).images[
-            0
-        ]
+        image = self.pipe(
+            input.prompt, width=input.width, height=input.height
+        ).images[0]
         return {"image": Image.from_pil(image)}
 ```
 
@@ -125,12 +137,10 @@ from pydantic import BaseModel
 
 STANDARD_THRESHOLD = 1024 * 1024  # 1 megapixel
 
-
 class Input(BaseModel):
     prompt: str
     width: int = 1024
     height: int = 1024
-
 
 class ImageRouter(fal.App):
     machine_type = "S"  # Lightweight CPU -- just routing, no GPU needed
@@ -145,14 +155,11 @@ class ImageRouter(fal.App):
         else:
             app_id = "your-username/image-gen-highres"
 
-        result = fal_client.subscribe(
-            app_id,
-            arguments={
-                "prompt": input.prompt,
-                "width": input.width,
-                "height": input.height,
-            },
-        )
+        result = fal_client.subscribe(app_id, arguments={
+            "prompt": input.prompt,
+            "width": input.width,
+            "height": input.height,
+        })
 
         return result
 ```
@@ -175,10 +182,8 @@ import fal_client
 import random
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class ABTestRouter(fal.App):
     machine_type = "S"
@@ -192,12 +197,9 @@ class ABTestRouter(fal.App):
         else:
             app_id = "your-username/model-v2"
 
-        result = fal_client.subscribe(
-            app_id,
-            arguments={
-                "prompt": input.prompt,
-            },
-        )
+        result = fal_client.subscribe(app_id, arguments={
+            "prompt": input.prompt,
+        })
 
         # Include which version was used in the response
         result["model_version"] = app_id
@@ -215,10 +217,8 @@ import fal
 import fal_client
 from pydantic import BaseModel
 
-
 class PipelineInput(BaseModel):
     image_url: str
-
 
 class PipelineRouter(fal.App):
     machine_type = "S"
@@ -228,12 +228,14 @@ class PipelineRouter(fal.App):
     def run_pipeline(self, input: PipelineInput) -> dict:
         # Step 1: Upscale
         upscaled = fal_client.subscribe(
-            "fal-ai/real-esrgan", arguments={"image_url": input.image_url, "scale": 4}
+            "fal-ai/esrgan",
+            arguments={"image_url": input.image_url, "scale": 4}
         )
 
         # Step 2: Remove background
         result = fal_client.subscribe(
-            "fal-ai/birefnet", arguments={"image_url": upscaled["image"]["url"]}
+            "fal-ai/birefnet",
+            arguments={"image_url": upscaled["image"]["url"]}
         )
 
         return result
@@ -243,25 +245,23 @@ class PipelineRouter(fal.App):
 
 ## Trade-offs
 
-| Consideration  | Detail                                                                                                                           |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| **Latency**    | Adds one hop through the CPU router. The router itself is fast (no GPU, no model loading), so overhead is typically under 100ms. |
-| **Cost**       | The CPU router is very cheap (`S` machine type). The savings from routing to the right GPU often outweigh the router cost.       |
-| **Complexity** | You manage multiple apps instead of one. Use clear naming conventions and environments.                                          |
-| **Scaling**    | Each backend scales independently. The router can have high `max_multiplexing` since it's just forwarding requests.              |
+| Consideration | Detail |
+| - | - |
+| **Latency** | Adds one hop through the CPU router. The router itself is fast (no GPU, no model loading), so overhead is typically under 100ms. |
+| **Cost** | The CPU router is very cheap (`S` machine type). The savings from routing to the right GPU often outweigh the router cost. |
+| **Complexity** | You manage multiple apps instead of one. Use clear naming conventions and environments. |
+| **Scaling** | Each backend scales independently. The router can have high `max_multiplexing` since it's just forwarding requests. |
 
-<Tip>
-  Set `max_multiplexing` high on the router app (e.g., 50+) since it's just making HTTP calls and doesn't need exclusive resources per request.
-</Tip>
+> [!TIP]
+>
+> Set `max_multiplexing` high on the router app (e.g., 50+) since it's just making HTTP calls and doesn't need exclusive resources per request.
 
 ## Related
 
-<CardGroup cols={2}>
-  <Card title="Optimize Routing Behavior" icon="arrow-right" href="/docs/documentation/serverless/optimizations/optimize-routing-behavior">
-    Route requests within a single app using runner hints
-  </Card>
+> [card] [Optimize Routing Behavior](https://fal.ai/docs/documentation/serverless/optimizations/optimize-routing-behavior.md)
+>
+> Route requests within a single app using runner hints
 
-  <Card title="Environment Variables" icon="arrow-right" href="/docs/documentation/development/environment-variables">
-    FAL\_KEY is auto-injected for calling other fal apps
-  </Card>
-</CardGroup>
+> [card] [Environment Variables](https://fal.ai/docs/documentation/development/environment-variables.md)
+>
+> FAL\_KEY is auto-injected for calling other fal apps

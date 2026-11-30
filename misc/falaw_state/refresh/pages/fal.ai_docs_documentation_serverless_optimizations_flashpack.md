@@ -2,15 +2,29 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # FlashPack
 
 > High-throughput tensor loading for PyTorch -- load models at up to 25Gbps without GDS.
 
 [FlashPack](https://github.com/fal-ai/flashpack) is an open-source library by fal that dramatically speeds up model loading by streaming weights directly from disk to GPU with zero-copy reconstruction. Use it in your `setup()` method to reduce cold start times.
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=633&end=732&autoplay=1'><img src='/docs/docs/images/video-thumbs/flashpack.jpg' alt='FlashPack - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
 
 ## How It Works
 
@@ -40,7 +54,7 @@ from flashpack import pack_to_file, assign_from_file
 flashpack_path = "/data/models/my-model.flashpack"
 model = MyModel(...)
 
-pack_to_file(model, flashpack_path)
+pack_to_file(model, flashpack_path, target_dtype=None)
 assign_from_file(model, flashpack_path)
 ```
 
@@ -51,10 +65,9 @@ Add `FlashPackMixin` to your module for `save_flashpack` and `from_flashpack` me
 ```python theme={null}
 from flashpack import FlashPackMixin
 
-
 class MyModule(nn.Module, FlashPackMixin):
-    def __init__(self, some_arg: int = 4) -> None: ...
-
+    def __init__(self, some_arg: int = 4) -> None:
+        ...
 
 module = MyModule(some_arg=4)
 module.save_flashpack("model.flashpack")
@@ -70,10 +83,8 @@ Use `FlashPackDiffusersModelMixin` for diffusers models with `from_pretrained_fl
 from flashpack.integrations.diffusers import FlashPackDiffusersModelMixin
 from diffusers.models import AutoencoderKL
 
-
 class FlashPackAutoencoderKL(FlashPackDiffusersModelMixin, AutoencoderKL):
     pass
-
 
 # Load from original weights
 sdxl_vae = FlashPackAutoencoderKL.from_pretrained(
@@ -92,7 +103,7 @@ sdxl_vae.save_pretrained_flashpack(
 # Load from FlashPack
 sdxl_vae = FlashPackAutoencoderKL.from_pretrained_flashpack(
     "my-org/sdxl-vae-flashpack",
-    device_map="cuda",
+    device="cuda",
 )
 ```
 
@@ -104,10 +115,8 @@ Works the same way with `FlashPackTransformersModelMixin`:
 from flashpack.integrations.transformers import FlashPackTransformersModelMixin
 from transformers import CLIPTextModel
 
-
 class FlashPackCLIPTextModel(FlashPackTransformersModelMixin, CLIPTextModel):
     pass
-
 
 # Load, convert, and save
 clip = FlashPackCLIPTextModel.from_pretrained(
@@ -124,9 +133,34 @@ clip.save_pretrained_flashpack(
 # Load from FlashPack
 clip = FlashPackCLIPTextModel.from_pretrained_flashpack(
     "my-org/sdxl-text-encoder-flashpack",
-    device_map="cuda",
+    device="cuda",
 )
 ```
+
+#### Tied-Weight Encoders (T5, UMT5)
+
+As of `flashpack==0.4.0`, the loader assigns packed tensors by replacing each
+`Parameter` object. This replacement silently breaks weight ties. For example,
+`UMT5EncoderModel` ties `encoder.embed_tokens.weight` to `shared.weight`, and the
+pack deliberately leaves the tied name out. After the load, the untied side keeps
+its meta-tensor skeleton. A later `.to(device)`, including the one inside
+diffusers' pipeline loader, then crashes with `Cannot copy out of meta tensor`.
+To avoid this, load the model yourself and restore the tie through the official
+embeddings API. For pipelines, pass the finished module as a keyword argument.
+The loader uses a component passed that way as-is:
+
+```python theme={null}
+text_encoder = FlashPackUMT5EncoderModel.from_pretrained_flashpack(
+    "/data/pack/text_encoder", device="cuda"
+)
+text_encoder.set_input_embeddings(text_encoder.shared)  # restore the tie
+pipe = FlashPackWanPipeline.from_pretrained_flashpack(
+    "/data/pack", device_map="cuda", text_encoder=text_encoder
+)
+```
+
+The [Cut cold start times](https://fal.ai/docs/examples/serverless/cut-cold-starts.md) example shows
+this pattern inside a full production `setup()`.
 
 ### Diffusers Pipelines
 
@@ -149,25 +183,20 @@ from transformers import (
     CLIPVisionModelWithProjection,
 )
 
-
 # Define FlashPack-enabled classes
 class FlashPackCLIPTextModel(FlashPackTransformersModelMixin, CLIPTextModel):
     pass
-
 
 class FlashPackCLIPTextModelWithProjection(
     FlashPackTransformersModelMixin, CLIPTextModelWithProjection
 ):
     pass
 
-
 class FlashPackAutoencoderKL(FlashPackDiffusersModelMixin, AutoencoderKL):
     pass
 
-
 class FlashPackUNet2DConditionModel(FlashPackDiffusersModelMixin, UNet2DConditionModel):
     pass
-
 
 class FlashPackStableDiffusionXLPipeline(
     FlashPackDiffusionPipeline, StableDiffusionXLPipeline
@@ -200,7 +229,6 @@ class FlashPackStableDiffusionXLPipeline(
             force_zeros_for_empty_prompt=force_zeros_for_empty_prompt,
         )
 
-
 # Save entire pipeline as FlashPack
 pipeline = FlashPackStableDiffusionXLPipeline.from_pretrained(
     "stabilityai/stable-diffusion-xl-base-1.0",
@@ -220,9 +248,9 @@ pipeline = FlashPackStableDiffusionXLPipeline.from_pretrained_flashpack(
 image = pipeline("A sunset over mountains", num_inference_steps=50).images[0]
 ```
 
-<Note>
-  Use `Optional[]` syntax (not `| None`) for optional pipeline parameters. This is a limitation in diffusers, not FlashPack.
-</Note>
+> [!NOTE]
+>
+> Use `Optional[]` syntax (not `| None`) for optional pipeline parameters. This is a limitation in diffusers, not FlashPack.
 
 ***
 
@@ -268,10 +296,8 @@ import fal
 from flashpack import assign_from_file
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyModel(fal.App):
     machine_type = "GPU-A100"
@@ -295,10 +321,8 @@ Or with the Diffusers integration:
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class SDXLApp(fal.App):
     machine_type = "GPU-A100"
@@ -318,10 +342,10 @@ class SDXLApp(fal.App):
         return {"image": fal.toolkit.Image.from_pil(image)}
 ```
 
-<Tip>
-  Store FlashPack files on `/data` for automatic caching across cold starts. The first runner downloads the file, and subsequent runners load from the cached copy.
-</Tip>
+> [!TIP]
+>
+> Store FlashPack files on `/data` for automatic caching across cold starts. The first runner downloads the file, and subsequent runners load from the cached copy.
 
-<Card title="GitHub Repository" icon="github" href="https://github.com/fal-ai/flashpack">
-  View source, benchmarks, and contribute on GitHub
-</Card>
+> [card] [GitHub Repository](https://github.com/fal-ai/flashpack)
+>
+> View source, benchmarks, and contribute on GitHub

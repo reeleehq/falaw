@@ -2,25 +2,43 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Realtime Endpoints
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
 
-> Build low-latency, bidirectional WebSocket endpoints for interactive applications that require persistent connections and back-to-back requests.
+# Realtime Endpoints (WebSockets)
+
+> Build WebSocket endpoints with @fal.realtime() for interactive apps. Send many inputs over one connection with fal_client.realtime(), or add WebRTC.
 
 Realtime endpoints use WebSockets for bidirectional communication over a persistent connection. Once a client connects, it can send multiple inputs and receive results without the overhead of establishing new connections for each request. This makes them ideal for interactive applications like real-time image editing, live camera filters, or game-like experiences where latency between requests needs to be minimal.
 
-You define a realtime endpoint using the `@fal.realtime("/realtime")` decorator, which uses fal's binary msgpack protocol for efficient serialization. Callers connect using the [`realtime()` method](/docs/documentation/model-apis/inference/real-time) in the fal client SDKs. For one-way progressive output from a single request (like showing diffusion steps), use [Streaming Endpoints](/docs/documentation/development/streaming) instead -- they use SSE and are simpler when you don't need bidirectional communication.
+You define a realtime endpoint using the `@fal.realtime("/realtime")` decorator, which uses fal's binary msgpack protocol for efficient serialization. Callers connect using the [`realtime()` method](https://fal.ai/docs/documentation/model-apis/inference/real-time) in the fal client SDKs. For one-way progressive output from a single request (like showing diffusion steps), use [Streaming Endpoints](https://fal.ai/docs/documentation/development/streaming.md) instead -- they use SSE and are simpler when you don't need bidirectional communication.
 
-<Warning>
-  WebSocket endpoints are not currently testable on the fal Playground. You can monitor your WebSocket endpoint activity through the **Logs** page in the fal dashboard.
-</Warning>
+> [!WARNING]
+>
+> WebSocket endpoints are not currently testable on the fal Playground. You can monitor your WebSocket endpoint activity through the **Logs** page in the fal dashboard.
 
 ## How Realtime Works
 
-Under a `fal.App`, the `@fal.realtime()` decorator makes your endpoint compatible with [fal's real-time clients](/docs/documentation/model-apis/inference/real-time). It uses fal's binary msgpack protocol for efficient serialization and eliminates connection establishing overhead for repeated requests.
+Under a `fal.App`, the `@fal.realtime()` decorator makes your endpoint compatible with [fal's real-time clients](https://fal.ai/docs/documentation/model-apis/inference/real-time.md). It uses fal's binary msgpack protocol for efficient serialization and eliminates connection establishing overhead for repeated requests.
 
-<Info>
-  **Important:** The `fal_client.realtime()` method automatically connects to the `/realtime` path on your app. If you use `@fal.realtime()`, you **must** set the path to `/realtime` (e.g., `@fal.realtime("/realtime")`) for the client to connect successfully.
-</Info>
+> [!NOTE]
+>
+> **Important:** The `fal_client.realtime()` method connects to the `/realtime` path on your app by default. Use `@fal.realtime("/realtime")` so that clients connect without extra configuration. If your endpoint uses a different path, pass that path to the client with the `path` option. See [Custom WebSocket Path](https://fal.ai/docs/documentation/model-apis/inference/real-time.md#custom-websocket-path).
 
 For power users who want to build stateful applications with their own real-time protocol, a `@fal.endpoint` can
 be initialized with `is_websocket=True` flag and the underlying function will receive the raw WebSocket connection and
@@ -65,6 +83,26 @@ class RealtimeApp(fal.App):
         await websocket.close()
 ```
 
+### Buffering and dropped inputs
+
+A realtime client can send inputs faster than the app processes them. Examples are webcam frames and slider updates. Use the `buffering` parameter to control the input buffer:
+
+```python theme={null}
+@fal.realtime("/realtime", buffering=2)
+def generate_rt(self, input: Input) -> Output:
+    ...
+```
+
+* A unary endpoint receives one input and returns one output, like `generate_rt` above. It keeps at most `buffering` unprocessed inputs for each connection. When the input buffer is full, a new input replaces the oldest input. The app always works on recent inputs. Without `buffering`, the app keeps every input and processes the inputs in order.
+* All realtime endpoints use an outgoing queue that holds twice the `buffering` value, or 2 when you do not set it. When this queue is full, the app sends outputs directly. These outputs can arrive out of order.
+
+Set a small value (1 or 2) for live inputs where only the latest input is important. Do not set `buffering` when the app must process every input.
+
+Two related parameters control the session:
+
+* `max_batch_size` passes up to this number of inputs from the input buffer to a unary function in one call.
+* `session_timeout` ends the session when the client sends no message for this number of seconds.
+
 ## Client-Side Connection
 
 ### Connecting to `@fal.realtime()` Endpoints
@@ -85,13 +123,11 @@ with fal_client.realtime("your-username/your-app-name") as connection:
 import asyncio
 import fal_client
 
-
 async def main():
     async with fal_client.realtime_async("your-username/your-app-name") as connection:
         await connection.send({"prompt": "Hello, world!"})
         result = await connection.recv()
         print(result)
-
 
 asyncio.run(main())
 ```
@@ -116,49 +152,59 @@ with fal_client.ws_connect("your-username/your-app-name", path="/echo") as ws:
 import asyncio
 import fal_client
 
-
 async def main():
-    async with fal_client.ws_connect_async(
-        "your-username/your-app-name", path="/echo"
-    ) as ws:
+    async with fal_client.ws_connect_async("your-username/your-app-name", path="/echo") as ws:
         await ws.send("Hello, world!")
         for _ in range(3):
             message = await ws.recv()
             print(message)
 
-
 asyncio.run(main())
 ```
 
-<Note>
-  * For `@fal.realtime()` endpoints: Use `fal_client.realtime()` - serialization is handled automatically.
-  * For raw `is_websocket=True` endpoints: Use `fal_client.ws_connect()` with the `path` parameter to specify the endpoint path.
-</Note>
+> [!NOTE]
+>
+> * For `@fal.realtime()` endpoints: Use `fal_client.realtime()` - serialization is handled automatically.
+> * For raw `is_websocket=True` endpoints: Use `fal_client.ws_connect()` with the `path` parameter to specify the endpoint path.
+
+> [!TIP]
+>
+> A shared WebSocket endpoint can declare billing on its `101` upgrade response. See [Define billable units](https://fal.ai/docs/documentation/serverless/publishing-to-marketplace.md#define-billable-units).
 
 ## WebRTC Transport
 
 For applications that need direct video/audio streaming (webcam feeds, live game rendering), you can use WebRTC as the transport layer on top of fal's WebSocket infrastructure. WebRTC provides lower latency for media streams compared to sending frames over msgpack.
 
-The pattern uses `@fal.endpoint("/webrtc", is_websocket=True)` to handle WebRTC signaling, while the actual media flows peer-to-peer between the browser and your runner. For a higher-level wrapper that handles the signaling, tracks, and frame batching for you, see the experimental [World Model Accelerator (WMA)](/docs/documentation/development/wma).
+The low-level pattern uses a bidirectional `@fal.realtime("/realtime")` endpoint for WebRTC signaling. The endpoint receives an async iterator of signaling messages (offer, answer, and ICE candidates) and yields its replies. The media then flows between the browser and your runner over WebRTC. If no direct path is available, the media goes through a TURN relay.
 
-<CardGroup cols={2}>
-  <Card title="Real-time World Model" icon="globe" href="/docs/examples/video-generation/deploy-realtime-world-model">
-    Deploy a live world model with WebRTC video streaming
-  </Card>
+```python theme={null}
+@fal.realtime("/realtime", buffering=5)
+async def webrtc(
+    self, inputs: AsyncIterator[RealtimeInput]
+) -> AsyncIterator[RealtimeOutput]:
+    ...
+```
 
-  <Card title="Real-time Video-to-Video" icon="video" href="/docs/examples/video-generation/deploy-realtime-video-to-video-model">
-    Run YOLO detections on a live webcam feed via WebRTC
-  </Card>
-</CardGroup>
+For new apps, use the experimental [fal WMA (World Model Accelerator)](https://fal.ai/docs/documentation/development/wma.md). It handles the signaling, ICE, tracks, and frame pacing for you. The examples below use WMA instead of this low-level pattern.
+
+> [card] [Real-time World Model](https://fal.ai/docs/examples/video-generation/deploy-realtime-world-model.md)
+>
+> Deploy a keyboard-controlled world model with WebRTC video streaming
+
+> [card] [Real-time Video Style Transfer](https://fal.ai/docs/examples/video-generation/deploy-realtime-video-restyle.md)
+>
+> Restyle a live webcam stream with a text prompt
+
+> [card] [Real-time Voice Chat](https://fal.ai/docs/examples/audio-speech/deploy-realtime-voice-chat.md)
+>
+> Talk to a full-duplex speech model over WebRTC audio
 
 ## Next Steps
 
-<CardGroup cols={2}>
-  <Card title="Streaming Endpoints" icon="water" href="/docs/documentation/development/streaming">
-    Stream progressive results (image previews, video updates) using SSE
-  </Card>
+> [card] [Streaming Endpoints](https://fal.ai/docs/documentation/development/streaming.md)
+>
+> Stream progressive results (image previews, video updates) using SSE
 
-  <Card title="Real-time Client Docs" icon="book" href="/docs/documentation/model-apis/inference/real-time">
-    Client library documentation for realtime connections
-  </Card>
-</CardGroup>
+> [card] [Real-time Client Docs](https://fal.ai/docs/documentation/model-apis/inference/real-time.md)
+>
+> Client library documentation for realtime connections

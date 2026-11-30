@@ -2,352 +2,360 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Flux Pro V1.1 Ultra API
 
 > API reference for Flux Pro V1.1 Ultra. FLUX1.1 [pro] ultra is the newest version of FLUX1.1 [pro], maintaining professional-grade image quality while delivering up to 2K resolution with improved photo
 
-<Tabs>
-  <Tab title="V1.1 Ultra">
-    **Endpoint:** `POST https://fal.run/fal-ai/flux-pro/v1.1-ultra`
-    **Endpoint ID:** `fal-ai/flux-pro/v1.1-ultra`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/flux-pro/v1.1-ultra",
-          arguments={
-              "prompt": 'Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word "FLUX" is painted over it in big, white brush strokes with visible texture.'
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/flux-pro/v1.1-ultra", {
-        input: {
-            prompt: "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/flux-pro/v1.1-ultra \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "prompt": "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="prompt" type="string" required>
-      The prompt to generate an image from.
-    </ParamField>
-
-    <ParamField body="seed" type="integer">
-      The same seed and the same prompt given to the same version of the model
-      will output the same image every time.
-    </ParamField>
-
-    <ParamField body="sync_mode" type="boolean" default="false">
-      If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
-    </ParamField>
-
-    <ParamField body="num_images" type="integer" default="1">
-      The number of images to generate. Default value: `1`
-
-      Range: `1` to `4`
-    </ParamField>
-
-    <ParamField body="output_format" type="OutputFormatEnum" default="jpeg">
-      The format of the generated image. Default value: `"jpeg"`
-
-      Possible values: `jpeg`, `png`
-    </ParamField>
-
-    <ParamField body="safety_tolerance" type="SafetyToleranceEnum" default="2">
-      The safety tolerance level for the generated image. 1 being the most strict and 5 being the most permissive. Default value: `"2"`
-
-      Possible values: `1`, `2`, `3`, `4`, `5`, `6`
-    </ParamField>
-
-    <ParamField body="enhance_prompt" type="boolean" default="false">
-      Whether to enhance the prompt for better results.
-    </ParamField>
-
-    <ParamField body="image_url" type="string">
-      The image URL to generate an image from.
-    </ParamField>
-
-    <ParamField body="image_prompt_strength" type="float" default="0.1">
-      The strength of the image prompt, between 0 and 1. Default value: `0.1`
-
-      Range: `0` to `1`
-    </ParamField>
-
-    <ParamField body="aspect_ratio" type="Enum | string" default="16:9">
-      The aspect ratio of the generated image. Default value: `16:9`
-
-      Possible values: `21:9`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16`, `9:21`
-    </ParamField>
-
-    <ParamField body="raw" type="boolean" default="false">
-      Generate less processed, more natural-looking images.
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="images" type="list<registry__image__fast_sdxl__models__Image>" required>
-      The generated image files info.
-    </ParamField>
-
-    <ParamField body="timings" type="Timings" required />
-
-    <ParamField body="seed" type="integer" required>
-      Seed of the generated Image. It will be the same value of the one passed in the
-      input or the randomly generated that was used in case none was passed.
-    </ParamField>
-
-    <ParamField body="has_nsfw_concepts" type="list<boolean>" required>
-      Whether the generated images contain NSFW concepts.
-    </ParamField>
-
-    <ParamField body="prompt" type="string" required>
-      The prompt used for generating the image.
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "prompt": "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture.",
-      "sync_mode": false,
-      "num_images": 1,
-      "output_format": "jpeg",
-      "safety_tolerance": "2",
-      "enhance_prompt": false,
-      "image_prompt_strength": 0.1,
-      "aspect_ratio": "16:9",
-      "raw": false
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "images": [
-        {
-          "url": "",
-          "content_type": "image/jpeg"
-        }
-      ],
-      "prompt": ""
-    }
-    ```
-  </Tab>
-
-  <Tab title="Redux">
-    **Endpoint:** `POST https://fal.run/fal-ai/flux-pro/v1.1-ultra/redux`
-    **Endpoint ID:** `fal-ai/flux-pro/v1.1-ultra/redux`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra/redux/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/flux-pro/v1.1-ultra/redux",
-          arguments={
-              "image_url": "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png"
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/flux-pro/v1.1-ultra/redux", {
-        input: {
-            image_url: "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png"
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/flux-pro/v1.1-ultra/redux \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "image_url": "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png"
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="prompt" type="string" default="">
-      The prompt to generate an image from. Default value: `""`
-    </ParamField>
-
-    <ParamField body="seed" type="integer">
-      The same seed and the same prompt given to the same version of the model
-      will output the same image every time.
-    </ParamField>
-
-    <ParamField body="sync_mode" type="boolean" default="false">
-      If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
-    </ParamField>
-
-    <ParamField body="num_images" type="integer" default="1">
-      The number of images to generate. Default value: `1`
-
-      Range: `1` to `4`
-    </ParamField>
-
-    <ParamField body="output_format" type="OutputFormatEnum" default="jpeg">
-      The format of the generated image. Default value: `"jpeg"`
-
-      Possible values: `jpeg`, `png`
-    </ParamField>
-
-    <ParamField body="safety_tolerance" type="SafetyToleranceEnum" default="2">
-      The safety tolerance level for the generated image. 1 being the most strict and 5 being the most permissive. Default value: `"2"`
-
-      Possible values: `1`, `2`, `3`, `4`, `5`, `6`
-    </ParamField>
-
-    <ParamField body="enhance_prompt" type="boolean" default="false">
-      Whether to enhance the prompt for better results.
-    </ParamField>
-
-    <ParamField body="image_url" type="string" required>
-      The image URL to generate an image from. Needs to match the dimensions of the mask.
-    </ParamField>
-
-    <ParamField body="image_prompt_strength" type="float" default="0.1">
-      The strength of the image prompt, between 0 and 1. Default value: `0.1`
-
-      Range: `0` to `1`
-    </ParamField>
-
-    <ParamField body="aspect_ratio" type="Enum | string" default="16:9">
-      The aspect ratio of the generated image. Default value: `16:9`
-
-      Possible values: `21:9`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16`, `9:21`
-    </ParamField>
-
-    <ParamField body="raw" type="boolean" default="false">
-      Generate less processed, more natural-looking images.
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="images" type="list<registry__image__fast_sdxl__models__Image>" required>
-      The generated image files info.
-    </ParamField>
-
-    <ParamField body="timings" type="Timings" required />
-
-    <ParamField body="seed" type="integer" required>
-      Seed of the generated Image. It will be the same value of the one passed in the
-      input or the randomly generated that was used in case none was passed.
-    </ParamField>
-
-    <ParamField body="has_nsfw_concepts" type="list<boolean>" required>
-      Whether the generated images contain NSFW concepts.
-    </ParamField>
-
-    <ParamField body="prompt" type="string" required>
-      The prompt used for generating the image.
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "prompt": "",
-      "sync_mode": false,
-      "num_images": 1,
-      "output_format": "jpeg",
-      "safety_tolerance": "2",
-      "enhance_prompt": false,
-      "image_url": "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png",
-      "image_prompt_strength": 0.1,
-      "aspect_ratio": "16:9",
-      "raw": false
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "images": [
-        {
-          "url": "",
-          "content_type": "image/jpeg"
-        }
-      ],
-      "prompt": ""
-    }
-    ```
-  </Tab>
-</Tabs>
+> [tab] V1.1 Ultra
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/flux-pro/v1.1-ultra`
+> **Endpoint ID:** `fal-ai/flux-pro/v1.1-ultra`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/flux-pro/v1.1-ultra",
+>     arguments={
+>         "prompt": "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/flux-pro/v1.1-ultra", {
+>   input: {
+>       prompt: "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/flux-pro/v1.1-ultra \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "prompt": "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **prompt** `string` *required*
+>
+> The prompt to generate an image from.
+>
+> **seed** `integer`
+>
+> The same seed and the same prompt given to the same version of the model
+> will output the same image every time.
+>
+> **sync\_mode** `boolean` (default: false)
+>
+> If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
+>
+> **num\_images** `integer` (default: 1)
+>
+> The number of images to generate. Default value: `1`
+>
+> Range: `1` to `4`
+>
+> **output\_format** `OutputFormatEnum` (default: jpeg)
+>
+> The format of the generated image. Default value: `"jpeg"`
+>
+> Possible values: `jpeg`, `png`
+>
+> **safety\_tolerance** `SafetyToleranceEnum` (default: 2)
+>
+> The safety tolerance level for the generated image. 1 being the most strict and 5 being the most permissive. Default value: `"2"`
+>
+> Possible values: `1`, `2`, `3`, `4`, `5`, `6`
+>
+> **enhance\_prompt** `boolean` (default: false)
+>
+> Whether to enhance the prompt for better results.
+>
+> **image\_url** `string`
+>
+> The image URL to generate an image from.
+>
+> **image\_prompt\_strength** `float` (default: 0.1)
+>
+> The strength of the image prompt, between 0 and 1. Default value: `0.1`
+>
+> Range: `0` to `1`
+>
+> **aspect\_ratio** `Enum | string` (default: 16:9)
+>
+> The aspect ratio of the generated image. Default value: `16:9`
+>
+> Possible values: `21:9`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16`, `9:21`
+>
+> **raw** `boolean` (default: false)
+>
+> Generate less processed, more natural-looking images.
+>
+> ### Output Schema
+>
+> **images** `list\<registry__image__fast_sdxl__models__Image\>` *required*
+>
+> The generated image files info.
+>
+> **timings** `Timings` *required*
+>
+> **seed** `integer` *required*
+>
+> Seed of the generated Image. It will be the same value of the one passed in the
+> input or the randomly generated that was used in case none was passed.
+>
+> **has\_nsfw\_concepts** `list\<boolean\>` *required*
+>
+> Whether the generated images contain NSFW concepts.
+>
+> **prompt** `string` *required*
+>
+> The prompt used for generating the image.
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "prompt": "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture.",
+>   "sync_mode": false,
+>   "num_images": 1,
+>   "output_format": "jpeg",
+>   "safety_tolerance": "2",
+>   "enhance_prompt": false,
+>   "image_prompt_strength": 0.1,
+>   "aspect_ratio": "16:9",
+>   "raw": false
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "images": [
+>     {
+>       "url": "",
+>       "content_type": "image/jpeg"
+>     }
+>   ],
+>   "prompt": ""
+> }
+> ```
+
+> [tab] Redux
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/flux-pro/v1.1-ultra/redux`
+> **Endpoint ID:** `fal-ai/flux-pro/v1.1-ultra/redux`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra/redux/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/flux-pro/v1.1-ultra/redux",
+>     arguments={
+>         "image_url": "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png"
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/flux-pro/v1.1-ultra/redux", {
+>   input: {
+>       image_url: "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png"
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/flux-pro/v1.1-ultra/redux \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "image_url": "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png"
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **prompt** `string`
+>
+> The prompt to generate an image from. Default value: `""`
+>
+> **seed** `integer`
+>
+> The same seed and the same prompt given to the same version of the model
+> will output the same image every time.
+>
+> **sync\_mode** `boolean` (default: false)
+>
+> If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
+>
+> **num\_images** `integer` (default: 1)
+>
+> The number of images to generate. Default value: `1`
+>
+> Range: `1` to `4`
+>
+> **output\_format** `OutputFormatEnum` (default: jpeg)
+>
+> The format of the generated image. Default value: `"jpeg"`
+>
+> Possible values: `jpeg`, `png`
+>
+> **safety\_tolerance** `SafetyToleranceEnum` (default: 2)
+>
+> The safety tolerance level for the generated image. 1 being the most strict and 5 being the most permissive. Default value: `"2"`
+>
+> Possible values: `1`, `2`, `3`, `4`, `5`, `6`
+>
+> **enhance\_prompt** `boolean` (default: false)
+>
+> Whether to enhance the prompt for better results.
+>
+> **image\_url** `string` *required*
+>
+> The image URL to generate an image from. Needs to match the dimensions of the mask.
+>
+> **image\_prompt\_strength** `float` (default: 0.1)
+>
+> The strength of the image prompt, between 0 and 1. Default value: `0.1`
+>
+> Range: `0` to `1`
+>
+> **aspect\_ratio** `Enum | string` (default: 16:9)
+>
+> The aspect ratio of the generated image. Default value: `16:9`
+>
+> Possible values: `21:9`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16`, `9:21`
+>
+> **raw** `boolean` (default: false)
+>
+> Generate less processed, more natural-looking images.
+>
+> ### Output Schema
+>
+> **images** `list\<registry__image__fast_sdxl__models__Image\>` *required*
+>
+> The generated image files info.
+>
+> **timings** `Timings` *required*
+>
+> **seed** `integer` *required*
+>
+> Seed of the generated Image. It will be the same value of the one passed in the
+> input or the randomly generated that was used in case none was passed.
+>
+> **has\_nsfw\_concepts** `list\<boolean\>` *required*
+>
+> Whether the generated images contain NSFW concepts.
+>
+> **prompt** `string` *required*
+>
+> The prompt used for generating the image.
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "prompt": "",
+>   "sync_mode": false,
+>   "num_images": 1,
+>   "output_format": "jpeg",
+>   "safety_tolerance": "2",
+>   "enhance_prompt": false,
+>   "image_url": "https://fal.media/files/kangaroo/acQvq-Kmo2lajkgvcEHdv.png",
+>   "image_prompt_strength": 0.1,
+>   "aspect_ratio": "16:9",
+>   "raw": false
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "images": [
+>     {
+>       "url": "",
+>       "content_type": "image/jpeg"
+>     }
+>   ],
+>   "prompt": ""
+> }
+> ```
 
 Black Forest Labs' FLUX1.1 \[pro] ultra delivers up to 2K resolution (4 megapixels) image generation at \$0.06 per image. With **4x the resolution detail**, this model extends FLUX1.1 \[pro]'s capabilities with enhanced photorealism while maintaining \~10 second generation times. Built for production workflows where resolution and visual fidelity directly impact deliverables.
 
@@ -359,13 +367,13 @@ Black Forest Labs' FLUX1.1 \[pro] ultra delivers up to 2K resolution (4 megapixe
 
 At \$0.06 per image with 4-megapixel output capability, FLUX1.1 \[pro] ultra positions between standard-resolution alternatives and premium high-res solutions.
 
-| Metric                | Result                                                                                                                                               | Context                                           |
-| :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------ |
-| **Max Resolution**    | 4 megapixels (2048×2048)                                                                                                                             | 4x standard FLUX1.1 \[pro] resolution             |
-| **Inference Speed**   | \~10 seconds per sample                                                                                                                              | Ultra mode generation time from Black Forest Labs |
-| **Cost per Image**    | \$0.06                                                                                                                                               | 16.7 images per \$1.00                            |
-| **Batch Generation**  | Up to 4 images                                                                                                                                       | Parallel generation via `num_images` parameter    |
-| **Related Endpoints** | [FLUX1.1 \[pro\]](https://fal.ai/models/fal-ai/flux-pro/v1.1), [FLUX.1 Kontext \[pro\]](https://fal.ai/models/fal-ai/flux-pro/kontext/text-to-image) | Standard resolution and context-aware variants    |
+| Metric | Result | Context |
+| :- | :- | :- |
+| **Max Resolution** | 4 megapixels (2048×2048) | 4x standard FLUX1.1 \[pro] resolution |
+| **Inference Speed** | \~10 seconds per sample | Ultra mode generation time from Black Forest Labs |
+| **Cost per Image** | \$0.06 | 16.7 images per \$1.00 |
+| **Batch Generation** | Up to 4 images | Parallel generation via `num_images` parameter |
+| **Related Endpoints** | [FLUX1.1 \[pro\]](https://fal.ai/models/fal-ai/flux-pro/v1.1), [FLUX.1 Kontext \[pro\]](https://fal.ai/models/fal-ai/flux-pro/kontext/text-to-image) | Standard resolution and context-aware variants |
 
 ***
 
@@ -387,15 +395,15 @@ FLUX1.1 \[pro] ultra extends Black Forest Labs' architecture to 4-megapixel gene
 
 ## Technical Specifications
 
-| Spec               | Details                                         |
-| :----------------- | :---------------------------------------------- |
-| **Architecture**   | FLUX1.1 \[pro] ultra                            |
-| **Input Formats**  | Text prompts, optional reference images via URL |
-| **Output Formats** | JPEG, PNG                                       |
-| **Max Resolution** | 4 megapixels (up to 2048×2048)                  |
-| **License**        | Commercial use enabled via fal partnership      |
+| Spec | Details |
+| :- | :- |
+| **Architecture** | FLUX1.1 \[pro] ultra |
+| **Input Formats** | Text prompts, optional reference images via URL |
+| **Output Formats** | JPEG, PNG |
+| **Max Resolution** | 4 megapixels (up to 2048×2048) |
+| **License** | Commercial use enabled via fal partnership |
 
-[API Documentation](https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra/api) | [Quickstart Guide](https://fal.ai/docs) | [Enterprise Pricing](https://fal.ai/pricing)
+[API Documentation](https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra/api) | [Quickstart Guide](https://fal.ai/docs/index.md) | [Enterprise Pricing](https://fal.ai/pricing)
 
 ***
 
@@ -409,13 +417,13 @@ FLUX1.1 \[pro] ultra extends Black Forest Labs' architecture to 4-megapixel gene
 
 ## Related
 
-* [FLUX1.1 \[pro\]](/model-api-reference/image-generation-api/flux1.1) — Image Generation
-* [FLUX.1 \[pro\] Fill](/model-api-reference/image-generation-api/flux.1-fill) — Image Generation
-* [FLUX1.1 \[pro\] Redux](/model-api-reference/image-generation-api/flux1.1-redux) — Image Generation
-* [FLUX1.1 \[pro\] ultra Redux](/model-api-reference/image-generation-api/flux1.1-ultra-redux) — Image Generation
-* [FLUX1.1 \[pro\] ultra Fine-tuned](/model-api-reference/image-generation-api/flux1.1-ultra-fine-tuned) — Image Generation
-* [FLUX.1 \[pro\] Fill Fine-tuned](/model-api-reference/image-generation-api/flux.1-fill-fine-tuned) — Image Generation
-* [FLUX1.1 \[pro\] ultra](/model-api-reference/image-generation-api/flux1.1-ultra) — Image Generation
+* [FLUX1.1 \[pro\]](https://fal.ai/docs/model-api-reference/image-generation-api/flux1.1) — Image Generation
+* [FLUX.1 \[pro\] Fill](https://fal.ai/docs/model-api-reference/image-generation-api/flux.1-fill) — Image Generation
+* [FLUX1.1 \[pro\] Redux](https://fal.ai/docs/model-api-reference/image-generation-api/flux1.1-redux) — Image Generation
+* [FLUX1.1 \[pro\] ultra Redux](https://fal.ai/docs/model-api-reference/image-generation-api/flux1.1-ultra-redux) — Image Generation
+* [FLUX1.1 \[pro\] ultra Fine-tuned](https://fal.ai/docs/model-api-reference/image-generation-api/flux1.1-ultra-fine-tuned) — Image Generation
+* [FLUX.1 \[pro\] Fill Fine-tuned](https://fal.ai/docs/model-api-reference/image-generation-api/flux.1-fill-fine-tuned) — Image Generation
+* [FLUX1.1 \[pro\] ultra](https://fal.ai/docs/model-api-reference/image-generation-api/flux1.1-ultra) — Image Generation
 
 ## Limitations
 

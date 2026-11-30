@@ -2,26 +2,44 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Streaming Endpoints
 
 > Stream progressive results to clients using Server-Sent Events (SSE) for real-time feedback during long-running operations.
 
-Streaming endpoints let you send progressive results to clients as your model processes a request, rather than waiting for the full result. This is essential for long-running operations where users benefit from seeing incremental progress: image generation previews at each diffusion step, intermediate 3D geometry, or token-by-token LLM output. Callers consume the stream using the [`stream()` method](/docs/documentation/model-apis/inference/streaming) in the fal client SDKs.
+Streaming endpoints let you send progressive results to clients as your model processes a request, rather than waiting for the full result. This is essential for long-running operations where users benefit from seeing incremental progress: image generation previews at each diffusion step, intermediate 3D geometry, or token-by-token LLM output. Callers consume the stream using the [`stream()` method](https://fal.ai/docs/documentation/model-apis/inference/streaming) in the fal client SDKs.
 
-Under the hood, streaming uses [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events) (SSE), a one-way protocol where the server pushes events to the client over a single HTTP connection. You define a streaming endpoint by returning a FastAPI `StreamingResponse` with SSE-formatted events from an `@fal.endpoint("/stream")` method. For bidirectional communication where clients send multiple inputs over a persistent connection, see [Realtime Endpoints](/docs/documentation/development/realtime) instead.
+Under the hood, streaming uses [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events) (SSE), a one-way protocol where the server pushes events to the client over a single HTTP connection. You define a streaming endpoint by returning a FastAPI `StreamingResponse` with SSE-formatted events from an `@fal.endpoint("/stream")` method. For bidirectional communication where clients send multiple inputs over a persistent connection, see [Realtime Endpoints](https://fal.ai/docs/documentation/development/realtime.md) instead.
 
 ## Streaming vs Realtime
 
 Streaming and realtime endpoints serve different interaction patterns. Streaming is one-way (server to client) and suited for progressive output from a single request. Realtime is bidirectional (client and server) and suited for interactive applications with back-to-back requests over a persistent WebSocket connection.
 
-| Feature        | Streaming (SSE)              | Realtime (WebSocket)                    |
-| -------------- | ---------------------------- | --------------------------------------- |
-| **Direction**  | One-way (server to client)   | Bidirectional                           |
-| **Connection** | New connection per request   | Persistent, reusable                    |
-| **Best for**   | Progressive output, previews | Interactive apps, back-to-back requests |
-| **Protocol**   | JSON over SSE                | Binary msgpack                          |
+| Feature | Streaming (SSE) | Realtime (WebSocket) |
+| - | - | - |
+| **Direction** | One-way (server to client) | Bidirectional |
+| **Connection** | New connection per request | Persistent, reusable |
+| **Best for** | Progressive output, previews | Interactive apps, back-to-back requests |
+| **Protocol** | JSON over SSE | Binary msgpack |
 
-Choose streaming when you want to show generation progress (diffusion steps, [progressive 3D rendering](/docs/examples/video-generation/deploy-3d-progressive-rendering)) or stream LLM tokens, and the client sends a single request per generation. Choose [realtime](/docs/documentation/development/realtime) when users interact continuously, like drawing on a canvas that triggers re-generation on every stroke.
+Choose streaming when you want to show generation progress (diffusion steps, [progressive 3D rendering](https://fal.ai/docs/examples/video-generation/deploy-3d-progressive-rendering.md)) or stream LLM tokens, and the client sends a single request per generation. Choose [realtime](https://fal.ai/docs/documentation/development/realtime.md) when users interact continuously, like drawing on a canvas that triggers re-generation on every stroke.
 
 ## Example: Streaming Intermediate Steps with SDXL
 
@@ -112,19 +130,15 @@ class StreamingSDXLApp(fal.App):
             # Convert to base64 data URI
             buffer = BytesIO()
             image.save(buffer, format="JPEG", quality=70)
-            data_uri = (
-                f"data:image/jpeg;base64,{base64.b64encode(buffer.getvalue()).decode()}"
-            )
+            data_uri = f"data:image/jpeg;base64,{base64.b64encode(buffer.getvalue()).decode()}"
 
             # Stream the image in the format the playground expects
-            event_queue.put(
-                {
-                    "image": {
-                        "url": data_uri,
-                        "content_type": "image/jpeg",
-                    }
+            event_queue.put({
+                "image": {
+                    "url": data_uri,
+                    "content_type": "image/jpeg",
                 }
-            )
+            })
 
             return callback_kwargs
 
@@ -150,14 +164,12 @@ class StreamingSDXLApp(fal.App):
                 data_uri = f"data:image/jpeg;base64,{base64.b64encode(buffer.getvalue()).decode()}"
 
                 # Send final result in the same format
-                event_queue.put(
-                    {
-                        "image": {
-                            "url": data_uri,
-                            "content_type": "image/jpeg",
-                        }
+                event_queue.put({
+                    "image": {
+                        "url": data_uri,
+                        "content_type": "image/jpeg",
                     }
-                )
+                })
                 event_queue.put(None)  # Signal completion
 
             # Run pipeline in background thread
@@ -200,66 +212,64 @@ class StreamingSDXLApp(fal.App):
 
 This example uses `madebyollin/taesdxl`, a TinyVAE that decodes intermediate latents roughly 10x faster than the full VAE. The diffusers `callback_on_step_end` hook captures latents at each denoising step, but the callback only streams every 5 steps to balance responsiveness with overhead. A thread-safe queue passes events from the pipeline thread (which runs inference) to the streaming generator (which yields SSE events to the client).
 
-<Tip>
-  **Playground Image Display Format**
-
-  For images to display correctly in the fal playground, you **must** include both `url` and `content_type`:
-
-  ```python theme={null}
-  {"image": {"url": "data:image/jpeg;base64,...", "content_type": "image/jpeg"}}
-  ```
-
-  The playground uses `content_type` to determine how to render the result. Without it, the result will be displayed as raw JSON instead of an image.
-
-  For multiple images, use an array:
-
-  ```python theme={null}
-  {"images": [{"url": "...", "content_type": "image/jpeg"}, ...]}
-  ```
-</Tip>
+> [!TIP]
+>
+> **Playground Image Display Format**
+>
+> For images to display correctly in the fal playground, you **must** include both `url` and `content_type`:
+>
+> ```python theme={null}
+> {"image": {"url": "data:image/jpeg;base64,...", "content_type": "image/jpeg"}}
+> ```
+>
+> The playground uses `content_type` to determine how to render the result. Without it, the result will be displayed as raw JSON instead of an image.
+>
+> For multiple images, use an array:
+>
+> ```python theme={null}
+> {"images": [{"url": "...", "content_type": "image/jpeg"}, ...]}
+> ```
 
 ## Client-Side Usage
 
-<Note>
-  **Endpoint Path Requirement**
+> [!NOTE]
+>
+> **Endpoint Path Requirement**
+>
+> The `fal_client.stream()` (Python) and `fal.stream()` (JavaScript) functions automatically append `/stream` to your endpoint ID. This means your app **must** define a streaming endpoint at `/stream` using `@fal.endpoint("/stream")`.
+>
+> For example, calling `fal_client.stream("your-username/your-app-name", ...)` will connect to `https://fal.run/your-username/your-app-name/stream`.
 
-  The `fal_client.stream()` (Python) and `fal.stream()` (JavaScript) functions automatically append `/stream` to your endpoint ID. This means your app **must** define a streaming endpoint at `/stream` using `@fal.endpoint("/stream")`.
+```python Python theme={null}
+import fal_client
 
-  For example, calling `fal_client.stream("your-username/your-app-name", ...)` will connect to `https://fal.run/your-username/your-app-name/stream`.
-</Note>
+for event in fal_client.stream(
+    "your-username/your-app-name",
+    arguments={"prompt": "a beautiful sunset", "num_inference_steps": 20},
+):
+    image_url = event.get("image", {}).get("url")
+    if image_url:
+        print(f"Received image preview")
+```
 
-<CodeGroup>
-  ```python Python theme={null}
-  import fal_client
+```javascript JavaScript theme={null}
+import { fal } from "@fal-ai/client";
 
-  for event in fal_client.stream(
-      "your-username/your-app-name",
-      arguments={"prompt": "a beautiful sunset", "num_inference_steps": 20},
-  ):
-      image_url = event.get("image", {}).get("url")
-      if image_url:
-          print(f"Received image preview")
-  ```
+const stream = await fal.stream("your-username/your-app-name", {
+  input: {
+    prompt: "a beautiful sunset",
+    num_inference_steps: 20,
+  },
+});
 
-  ```javascript JavaScript theme={null}
-  import { fal } from "@fal-ai/client";
-
-  const stream = await fal.stream("your-username/your-app-name", {
-    input: {
-      prompt: "a beautiful sunset",
-      num_inference_steps: 20,
-    },
-  });
-
-  for await (const event of stream) {
-    if (event.image?.url) {
-      console.log("Received image preview");
-    }
+for await (const event of stream) {
+  if (event.image?.url) {
+    console.log("Received image preview");
   }
+}
 
-  const finalResult = await stream.done();
-  ```
-</CodeGroup>
+const finalResult = await stream.done();
+```
 
 ## Key Points
 
@@ -267,16 +277,14 @@ Your streaming endpoint must return a FastAPI `StreamingResponse` with `media_ty
 
 ## Next Steps
 
-<CardGroup cols={3}>
-  <Card title="Realtime Endpoints" href="/docs/documentation/development/realtime">
-    Bidirectional WebSocket communication for interactive apps
-  </Card>
+> [card] [Realtime Endpoints](https://fal.ai/docs/documentation/development/realtime.md)
+>
+> Bidirectional WebSocket communication for interactive apps
 
-  <Card title="3D Progressive Rendering" href="/docs/examples/video-generation/deploy-3d-progressive-rendering">
-    Stream voxel data in real-time during 3D diffusion
-  </Card>
+> [card] [3D Progressive Rendering](https://fal.ai/docs/examples/video-generation/deploy-3d-progressive-rendering.md)
+>
+> Stream voxel data in real-time during 3D diffusion
 
-  <Card title="Distributed Streaming" href="/docs/documentation/serverless/distributed/streaming">
-    Stream results from multi-GPU workers
-  </Card>
-</CardGroup>
+> [card] [Distributed Streaming](https://fal.ai/docs/documentation/serverless/distributed/streaming.md)
+>
+> Stream results from multi-GPU workers

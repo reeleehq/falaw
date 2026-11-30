@@ -2,15 +2,29 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Overview
 
 > Learn how to leverage multiple GPUs for faster inference and training with fal.distributed
 
 The `fal.distributed` module enables you to scale your AI workloads across multiple GPUs, dramatically improving performance for both inference and training tasks. Whether you need to generate multiple images simultaneously or train large models faster, distributed computing on fal makes it straightforward.
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=1111&end=1195&autoplay=1'><img src='/docs/docs/images/video-thumbs/distributed-overview.jpg' alt='Multi-GPU Support - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
 
 ## Why Use Multiple GPUs?
 
@@ -84,39 +98,38 @@ Returns an async iterator that streams intermediate results from workers. Use th
 ```python theme={null}
 from fal.distributed import DistributedRunner, DistributedWorker
 
-
 class MyWorker(DistributedWorker):
     def setup(self, model_path):
         # Load model on this GPU (called once per worker)
         self.model = load_model(model_path).to(self.device)
-
+    
     def __call__(self, prompt, **kwargs):
         # Process request (called for each request)
         return self.model.generate(prompt)
 
-
 class MyApp(fal.App):
     num_gpus = 4  # Use 4 GPUs
-
+    
     async def setup(self):
         # Create and start the runner
-        self.runner = DistributedRunner(worker_cls=MyWorker, world_size=self.num_gpus)
+        self.runner = DistributedRunner(
+            worker_cls=MyWorker,
+            world_size=self.num_gpus
+        )
         await self.runner.start(model_path="/data/model")
-
+    
     @fal.endpoint("/")
     async def run(self, request: MyRequest):
         # Invoke workers for each request
-        result = await self.runner.invoke(
-            {
-                "prompt": request.prompt,
-            }
-        )
+        result = await self.runner.invoke({
+            "prompt": request.prompt,
+        })
         return result
 ```
 
-<Info>
-  For complete API documentation with all parameters and examples, see the [DistributedRunner API Reference](/docs/serverless/distributed/api-reference#distributedrunner).
-</Info>
+> [!NOTE]
+>
+> For complete API documentation with all parameters and examples, see the [DistributedRunner API Reference](https://fal.ai/docs/serverless/distributed/api-reference.md#distributedrunner).
 
 ### DistributedWorker
 
@@ -146,9 +159,9 @@ Sends intermediate results to the client during streaming. Only call from rank 0
 **`self.rank_print(message)`**
 Prints a message with the worker's rank prefix for easier debugging.
 
-<Info>
-  For complete API documentation with detailed examples, see the [DistributedWorker API Reference](/docs/serverless/distributed/api-reference#distributedworker).
-</Info>
+> [!NOTE]
+>
+> For complete API documentation with detailed examples, see the [DistributedWorker API Reference](https://fal.ai/docs/serverless/distributed/api-reference.md#distributedworker).
 
 ### PyTorch Distributed Primitives
 
@@ -173,87 +186,83 @@ dist.barrier()
 
 Different parallelism strategies optimize for different inference scenarios. Choose based on your use case and model architecture.
 
-<CardGroup cols={2}>
-  <Card title="Data Parallelism" icon="layer-group">
-    Each GPU runs an independent model copy with different inputs. Best for high throughput scenarios where you need to generate multiple outputs simultaneously.
+> [card] Data Parallelism
+>
+> Each GPU runs an independent model copy with different inputs. Best for high throughput scenarios where you need to generate multiple outputs simultaneously.
+>
+> **Use for:** Batch processing, generating multiple image variations, high throughput workloads\
+> **Example:** Parallel SDXL in fal-demos
 
-    **Use for:** Batch processing, generating multiple image variations, high throughput workloads\
-    **Example:** Parallel SDXL in fal-demos
-  </Card>
+> [card] Pipeline Parallelism (PipeFusion)
+>
+> Split the model into sequential stages across GPUs, processing like an assembly line where each GPU handles specific layers. Reduces latency for single outputs.
+>
+> **Use for:** Large DiT models (SD3, FLUX), reducing latency for single image generation\
+> **Example:** xFuser's PipeFusion implementation for DiT models
 
-  <Card title="Pipeline Parallelism (PipeFusion)" icon="diagram-project">
-    Split the model into sequential stages across GPUs, processing like an assembly line where each GPU handles specific layers. Reduces latency for single outputs.
+> [card] Tensor Parallelism
+>
+> Split individual layers and tensors across GPUs, computing portions of each layer in parallel. Required when models are too large to fit on a single GPU.
+>
+> **Use for:** Extremely large models that don't fit on single GPU memory\
+> **Example:** Large language models, very large diffusion models
 
-    **Use for:** Large DiT models (SD3, FLUX), reducing latency for single image generation\
-    **Example:** xFuser's PipeFusion implementation for DiT models
-  </Card>
+> [card] Sequence Parallelism (Ulysses)
+>
+> Split attention computation across the sequence or spatial dimensions. Particularly effective for long sequences and can be combined with other strategies.
+>
+> **Use for:** Very long sequences, high-resolution images, combining with PipeFusion\
+> **Example:** xFuser's Ulysses implementation
 
-  <Card title="Tensor Parallelism" icon="grid">
-    Split individual layers and tensors across GPUs, computing portions of each layer in parallel. Required when models are too large to fit on a single GPU.
+> [card] CFG Parallelism
+>
+> Parallel conditional and unconditional passes for classifier-free guidance. Runs both guidance passes simultaneously on separate GPUs.
+>
+> **Use for:** U-Net models (SDXL), requires exactly 2 GPUs\
+> **Example:** xFuser supports this for U-Net architectures
 
-    **Use for:** Extremely large models that don't fit on single GPU memory\
-    **Example:** Large language models, very large diffusion models
-  </Card>
-
-  <Card title="Sequence Parallelism (Ulysses)" icon="timeline">
-    Split attention computation across the sequence or spatial dimensions. Particularly effective for long sequences and can be combined with other strategies.
-
-    **Use for:** Very long sequences, high-resolution images, combining with PipeFusion\
-    **Example:** xFuser's Ulysses implementation
-  </Card>
-
-  <Card title="CFG Parallelism" icon="split">
-    Parallel conditional and unconditional passes for classifier-free guidance. Runs both guidance passes simultaneously on separate GPUs.
-
-    **Use for:** U-Net models (SDXL), requires exactly 2 GPUs\
-    **Example:** xFuser supports this for U-Net architectures
-  </Card>
-
-  <Card title="Hybrid Strategies" icon="sitemap">
-    Combine multiple approaches (e.g., PipeFusion + Ulysses + CFG) for maximum scaling efficiency across many GPUs.
-
-    **Use for:** Maximum scaling across 4-8+ GPUs, complex production workloads\
-    **Example:** xFuser configurations for 8 GPU setups
-  </Card>
-</CardGroup>
+> [card] Hybrid Strategies
+>
+> Combine multiple approaches (e.g., PipeFusion + Ulysses + CFG) for maximum scaling efficiency across many GPUs.
+>
+> **Use for:** Maximum scaling across 4-8+ GPUs, complex production workloads\
+> **Example:** xFuser configurations for 8 GPU setups
 
 ### Training Strategies
 
 Multi-GPU training strategies focus on distributing the computational and memory requirements of training large models.
 
-<CardGroup cols={2}>
-  <Card title="Distributed Data Parallel (DDP)" icon="server">
-    Each GPU has a full model copy and processes different data batches. Gradients are synchronized across all GPUs after each backward pass, ensuring all models stay identical.
+> [card] Distributed Data Parallel (DDP)
+>
+> Each GPU has a full model copy and processes different data batches. Gradients are synchronized across all GPUs after each backward pass, ensuring all models stay identical.
+>
+> **Use for:** Standard multi-GPU training, best scaling for most use cases\
+> **Example:** Flux LoRA training in fal-demos
 
-    **Use for:** Standard multi-GPU training, best scaling for most use cases\
-    **Example:** Flux LoRA training in fal-demos
-  </Card>
+> [card] Pipeline Parallelism
+>
+> Split model into stages and process microbatches through the pipeline. Requires careful load balancing to avoid GPU idle time (bubble overhead).
+>
+> **Use for:** Very large models, when combined with other parallelism strategies\
+> **Example:** GPT-3 style training
 
-  <Card title="Pipeline Parallelism" icon="pipe">
-    Split model into stages and process microbatches through the pipeline. Requires careful load balancing to avoid GPU idle time (bubble overhead).
+> [card] Tensor Parallelism
+>
+> Split model layers across GPUs using Megatron-LM style parallelization. Each layer's computation is distributed across multiple GPUs.
+>
+> **Use for:** Models too large for single GPU even with gradient checkpointing\
+> **Example:** Large transformer training
 
-    **Use for:** Very large models, when combined with other parallelism strategies\
-    **Example:** GPT-3 style training
-  </Card>
+> [card] FSDP/ZeRO
+>
+> Fully Sharded Data Parallel (FSDP) or ZeRO optimizer shard optimizer states, gradients, and parameters across GPUs to reduce memory footprint per GPU.
+>
+> **Use for:** Training very large models with memory constraints, scaling beyond DDP\
+> **Example:** Large model training (70B+ parameters)
 
-  <Card title="Tensor Parallelism" icon="cubes">
-    Split model layers across GPUs using Megatron-LM style parallelization. Each layer's computation is distributed across multiple GPUs.
-
-    **Use for:** Models too large for single GPU even with gradient checkpointing\
-    **Example:** Large transformer training
-  </Card>
-
-  <Card title="FSDP/ZeRO" icon="memory">
-    Fully Sharded Data Parallel (FSDP) or ZeRO optimizer shard optimizer states, gradients, and parameters across GPUs to reduce memory footprint per GPU.
-
-    **Use for:** Training very large models with memory constraints, scaling beyond DDP\
-    **Example:** Large model training (70B+ parameters)
-  </Card>
-</CardGroup>
-
-<Note>
-  Many production workloads benefit from hybrid strategies. For example, xFuser can combine PipeFusion + Ulysses + CFG parallelism to scale across 8+ GPUs efficiently.
-</Note>
+> [!NOTE]
+>
+> Many production workloads benefit from hybrid strategies. For example, xFuser can combine PipeFusion + Ulysses + CFG parallelism to scale across 8+ GPUs efficiently.
 
 ## Configuration
 
@@ -284,26 +293,24 @@ All examples are available in the [fal-demos repository](https://github.com/fal-
 
 ## Next Steps
 
-<CardGroup cols={2}>
-  <Card title="API Reference" icon="book" href="/docs/serverless/distributed/api-reference">
-    Complete API documentation for DistributedRunner and DistributedWorker
-  </Card>
+> [card] [API Reference](https://fal.ai/docs/serverless/distributed/api-reference.md)
+>
+> Complete API documentation for DistributedRunner and DistributedWorker
 
-  <Card title="Multi-GPU Inference Tutorial" icon="bolt" href="/docs/serverless/tutorials/deploy-multi-gpu-inference">
-    Step-by-step guide with parallel SDXL
-  </Card>
+> [card] [Multi-GPU Inference Tutorial](https://fal.ai/docs/serverless/tutorials/deploy-multi-gpu-inference.md)
+>
+> Step-by-step guide with parallel SDXL
 
-  <Card title="Multi-GPU Training Example" icon="graduation-cap" href="https://github.com/fal-ai-community/fal-demos/tree/main/fal_demos/distributed/training/flux_lora">
-    Build a distributed Flux LoRA training service
-  </Card>
+> [card] [Multi-GPU Training Example](https://github.com/fal-ai-community/fal-demos/tree/main/fal_demos/distributed/training/flux_lora)
+>
+> Build a distributed Flux LoRA training service
 
-  <Card title="Event Streaming" icon="signal-stream" href="/docs/serverless/distributed/streaming">
-    Stream intermediate results from workers
-  </Card>
-</CardGroup>
+> [card] [Event Streaming](https://fal.ai/docs/serverless/distributed/streaming.md)
+>
+> Stream intermediate results from workers
 
 ## Additional Resources
 
 * [fal-demos distributed examples](https://github.com/fal-ai-community/fal-demos/tree/main/fal_demos/distributed) - Complete working code
-* [Python SDK Reference](/docs/serverless/python/api-reference) - Full Python API
-* [App Lifecycle](/docs/documentation/development/app-lifecycle) - How apps are structured and how runners start up and shut down
+* [Python SDK Reference](https://fal.ai/docs/serverless/python/api-reference.md) - Full Python API
+* [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md) - How apps are structured and how runners start up and shut down

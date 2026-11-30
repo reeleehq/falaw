@@ -2,134 +2,166 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Migrate from Replicate
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
 
-> A guide for migrating your Replicate Cog models to fal.
+# Migrate a Cog Model or Custom Container to fal
 
-If you have been running models on Replicate using [Cog](https://github.com/replicate/cog), this guide shows how to convert your Cog model to a `fal.App`. The core idea is similar: both platforms package a model with its dependencies and expose a predict/generate interface. The main differences are that fal uses a Python class instead of a `cog.yaml` + `predict.py` pattern, and fal builds containers from a requirements list or Dockerfile rather than relying on Cog's build system.
+> Run an existing Cog image or Dockerfile on fal Serverless. Learn what changes, how long a migration takes, and how per-second GPU billing works.
 
-For a broader overview of deploying existing Docker containers on fal (regardless of where they came from), see [Deploy an Existing Server](/docs/documentation/development/migrate-external-docker-server). If you are comparing fal to other platforms, see [Migrate from Modal](/docs/documentation/development/migrate-from-modal) or [Migrate from RunPod](/docs/documentation/development/migrate-from-runpod).
+fal Serverless runs custom containers. You can build your app from your own Dockerfile, or you can run an existing container image from Docker Hub or a private registry. A model that you packaged with [Cog](https://github.com/replicate/cog) is a container image, so it can run on fal.
 
-## Concept Mapping
+This guide shows three migration paths for a Cog model:
 
-| Replicate (Cog)                  | fal                                        | Notes                                           |
-| -------------------------------- | ------------------------------------------ | ----------------------------------------------- |
-| `cog.yaml`                       | `requirements = [...]` or `ContainerImage` | Environment definition                          |
-| `class Predictor(BasePredictor)` | `class MyApp(fal.App)`                     | App class                                       |
-| `def setup(self)`                | `def setup(self)`                          | One-time model loading                          |
-| `def predict(self, ...)`         | `@fal.endpoint("/")`                       | Request handler                                 |
-| `cog.Path` (file output)         | `fal.toolkit.Image` / `fal.toolkit.File`   | Media outputs uploaded to CDN automatically     |
-| `Input(...)` type hints          | Pydantic `BaseModel`                       | fal uses standard Pydantic for input validation |
-| `cog push`                       | `fal deploy`                               | Single CLI command                              |
-| Replicate API client             | `fal_client.subscribe(...)`                | HTTP + queue based                              |
-| Webhooks                         | `webhook_url` parameter                    | Both support webhook delivery                   |
+1. Run the existing Cog image without code changes.
+2. Build from a Dockerfile, such as the Dockerfile that Cog generates.
+3. Convert the Cog `Predictor` class to a `fal.App`.
 
-***
+Each path deploys with the `fal` CLI and gives you autoscaling, logs, and [app analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics.md). For other Docker servers that do not use Cog, see [Migrate an External Docker Server](https://fal.ai/docs/documentation/development/migrate-external-docker-server.md).
 
-## Migration Path: Cog Predictor to fal.App
+## Choose a Migration Path
 
-The most common Cog pattern is a `Predictor` class with `setup()` and `predict()` methods. On fal, `setup()` stays the same, and `predict()` becomes an `@fal.endpoint` method with Pydantic input/output models.
+| Path | What you change | Typical time | Use it when |
+| - | - | - | - |
+| [1. Run the Cog image](#path-1-run-the-existing-cog-image) | A `pyproject.toml` entry only | Under an hour | You want the model live on fal quickly and keep the Cog API |
+| [2. Build from a Dockerfile](#path-2-build-from-a-dockerfile) | The Dockerfile and a small `fal.App` | A few hours | You need system packages or a specific CUDA version |
+| [3. Convert to `fal.App`](#path-3-convert-the-predictor-to-a-fal-app) | `predict.py` becomes a `fal.App` class | Half a day to a day | You want typed inputs, CDN file outputs, and the full Playground |
 
-<Tabs>
-  <Tab title="Replicate (Cog)">
-    ```yaml theme={null}
-    # cog.yaml
-    build:
-      python_version: "3.11"
-      python_packages:
-        - torch==2.1.0
-        - diffusers==0.30.0
-        - transformers
-        - accelerate
-      gpu: true
-    predict: "predict.py:Predictor"
-    ```
+The time includes the first image build and a test deployment. Large model weights add download time to the first build and the first runner start.
 
-    ```python theme={null}
-    # predict.py
-    from cog import BasePredictor, Input, Path
-    import torch
-    from diffusers import StableDiffusionXLPipeline
+## Before You Start
 
+1. Install the `fal` CLI and log in. See [Installation](https://fal.ai/docs/documentation/development/getting-started/installation.md).
+2. Make sure your account has Serverless access. Request access on the [Serverless get-started page](https://fal.ai/dashboard/serverless-get-started).
+3. Choose a GPU. See [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md) for the list, for example `GPU-H100` or `GPU-B200`.
 
-    class Predictor(BasePredictor):
-        def setup(self):
-            self.pipe = StableDiffusionXLPipeline.from_pretrained(
-                "stabilityai/stable-diffusion-xl-base-1.0",
-                torch_dtype=torch.float16,
-            ).to("cuda")
+## Path 1: Run the Existing Cog Image
 
-        def predict(self, prompt: str = Input(description="Text prompt")) -> Path:
-            image = self.pipe(prompt).images[0]
-            output_path = "/tmp/output.png"
-            image.save(output_path)
-            return Path(output_path)
-    ```
-  </Tab>
+A Cog image contains its own HTTP server. On fal, an image-only app starts the container and sends requests to the port that you expose. You do not write a `fal.App` class.
 
-  <Tab title="fal">
-    ```python theme={null}
-    import fal
-    from pydantic import BaseModel, Field
-    from fal.toolkit import Image
+### Build and Push the Image
 
+Build the image with Cog and push it to a registry that fal can pull from:
 
-    class Input(BaseModel):
-        prompt: str = Field(description="Text prompt")
+```bash theme={null}
+cog build -t docker.io/my-org/my-cog-model:v1
+docker push docker.io/my-org/my-cog-model:v1
+```
 
+If the registry is private, configure credentials. See [Private Docker Registries](https://fal.ai/docs/documentation/development/private-registries.md) for Docker Hub, Google Artifact Registry, Amazon ECR, and Azure Container Registry.
 
-    class Output(BaseModel):
-        image: Image
+### Configure the App
 
+Add the app to `pyproject.toml`. Do not set `ref` or `python_entry_point`. Without them, fal treats the container as an image-only app and does not load the fal Python runtime.
 
-    class MyApp(fal.App):
-        machine_type = "GPU-A100"
-        requirements = ["torch==2.1.0", "diffusers==0.30.0", "transformers", "accelerate"]
+```toml theme={null}
+[tool.fal.apps.my-cog-model]
+auth = "private"
+machine_type = "GPU-H100"
+exposed_port = 5000
+keep_alive = 300
 
-        def setup(self):
-            import torch
-            from diffusers import StableDiffusionXLPipeline
+[tool.fal.apps.my-cog-model.image]
+image = "docker.io/my-org/my-cog-model:v1"
 
-            self.pipe = StableDiffusionXLPipeline.from_pretrained(
-                "stabilityai/stable-diffusion-xl-base-1.0",
-                torch_dtype=torch.float16,
-            ).to("cuda")
+[tool.fal.apps.my-cog-model.health_check]
+path = "/health-check"
+start_period_seconds = 600
+```
 
-        @fal.endpoint("/")
-        def predict(self, input: Input) -> Output:
-            image = self.pipe(input.prompt).images[0]
-            return Output(image=Image.from_pil(image))
-    ```
-  </Tab>
-</Tabs>
+The Cog image already defines the command that starts its server, so you do not set `cmd`. To override it, add `cmd` under `[tool.fal.apps.my-cog-model.image]`. See the [pyproject.toml reference](https://fal.ai/docs/api-reference/python-sdk/pyproject-toml.md#container-image).
 
-Key differences in the fal version:
+### Test and Deploy
 
-The `cog.yaml` is replaced by class attributes (`machine_type`, `requirements`). The `cog.Path` output is replaced by `fal.toolkit.Image`, which automatically uploads the image to the [fal CDN](/docs/documentation/model-apis/fal-cdn) and returns a URL. Inputs use standard Pydantic models instead of Cog's `Input()` type hints. Imports happen inside `setup()` so they run on the remote runner, not on your local machine (see [Serialization and Build](/docs/documentation/development/app-lifecycle#serialization-and-build) for why).
+Run an ephemeral deployment to test the image:
 
-## Using Your Existing Cog Dockerfile
+```bash theme={null}
+fal run my-cog-model --auth private
+```
 
-If you have a complex `cog.yaml` with system packages, CUDA configuration, or custom build steps, you can extract the Dockerfile that Cog generates and use it directly with fal. Run `cog debug` to output the generated Dockerfile:
+> [!WARNING]
+>
+> `fal run` ignores the `auth` value in `pyproject.toml` and defaults to `public`. Pass `--auth private` unless you want the test deployment to be public. `fal deploy` uses the configured value.
+
+Deploy the app to a persistent URL:
+
+```bash theme={null}
+fal deploy my-cog-model
+```
+
+### Call the App
+
+fal forwards each request to the container without changes. The Cog API stays the same, so send the Cog request body to the `/predictions` path under your endpoint ID:
+
+```bash theme={null}
+curl -X POST "https://queue.fal.run/<your-username>/my-cog-model/predictions" \
+  -H "Authorization: Key $FAL_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"input": {"prompt": "a sunset over mountains"}}'
+```
+
+The queue returns a `status_url` and a `response_url`. Poll the status URL, then fetch the result from the response URL. See [Calling Your Endpoints](https://fal.ai/docs/documentation/development/calling-your-endpoints.md) for queue, webhook, and streaming flows.
+
+The Cog server returns files in the format that Cog uses, such as data URIs or paths. They do not go to the [fal CDN](https://fal.ai/docs/documentation/model-apis/fal-cdn.md). To return CDN URLs, use path 3.
+
+## Path 2: Build From a Dockerfile
+
+Use this path when the model needs system packages, a specific CUDA version, or build steps that a `requirements` list cannot express. fal builds the image from your Dockerfile and caches the result.
+
+### Get a Dockerfile
+
+If you already have a Dockerfile, use it. If you only have a `cog.yaml`, print the Dockerfile that Cog generates:
 
 ```bash theme={null}
 cog debug > Dockerfile
 ```
 
-You will need to make a few modifications to the generated Dockerfile:
+Then edit the generated Dockerfile:
 
-1. Remove the `COPY . /src`, `EXPOSE`, and `CMD` lines at the end - fal handles these
-2. Remove the Cog wheel installation (`cog-0.0.1.dev-py3-none-any.whl`) since fal does not use the Cog runtime
-3. Replace the Cog requirements with your actual pip packages
+1. Remove the `COPY . /src`, `EXPOSE`, and `CMD` lines at the end. fal starts the app.
+2. Remove the Cog wheel installation (`cog-*.whl`). fal does not use the Cog runtime.
+3. Replace the Cog requirements step with your pip packages.
+4. Make sure that `curl` is installed. fal uses it when a runner starts.
+5. Install `fal` as the last step. This gives compatible versions of `pydantic`, `protobuf`, and `boto3`.
 
-Then reference the Dockerfile in your fal app:
+> [!NOTE]
+>
+> `cog debug` is a hidden debugging command, and Cog does not guarantee its output format. The generated Dockerfile can change between Cog versions.
+
+### Reference the Dockerfile From a `fal.App`
 
 ```python theme={null}
 import fal
 from fal.container import ContainerImage
+from fal.toolkit import Image
+from pydantic import BaseModel, Field
+
+
+class Input(BaseModel):
+    prompt: str = Field(description="Text prompt")
+
+
+class Output(BaseModel):
+    image: Image
 
 
 class MyApp(fal.App):
-    machine_type = "GPU-A100"
+    machine_type = "GPU-H100"
     image = ContainerImage.from_dockerfile("Dockerfile")
 
     def setup(self):
@@ -142,41 +174,161 @@ class MyApp(fal.App):
         ).to("cuda")
 
     @fal.endpoint("/")
-    def predict(self, input: dict) -> dict:
-        image = self.pipe(input["prompt"]).images[0]
-        return {"image": image}
+    def predict(self, input: Input) -> Output:
+        image = self.pipe(input.prompt).images[0]
+        return Output(image=Image.from_pil(image))
 ```
 
-For most migrations, the `requirements` list approach is simpler and avoids dealing with Cog's generated Dockerfile. Use the Dockerfile approach only when you have system-level dependencies or a specific CUDA version that cannot be expressed through pip packages. See [Custom Container Images](/docs/documentation/development/use-custom-container-image) for the full guide.
+`ContainerImage.from_dockerfile()` reads a file from disk. To keep the Dockerfile in your Python file, use `ContainerImage.from_dockerfile_str()`. Both accept `build_args`, `secrets`, `registries`, and a build `context_dir` for `COPY`. See [Use a Custom Container Image](https://fal.ai/docs/documentation/development/use-custom-container-image.md) for all options and the build cache rules.
 
-<Note>
-  `cog debug` is a hidden debugging command with no stability guarantees from the Cog team. The generated Dockerfile format may change between Cog versions.
-</Note>
+You can also keep the Dockerfile and its settings in `pyproject.toml`. Set `dockerfile = "Dockerfile"` under `[tool.fal.apps.<app-name>.image]`. See the [pyproject.toml reference](https://fal.ai/docs/api-reference/python-sdk/pyproject-toml.md#container-image).
 
-## Deploying and Calling
+## Path 3: Convert the Predictor to a `fal.App`
 
-Validate your app with `fal run` before you deploy. It runs the app on a temporary worker — executing `setup()` and your endpoints exactly as production will — so import errors and model-loading failures surface locally instead of as a production crashloop:
+The Cog `Predictor` class maps directly to a `fal.App`. The `setup()` method stays the same. The `predict()` method becomes an `@fal.endpoint` method with Pydantic input and output models.
+
+| Cog | fal | Notes |
+| - | - | - |
+| `cog.yaml` | `requirements = [...]` or `ContainerImage` | Environment definition |
+| `class Predictor(BasePredictor)` | `class MyApp(fal.App)` | App class |
+| `def setup(self)` | `def setup(self)` | One-time model load per runner |
+| `def predict(self, ...)` | `@fal.endpoint("/")` | Request handler |
+| `cog.Path` (file output) | `fal.toolkit.Image` or `fal.toolkit.File` | fal uploads output files to the CDN |
+| `Input(...)` type hints | Pydantic `BaseModel` | Standard Pydantic validation |
+| `cog push` | `fal deploy` | One CLI command |
+| Webhooks | `webhook_url` parameter | Both deliver results to a webhook |
+
+> [tab] Cog
+>
+> ```yaml theme={null}
+> # cog.yaml
+> build:
+>   python_version: "3.11"
+>   python_packages:
+>     - torch==2.1.0
+>     - diffusers==0.30.0
+>     - transformers
+>     - accelerate
+>   gpu: true
+> predict: "predict.py:Predictor"
+> ```
+>
+> ```python theme={null}
+> # predict.py
+> from cog import BasePredictor, Input, Path
+> import torch
+> from diffusers import StableDiffusionXLPipeline
+>
+> class Predictor(BasePredictor):
+>     def setup(self):
+>         self.pipe = StableDiffusionXLPipeline.from_pretrained(
+>             "stabilityai/stable-diffusion-xl-base-1.0",
+>             torch_dtype=torch.float16,
+>         ).to("cuda")
+>
+>     def predict(self, prompt: str = Input(description="Text prompt")) -> Path:
+>         image = self.pipe(prompt).images[0]
+>         output_path = "/tmp/output.png"
+>         image.save(output_path)
+>         return Path(output_path)
+> ```
+
+> [tab] fal
+>
+> ```python theme={null}
+> import fal
+> from pydantic import BaseModel, Field
+> from fal.toolkit import Image
+>
+> class Input(BaseModel):
+>     prompt: str = Field(description="Text prompt")
+>
+> class Output(BaseModel):
+>     image: Image
+>
+> class MyApp(fal.App):
+>     machine_type = "GPU-H100"
+>     requirements = ["torch==2.1.0", "diffusers==0.30.0", "transformers", "accelerate"]
+>
+>     def setup(self):
+>         import torch
+>         from diffusers import StableDiffusionXLPipeline
+>
+>         self.pipe = StableDiffusionXLPipeline.from_pretrained(
+>             "stabilityai/stable-diffusion-xl-base-1.0",
+>             torch_dtype=torch.float16,
+>         ).to("cuda")
+>
+>     @fal.endpoint("/")
+>     def predict(self, input: Input) -> Output:
+>         image = self.pipe(input.prompt).images[0]
+>         return Output(image=Image.from_pil(image))
+> ```
+
+In the fal version, class attributes replace `cog.yaml`. `fal.toolkit.Image` replaces `cog.Path` and uploads the image to the [fal CDN](https://fal.ai/docs/documentation/model-apis/fal-cdn.md), so the response contains a URL. The imports are inside `setup()` so that they run on the runner, not on your machine. See [Serialization and Build](https://fal.ai/docs/documentation/development/app-lifecycle.md#serialization-and-build) for the reason.
+
+Test the app on a temporary runner, then deploy it:
 
 ```bash theme={null}
-# Validate locally first
 fal run my_app.py::MyApp
-
-# Then deploy to a persistent URL
 fal deploy my_app.py::MyApp
 ```
 
+`fal run` executes `setup()` and your endpoints as production does. Import errors and model-load failures show in your terminal, not as a failed production deployment.
+
+Call the deployed app:
+
 ```python theme={null}
-# Call your deployed app
 import fal_client
 
-result = fal_client.subscribe(
-    "your-username/my-app", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("<your-username>/my-app", arguments={
+    "prompt": "a sunset over mountains"
+})
 print(result["image"]["url"])
 ```
 
-For the full range of calling patterns including async queue, streaming, and webhooks, see [Calling Your Endpoints](/docs/documentation/development/calling-your-endpoints).
+## What Changes After the Migration
+
+| Area | Cog setup | On fal |
+| - | - | - |
+| Build | `cog build` and `cog push` | fal builds from your Dockerfile or `requirements`, or pulls your existing image |
+| Configuration | `cog.yaml` | `fal.App` class attributes or `pyproject.toml` |
+| API shape | `POST /predictions` with an `input` object | Path 1 keeps it. Paths 2 and 3 use your Pydantic models |
+| Output files | Data URIs or paths from the Cog server | Path 1 keeps them. Paths 2 and 3 return fal CDN URLs |
+| Scaling | Set by the platform | You set `keep_alive`, `min_concurrency`, and `max_concurrency`. See [Scale Your Application](https://fal.ai/docs/documentation/deployment/scale-your-application.md) |
+| Secrets | Platform environment variables | [fal secrets](https://fal.ai/docs/documentation/development/manage-secrets-securely.md) |
+| Auth | Platform API token | fal API key (`Authorization: Key $FAL_KEY`) |
+
+## How Billing Works on fal
+
+fal bills Serverless apps per second of runner time, at the rate for the machine type. A runner is a container on a GPU. You pay while a runner is alive, not per prediction.
+
+| Runner state | Billed |
+| - | - |
+| PENDING (waiting for hardware) | No |
+| DOCKER\_PULL (pulling your image) | No |
+| SETUP (running `setup()` or the server start) | Yes |
+| IDLE (ready, including `keep_alive` time) | Yes |
+| RUNNING (processing requests) | Yes |
+| DRAINING and TERMINATING | Yes |
+
+fal does not charge for requests that fail with an HTTP 5xx status. fal bills a multi-GPU runner as the GPU count multiplied by the duration. See [Serverless Pricing](https://fal.ai/docs/documentation/serverless/pricing.md) for the full rules, and [fal.ai/pricing](https://fal.ai/pricing) for the hourly rate of each GPU.
+
+Three settings decide most of the cost:
+
+* **`keep_alive`** keeps an idle runner warm for a number of seconds after the last request. A longer value reduces cold starts and adds IDLE time.
+* **`min_concurrency`** keeps a minimum number of runners alive at all times. Set it to `0` to scale to zero, so that an app with no traffic has no compute charge.
+* **`machine_type`** sets the per-second rate. Use the smallest GPU that fits the model.
+
+To estimate the cost, add up the seconds that your runners are alive, not the number of predictions. [App Analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics.md) shows runner time and cost for each app.
+
+## Test Your Deployment
+
+Open your app from the [Apps dashboard](https://fal.ai/dashboard/apps). Follow [Testing Your Own Apps](https://fal.ai/docs/documentation/model-apis/playground.md#your-own-apps) to test an endpoint. Use the app's Logs and Requests pages to inspect recorded requests.
 
 ## Next Steps
 
-Once you have migrated your model, the [App Lifecycle](/docs/documentation/development/app-lifecycle) page explains how the full lifecycle works on fal, from code serialization to runner shutdown. For scaling configuration, see [Scale Your Application](/docs/documentation/deployment/scale-your-application). For monitoring your deployed app, see [App Analytics](/docs/documentation/serverless/observability/app-analytics).
+* [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md) explains each stage, from code serialization to runner shutdown.
+* [Use a Custom Container Image](https://fal.ai/docs/documentation/development/use-custom-container-image.md) covers every Dockerfile option.
+* [Optimize Container Images](https://fal.ai/docs/documentation/serverless/optimizations/optimize-container-images.md) reduces build and start times.
+* [Scale Your Application](https://fal.ai/docs/documentation/deployment/scale-your-application.md) explains the scaling settings.

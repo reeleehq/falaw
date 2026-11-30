@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # fal.toolkit
 
 > API reference for fal.toolkit
@@ -49,11 +67,11 @@ A base class for creating Pydantic models.
 
 > **Inherits from:** `File`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name   | Type  | Default | Description |
-  | :----- | :---- | :------ | :---------- |
-  | `data` | `Any` | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `Any` | - | - |
 
 ### CompressedFile
 
@@ -67,29 +85,29 @@ A base class for creating Pydantic models.
 
 > **Inherits from:** `File`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name   | Type  | Default | Description |
-  | :----- | :---- | :------ | :---------- |
-  | `data` | `Any` | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `Any` | - | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name          | Type            | Default | Description |
-  | :------------ | :-------------- | :------ | :---------- |
-  | `extract_dir` | `Optional[str]` | -       | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `extract_dir` | `Optional[str]` | - | - |
 
-<Accordion title="Methods" defaultOpen>
-  #### glob
-
-  ```python theme={null}
-  def glob(self, pattern: 'str')
-  ```
-
-  | Parameter | Type  | Default | Description |
-  | :-------- | :---- | :------ | :---------- |
-  | `pattern` | `str` | -       | -           |
-</Accordion>
+> [accordion] Methods
+>
+> #### glob
+>
+> ```python theme={null}
+> def glob(self, pattern: 'str')
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `pattern` | `str` | - | - |
 
 ### FalBaseModel
 
@@ -111,7 +129,6 @@ Features:
 ```python theme={null}
 from fal.toolkit.pydantic import FalBaseModel, Field, Hidden
 
-
 class Input(FalBaseModel):
     FIELD_ORDERS = ["prompt", "image_url"]
 
@@ -122,18 +139,18 @@ class Input(FalBaseModel):
 
 > **Inherits from:** `BaseModel`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name   | Type  | Default | Description |
-  | :----- | :---- | :------ | :---------- |
-  | `data` | `Any` | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `Any` | - | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name             | Type                  | Default | Description |
-  | :--------------- | :-------------------- | :------ | :---------- |
-  | `SCHEMA_IGNORES` | `ClassVar[Set[str]]`  | `set()` | -           |
-  | `FIELD_ORDERS`   | `ClassVar[List[str]]` | `[]`    | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `SCHEMA_IGNORES` | `ClassVar[Set[str]]` | `set()` | - |
+> | `FIELD_ORDERS` | `ClassVar[List[str]]` | `[]` | - |
 
 ### File
 
@@ -147,133 +164,133 @@ A base class for creating Pydantic models.
 
 > **Inherits from:** `BaseModel`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name   | Type  | Default | Description |
-  | :----- | :---- | :------ | :---------- |
-  | `data` | `Any` | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `Any` | - | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name           | Type              | Default | Description |
-  | :------------- | :---------------- | :------ | :---------- |
-  | `url`          | `str`             | -       | -           |
-  | `content_type` | `Optional[str]`   | -       | -           |
-  | `file_name`    | `Optional[str]`   | -       | -           |
-  | `file_size`    | `Optional[int]`   | -       | -           |
-  | `file_data`    | `Optional[bytes]` | -       | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `url` | `str` | - | - |
+> | `content_type` | `Optional[str]` | - | - |
+> | `file_name` | `Optional[str]` | - | - |
+> | `file_size` | `Optional[int]` | - | - |
+> | `file_data` | `Optional[bytes]` | - | - |
 
-<Accordion title="Methods" defaultOpen>
-  #### as\_bytes
-
-  ```python theme={null}
-  def as_bytes(self) -> 'bytes'
-  ```
-
-  **Returns:** `bytes`
-
-  #### from\_bytes
-
-  ```python theme={null}
-  def from_bytes(cls, data: 'bytes', content_type: 'Optional[str]' = None, file_name: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
-  ```
-
-  | Parameter              | Type                                                                                                                                                                                   | Default    | Description |
-  | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- | :---------- |
-  | `data`                 | `bytes`                                                                                                                                                                                | -          | -           |
-  | `content_type`         | `Optional[str]`                                                                                                                                                                        | `None`     | -           |
-  | `file_name`            | `Optional[str]`                                                                                                                                                                        | `None`     | -           |
-  | `repository`           | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]`                                                                                                      | `'fal_v3'` | -           |
-  | `fallback_repository`  | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']`  | -           |
-  | `request`              | `Optional[Request]`                                                                                                                                                                    | `None`     | -           |
-  | `save_kwargs`          | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-  | `fallback_save_kwargs` | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-
-  **Returns:** `File`
-
-  #### from\_bytes\_async
-
-  ```python theme={null}
-  async def from_bytes_async(cls, data: 'bytes', content_type: 'Optional[str]' = None, file_name: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
-  ```
-
-  | Parameter              | Type                                                                                                                                                                                   | Default    | Description |
-  | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- | :---------- |
-  | `data`                 | `bytes`                                                                                                                                                                                | -          | -           |
-  | `content_type`         | `Optional[str]`                                                                                                                                                                        | `None`     | -           |
-  | `file_name`            | `Optional[str]`                                                                                                                                                                        | `None`     | -           |
-  | `repository`           | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]`                                                                                                      | `'fal_v3'` | -           |
-  | `fallback_repository`  | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']`  | -           |
-  | `request`              | `Optional[Request]`                                                                                                                                                                    | `None`     | -           |
-  | `save_kwargs`          | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-  | `fallback_save_kwargs` | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-
-  **Returns:** `File`
-
-  #### from\_path
-
-  ```python theme={null}
-  def from_path(cls, path: 'str | Path', content_type: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', multipart: 'bool | None' = None, fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
-  ```
-
-  | Parameter              | Type                                                                                                                                                                                   | Default    | Description |
-  | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- | :---------- |
-  | `path`                 | `str \| Path`                                                                                                                                                                          | -          | -           |
-  | `content_type`         | `Optional[str]`                                                                                                                                                                        | `None`     | -           |
-  | `repository`           | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]`                                                                                                      | `'fal_v3'` | -           |
-  | `multipart`            | `Optional[bool]`                                                                                                                                                                       | `None`     | -           |
-  | `fallback_repository`  | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']`  | -           |
-  | `request`              | `Optional[Request]`                                                                                                                                                                    | `None`     | -           |
-  | `save_kwargs`          | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-  | `fallback_save_kwargs` | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-
-  **Returns:** `File`
-
-  #### from\_path\_async
-
-  ```python theme={null}
-  async def from_path_async(cls, path: 'str | Path', content_type: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', multipart: 'bool | None' = None, fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
-  ```
-
-  | Parameter              | Type                                                                                                                                                                                   | Default    | Description |
-  | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- | :---------- |
-  | `path`                 | `str \| Path`                                                                                                                                                                          | -          | -           |
-  | `content_type`         | `Optional[str]`                                                                                                                                                                        | `None`     | -           |
-  | `repository`           | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]`                                                                                                      | `'fal_v3'` | -           |
-  | `multipart`            | `Optional[bool]`                                                                                                                                                                       | `None`     | -           |
-  | `fallback_repository`  | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']`  | -           |
-  | `request`              | `Optional[Request]`                                                                                                                                                                    | `None`     | -           |
-  | `save_kwargs`          | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-  | `fallback_save_kwargs` | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-
-  **Returns:** `File`
-
-  #### save
-
-  ```python theme={null}
-  def save(self, path: 'str | Path', overwrite: 'bool' = False) -> 'Path'
-  ```
-
-  | Parameter   | Type          | Default | Description |
-  | :---------- | :------------ | :------ | :---------- |
-  | `path`      | `str \| Path` | -       | -           |
-  | `overwrite` | `bool`        | `False` | -           |
-
-  **Returns:** `Path`
-
-  #### save\_async
-
-  ```python theme={null}
-  async def save_async(self, path: 'str | Path', overwrite: 'bool' = False) -> 'Path'
-  ```
-
-  | Parameter   | Type          | Default | Description |
-  | :---------- | :------------ | :------ | :---------- |
-  | `path`      | `str \| Path` | -       | -           |
-  | `overwrite` | `bool`        | `False` | -           |
-
-  **Returns:** `Path`
-</Accordion>
+> [accordion] Methods
+>
+> #### as\_bytes
+>
+> ```python theme={null}
+> def as_bytes(self) -> 'bytes'
+> ```
+>
+> **Returns:** `bytes`
+>
+> #### from\_bytes
+>
+> ```python theme={null}
+> def from_bytes(cls, data: 'bytes', content_type: 'Optional[str]' = None, file_name: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `bytes` | - | - |
+> | `content_type` | `Optional[str]` | `None` | - |
+> | `file_name` | `Optional[str]` | `None` | - |
+> | `repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]` | `'fal_v3'` | - |
+> | `fallback_repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']` | - |
+> | `request` | `Optional[Request]` | `None` | - |
+> | `save_kwargs` | `Optional[dict]` | `None` | - |
+> | `fallback_save_kwargs` | `Optional[dict]` | `None` | - |
+>
+> **Returns:** `File`
+>
+> #### from\_bytes\_async
+>
+> ```python theme={null}
+> async def from_bytes_async(cls, data: 'bytes', content_type: 'Optional[str]' = None, file_name: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `bytes` | - | - |
+> | `content_type` | `Optional[str]` | `None` | - |
+> | `file_name` | `Optional[str]` | `None` | - |
+> | `repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]` | `'fal_v3'` | - |
+> | `fallback_repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']` | - |
+> | `request` | `Optional[Request]` | `None` | - |
+> | `save_kwargs` | `Optional[dict]` | `None` | - |
+> | `fallback_save_kwargs` | `Optional[dict]` | `None` | - |
+>
+> **Returns:** `File`
+>
+> #### from\_path
+>
+> ```python theme={null}
+> def from_path(cls, path: 'str | Path', content_type: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', multipart: 'bool | None' = None, fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `path` | `str \| Path` | - | - |
+> | `content_type` | `Optional[str]` | `None` | - |
+> | `repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]` | `'fal_v3'` | - |
+> | `multipart` | `Optional[bool]` | `None` | - |
+> | `fallback_repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']` | - |
+> | `request` | `Optional[Request]` | `None` | - |
+> | `save_kwargs` | `Optional[dict]` | `None` | - |
+> | `fallback_save_kwargs` | `Optional[dict]` | `None` | - |
+>
+> **Returns:** `File`
+>
+> #### from\_path\_async
+>
+> ```python theme={null}
+> async def from_path_async(cls, path: 'str | Path', content_type: 'Optional[str]' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', multipart: 'bool | None' = None, fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'File'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `path` | `str \| Path` | - | - |
+> | `content_type` | `Optional[str]` | `None` | - |
+> | `repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]` | `'fal_v3'` | - |
+> | `multipart` | `Optional[bool]` | `None` | - |
+> | `fallback_repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']` | - |
+> | `request` | `Optional[Request]` | `None` | - |
+> | `save_kwargs` | `Optional[dict]` | `None` | - |
+> | `fallback_save_kwargs` | `Optional[dict]` | `None` | - |
+>
+> **Returns:** `File`
+>
+> #### save
+>
+> ```python theme={null}
+> def save(self, path: 'str | Path', overwrite: 'bool' = False) -> 'Path'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `path` | `str \| Path` | - | - |
+> | `overwrite` | `bool` | `False` | - |
+>
+> **Returns:** `Path`
+>
+> #### save\_async
+>
+> ```python theme={null}
+> async def save_async(self, path: 'str | Path', overwrite: 'bool' = False) -> 'Path'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `path` | `str \| Path` | - | - |
+> | `overwrite` | `bool` | `False` | - |
+>
+> **Returns:** `Path`
 
 ### Image
 
@@ -285,67 +302,67 @@ Represents an image file.
 
 > **Inherits from:** `File`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name   | Type  | Default | Description |
-  | :----- | :---- | :------ | :---------- |
-  | `data` | `Any` | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `Any` | - | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name     | Type            | Default | Description |
-  | :------- | :-------------- | :------ | :---------- |
-  | `width`  | `Optional[int]` | -       | -           |
-  | `height` | `Optional[int]` | -       | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `width` | `Optional[int]` | - | - |
+> | `height` | `Optional[int]` | - | - |
 
-<Accordion title="Methods" defaultOpen>
-  #### from\_bytes
-
-  ```python theme={null}
-  def from_bytes(cls, data: 'bytes', format: 'ImageFormat', size: 'ImageSize | None' = None, file_name: 'str | None' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'Image'
-  ```
-
-  | Parameter              | Type                                                                                                                                                                                   | Default    | Description |
-  | :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------- | :---------- |
-  | `data`                 | `bytes`                                                                                                                                                                                | -          | -           |
-  | `format`               | `Literal[png, jpeg, jpg, webp, gif]`                                                                                                                                                   | -          | -           |
-  | `size`                 | `Optional[ImageSize]`                                                                                                                                                                  | `None`     | -           |
-  | `file_name`            | `Optional[str]`                                                                                                                                                                        | `None`     | -           |
-  | `repository`           | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]`                                                                                                      | `'fal_v3'` | -           |
-  | `fallback_repository`  | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']`  | -           |
-  | `request`              | `Optional[Request]`                                                                                                                                                                    | `None`     | -           |
-  | `save_kwargs`          | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-  | `fallback_save_kwargs` | `Optional[dict]`                                                                                                                                                                       | `None`     | -           |
-
-  **Returns:** `Image`
-
-  #### from\_pil
-
-  ```python theme={null}
-  def from_pil(cls, pil_image: 'PILImage.Image', format: 'ImageFormat | None' = None, file_name: 'str | None' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'Image'
-  ```
-
-  | Parameter              | Type                                                                               | Default    | Description |
-  | :--------------------- | :--------------------------------------------------------------------------------- | :--------- | :---------- |
-  | `pil_image`            | `PILImage.Image`                                                                   | -          | -           |
-  | `format`               | `ImageFormat \| None`                                                              | `None`     | -           |
-  | `file_name`            | `str \| None`                                                                      | `None`     | -           |
-  | `repository`           | `FileRepository \| RepositoryId`                                                   | `'fal_v3'` | -           |
-  | `fallback_repository`  | `Optional[FileRepository \| RepositoryId \| list[FileRepository \| RepositoryId]]` | `['fal']`  | -           |
-  | `request`              | `Optional[Request]`                                                                | `None`     | -           |
-  | `save_kwargs`          | `Optional[dict]`                                                                   | `None`     | -           |
-  | `fallback_save_kwargs` | `Optional[dict]`                                                                   | `None`     | -           |
-
-  #### to\_pil
-
-  ```python theme={null}
-  def to_pil(self, mode: 'str' = 'RGB') -> 'PILImage.Image'
-  ```
-
-  | Parameter | Type  | Default | Description |
-  | :-------- | :---- | :------ | :---------- |
-  | `mode`    | `str` | `'RGB'` | -           |
-</Accordion>
+> [accordion] Methods
+>
+> #### from\_bytes
+>
+> ```python theme={null}
+> def from_bytes(cls, data: 'bytes', format: 'ImageFormat', size: 'ImageSize | None' = None, file_name: 'str | None' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'Image'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `bytes` | - | - |
+> | `format` | `Literal[png, jpeg, jpg, webp, gif]` | - | - |
+> | `size` | `Optional[ImageSize]` | `None` | - |
+> | `file_name` | `Optional[str]` | `None` | - |
+> | `repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]` | `'fal_v3'` | - |
+> | `fallback_repository` | `FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn] \| list[FileRepository \| Literal[fal, fal_v2, fal_v3, in_memory, gcp_storage, r2, cdn]] \| NoneType` | `['fal']` | - |
+> | `request` | `Optional[Request]` | `None` | - |
+> | `save_kwargs` | `Optional[dict]` | `None` | - |
+> | `fallback_save_kwargs` | `Optional[dict]` | `None` | - |
+>
+> **Returns:** `Image`
+>
+> #### from\_pil
+>
+> ```python theme={null}
+> def from_pil(cls, pil_image: 'PILImage.Image', format: 'ImageFormat | None' = None, file_name: 'str | None' = None, repository: 'FileRepository | RepositoryId' = 'fal_v3', fallback_repository: 'Optional[FileRepository | RepositoryId | list[FileRepository | RepositoryId]]' = ['fal'], request: 'Optional[Request]' = None, save_kwargs: 'Optional[dict]' = None, fallback_save_kwargs: 'Optional[dict]' = None) -> 'Image'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `pil_image` | `PILImage.Image` | - | - |
+> | `format` | `ImageFormat \| None` | `None` | - |
+> | `file_name` | `str \| None` | `None` | - |
+> | `repository` | `FileRepository \| RepositoryId` | `'fal_v3'` | - |
+> | `fallback_repository` | `Optional[FileRepository \| RepositoryId \| list[FileRepository \| RepositoryId]]` | `['fal']` | - |
+> | `request` | `Optional[Request]` | `None` | - |
+> | `save_kwargs` | `Optional[dict]` | `None` | - |
+> | `fallback_save_kwargs` | `Optional[dict]` | `None` | - |
+>
+> #### to\_pil
+>
+> ```python theme={null}
+> def to_pil(self, mode: 'str' = 'RGB') -> 'PILImage.Image'
+> ```
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `mode` | `str` | `'RGB'` | - |
 
 ### ImageSizeConstraints
 
@@ -358,33 +375,33 @@ surface the model's size envelope in the OpenAPI schema (under the `x-fal`
 extension), so clients and UIs can validate sizes before a request. These are
 documentation hints and are not enforced by the SDK.
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name               | Type              | Default | Description |
-  | :----------------- | :---------------- | :------ | :---------- |
-  | `min_width`        | `Optional[int]`   | `None`  | -           |
-  | `min_height`       | `Optional[int]`   | `None`  | -           |
-  | `max_width`        | `Optional[int]`   | `None`  | -           |
-  | `max_height`       | `Optional[int]`   | `None`  | -           |
-  | `min_area`         | `Optional[int]`   | `None`  | -           |
-  | `max_area`         | `Optional[int]`   | `None`  | -           |
-  | `multiple_of`      | `Optional[int]`   | `None`  | -           |
-  | `min_aspect_ratio` | `Optional[float]` | `None`  | -           |
-  | `max_aspect_ratio` | `Optional[float]` | `None`  | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `min_width` | `Optional[int]` | `None` | - |
+> | `min_height` | `Optional[int]` | `None` | - |
+> | `max_width` | `Optional[int]` | `None` | - |
+> | `max_height` | `Optional[int]` | `None` | - |
+> | `min_area` | `Optional[int]` | `None` | - |
+> | `max_area` | `Optional[int]` | `None` | - |
+> | `multiple_of` | `Optional[int]` | `None` | - |
+> | `min_aspect_ratio` | `Optional[float]` | `None` | - |
+> | `max_aspect_ratio` | `Optional[float]` | `None` | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name               | Type              | Default | Description |
-  | :----------------- | :---------------- | :------ | :---------- |
-  | `min_width`        | `Optional[int]`   | `None`  | -           |
-  | `min_height`       | `Optional[int]`   | `None`  | -           |
-  | `max_width`        | `Optional[int]`   | `None`  | -           |
-  | `max_height`       | `Optional[int]`   | `None`  | -           |
-  | `min_area`         | `Optional[int]`   | `None`  | -           |
-  | `max_area`         | `Optional[int]`   | `None`  | -           |
-  | `multiple_of`      | `Optional[int]`   | `None`  | -           |
-  | `min_aspect_ratio` | `Optional[float]` | `None`  | -           |
-  | `max_aspect_ratio` | `Optional[float]` | `None`  | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `min_width` | `Optional[int]` | `None` | - |
+> | `min_height` | `Optional[int]` | `None` | - |
+> | `max_width` | `Optional[int]` | `None` | - |
+> | `max_height` | `Optional[int]` | `None` | - |
+> | `min_area` | `Optional[int]` | `None` | - |
+> | `max_area` | `Optional[int]` | `None` | - |
+> | `multiple_of` | `Optional[int]` | `None` | - |
+> | `min_aspect_ratio` | `Optional[float]` | `None` | - |
+> | `max_aspect_ratio` | `Optional[float]` | `None` | - |
 
 ### ImageValidationConfig
 
@@ -394,31 +411,31 @@ class fal.toolkit.ImageValidationConfig
 
 Limits applied to an input image. Surfaced in the schema (`x-fal`); the SDK does not enforce them.
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name               | Type              | Default | Description |
-  | :----------------- | :---------------- | :------ | :---------- |
-  | `max_file_size`    | `Optional[int]`   | `None`  | -           |
-  | `min_width`        | `Optional[int]`   | `None`  | -           |
-  | `min_height`       | `Optional[int]`   | `None`  | -           |
-  | `max_width`        | `Optional[int]`   | `None`  | -           |
-  | `max_height`       | `Optional[int]`   | `None`  | -           |
-  | `min_aspect_ratio` | `Optional[float]` | `None`  | -           |
-  | `max_aspect_ratio` | `Optional[float]` | `None`  | -           |
-  | `timeout`          | `float`           | `20.0`  | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `max_file_size` | `Optional[int]` | `None` | - |
+> | `min_width` | `Optional[int]` | `None` | - |
+> | `min_height` | `Optional[int]` | `None` | - |
+> | `max_width` | `Optional[int]` | `None` | - |
+> | `max_height` | `Optional[int]` | `None` | - |
+> | `min_aspect_ratio` | `Optional[float]` | `None` | - |
+> | `max_aspect_ratio` | `Optional[float]` | `None` | - |
+> | `timeout` | `float` | `20.0` | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name               | Type              | Default | Description |
-  | :----------------- | :---------------- | :------ | :---------- |
-  | `max_file_size`    | `Optional[int]`   | `None`  | -           |
-  | `min_width`        | `Optional[int]`   | `None`  | -           |
-  | `min_height`       | `Optional[int]`   | `None`  | -           |
-  | `max_width`        | `Optional[int]`   | `None`  | -           |
-  | `max_height`       | `Optional[int]`   | `None`  | -           |
-  | `min_aspect_ratio` | `Optional[float]` | `None`  | -           |
-  | `max_aspect_ratio` | `Optional[float]` | `None`  | -           |
-  | `timeout`          | `float`           | `20.0`  | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `max_file_size` | `Optional[int]` | `None` | - |
+> | `min_width` | `Optional[int]` | `None` | - |
+> | `min_height` | `Optional[int]` | `None` | - |
+> | `max_width` | `Optional[int]` | `None` | - |
+> | `max_height` | `Optional[int]` | `None` | - |
+> | `min_aspect_ratio` | `Optional[float]` | `None` | - |
+> | `max_aspect_ratio` | `Optional[float]` | `None` | - |
+> | `timeout` | `float` | `20.0` | - |
 
 ### ImageValidationOptions
 
@@ -430,25 +447,25 @@ Validation options accepted by input-image helpers.
 
 > **Inherits from:** `dict`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name     | Type | Default | Description |
-  | :------- | :--- | :------ | :---------- |
-  | `args`   | -    | -       | -           |
-  | `kwargs` | -    | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `args` | - | - | - |
+> | `kwargs` | - | - | - |
 
-<Accordion title="Class Variables" defaultOpen>
-  | Name               | Type                                                                                                                    | Default | Description |
-  | :----------------- | :---------------------------------------------------------------------------------------------------------------------- | :------ | :---------- |
-  | `max_file_size`    | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)`   | -       | -           |
-  | `min_width`        | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)`   | -       | -           |
-  | `min_height`       | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)`   | -       | -           |
-  | `max_width`        | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)`   | -       | -           |
-  | `max_height`       | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)`   | -       | -           |
-  | `min_aspect_ratio` | `ForwardRef('Optional[float]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | -       | -           |
-  | `max_aspect_ratio` | `ForwardRef('Optional[float]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | -       | -           |
-  | `timeout`          | `ForwardRef('Optional[float]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | -       | -           |
-</Accordion>
+> [accordion] Class Variables
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `max_file_size` | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
+> | `min_width` | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
+> | `min_height` | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
+> | `max_width` | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
+> | `max_height` | `ForwardRef('Optional[int]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
+> | `min_aspect_ratio` | `ForwardRef('Optional[float]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
+> | `max_aspect_ratio` | `ForwardRef('Optional[float]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
+> | `timeout` | `ForwardRef('Optional[float]', module='fal.toolkit.constraints', owner=fal.toolkit.constraints.ImageValidationOptions)` | - | - |
 
 ### KVStore
 
@@ -458,64 +475,64 @@ class fal.toolkit.KVStore
 
 A key-value store client for interacting with the FAL KV service.
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name      | Type  | Default | Description                                                  |
-  | :-------- | :---- | :------ | :----------------------------------------------------------- |
-  | `db_name` | `str` | -       | The name of the database/namespace to use for this KV store. |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `db_name` | `str` | - | The name of the database/namespace to use for this KV store. |
 
-<Accordion title="Properties" defaultOpen>
-  | Name           | Type             | Description |
-  | :------------- | :--------------- | :---------- |
-  | `auth_headers` | `dict[str, str]` | -           |
-</Accordion>
+> [accordion] Properties
+>
+> | Name | Type | Description |
+> | :- | :- | :- |
+> | `auth_headers` | `dict[str, str]` | - |
 
-<Accordion title="Methods" defaultOpen>
-  #### delete
-
-  ```python theme={null}
-  def delete(self, key: str) -> None
-  ```
-
-  Delete a value from the key-value store. The operation is idempotent and succeeds whether or not the key
-  existed.
-
-  | Parameter | Type  | Default | Description        |
-  | :-------- | :---- | :------ | :----------------- |
-  | `key`     | `str` | -       | The key to delete. |
-
-  **Returns:** `NoneType`
-
-  #### get
-
-  ```python theme={null}
-  def get(self, key: str) -> str | None
-  ```
-
-  Retrieve a value from the key-value store.
-
-  | Parameter | Type  | Default | Description                        |
-  | :-------- | :---- | :------ | :--------------------------------- |
-  | `key`     | `str` | -       | The key to retrieve the value for. |
-
-  **Returns:** `Optional[str]`
-
-  #### set
-
-  ```python theme={null}
-  def set(self, key: str, value: str, ttl: int | None = None) -> None
-  ```
-
-  Store a value in the key-value store.
-
-  | Parameter | Type            | Default | Description                                                                                                   |
-  | :-------- | :-------------- | :------ | :------------------------------------------------------------------------------------------------------------ |
-  | `key`     | `str`           | -       | The key to store the value under.                                                                             |
-  | `value`   | `str`           | -       | The value to store.                                                                                           |
-  | `ttl`     | `Optional[int]` | `None`  | Optional time-to-live in seconds. Must be between 60 and 2592000 (30 days). Defaults to 30 days when omitted. |
-
-  **Returns:** `NoneType`
-</Accordion>
+> [accordion] Methods
+>
+> #### delete
+>
+> ```python theme={null}
+> def delete(self, key: str) -> None
+> ```
+>
+> Delete a value from the key-value store. The operation is idempotent and succeeds whether or not the key
+> existed.
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `key` | `str` | - | The key to delete. |
+>
+> **Returns:** `NoneType`
+>
+> #### get
+>
+> ```python theme={null}
+> def get(self, key: str) -> str | None
+> ```
+>
+> Retrieve a value from the key-value store.
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `key` | `str` | - | The key to retrieve the value for. |
+>
+> **Returns:** `Optional[str]`
+>
+> #### set
+>
+> ```python theme={null}
+> def set(self, key: str, value: str, ttl: int | None = None) -> None
+> ```
+>
+> Store a value in the key-value store.
+>
+> | Parameter | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `key` | `str` | - | The key to store the value under. |
+> | `value` | `str` | - | The value to store. |
+> | `ttl` | `Optional[int]` | `None` | Optional time-to-live in seconds. Must be between 60 and 2592000 (30 days). Defaults to 30 days when omitted. |
+>
+> **Returns:** `NoneType`
 
 ### Video
 
@@ -529,11 +546,11 @@ A base class for creating Pydantic models.
 
 > **Inherits from:** `File`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name   | Type  | Default | Description |
-  | :----- | :---- | :------ | :---------- |
-  | `data` | `Any` | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `data` | `Any` | - | - |
 
 ### FalTookitException
 
@@ -545,12 +562,12 @@ Base exception for all toolkit exceptions
 
 > **Inherits from:** `Exception`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name     | Type | Default | Description |
-  | :------- | :--- | :------ | :---------- |
-  | `args`   | -    | -       | -           |
-  | `kwargs` | -    | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `args` | - | - | - |
+> | `kwargs` | - | - | - |
 
 ### FileUploadException
 
@@ -562,12 +579,12 @@ Raised when file upload fails
 
 > **Inherits from:** `FalTookitException`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name     | Type | Default | Description |
-  | :------- | :--- | :------ | :---------- |
-  | `args`   | -    | -       | -           |
-  | `kwargs` | -    | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `args` | - | - | - |
+> | `kwargs` | - | - | - |
 
 ### KVStoreException
 
@@ -579,12 +596,12 @@ Raised when KV store operation fails
 
 > **Inherits from:** `FalTookitException`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name     | Type | Default | Description |
-  | :------- | :--- | :------ | :---------- |
-  | `args`   | -    | -       | -           |
-  | `kwargs` | -    | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `args` | - | - | - |
+> | `kwargs` | - | - | - |
 
 ### DownloadError
 
@@ -596,12 +613,12 @@ Common base class for all non-exit exceptions.
 
 > **Inherits from:** `Exception`
 
-<Accordion title="Constructor Parameters" defaultOpen>
-  | Name     | Type | Default | Description |
-  | :------- | :--- | :------ | :---------- |
-  | `args`   | -    | -       | -           |
-  | `kwargs` | -    | -       | -           |
-</Accordion>
+> [accordion] Constructor Parameters
+>
+> | Name | Type | Default | Description |
+> | :- | :- | :- | :- |
+> | `args` | - | - | - |
+> | `kwargs` | - | - | - |
 
 ***
 
@@ -615,9 +632,9 @@ def to_xfal(config: 'ImageSizeConstraints | ImageValidationConfig') -> 'dict[str
 
 Return a config's set (non-None) limits as the `x-fal` schema payload.
 
-| Parameter | Type                                            | Default | Description |
-| :-------- | :---------------------------------------------- | :------ | :---------- |
-| `config`  | `ImageSizeConstraints \| ImageValidationConfig` | -       | -           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `config` | `ImageSizeConstraints \| ImageValidationConfig` | - | - |
 
 **Returns:** `dict[str, Any]`
 
@@ -635,9 +652,9 @@ class Input(FalBaseModel):
 prompt: str = Field(...)
 hidden\_flag: bool = Hidden(Field(default=False))
 
-| Parameter | Type | Default | Description                                          |
-| :-------- | :--- | :------ | :--------------------------------------------------- |
-| `field`   | `_T` | -       | A pydantic FieldInfo instance (result of Field(...)) |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `field` | `_T` | - | A pydantic FieldInfo instance (result of Field(...)) |
 
 **Returns:** `_T`
 
@@ -651,9 +668,9 @@ hidden\_flag: bool = Hidden(Field(default=False))
 def get_image_size(source: 'ImageSizeInput') -> 'ImageSize'
 ```
 
-| Parameter | Type                                                                                                  | Default | Description |
-| :-------- | :---------------------------------------------------------------------------------------------------- | :------ | :---------- |
-| `source`  | `ImageSize \| Literal[square_hd, square, portrait_4_3, portrait_16_9, landscape_4_3, landscape_16_9]` | -       | -           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `source` | `ImageSize \| Literal[square_hd, square, portrait_4_3, portrait_16_9, landscape_4_3, landscape_16_9]` | - | - |
 
 **Returns:** `ImageSize`
 
@@ -671,14 +688,14 @@ directory. It can also checkout a specific commit if the `commit_hash` is provid
 If a custom `target_dir` or `repo_name` is not specified, a predefined directory is
 used for the target directory, and the repository name is determined from the URL.
 
-| Parameter         | Type                      | Default | Description                                                                                                                                      |
-| :---------------- | :------------------------ | :------ | :----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `https_url`       | `str`                     | -       | The HTTPS URL of the Git repository to be cloned.                                                                                                |
-| `commit_hash`     | `Optional[str]`           | `None`  | The commit hash to checkout after cloning.                                                                                                       |
-| `target_dir`      | `str \| Path \| NoneType` | `None`  | The directory where the repository will be saved. If not provided, a predefined directory is used.                                               |
-| `repo_name`       | `Optional[str]`           | `None`  | The name to be used for the cloned repository directory. If not provided, the repository's name from the URL is used.                            |
-| `force`           | `bool`                    | `False` | If `True`, the repository is cloned even if it already exists locally and its commit hash matches the provided commit hash. Defaults to `False`. |
-| `include_to_path` | `bool`                    | `False` | If `True`, the cloned repository is added to the `sys.path`. Defaults to `False`.                                                                |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `https_url` | `str` | - | The HTTPS URL of the Git repository to be cloned. |
+| `commit_hash` | `Optional[str]` | `None` | The commit hash to checkout after cloning. |
+| `target_dir` | `str \| Path \| NoneType` | `None` | The directory where the repository will be saved. If not provided, a predefined directory is used. |
+| `repo_name` | `Optional[str]` | `None` | The name to be used for the cloned repository directory. If not provided, the repository's name from the URL is used. |
+| `force` | `bool` | `False` | If `True`, the repository is cloned even if it already exists locally and its commit hash matches the provided commit hash. Defaults to `False`. |
+| `include_to_path` | `bool` | `False` | If `True`, the cloned repository is added to the `sys.path`. Defaults to `False`. |
 
 **Returns:** `Path`
 
@@ -699,13 +716,13 @@ match the expected length, the function proceeds to download and save the file. 
 ensures that the target directory exists and handles any errors that may occur
 during the download process, raising a `DownloadError` if necessary.
 
-| Parameter         | Type                       | Default | Description                                                                                                                                      |
-| :---------------- | :------------------------- | :------ | :----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `url`             | `str`                      | -       | The URL of the file to be downloaded.                                                                                                            |
-| `target_dir`      | `str \| Path`              | -       | The directory where the downloaded file will be saved. If it's not an absolute path, it's treated as a relative directory to "/data".            |
-| `force`           | `bool`                     | `False` | If `True`, the file is downloaded even if it already exists locally and its content length matches the downloaded response. Defaults to `False`. |
-| `request_headers` | `Optional[dict[str, str]]` | `None`  | A dictionary containing additional headers to be included in the HTTP request. Defaults to `None`.                                               |
-| `filesize_limit`  | `Optional[int]`            | `None`  | An integer specifying the maximum downloadable size, in megabytes. Defaults to `None`.                                                           |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `url` | `str` | - | The URL of the file to be downloaded. |
+| `target_dir` | `str \| Path` | - | The directory where the downloaded file will be saved. If it's not an absolute path, it's treated as a relative directory to "/data". |
+| `force` | `bool` | `False` | If `True`, the file is downloaded even if it already exists locally and its content length matches the downloaded response. Defaults to `False`. |
+| `request_headers` | `Optional[dict[str, str]]` | `None` | A dictionary containing additional headers to be included in the HTTP request. Defaults to `None`. |
+| `filesize_limit` | `Optional[int]` | `None` | An integer specifying the maximum downloadable size, in megabytes. Defaults to `None`. |
 
 **Returns:** `Path`
 
@@ -729,11 +746,11 @@ URL and the target directory set to a pre-defined location for model weights.
 The downloaded model weights are saved in this directory, and the function returns
 the full path to the downloaded weights file.
 
-| Parameter         | Type                       | Default | Description                                                                                                                                                                            |
-| :---------------- | :------------------------- | :------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `url`             | `str`                      | -       | The URL from which the model weights will be downloaded.                                                                                                                               |
-| `force`           | `bool`                     | `False` | If `True`, the model weights are downloaded even if they already exist locally and their content length matches the expected content length from the remote file. Defaults to `False`. |
-| `request_headers` | `Optional[dict[str, str]]` | `None`  | A dictionary containing additional headers to be included in the HTTP request. Defaults to `None`.                                                                                     |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `url` | `str` | - | The URL from which the model weights will be downloaded. |
+| `force` | `bool` | `False` | If `True`, the model weights are downloaded even if they already exist locally and their content length matches the expected content length from the remote file. Defaults to `False`. |
+| `request_headers` | `Optional[dict[str, str]]` | `None` | A dictionary containing additional headers to be included in the HTTP request. Defaults to `None`. |
 
 **Returns:** `Path`
 
@@ -776,9 +793,9 @@ Found compilation cache at /data/inductor-caches/H100/flux/2.zip, unpacking...
 Cache unpacked successfully.
 ```
 
-| Parameter   | Type  | Default | Description                                                     |
-| :---------- | :---- | :------ | :-------------------------------------------------------------- |
-| `cache_key` | `str` | -       | Unique identifier for this cache (e.g., "flux/2", "mymodel/v1") |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `cache_key` | `str` | - | Unique identifier for this cache (e.g., "flux/2", "mymodel/v1") |
 
 **Returns:** `str`
 
@@ -803,10 +820,10 @@ No changes in the cache dir, skipping sync.
 Changes detected in the cache dir, syncing...
 ```
 
-| Parameter           | Type  | Default | Description                                                              |
-| :------------------ | :---- | :------ | :----------------------------------------------------------------------- |
-| `cache_key`         | `str` | -       | Unique identifier for this cache (same as used in load\_inductor\_cache) |
-| `unpacked_dir_hash` | `str` | -       | Hash returned from load\_inductor\_cache (for change detection)          |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `cache_key` | `str` | - | Unique identifier for this cache (same as used in load\_inductor\_cache) |
+| `unpacked_dir_hash` | `str` | - | Hash returned from load\_inductor\_cache (for change detection) |
 
 **Returns:** `NoneType`
 
@@ -828,8 +845,8 @@ The cache is loaded on entry and synced on exit (even if an exception occurs).
 # Cache is automatically synced after the with block
 ```
 
-| Parameter   | Type  | Default | Description                                                     |
-| :---------- | :---- | :------ | :-------------------------------------------------------------- |
-| `cache_key` | `str` | -       | Unique identifier for this cache (e.g., "flux/2", "mymodel/v1") |
+| Parameter | Type | Default | Description |
+| :- | :- | :- | :- |
+| `cache_key` | `str` | - | Unique identifier for this cache (e.g., "flux/2", "mymodel/v1") |
 
 **Returns:** `Iterator[]`

@@ -2,27 +2,43 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Working with Files
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
 
-> Download input files and return generated outputs from your fal App using the toolkit's file types and download utilities.
+# Working with Files: Inputs, Outputs, and CDN URLs
 
-Most AI models consume files as input and produce files as output. A video upscaler takes a video URL and returns an enhanced video. An image generator takes a text prompt and returns images. Your [fal App](/docs/documentation/getting-started/apps-and-execution) needs a way to download files that users provide, process them, and return the results as publicly accessible URLs. The `fal.toolkit` provides a set of file types and download utilities that handle all of this.
+> Download input files to your runner and return images, video, and audio as public CDN URLs with fal.toolkit file types. Covers caching and /data.
 
-The download utilities (`download_file`, `download_model_weights`) handle the input side: they download remote files to a local path on your runner, with built-in caching and streaming for large files. The file types (`File`, `Image`, `Video`, `Audio`) handle the output side: you create them from raw bytes, PIL images, or local files, and they automatically upload to [fal's CDN](/docs/documentation/model-apis/fal-cdn) and return a public URL. Together, these cover the complete file I/O lifecycle for a request. For defining input and output schemas that the [Playground](/docs/documentation/model-apis/playground) renders correctly, see [Handle Inputs and Outputs](/docs/documentation/development/handle-inputs-and-outputs).
+Most AI models consume files as input and produce files as output. A video upscaler takes a video URL and returns an enhanced video. An image generator takes a text prompt and returns images. Your [fal App](https://fal.ai/docs/documentation/getting-started/apps-and-execution) needs a way to download files that users provide, process them, and return the results as publicly accessible URLs. The `fal.toolkit` provides a set of file types and download utilities that handle all of this.
+
+The download utilities (`download_file`, `download_model_weights`) handle the input side: they download remote files to a local path on your runner, with built-in caching and streaming for large files. The file types (`File`, `Image`, `Video`, `Audio`) handle the output side: you create them from raw bytes, PIL images, or local files, and they automatically upload to [fal's CDN](https://fal.ai/docs/documentation/model-apis/fal-cdn.md) and return a public URL. Together, these cover the complete file I/O lifecycle for a request. For defining input and output schemas that the [Playground](https://fal.ai/docs/documentation/model-apis/playground.md) renders correctly, see [Handle Inputs and Outputs](https://fal.ai/docs/documentation/development/handle-inputs-and-outputs.md).
 
 ## Downloading Input Files
 
-Users provide file inputs as URLs. The `download_file` function downloads them to a local path on your runner for processing. It handles large files efficiently by streaming in 64 MB chunks, and it writes to a temporary file first then renames atomically so you never end up with a partial file if the download fails.
+Users provide file inputs as URLs. The `download_file` function downloads them to a local path on your runner for processing. It streams large files to disk in chunks, and it writes to a temporary file first then renames atomically so you never end up with a partial file if the download fails.
 
 ```python theme={null}
 import fal
 from fal.toolkit import download_file
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     video_url: str
-
 
 class MyModel(fal.App):
     machine_type = "GPU-A100"
@@ -34,11 +50,11 @@ class MyModel(fal.App):
         return {"output": result}
 ```
 
-If `target_dir` is a relative path, it resolves relative to `/data` ([persistent storage](/docs/documentation/development/use-persistent-storage)). So `download_file(url, target_dir="models/")` saves to `/data/models/`. The function also handles `data:` URIs automatically, decoding base64-encoded inline content without making a network request.
+If `target_dir` is a relative path, it resolves relative to `/data` ([persistent storage](https://fal.ai/docs/documentation/development/use-persistent-storage.md)). So `download_file(url, target_dir="models/")` saves to `/data/models/`. The function also handles `data:` URIs automatically, decoding base64-encoded inline content without making a network request.
 
 ### Caching
 
-`download_file` checks if the local file already exists and compares its size to the remote file's `Content-Length` header. If they match, it returns the existing path without re-downloading. This makes repeated calls with the same URL essentially free.
+`download_file` downloads the file to a temporary path first. Then it compares the remote file's `Content-Length` header with the size of the existing local file. If the sizes match, it keeps the existing file and returns its path. Each call still transfers the remote file.
 
 ```python theme={null}
 path = download_file(url, target_dir="/data/inputs")
@@ -48,9 +64,9 @@ path = download_file(url, target_dir="/data/inputs")
 path = download_file(url, target_dir="/data/inputs", force=True)
 ```
 
-<Note>
-  Caching uses file size comparison, not content hashing. If a remote file changes but stays the same size, the cached version is returned. Use `force=True` if you need to guarantee freshness.
-</Note>
+> [!NOTE]
+>
+> Caching uses file size comparison, not content hashing. If a remote file changes but stays the same size, the cached version is returned. Use `force=True` if you need to guarantee freshness.
 
 ### Authenticated Downloads
 
@@ -80,16 +96,13 @@ For the common pattern of downloading model weights to persistent storage, `down
 import fal
 from fal.toolkit import download_model_weights
 
-
 class MyModel(fal.App):
     def setup(self):
-        weights_path = download_model_weights(
-            "https://huggingface.co/org/model/resolve/main/weights.bin"
-        )
+        weights_path = download_model_weights("https://huggingface.co/org/model/resolve/main/weights.bin")
         self.model = load_from_weights(weights_path)
 ```
 
-For more details on downloading and caching large model files, see [Download Model Weights](/docs/documentation/development/download-model-weights-and-files).
+For more details on downloading and caching large model files, see [Download Model Weights](https://fal.ai/docs/documentation/development/download-model-weights-and-files.md).
 
 ***
 
@@ -102,10 +115,8 @@ import fal
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyModel(fal.App):
     machine_type = "GPU-A100"
@@ -119,11 +130,11 @@ class MyModel(fal.App):
         return {"image": Image.from_pil(pil_image)}
 ```
 
-The returned object has a `.url` field containing the public CDN URL (e.g., `https://v3b.fal.media/files/...`). These URLs are publicly accessible by default and subject to your [media expiration settings](/docs/documentation/model-apis/media-expiration). Access can also be restricted per request or per app -- see the next section.
+The returned object has a `.url` field containing the public CDN URL (e.g., `https://v3b.fal.media/files/...`). These URLs are publicly accessible by default and subject to your [media expiration settings](https://fal.ai/docs/documentation/model-apis/media-expiration.md). Access can also be restricted per request or per app -- see the next section.
 
 ### Controlling Access to Returned Files
 
-Generated files are publicly readable by default. To restrict who can access them, use [File ACLs](/docs/documentation/model-apis/file-access-controls). There are two patterns inside an app:
+Generated files are publicly readable by default. To restrict who can access them, use [File ACLs](https://fal.ai/docs/documentation/model-apis/file-access-controls.md). There are two patterns inside an app:
 
 **Pattern 1: Pass through the caller's preference (recommended).** If the caller sets `X-Fal-Object-Lifecycle-Preference` on the inference request, that preference (including any `initial_acl`) flows through to the gateway and is applied automatically when your handler returns. No code changes required:
 
@@ -141,7 +152,6 @@ class MyApp(fal.App):
 import fal
 from fal.ref import get_current_app
 from fal.toolkit import Image
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -164,19 +174,19 @@ class MyApp(fal.App):
 
 The toolkit reads `current_app.current_request.lifecycle_preference` whenever it builds a file, so any `Image`, `Video`, `Audio`, or `File` returned after this assignment uses your enforced ACL. The override is scoped to the current request and reset by the framework on each new inference call. Spreading `**(ctx.lifecycle_preference or {})` preserves the caller's `expiration_duration_seconds` if they set one, so callers can still control retention even though they cannot widen access.
 
-For the full reference on ACL semantics (decisions, evaluation order, scope), see [File Access Controls](/docs/documentation/model-apis/file-access-controls).
+For the full reference on ACL semantics (decisions, evaluation order, scope), see [File Access Controls](https://fal.ai/docs/documentation/model-apis/file-access-controls.md).
 
 ### File Types and Methods
 
 All file types extend `File` and inherit its methods. `Image` adds `width`, `height`, and PIL conversion. `Video` and `Audio` add no extra fields but tell the Playground to render the appropriate media player.
 
-| Type             | Class Methods                                                                             | Extra Fields                                          |
-| ---------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `File`           | `from_path(path)`, `from_bytes(data, content_type=, file_name=)`                          | `url`, `content_type`, `file_name`, `file_size`       |
-| `Image`          | `from_pil(pil_image, format=)`, `from_bytes(data, format, size=)`, inherits `from_path()` | `width`, `height`                                     |
-| `Video`          | Inherits `from_path()`, `from_bytes()`                                                    | (none beyond File)                                    |
-| `Audio`          | Inherits `from_path()`, `from_bytes()`                                                    | (none beyond File)                                    |
-| `CompressedFile` | Inherits `from_path()`, `from_bytes()`                                                    | Supports `__iter__()` and `glob()` for ZIP extraction |
+| Type | Class Methods | Extra Fields |
+| - | - | - |
+| `File` | `from_path(path)`, `from_bytes(data, content_type=, file_name=)` | `url`, `content_type`, `file_name`, `file_size` |
+| `Image` | `from_pil(pil_image, format=)`, `from_bytes(data, format, size=)`, inherits `from_path()` | `width`, `height` |
+| `Video` | Inherits `from_path()`, `from_bytes()` | (none beyond File) |
+| `Audio` | Inherits `from_path()`, `from_bytes()` | (none beyond File) |
+| `CompressedFile` | Inherits `from_path()`, `from_bytes()` | Supports `__iter__()` and `glob()` for ZIP extraction |
 
 Every file type also provides instance methods: `as_bytes()` returns the file content as bytes, and `save(path)` writes it to a local path. `Image` additionally provides `to_pil()` to convert back to a PIL Image.
 
@@ -205,9 +215,7 @@ audio = Audio.from_path("/tmp/output.wav")
 audio = Audio.from_bytes(raw_bytes, content_type="audio/wav", file_name="output.wav")
 
 generic = File.from_path("/tmp/result.obj")
-generic = File.from_bytes(
-    data, content_type="application/octet-stream", file_name="model.glb"
-)
+generic = File.from_bytes(data, content_type="application/octet-stream", file_name="model.glb")
 ```
 
 ### The Type System and Playground
@@ -217,14 +225,13 @@ Using `Image`, `Video`, or `Audio` in your Pydantic output schema tells the Play
 ```python theme={null}
 from fal.toolkit import Image, Video, Audio
 
-
 class Output(BaseModel):
     image: Image
     video: Video
     audio: Audio
 ```
 
-For richer input schemas with file URL types that validate correctly, see the `FileInput` and `ImageInput` union types in [Handle Inputs and Outputs](/docs/documentation/development/handle-inputs-and-outputs).
+For richer input schemas with file URL types that validate correctly, see the `FileInput` and `ImageInput` union types in [Handle Inputs and Outputs](https://fal.ai/docs/documentation/development/handle-inputs-and-outputs.md).
 
 ### Compressed Files
 
@@ -235,10 +242,8 @@ import fal
 from fal.toolkit import CompressedFile
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     archive_url: str
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -256,25 +261,23 @@ The extracted directory is cleaned up automatically when the `CompressedFile` ob
 
 Your app works with two storage systems that serve different purposes. Understanding when to use each prevents common mistakes like storing temporary outputs in persistent storage or losing generated files after a runner shuts down.
 
-The [fal CDN](/docs/documentation/model-apis/fal-cdn) is for generated outputs that you return to users. When you call `Image.from_pil()` or `File.from_path()`, the file is uploaded to the CDN and a public URL is returned. By default these URLs are accessible to anyone without authentication, but you can restrict access per request with [File ACLs](/docs/documentation/model-apis/file-access-controls). They expire according to your [media expiration settings](/docs/documentation/model-apis/media-expiration). Each upload produces a unique URL with no shared namespace.
+The [fal CDN](https://fal.ai/docs/documentation/model-apis/fal-cdn.md) is for generated outputs that you return to users. When you call `Image.from_pil()` or `File.from_path()`, the file is uploaded to the CDN and a public URL is returned. By default these URLs are accessible to anyone without authentication, but you can restrict access per request with [File ACLs](https://fal.ai/docs/documentation/model-apis/file-access-controls.md). They expire according to your [media expiration settings](https://fal.ai/docs/documentation/model-apis/media-expiration.md). Each upload produces a unique URL with no shared namespace.
 
-The `/data` directory is [persistent storage](/docs/documentation/development/use-persistent-storage) mounted as a local filesystem on every runner. It is shared across all runners and all apps in your account. Use it for model weights, datasets, cached preprocessed files, and anything that should persist across requests and runner restarts. Files on `/data` are not URL-accessible and remain until you delete them.
+The `/data` directory is [persistent storage](https://fal.ai/docs/documentation/development/use-persistent-storage.md) mounted as a local filesystem on every runner. It is shared across all runners and all apps in your account. Use it for model weights, datasets, cached preprocessed files, and anything that should persist across requests and runner restarts. Files on `/data` are not URL-accessible and remain until you delete them.
 
 For per-request temporary files that don't need to persist, use `/tmp`. It is local to each runner and cleared when the runner shuts down.
 
-|                 | CDN                                                                                                 | /data                             | /tmp                       |
-| --------------- | --------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------- |
-| **Use for**     | Generated outputs returned to users                                                                 | Model weights, datasets, caches   | Per-request scratch files  |
-| **Persistence** | Subject to [expiration settings](/docs/documentation/model-apis/media-expiration)                        | Permanent until deleted           | Cleared on runner shutdown |
-| **Shared**      | No (each upload is unique)                                                                          | Yes (across all runners and apps) | No (per-runner)            |
-| **Access**      | Public URL by default, restrictable via [File ACLs](/docs/documentation/model-apis/file-access-controls) | Local filesystem only             | Local filesystem only      |
+| | CDN | /data | /tmp |
+| - | - | - | - |
+| **Use for** | Generated outputs returned to users | Model weights, datasets, caches | Per-request scratch files |
+| **Persistence** | Subject to [expiration settings](https://fal.ai/docs/documentation/model-apis/media-expiration.md) | Permanent until deleted | Cleared on runner shutdown |
+| **Shared** | No (each upload is unique) | Yes (across all runners and apps) | No (per-runner) |
+| **Access** | Public URL by default, restrictable via [File ACLs](https://fal.ai/docs/documentation/model-apis/file-access-controls.md) | Local filesystem only | Local filesystem only |
 
-<CardGroup cols={2}>
-  <Card title="fal CDN" href="/docs/documentation/model-apis/fal-cdn">
-    Uploading files from client code before calling a model
-  </Card>
+> [card] [fal CDN](https://fal.ai/docs/documentation/model-apis/fal-cdn.md)
+>
+> Uploading files from client code before calling a model
 
-  <Card title="Persistent Storage" href="/docs/documentation/development/use-persistent-storage">
-    Managing persistent files on /data
-  </Card>
-</CardGroup>
+> [card] [Persistent Storage](https://fal.ai/docs/documentation/development/use-persistent-storage.md)
+>
+> Managing persistent files on /data

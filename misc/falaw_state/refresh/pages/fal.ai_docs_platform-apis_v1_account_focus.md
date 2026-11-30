@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # FOCUS Report
 
 > 
@@ -9,15 +27,26 @@ Returns a FOCUS compliant billing report as a CSV download.
 
 > **Availability:** This endpoint is available to enterprise customers with FOCUS reports enabled. Contact your account team or support@fal.ai to request access.
 
-Supports two data sources:
+Supports three data sources:
 - **invoice**: Finalized invoice data for a billing month. Includes usage charges, credits, and taxes.
 - **estimate**: Real-time usage estimates for a date range. Pre-invoice data that may change once invoiced.
+- **tagged-estimate**: Those same estimates with the `Tags` column populated from the `X-Fal-Tags` tags set on your requests. Requires tagged reporting to be enabled for the account; recent usage is delayed relative to `estimate`.
 
 The report follows the [FinOps FOCUS specification](https://focus.finops.org/) for cloud billing data interoperability.
 
 **Invoice reports** default to the most recently available billing month.
-**Usage estimates** default to the last 24 hours, with a maximum 90-day lookback.
+**Usage estimates** default to the last 24 hours, with a maximum 90-day date range.
+
+**Organization roots** may pass `expand=organization` to report the whole
+organization — each team as a `BillingAccount`, plus per-team `SubAccount`
+attribution under shared (pooled) billing. Without it, the report is
+single-account, and the estimate covers only the calling account. Note: under
+pooled billing the **invoice** source already spans all pooled teams even
+without `expand` (they share one billing customer); `expand=organization` adds the
+per-team `SubAccount` breakdown.
     
+
+**Required permissions:** `billing:usage:read`, `auth:keys:read`, `account:users:read`. Key presets that include them: `BILLING`, `FULL`. See [key permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
 
 
 
@@ -49,13 +78,18 @@ paths:
         to request access.
 
 
-        Supports two data sources:
+        Supports three data sources:
 
         - **invoice**: Finalized invoice data for a billing month. Includes
         usage charges, credits, and taxes.
 
         - **estimate**: Real-time usage estimates for a date range. Pre-invoice
         data that may change once invoiced.
+
+        - **tagged-estimate**: Those same estimates with the `Tags` column
+        populated from the `X-Fal-Tags` tags set on your requests. Requires
+        tagged reporting to be enabled for the account; recent usage is delayed
+        relative to `estimate`.
 
 
         The report follows the [FinOps FOCUS
@@ -67,8 +101,33 @@ paths:
         month.
 
         **Usage estimates** default to the last 24 hours, with a maximum 90-day
-        lookback.
+        date range.
+
+
+        **Organization roots** may pass `expand=organization` to report the
+        whole
+
+        organization — each team as a `BillingAccount`, plus per-team
+        `SubAccount`
+
+        attribution under shared (pooled) billing. Without it, the report is
+
+        single-account, and the estimate covers only the calling account. Note:
+        under
+
+        pooled billing the **invoice** source already spans all pooled teams
+        even
+
+        without `expand` (they share one billing customer);
+        `expand=organization` adds the
+
+        per-team `SubAccount` breakdown.
             
+
+        **Required permissions:** `billing:usage:read`, `auth:keys:read`,
+        `account:users:read`. Key presets that include them: `BILLING`, `FULL`.
+        See [key
+        permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
       operationId: getFocusReport
       parameters:
         - schema:
@@ -76,47 +135,74 @@ paths:
             enum:
               - invoice
               - estimate
+              - tagged-estimate
             description: >-
               Report source. 'invoice' returns finalized invoice data for a
               billing month. 'estimate' returns real-time usage estimates for a
-              date range.
+              date range. 'tagged-estimate' returns those same estimates with
+              the Tags column populated from the X-Fal-Tags tags set on your
+              requests; it requires tagged reporting to be enabled for the
+              account, and recent usage is delayed relative to 'estimate'.
             example: invoice
           required: true
           description: >-
             Report source. 'invoice' returns finalized invoice data for a
             billing month. 'estimate' returns real-time usage estimates for a
-            date range.
+            date range. 'tagged-estimate' returns those same estimates with the
+            Tags column populated from the X-Fal-Tags tags set on your requests;
+            it requires tagged reporting to be enabled for the account, and
+            recent usage is delayed relative to 'estimate'.
           name: source
           in: query
         - schema:
             type: string
             pattern: ^\d{4}-\d{2}$
             description: >-
-              Invoice billing month (YYYY-MM). The month the invoice was issued
-              (e.g. '2025-02' for January charges). Used with source=invoice.
-              Defaults to most recent available billing month.
+              Billing month (YYYY-MM) — selects invoices by their issue date
+              (when the invoice was issued). Used with source=invoice. Defaults
+              to the current billing month.
             example: 2025-02
           required: false
           description: >-
-            Invoice billing month (YYYY-MM). The month the invoice was issued
-            (e.g. '2025-02' for January charges). Used with source=invoice.
-            Defaults to most recent available billing month.
+            Billing month (YYYY-MM) — selects invoices by their issue date (when
+            the invoice was issued). Used with source=invoice. Defaults to the
+            current billing month.
           name: billing_month
           in: query
         - schema:
             type: string
             pattern: ^\d{4}-\d{2}$
             description: >-
-              Charge month (YYYY-MM). The month charges were incurred. Converted
-              to billing_month by adding 1 month (billing in arrears).
-              Alternative to billing_month. Used with source=invoice.
+              Charge month (YYYY-MM) — selects line items by the period charges
+              were incurred, capturing them even when split across invoices
+              issued in different months. Alternative to billing_month. Used
+              with source=invoice.
             example: 2025-01
           required: false
           description: >-
-            Charge month (YYYY-MM). The month charges were incurred. Converted
-            to billing_month by adding 1 month (billing in arrears). Alternative
-            to billing_month. Used with source=invoice.
+            Charge month (YYYY-MM) — selects line items by the period charges
+            were incurred, capturing them even when split across invoices issued
+            in different months. Alternative to billing_month. Used with
+            source=invoice.
           name: charge_month
+          in: query
+        - schema:
+            type: string
+            enum:
+              - organization
+            description: >-
+              Expand the report to the whole organization. Only valid for an
+              organization root; each team is reported as a BillingAccount and,
+              under shared (pooled) billing, per-team SubAccount attribution is
+              added. Omit for a single-account report.
+            example: organization
+          required: false
+          description: >-
+            Expand the report to the whole organization. Only valid for an
+            organization root; each team is reported as a BillingAccount and,
+            under shared (pooled) billing, per-team SubAccount attribution is
+            added. Omit for a single-account report.
+          name: expand
           in: query
         - schema:
             anyOf:
@@ -420,15 +506,16 @@ paths:
                   type: server_error
                   message: An unexpected error occurred
       security:
-        - adminApiKey: []
+        - billingApiKey: []
 components:
   securitySchemes:
-    adminApiKey:
+    billingApiKey:
       type: apiKey
       in: header
       name: Authorization
       description: >-
-        Admin API key must be prefixed with "Key ", e.g. Authorization: Key
-        YOUR_ADMIN_API_KEY
+        Key on the `BILLING` preset, or any key whose permissions include the
+        ones this API lists. Prefix it with "Key ", e.g. Authorization: Key
+        YOUR_API_KEY
 
 ````

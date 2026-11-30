@@ -2,14 +2,33 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# List requests by endpoint
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
 
-> Lists requests for a specific endpoint.
+# List requests by endpoint(s)
+
+> Lists requests for one or more endpoints (same `endpoint_id` style as usage/explore:
+comma-separated or repeated query params, up to 50 IDs).
 
 **Authentication:** Requires API key (user or enterprise).
 
 **Filters:**
-- Time range via start / end
+- Time range via start / end. If `start` is omitted, defaults to the last 24 hours — unless `request_id` is provided, in which case the default start bound is widened to 90 days.
 - Status (success, error, user_error)
 - Request ID
 - Pagination via cursor/limit (limit defaults to 50, max 100)
@@ -19,6 +38,8 @@
 
 **Expansions:**
 - Include payloads by adding expand=payloads
+
+**Required permissions:** `models:requests:read`. Key presets that include them: `API`, `SERVERLESS`, `READONLY`, `FULL`. See [key permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
 
 
 
@@ -40,23 +61,43 @@ paths:
       tags:
         - Models
         - Requests
-      summary: List requests by endpoint
-      description: |-
-        Lists requests for a specific endpoint.
+      summary: List requests by endpoint(s)
+      description: >-
+        Lists requests for one or more endpoints (same `endpoint_id` style as
+        usage/explore:
+
+        comma-separated or repeated query params, up to 50 IDs).
+
 
         **Authentication:** Requires API key (user or enterprise).
 
+
         **Filters:**
-        - Time range via start / end
+
+        - Time range via start / end. If `start` is omitted, defaults to the
+        last 24 hours — unless `request_id` is provided, in which case the
+        default start bound is widened to 90 days.
+
         - Status (success, error, user_error)
+
         - Request ID
+
         - Pagination via cursor/limit (limit defaults to 50, max 100)
 
+
         **Sorting:**
+
         - By end time (default) or duration
 
+
         **Expansions:**
+
         - Include payloads by adding expand=payloads
+
+
+        **Required permissions:** `models:requests:read`. Key presets that
+        include them: `API`, `SERVERLESS`, `READONLY`, `FULL`. See [key
+        permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
       operationId: listRequestsByEndpoint
       parameters:
         - schema:
@@ -79,12 +120,25 @@ paths:
           name: cursor
           in: query
         - schema:
-            type: string
-            description: Endpoint identifier to filter requests by
-            example: fal-ai/flux/dev
+            anyOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+            description: >-
+              Filter by specific endpoint ID(s). Accepts 1-50 endpoint IDs.
+              Supports comma-separated values: ?endpoint_id=model1,model2 or
+              array syntax: ?endpoint_id=model1&endpoint_id=model2
+            example:
+              - fal-ai/flux/dev
           required: true
-          description: Endpoint identifier to filter requests by
+          description: >-
+            Filter by specific endpoint ID(s). Accepts 1-50 endpoint IDs.
+            Supports comma-separated values: ?endpoint_id=model1,model2 or array
+            syntax: ?endpoint_id=model1&endpoint_id=model2
           name: endpoint_id
+          style: form
+          explode: true
           in: query
         - schema:
             anyOf:
@@ -346,6 +400,47 @@ paths:
                 error:
                   type: authorization_error
                   message: Authentication required
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - authorization_error
+                          - validation_error
+                          - not_found
+                          - rate_limited
+                          - server_error
+                          - not_implemented
+                        description: The category of error that occurred
+                      message:
+                        type: string
+                        description: Human-readable error message
+                      docs_url:
+                        type: string
+                        format: uri
+                        description: Link to relevant documentation
+                      request_id:
+                        type: string
+                        description: Unique request identifier for debugging
+                    required:
+                      - type
+                      - message
+                    description: Error details
+                required:
+                  - error
+                description: Standard error response format
+              example:
+                error:
+                  type: authorization_error
+                  message: Access denied
         '404':
           description: Resource not found
           content:
@@ -470,15 +565,16 @@ paths:
                   type: server_error
                   message: An unexpected error occurred
       security:
-        - apiKey: []
+        - readonlyApiKey: []
 components:
   securitySchemes:
-    apiKey:
+    readonlyApiKey:
       type: apiKey
       in: header
       name: Authorization
       description: >-
-        API key must be prefixed with "Key ", e.g. Authorization: Key
+        Key on the `READONLY` preset, or any key whose permissions include the
+        ones this API lists. Prefix it with "Key ", e.g. Authorization: Key
         YOUR_API_KEY
 
 ````

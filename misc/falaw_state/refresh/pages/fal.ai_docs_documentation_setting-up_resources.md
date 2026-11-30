@@ -2,132 +2,140 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Libraries, APIs, and Community
 
 > Client libraries, open-source packages, API references, and community links for building with fal.
 
-This page collects everything you need beyond the core documentation: the open-source libraries you install, the API references you look up, and the community channels where you can get help. Whether you are calling models from Python or JavaScript, deploying your own with the [CLI](/api-reference/cli/index), or integrating fal into a larger system with the [Platform APIs](/api-reference/platform-apis/index), the links below will get you there.
+This page collects everything you need beyond the core documentation: the open-source libraries you install, the API references you look up, and the community channels where you can get help. Whether you are calling models from Python or JavaScript, deploying your own with the [CLI](https://fal.ai/docs/api-reference/cli/index.md), or integrating fal into a larger system with the [Platform APIs](https://fal.ai/docs/api-reference/platform-apis/index.md), the links below will get you there.
 
 All fal libraries are open source and available on GitHub. The platform itself offers a [model gallery](https://fal.ai/models), a [dashboard](https://fal.ai/dashboard) for managing your account, and a [sandbox](https://fal.ai/sandbox) for comparing models side by side. If you get stuck, the [Discord](https://discord.gg/fal-ai) community and [blog](https://blog.fal.ai) are good places to start.
 
 ## Open-Source Packages
 
-| Package                | Install                            | What it does                                                                                                             | Source                                                                                 |
-| ---------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `fal`                  | `pip install fal`                  | Deploy models with the serverless runtime, CLI (`fal deploy`, `fal run`), and toolkit (`Image`, `File`, `download_file`) | [fal-ai/fal](https://github.com/fal-ai/fal) (Apache-2.0)                               |
-| `fal-client`           | `pip install fal-client`           | Call models from Python with `subscribe`, `submit`, `upload_file`                                                        | [fal-ai/fal](https://github.com/fal-ai/fal/tree/main/projects/fal_client) (Apache-2.0) |
-| `@fal-ai/client`       | `npm install @fal-ai/client`       | Call models from JavaScript with the same API as the Python client, with TypeScript types                                | [fal-ai/fal-js](https://github.com/fal-ai/fal-js) (MIT)                                |
-| `@fal-ai/server-proxy` | `npm install @fal-ai/server-proxy` | Server-side proxy for web apps that keeps your API key off the client (Next.js, Express)                                 | [fal-ai/fal-js](https://github.com/fal-ai/fal-js) (MIT)                                |
-| `flashpack`            | `pip install flashpack`            | Fast model loading with high-throughput tensor loading for PyTorch (up to 25 Gbps)                                       | [fal-ai/flashpack](https://github.com/fal-ai/flashpack) (MIT)                          |
+| Package | Install | What it does | Source |
+| - | - | - | - |
+| `fal` | `pip install fal` | Deploy models with the serverless runtime, CLI (`fal deploy`, `fal run`), and toolkit (`Image`, `File`, `download_file`) | [fal-ai/fal](https://github.com/fal-ai/fal) (Apache-2.0) |
+| `fal-client` | `pip install fal-client` | Call models from Python with `subscribe`, `submit`, `upload_file` | [fal-ai/fal](https://github.com/fal-ai/fal/tree/main/projects/fal_client) (Apache-2.0) |
+| `@fal-ai/client` | `npm install @fal-ai/client` | Call models from JavaScript with the same API as the Python client, with TypeScript types | [fal-ai/fal-js](https://github.com/fal-ai/fal-js) (MIT) |
+| `@fal-ai/server-proxy` | `npm install @fal-ai/server-proxy` | Server-side proxy for web apps that keeps your API key off the client (Next.js, Express) | [fal-ai/fal-js](https://github.com/fal-ai/fal-js) (MIT) |
+| `flashpack` | `pip install flashpack` | Fast model loading with high-throughput tensor loading for PyTorch (up to 25 Gbps) | [fal-ai/flashpack](https://github.com/fal-ai/flashpack) (MIT) |
 
 ## Platform
 
-<CardGroup cols={2}>
-  <Card title="Model Gallery" icon="cube" href="https://fal.ai/models">
-    Browse 1,000+ production-ready AI models ([docs](/documentation/model-apis/overview))
-  </Card>
+> [card] [Model Gallery](https://fal.ai/models)
+>
+> Browse 1,000+ production-ready AI models ([docs](https://fal.ai/docs/documentation/model-apis/overview.md))
 
-  <Card title="Dashboard" icon="gauge" href="https://fal.ai/dashboard">
-    Manage apps, keys, billing, and monitoring ([analytics](/documentation/serverless/observability/app-analytics), [events](/documentation/serverless/observability/app-events), [errors](/documentation/serverless/observability/error-analytics))
-  </Card>
+> [card] [Dashboard](https://fal.ai/dashboard)
+>
+> Manage apps, keys, billing, and monitoring ([analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics.md), [events](https://fal.ai/docs/documentation/serverless/observability/app-events.md), [errors](https://fal.ai/docs/documentation/serverless/observability/error-analytics.md))
 
-  <Card title="Sandbox" icon="flask" href="https://fal.ai/sandbox">
-    Compare models side by side in your browser ([docs](/documentation/model-apis/sandbox))
-  </Card>
+> [card] [Sandbox](https://fal.ai/sandbox)
+>
+> Compare models side by side in your browser ([docs](https://fal.ai/docs/documentation/model-apis/sandbox.md))
 
-  <Card title="Status Page" icon="signal" href="https://status.fal.ai">
-    Real-time platform health and incident history
-  </Card>
-</CardGroup>
+> [card] [Status Page](https://status.fal.ai)
+>
+> Real-time platform health and incident history
 
 ## Documentation
 
 The docs are organized into three main areas depending on how you use fal. Model APIs covers calling existing models, Serverless covers deploying your own, and Compute covers dedicated GPU instances for training or custom workloads.
 
-<CardGroup cols={2}>
-  <Card title="Model APIs" icon="cube" href="/documentation/model-apis/overview">
-    Call 1,000+ models with simple API calls: inference, streaming, real-time
-  </Card>
+> [card] [Model APIs](https://fal.ai/docs/documentation/model-apis/overview.md)
+>
+> Call 1,000+ models with simple API calls: inference, streaming, real-time
 
-  <Card title="Serverless" icon="server" href="/documentation/serverless/index">
-    Deploy your own models: environment setup, endpoints, scaling, observability
-  </Card>
+> [card] [Serverless](https://fal.ai/docs/documentation/serverless/index.md)
+>
+> Deploy your own models: environment setup, endpoints, scaling, observability
 
-  <Card title="Compute" icon="microchip" href="/documentation/compute/index">
-    Dedicated GPU instances with SSH access for training and custom workloads
-  </Card>
+> [card] [Compute](https://fal.ai/docs/documentation/compute/index.md)
+>
+> Dedicated GPU instances with SSH access for training and custom workloads
 
-  <Card title="Examples" icon="code" href="/examples/index">
-    Step-by-step tutorials for image, video, and audio generation
-  </Card>
+> [card] [Examples](https://fal.ai/docs/examples/index.md)
+>
+> Step-by-step tutorials for image, video, and audio generation
 
-  <Card title="Changelog" icon="clock" href="/changelog">
-    Platform updates and new features
-  </Card>
+> [card] [Changelog](https://fal.ai/docs/changelog.md)
+>
+> Platform updates and new features
 
-  <Card title="OpenAPI Spec" icon="file-code" href="/api-reference/platform-apis/openapi-schema">
-    Machine-readable API specification for building custom integrations
-  </Card>
-</CardGroup>
+> [card] [OpenAPI Spec](https://fal.ai/docs/api-reference/platform-apis/openapi-schema.md)
+>
+> Machine-readable API specification for building custom integrations
 
 ## API References
 
 For programmatic access beyond the client libraries, fal exposes a REST API for managing apps, files, and keys, a full CLI reference, and the Python SDK docs.
 
-<CardGroup cols={3}>
-  <Card title="Platform APIs" icon="rectangle-terminal" href="/api-reference/platform-apis/index">
-    REST API for managing apps, files, metrics, and keys
-  </Card>
+> [card] [Platform APIs](https://fal.ai/docs/api-reference/platform-apis/index.md)
+>
+> REST API for managing apps, files, metrics, and keys
 
-  <Card title="CLI Reference" icon="terminal" href="/api-reference/cli/index">
-    Full command reference for the fal CLI
-  </Card>
+> [card] [CLI Reference](https://fal.ai/docs/api-reference/cli/index.md)
+>
+> Full command reference for the fal CLI
 
-  <Card title="Python SDK" icon="python" href="/api-reference/python-sdk/index">
-    Python SDK API reference
-  </Card>
-</CardGroup>
+> [card] [Python SDK](https://fal.ai/docs/api-reference/python-sdk)
+>
+> Python SDK API reference
 
 ## Client Libraries
 
 fal has official client libraries for Python and JavaScript, plus community-maintained clients for Swift, Kotlin, and Dart. Each library handles authentication, request queuing, and file uploads so you can focus on your application.
 
-<CardGroup cols={3}>
-  <Card title="Python" icon="python" href="/api-reference/client-libraries/python/index">
-    pip install fal-client
-  </Card>
+> [card] [Python](https://fal.ai/docs/api-reference/client-libraries/python/index.md)
+>
+> pip install fal-client
 
-  <Card title="JavaScript" icon="js" href="/api-reference/client-libraries/javascript/index">
-    npm install @fal-ai/client
-  </Card>
+> [card] [JavaScript](https://fal.ai/docs/api-reference/client-libraries/javascript/index.md)
+>
+> npm install @fal-ai/client
 
-  <Card title="Swift" icon="swift" href="/api-reference/client-libraries/swift/index">
-    iOS client
-  </Card>
+> [card] [Swift](https://fal.ai/docs/api-reference/client-libraries/swift/index.md)
+>
+> iOS client
 
-  <Card title="Kotlin" icon="code" href="/api-reference/client-libraries/kotlin/index">
-    Android / JVM client
-  </Card>
+> [card] [Kotlin](https://fal.ai/docs/api-reference/client-libraries/kotlin/index.md)
+>
+> Android / JVM client
 
-  <Card title="Dart" icon="code" href="/api-reference/client-libraries/dart/index">
-    Flutter client
-  </Card>
-</CardGroup>
+> [card] [Dart](https://fal.ai/docs/api-reference/client-libraries/dart/index.md)
+>
+> Flutter client
 
 ## Community and Support
 
 The fal community is active on Discord, where you can ask questions, share projects, and get help from the team and other developers. The blog covers product updates and engineering deep dives.
 
-<CardGroup cols={3}>
-  <Card title="Discord" icon="discord" href="https://discord.gg/fal-ai">
-    Join the community, ask questions, share what you're building
-  </Card>
+> [card] [Discord](https://discord.gg/fal-ai)
+>
+> Join the community, ask questions, share what you're building
 
-  <Card title="Blog" icon="newspaper" href="https://blog.fal.ai">
-    Product updates, tutorials, and engineering deep dives
-  </Card>
+> [card] [Blog](https://blog.fal.ai)
+>
+> Product updates, tutorials, and engineering deep dives
 
-  <Card title="Contact Sales" icon="building" href="https://fal.ai/enterprise#contact-sales">
-    Enterprise plans, dedicated support, and custom solutions
-  </Card>
-</CardGroup>
+> [card] [Contact Sales](https://fal.ai/enterprise#contact-sales)
+>
+> Enterprise plans, dedicated support, and custom solutions

@@ -2,17 +2,35 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Observability Overview
 
 > Monitor your fal applications using the dashboard, CLI, and programmatic integrations.
 
-Once your app is deployed and serving traffic, you need visibility into how it is performing. fal provides three interfaces for observability, each suited to different workflows. The [dashboard](https://fal.ai/dashboard) gives you visual, real-time insight into requests, runners, and errors. The [CLI](/docs/api-reference/cli/runners) lets you check runner states and stream logs from your terminal. And the programmatic integrations (Prometheus metrics, log drains, Slack notifications) let you pipe fal's data into your existing monitoring stack.
+Once your app is deployed and serving traffic, you need visibility into how it is performing. fal provides three interfaces for observability, each suited to different workflows. The [dashboard](https://fal.ai/dashboard) gives you visual, real-time insight into requests, runners, and errors. The [CLI](https://fal.ai/docs/api-reference/cli/runners.md) lets you check runner states and stream logs from your terminal. And the programmatic integrations (Prometheus metrics, log drains, Slack notifications) let you pipe fal's data into your existing monitoring stack.
 
 Understanding which interface to use for which task saves you from digging through the wrong tool. The dashboard is best for investigating specific issues and getting a quick overview. The CLI is best for quick operational checks and scripting. The integrations are best for production alerting, long-term metrics storage, and centralized logging.
 
-<Tip>
-  Prefer to debug from your editor? Connect the [Platform MCP](/docs/documentation/setting-up/platform-mcp) and let your AI assistant walk requests, logs, analytics, and runner state for you — see [Debugging with AI](/docs/documentation/serverless/observability/debug-with-ai) for the full workflow.
-</Tip>
+> [!TIP]
+>
+> Prefer to debug from your editor? Connect the [Platform MCP](https://fal.ai/docs/documentation/setting-up/platform-mcp.md) and let your AI assistant walk requests, logs, analytics, and runner state for you — see [Debugging with AI](https://fal.ai/docs/documentation/serverless/observability/debug-with-ai.md) for the full workflow.
 
 ## Dashboard
 
@@ -24,35 +42,25 @@ The [fal dashboard](https://fal.ai/dashboard) is the primary interface for visua
 
 **App Events** tracks deployment events, configuration changes, and runner lifecycle events. Use it to correlate performance changes with deployments (e.g., "latency increased right after this deploy").
 
-**Logs** streams runner logs in real-time and lets you filter by runner ID, request ID, version, and source. For understanding how request-level logs work, see [Logging](/docs/documentation/development/logging).
+**Logs** streams runner logs in real-time and lets you filter by runner ID, request ID, version, and source. For understanding how request-level logs work, see [Logging](https://fal.ai/docs/documentation/development/logging.md).
 
-<CardGroup cols={2}>
-  <Card title="App Analytics" icon="chart-mixed" href="/docs/documentation/serverless/observability/app-analytics">
-    Request metrics, runner states, and per-app performance
-  </Card>
+> [card] [App Analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics.md)
+>
+> Request metrics, runner states, and per-app performance
 
-  <Card title="Error Analytics" icon="triangle-exclamation" href="/docs/documentation/serverless/observability/error-analytics">
-    Error rates, patterns, and failure breakdown
-  </Card>
+> [card] [Error Analytics](https://fal.ai/docs/documentation/serverless/observability/error-analytics.md)
+>
+> Error rates, patterns, and failure breakdown
 
-  <Card title="App Events" icon="timeline" href="/docs/documentation/serverless/observability/app-events">
-    Deployment, config, and runner lifecycle events
-  </Card>
-</CardGroup>
+> [card] [App Events](https://fal.ai/docs/documentation/serverless/observability/app-events.md)
+>
+> Deployment, config, and runner lifecycle events
 
 The Requests page lets you go from an aggregate timeline of all traffic to a single request -- drag to filter a spike, sort by startup or duration, and drill into error types:
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/Fw1DkM7eNPI?start=343&end=648&autoplay=1'><img src='/docs/docs/images/video-thumbs/requests-page.jpg' alt='Requests Page - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
 
 ## CLI
 
 The fal CLI provides quick access to runner states, logs, and queue status from your terminal. This is useful for operational checks, scripting, and CI pipelines.
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=1195&end=1296&autoplay=1'><img src='/docs/docs/images/video-thumbs/monitor-performance.jpg' alt='CLI Updates - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
 
 ```bash theme={null}
 # Runner monitoring
@@ -71,7 +79,7 @@ fal apps runners my-app                 # runners for a specific app
 fal apps scale my-app                   # view/update scaling config
 ```
 
-See the CLI reference for [`fal runners`](/docs/api-reference/cli/runners), [`fal queue`](/docs/api-reference/cli/queue), and [`fal apps`](/docs/api-reference/cli/apps/list).
+See the CLI reference for [`fal runners`](https://fal.ai/docs/api-reference/cli/runners), [`fal queue`](https://fal.ai/docs/api-reference/cli/queue), and [`fal apps`](https://fal.ai/docs/api-reference/cli/apps/list).
 
 ## Programmatic Integrations
 
@@ -83,16 +91,14 @@ For production monitoring, you can pipe fal's data into your existing observabil
 
 **Slack Notifications** -- receive alerts in Slack when runners fail to start, deployments complete, or configuration changes occur.
 
-<CardGroup cols={2}>
-  <Card title="Exporting Metrics" icon="chart-line" href="/docs/documentation/serverless/observability/exporting-metrics">
-    Prometheus endpoint, Grafana setup, and Datadog integration
-  </Card>
+> [card] [Exporting Metrics](https://fal.ai/docs/documentation/serverless/observability/exporting-metrics.md)
+>
+> Prometheus endpoint, Grafana setup, and Datadog integration
 
-  <Card title="Log Drains" icon="arrow-right-from-bracket" href="/docs/documentation/serverless/observability/log-drains">
-    Forward logs to external services in real-time
-  </Card>
+> [card] [Log Drains](https://fal.ai/docs/documentation/serverless/observability/log-drains.md)
+>
+> Forward logs to external services in real-time
 
-  <Card title="Slack Notifications" icon="bell" href="/docs/documentation/serverless/observability/slack-notifications">
-    Alert on deployments, failures, and config changes
-  </Card>
-</CardGroup>
+> [card] [Slack Notifications](https://fal.ai/docs/documentation/serverless/observability/slack-notifications.md)
+>
+> Alert on deployments, failures, and config changes

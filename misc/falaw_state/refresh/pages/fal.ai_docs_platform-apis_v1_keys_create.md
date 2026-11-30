@@ -2,27 +2,46 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Create API Key
 
 > Creates a new API key with the specified alias.
 
-**Requirements:**
-- Authentication required via admin API key
+Keys are created with granular permissions. Pass `preset` for a named preset
+or `permissions` to list them explicitly; omit both to get the `API` preset.
 
 **Important Security Notice:**
 The `key_secret` is only returned once at creation time. Store it securely immediately
 as it cannot be retrieved again. If lost, you must delete the key and create a new one.
 
+**Key Creation Access:**
+API keys cannot create keys, even on the `FULL` preset. This endpoint returns
+`403` for an API key. Create keys in the [dashboard](https://fal.ai/dashboard/keys) instead.
+
 **Key Features:**
-- Create API keys programmatically without UI access
 - Assign meaningful aliases for key identification
+- Scope a key with a named preset or an explicit list of permissions
+- Optionally set an expiry with `expires_at`
 - Keys are immediately active upon creation
 
-**Common Use Cases:**
-- Programmatic key provisioning for CI/CD pipelines
-- Self-serve key generation for team members
-- Automated key rotation workflows
-- Integration with secret management systems
+**Required permissions:** `auth:keys:write`. Key presets that include them: `FULL`. See [key permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
 
 
 
@@ -48,9 +67,11 @@ paths:
         Creates a new API key with the specified alias.
 
 
-        **Requirements:**
+        Keys are created with granular permissions. Pass `preset` for a named
+        preset
 
-        - Authentication required via admin API key
+        or `permissions` to list them explicitly; omit both to get the `API`
+        preset.
 
 
         **Important Security Notice:**
@@ -62,24 +83,29 @@ paths:
         create a new one.
 
 
+        **Key Creation Access:**
+
+        API keys cannot create keys, even on the `FULL` preset. This endpoint
+        returns
+
+        `403` for an API key. Create keys in the
+        [dashboard](https://fal.ai/dashboard/keys) instead.
+
+
         **Key Features:**
 
-        - Create API keys programmatically without UI access
-
         - Assign meaningful aliases for key identification
+
+        - Scope a key with a named preset or an explicit list of permissions
+
+        - Optionally set an expiry with `expires_at`
 
         - Keys are immediately active upon creation
 
 
-        **Common Use Cases:**
-
-        - Programmatic key provisioning for CI/CD pipelines
-
-        - Self-serve key generation for team members
-
-        - Automated key rotation workflows
-
-        - Integration with secret management systems
+        **Required permissions:** `auth:keys:write`. Key presets that include
+        them: `FULL`. See [key
+        permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
       operationId: createApiKey
       requestBody:
         required: true
@@ -94,11 +120,49 @@ paths:
                   maxLength: 255
                   description: Required friendly name for the API key
                   example: Production Key
+                description:
+                  type: string
+                  maxLength: 1000
+                  description: Optional description of what the key is for
+                  example: CI deploy key for the main environment
+                preset:
+                  type: string
+                  enum:
+                    - FULL
+                    - AGENT
+                    - API
+                    - DEPLOY
+                    - READONLY
+                    - BILLING
+                    - COMPUTE
+                    - SERVERLESS
+                  description: >-
+                    Named permission preset to apply. Defaults to "API" when
+                    neither preset nor permissions is given. Mutually exclusive
+                    with permissions.
+                  example: API
+                permissions:
+                  type: array
+                  items:
+                    type: string
+                  minItems: 1
+                  description: >-
+                    Explicit list of permissions to grant instead of a preset.
+                    Mutually exclusive with preset.
+                  example:
+                    - models:requests:read
+                    - models:requests:write
+                expires_at:
+                  type: string
+                  format: date-time
+                  description: ISO8601 timestamp after which the key stops working
+                  example: '2025-07-15T12:00:00Z'
               required:
                 - alias
-              description: Request body for creating a new API key
+              additionalProperties: false
             example:
               alias: Production Key
+              preset: API
       responses:
         '201':
           description: >-
@@ -345,15 +409,16 @@ paths:
                   type: server_error
                   message: An unexpected error occurred
       security:
-        - adminApiKey: []
+        - fullApiKey: []
 components:
   securitySchemes:
-    adminApiKey:
+    fullApiKey:
       type: apiKey
       in: header
       name: Authorization
       description: >-
-        Admin API key must be prefixed with "Key ", e.g. Authorization: Key
-        YOUR_ADMIN_API_KEY
+        Key on the `FULL` preset, or any key whose permissions include the ones
+        this API lists. Prefix it with "Key ", e.g. Authorization: Key
+        YOUR_API_KEY
 
 ````

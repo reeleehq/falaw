@@ -2,15 +2,33 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Model Errors
 
 > Validation and content errors returned by models when inputs don't meet requirements.
 
-When a model rejects your input due to validation failures, content policy violations, or format issues, it returns a structured error response with typed error objects. These errors tell you exactly what went wrong with your input and how to fix it. For infrastructure-level errors (timeouts, runner failures), see [Request Errors](/docs/documentation/model-apis/request-errors).
+When a model rejects your input due to validation failures, content policy violations, or format issues, it returns a structured error response with typed error objects. These errors tell you exactly what went wrong with your input and how to fix it. For infrastructure-level errors (timeouts, runner failures), see [Request Errors](https://fal.ai/docs/documentation/model-apis/request-errors.md).
 
-<Warning>
-  Some APIs are still being migrated to this error structure. Not all endpoints strictly follow the format documented below yet.
-</Warning>
+> [!WARNING]
+>
+> Some APIs are still being migrated to this error structure. Not all endpoints strictly follow the format documented below yet.
 
 ## Error Response
 
@@ -28,14 +46,15 @@ The error response consists of:
 
 The `detail` field is an array where each object represents a specific error.
 
-| Property | Description                                                                                                                                                                                                                                                                                                                                    |
-| :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `loc`    | **\[REQUIRED]** An array indicating the location of the error (e.g., `["body", "field_name"]` for input validation, `["body"]` for general errors). The first item in the loc list will be the field where the error occurred, and if the field is a sub-model, subsequent items will be present to indicate the nested location of the error. |
-| `msg`    | **\[REQUIRED]** A human-readable description of the error. **Client code should not parse and rely on the msg field.**                                                                                                                                                                                                                         |
-| `type`   | **\[REQUIRED]** A unique, **machine-readable** string identifying the error category (e.g., `image_too_large`). Use this for conditional logic.                                                                                                                                                                                                |
-| `url`    | **\[REQUIRED]** A link to documentation about this specific error `type` (e.g., `https://docs.fal.ai/errors#image_too_large`). Primarily for developers.                                                                                                                                                                                       |
-| `ctx`    | **\[OPTIONAL]** An object with additional structured, **machine-readable** context for the error `type` (e.g., `{"max_height": 1024, "max_width": 1024}` for `image_too_large`).                                                                                                                                                               |
-| `input`  | **\[OPTIONAL]** The input that caused the error.                                                                                                                                                                                                                                                                                               |
+| Property | Description |
+| :- | :- |
+| `loc` | **\[REQUIRED]** An array indicating the location of the error (e.g., `["body", "field_name"]` for input validation, `["body"]` for general errors). The first item in the loc list will be the field where the error occurred, and if the field is a sub-model, subsequent items will be present to indicate the nested location of the error. |
+| `msg` | **\[REQUIRED]** A human-readable description of the error. **Client code should not parse and rely on the msg field.** |
+| `type` | **\[REQUIRED]** A unique, **machine-readable** string identifying the error category (e.g., `image_too_large`). Use this for conditional logic. |
+| `url` | **\[REQUIRED]** A link to documentation about this specific error `type` (e.g., `https://docs.fal.ai/errors#image_too_large`). Primarily for developers. |
+| `ctx` | **\[OPTIONAL]** An object with additional structured, **machine-readable** context for the error `type` (e.g., `{"max_height": 1024, "max_width": 1024}` for `image_too_large`). |
+| `input` | **\[OPTIONAL]** The input that caused the error. |
+| `categories` | **\[OPTIONAL]** Broad moderation labels for a `content_policy_violation` error, when available. |
 
 ### Guidance
 
@@ -93,7 +112,7 @@ This error occurs when the requested operation took longer than the allowed time
 
 This error signifies a problem when communicating with an external service required to fulfill the request.
 
-* **Status Code:** 400
+* **Status Code:** 500
 * **Retryable:** Can be `true` or `false`.
 * **Context (`ctx`):** None
 
@@ -139,6 +158,12 @@ This error indicates that the provided input content (e.g., text prompt, uploade
 
 These filters are in place to ensure safe, ethical, and legal use of the platform. **The content may have been flagged by either fal's filter or one of our partners'. Sensitivity levels can vary between partner APIs.**
 
+The optional `categories` array gives broad moderation labels when they are available. fal's safety checker can return `harassment`, `hate`, `illicit`, `self-harm`, `sexual`, or `violence`.
+
+Some models have their own moderation layer that fal does not control. If that layer rejects a request, `model_moderated` is appended to the `categories` array.
+
+For an input list, `loc` can identify each checked item by index. The same category can appear for multiple items checked together. This does not mean that each item independently triggered the block.
+
 Violations may include, but are not limited to:
 
 * Content depicting NSFW content, promoting illegal acts or hate speech.
@@ -154,7 +179,8 @@ Violations may include, but are not limited to:
     "msg": "The content could not be processed because it contained material flagged by a content checker.",
     "type": "content_policy_violation",
     "url": "https://docs.fal.ai/errors#content_policy_violation",
-    "input": "a prompt containing forbidden content"
+    "input": "a prompt containing forbidden content",
+    "categories": ["sexual"]
   }
 ]
 ```
@@ -852,9 +878,9 @@ In addition to model-level validation errors, the platform returns structured er
 
 Request errors return a JSON body with the following fields:
 
-| Property     | Description                                                                 |
-| :----------- | :-------------------------------------------------------------------------- |
-| `detail`     | A human-readable description of the error.                                  |
+| Property | Description |
+| :- | :- |
+| `detail` | A human-readable description of the error. |
 | `error_type` | A machine-readable string identifying the error category (see table below). |
 
 The response also includes an `X-Fal-Error-Type` header with the same value as `error_type`.
@@ -866,29 +892,29 @@ The response also includes an `X-Fal-Error-Type` header with the same value as `
 }
 ```
 
-<Note>
-  This error format is different from [model-level errors](#error-types), which return a `detail` array of error objects. Request errors return a flat object with `detail` as a string.
-</Note>
+> [!NOTE]
+>
+> This error format is different from [model-level errors](#error-types), which return a `detail` array of error objects. Request errors return a flat object with `detail` as a string.
 
 ### Request Error Type Reference
 
-| Error Type                   | Description                                                                                                              | Typical Status Code |
-| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------- | :------------------ |
-| `request_timeout`            | The request exceeded the allowed processing time.                                                                        | 504                 |
-| `startup_timeout`            | The runner did not start within the allowed time (see [Start Timeout](/docs/model-apis/model-endpoints/queue#start-timeout)). | 504                 |
-| `runner_scheduling_failure`  | No runner could be allocated to handle the request.                                                                      | 503                 |
-| `runner_connection_timeout`  | The connection to the runner timed out.                                                                                  | 503                 |
-| `runner_disconnected`        | The runner disconnected unexpectedly during processing.                                                                  | 503                 |
-| `runner_connection_refused`  | The runner refused the connection.                                                                                       | 503                 |
-| `runner_connection_error`    | A general connection error occurred with the runner.                                                                     | 503                 |
-| `runner_incomplete_response` | The runner sent an incomplete response payload.                                                                          | 502                 |
-| `runner_server_error`        | The runner encountered an internal server error.                                                                         | 500                 |
-| `client_disconnected`        | The client closed the connection before the response was sent.                                                           | 499                 |
-| `client_cancelled`           | The request was cancelled by the client.                                                                                 | 499                 |
-| `bad_request`                | The request was malformed (e.g., invalid timeout header).                                                                | 400                 |
-| `internal_error`             | An unexpected internal error occurred.                                                                                   | 500                 |
+| Error Type | Description | Typical Status Code |
+| :- | :- | :- |
+| `request_timeout` | The request exceeded the allowed processing time. | 504 |
+| `startup_timeout` | The runner did not start within the allowed time (see [Start Timeout](https://fal.ai/docs/model-apis/model-endpoints/queue.md#start-timeout)). | 504 |
+| `runner_scheduling_failure` | No runner could be allocated to handle the request. | 503 |
+| `runner_connection_timeout` | The connection to the runner timed out. | 503 |
+| `runner_disconnected` | The runner disconnected unexpectedly during processing. | 503 |
+| `runner_connection_refused` | The runner refused the connection. | 503 |
+| `runner_connection_error` | A general connection error occurred with the runner. | 503 |
+| `runner_incomplete_response` | The runner sent an incomplete response payload. | 502 |
+| `runner_server_error` | The runner encountered an internal server error. | 500 |
+| `client_disconnected` | The client closed the connection before the response was sent. | 499 |
+| `client_cancelled` | The request was cancelled by the client. | 499 |
+| `bad_request` | The request was malformed (e.g., invalid timeout header). | 400 |
+| `internal_error` | An unexpected internal error occurred. | 500 |
 
 ### Guidance
 
-* **For retry logic:** Use `error_type` to decide whether to retry. Runner and timeout errors (e.g., `runner_connection_timeout`, `startup_timeout`) are typically transient and worth retrying. Client errors (`client_disconnected`, `bad_request`) should not be retried. See also [Automatic Retries](/docs/model-apis/model-endpoints/reliability#automatic-retries).
-* **For monitoring:** The `error_type` is also available in [queue status responses](/docs/model-apis/model-endpoints/queue#status-types) for failed requests, making it useful for tracking failure patterns.
+* **For retry logic:** Use `error_type` to decide whether to retry. Runner and timeout errors (e.g., `runner_connection_timeout`, `startup_timeout`) are typically transient and worth retrying. Client errors (`client_disconnected`, `bad_request`) should not be retried. See also [Automatic Retries](https://fal.ai/docs/model-apis/model-endpoints/reliability.md#automatic-retries).
+* **For monitoring:** The `error_type` is also available in [queue status responses](https://fal.ai/docs/model-apis/model-endpoints/queue.md#status-types) for failed requests, making it useful for tracking failure patterns.
