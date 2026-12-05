@@ -31,6 +31,9 @@ dependencies = [
     # falaw.backends' execution-backend registry (falaw#15) — a second
     # backend (ComfyUI etc.) dispatches here, not through a hand-rolled if/elif.
     "xdol>=0.1.12",
+    # >=0.0.45: the licence vocabulary (looks.licence.SPDX_IDS, looks#58) that
+    # falaw.licences re-exports. Zero dependencies, MIT.
+    "looks>=0.0.45",
 ]
 
 [tool.hatch.build.targets.wheel]
