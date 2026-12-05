@@ -139,8 +139,9 @@ class CallOutcome:
     A copy of its final ``Completed.metrics``, as the call's ``done``
     :class:`~falaw.events.ProgressEvent` carried it (e.g.
     ``{"inference_time": 3.2}``), so editing it never touches the event. ``None``
-    when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal
-    reported none. An *observed* fact about this run, not a price: see
+    when nothing ran (a cache hit, a dry run, a call that never started) or fal
+    reported none. A call that **failed** carries the metrics fal reported on its
+    ``error`` event (falaw#153), since fal may bill a failed run. An *observed* fact about this run, not a price: see
     :attr:`inference_time_s`.
     """
 
@@ -282,16 +283,24 @@ class ExecutionReport:
 
         - **Cache hits cost nothing**, and this reads the *observed*
           :attr:`CallOutcome.cache_hit`, not the plan-time prediction.
-        - **Failed calls are not counted.** The vendor may or may not have
-          billed a call that raised, and falaw cannot know which; adding an
-          estimate for it would be inventing a number. Read
-          :attr:`failed` to see how many calls are unaccounted for.
+        - **Failed calls are not counted**, unless fal reported run metrics
+          for them and the model is priced per compute second: that is
+          evidence the runner spent the time (falaw#153), so its estimate is
+          counted. Otherwise the vendor may or may not have billed a call that
+          raised, and falaw cannot know which; adding an estimate for it would
+          be inventing a number. Read :attr:`failed` to see how many calls are
+          unaccounted for.
         """
         return sum(
             (
                 o.run_cost_usd or 0.0
                 for o in self.outcomes
-                if o.status == "succeeded" and not o.cache_hit
+                if (o.status == "succeeded" and not o.cache_hit)
+                or (
+                    o.status == "failed"
+                    and o.call.estimated_cost_usd is None
+                    and o.metrics
+                )
             ),
             0.0,
         )

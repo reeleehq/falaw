@@ -106,8 +106,9 @@ def _manifest_path(key: str) -> str:
 
 # --- manifest encoding ------------------------------------------------------
 
-_EMBEDDABLE_FIELDS = ("raw", "wire_arguments")
-"""Manifest fields that carry a response or what was sent, as received."""
+_EMBEDDABLE_FIELDS = ("raw", "wire_arguments", "metrics")
+"""Manifest fields that carry a response, what was sent, or fal's run metrics,
+as received (any of them may hold a non-finite number strict JSON cannot)."""
 
 
 def _embedded_key(name: str) -> str:
@@ -185,6 +186,26 @@ def cache_get(
     return load_manifest(path).get("raw")
 
 
+def cache_get_metrics(
+    application: str,
+    arguments: Mapping[str, Any],
+    *,
+    backend: str = DFLT_BACKEND,
+    key_extra: Optional[Mapping[str, Any]] = None,
+) -> Optional[dict]:
+    """fal's run metrics recorded with a cache entry, or None.
+
+    None when there is no entry, or it predates metrics, or fal reported none.
+    The reader a re-quote of a past compute-second run joins through (falaw#153).
+    """
+    path = _manifest_path(
+        _key(application, arguments, backend=backend, key_extra=key_extra)
+    )
+    if not os.path.exists(path):
+        return None
+    return load_manifest(path).get("metrics")
+
+
 def cache_put(
     application: str,
     arguments: Mapping[str, Any],
@@ -194,6 +215,7 @@ def cache_put(
     wire_arguments: Optional[Mapping[str, Any]] = None,
     backend: str = DFLT_BACKEND,
     key_extra: Optional[Mapping[str, Any]] = None,
+    metrics: Optional[Mapping[str, Any]] = None,
 ) -> str:
     """Persist a fal response. Returns the entry directory path.
 
@@ -210,6 +232,9 @@ def cache_put(
             the cache key only when non-default, same rule as
             :func:`falaw.canonical.cache_key_payload`; recorded in the
             manifest under the same condition, for debugging.
+        metrics: fal's run metrics for the call that produced ``raw`` (e.g.
+            ``{"inference_time": 3.2}``), kept beside it so a past run can be
+            re-priced later (falaw#153). Never part of the key.
 
     The manifest is written to a temporary file and moved into place with
     :func:`os.replace`, so a reader never sees a half-written entry. That is not
@@ -232,6 +257,8 @@ def cache_put(
         manifest["wire_arguments"] = dict(wire_arguments)
     if backend != DFLT_BACKEND:
         manifest["backend"] = backend
+    if metrics:
+        manifest["metrics"] = dict(metrics)
     path = _manifest_path(key)
     tmp = f"{path}.{uuid.uuid4().hex[:8]}.part"
     try:
@@ -366,7 +393,17 @@ def cached_call_fal(
         if hit is not None:
             emit_cache_hit(application, on_event)
             return hit
-    raw = get_backend_executor(backend)(application, arguments, on_event=on_event)
+    from .events import listening
+
+    metrics: Optional[dict] = None
+
+    def _remember_metrics(event) -> None:
+        nonlocal metrics
+        if event.kind == "done" and event.metrics:
+            metrics = dict(event.metrics)
+
+    with listening(_remember_metrics):
+        raw = get_backend_executor(backend)(application, arguments, on_event=on_event)
     try:
         cache_put(
             application,
@@ -375,6 +412,7 @@ def cached_call_fal(
             wire_arguments=None if key_arguments is None else arguments,
             backend=backend,
             key_extra=key_extra,
+            metrics=metrics,
         )
     except Exception as e:
         # A paid result is never discarded (see falaw.plan.execute's failure
