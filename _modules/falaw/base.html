@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=cfdca9bd"></script>
+    <script src="../../_static/documentation_options.js?v=6ba42da4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.106" />
+  <meta name="docsearch:version" content="0.0.107" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -825,6 +825,13 @@ window.runMermaid = runMermaid;</script>
     <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="n">aliases</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">quality_tier</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>  <span class="c1"># "fast" | "balanced" | "high" | "ultra" | "unranked"</span>
+<span class="w">    </span><span class="sd">"""How good the output is *for this category*, not what it costs. A higher</span>
+<span class="sd">    tier is not a pricier one: ``image_edit`` at ``high`` (SeedEdit) is cheaper</span>
+<span class="sd">    than at ``balanced`` (FLUX Kontext dev), because the tiers rank editors by</span>
+<span class="sd">    quality. Re-ordering models by price would put a worse editor at ``high``</span>
+<span class="sd">    just because it costs more. A host that shows a quality dial should show the</span>
+<span class="sd">    record's ``cost_estimate`` beside it, never infer price from the tier</span>
+<span class="sd">    (falaw#157). If a ranking is wrong, swap the models between tiers."""</span>
     <span class="n">cost_hint</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>  <span class="c1"># legacy free-form text; kept for back-compat</span>
     <span class="n">cost_estimate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">CostEstimate</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># quantitative; preferred</span>
     <span class="n">docs_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>

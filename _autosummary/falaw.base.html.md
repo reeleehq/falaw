@@ -142,6 +142,16 @@ Discoverable per-model parameters that matter for choosing well, as
 whose photoreal default silently overrides a woodcut prompt. See
 [`falaw.model_params()`](falaw.html.md#falaw.model_params).
 
+#### quality_tier *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+How good the output is *for this category*, not what it costs. A higher
+tier is not a pricier one: `image_edit` at `high` (SeedEdit) is cheaper
+than at `balanced` (FLUX Kontext dev), because the tiers rank editors by
+quality. Re-ordering models by price would put a worse editor at `high`
+just because it costs more. A host that shows a quality dial should show the
+record’s `cost_estimate` beside it, never infer price from the tier
+(falaw#157). If a ranking is wrong, swap the models between tiers.
+
 #### resolution_rate_factors *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [float](https://docs.python.org/3/builtins/functions.html#float)]*
 
 Per-resolution discounts off the recorded per-token rate, for a model

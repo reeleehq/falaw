@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=cfdca9bd"></script>
+    <script src="../_static/documentation_options.js?v=6ba42da4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.106" />
+  <meta name="docsearch:version" content="0.0.107" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -645,6 +645,18 @@ whose photoreal default silently overrides a woodcut prompt. See
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="falaw.base.ModelRecord.quality_tier">
+<span class="sig-name descname"><span class="pre">quality_tier</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#falaw.base.ModelRecord.quality_tier" title="Link to this definition">#</a></dt>
+<dd><p>How good the output is <em>for this category</em>, not what it costs. A higher
+tier is not a pricier one: <code class="docutils literal notranslate"><span class="pre">image_edit</span></code> at <code class="docutils literal notranslate"><span class="pre">high</span></code> (SeedEdit) is cheaper
+than at <code class="docutils literal notranslate"><span class="pre">balanced</span></code> (FLUX Kontext dev), because the tiers rank editors by
+quality. Re-ordering models by price would put a worse editor at <code class="docutils literal notranslate"><span class="pre">high</span></code>
+just because it costs more. A host that shows a quality dial should show the
+record’s <code class="docutils literal notranslate"><span class="pre">cost_estimate</span></code> beside it, never infer price from the tier
+(falaw#157). If a ranking is wrong, swap the models between tiers.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="falaw.base.ModelRecord.resolution_rate_factors">
 <span class="sig-name descname"><span class="pre">resolution_rate_factors</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#falaw.base.ModelRecord.resolution_rate_factors" title="Link to this definition">#</a></dt>
 <dd><p>Per-resolution discounts off the recorded per-token rate, for a model
@@ -810,6 +822,7 @@ forget to be bumped.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.base.ModelRecord.max_clip_seconds"><code class="docutils literal notranslate"><span class="pre">ModelRecord.max_clip_seconds</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.base.ModelRecord.max_prompt_chars"><code class="docutils literal notranslate"><span class="pre">ModelRecord.max_prompt_chars</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.base.ModelRecord.param_specs"><code class="docutils literal notranslate"><span class="pre">ModelRecord.param_specs</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.base.ModelRecord.quality_tier"><code class="docutils literal notranslate"><span class="pre">ModelRecord.quality_tier</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.base.ModelRecord.resolution_rate_factors"><code class="docutils literal notranslate"><span class="pre">ModelRecord.resolution_rate_factors</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.base.ModelRecord.single_character_recommended"><code class="docutils literal notranslate"><span class="pre">ModelRecord.single_character_recommended</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.base.ModelRecord.size_param"><code class="docutils literal notranslate"><span class="pre">ModelRecord.size_param</span></code></a></li>

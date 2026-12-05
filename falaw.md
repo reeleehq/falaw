@@ -1,4 +1,4 @@
-> built 2026-12-05 19:28 UTC from 1941063 (main) · falaw 0.0.106. Details: build_info.json
+> built 2026-12-05 19:30 UTC from 9244681 (main) · falaw 0.0.107. Details: build_info.json
 
 # index.html.md
 
@@ -585,6 +585,16 @@ Discoverable per-model parameters that matter for choosing well, as
 `{name: {"enum": [...], "default": ...}}` — e.g. Recraft’s `style`,
 whose photoreal default silently overrides a woodcut prompt. See
 [`falaw.model_params()`](_autosummary/falaw.html.md#falaw.model_params).
+
+#### quality_tier *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+How good the output is *for this category*, not what it costs. A higher
+tier is not a pricier one: `image_edit` at `high` (SeedEdit) is cheaper
+than at `balanced` (FLUX Kontext dev), because the tiers rank editors by
+quality. Re-ordering models by price would put a worse editor at `high`
+just because it costs more. A host that shows a quality dial should show the
+record’s `cost_estimate` beside it, never infer price from the tier
+(falaw#157). If a ranking is wrong, swap the models between tiers.
 
 #### resolution_rate_factors *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [float](https://docs.python.org/3/builtins/functions.html#float)]*
 
@@ -4493,6 +4503,16 @@ Discoverable per-model parameters that matter for choosing well, as
 `{name: {"enum": [...], "default": ...}}` — e.g. Recraft’s `style`,
 whose photoreal default silently overrides a woodcut prompt. See
 [`falaw.model_params()`](_autosummary/falaw.html.md#falaw.model_params).
+
+#### quality_tier *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+How good the output is *for this category*, not what it costs. A higher
+tier is not a pricier one: `image_edit` at `high` (SeedEdit) is cheaper
+than at `balanced` (FLUX Kontext dev), because the tiers rank editors by
+quality. Re-ordering models by price would put a worse editor at `high`
+just because it costs more. A host that shows a quality dial should show the
+record’s `cost_estimate` beside it, never infer price from the tier
+(falaw#157). If a ranking is wrong, swap the models between tiers.
 
 #### resolution_rate_factors *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [float](https://docs.python.org/3/builtins/functions.html#float)]*
 
@@ -12382,16 +12402,18 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-12-05 19:28 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/19410636b3fd96923301b4194993d7fc11c7e4ec"><code>1941063</code></a> on branch <code>main</code>, for **falaw 0.0.106** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:30 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/9244681081a9889a7366c323811a27fb49684a97"><code>9244681</code></a> on branch <code>main</code>, for **falaw 0.0.107** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.107) is ahead of the latest release on PyPI (0.0.106): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/19410636b3fd96923301b4194993d7fc11c7e4ec"><code>19410636b3fd96923301b4194993d7fc11c7e4ec</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/9244681081a9889a7366c323811a27fb49684a97"><code>9244681081a9889a7366c323811a27fb49684a97</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12402,9 +12424,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47559564023">47559564023</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47559819789">47559819789</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>19410636b3fd96923301b4194993d7fc11c7e4ec</code> (in the history of the built commit) |
+| Event commit | <code>9244681081a9889a7366c323811a27fb49684a97</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12429,13 +12451,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.106/">0.0.106</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/falaw/0.0.106/">0.0.106</a>, older than the documented version (0.0.107).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 19410636b3fd96923301b4194993d7fc11c7e4ec
+git checkout 9244681081a9889a7366c323811a27fb49684a97
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

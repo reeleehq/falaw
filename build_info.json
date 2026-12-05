@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-05T19:28:02Z",
+  "built_at": "2026-12-05T19:30:35Z",
   "package": {
     "name": "falaw",
-    "version": "0.0.106",
+    "version": "0.0.107",
     "display_name": "falaw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "19410636b3fd96923301b4194993d7fc11c7e4ec",
-    "short_commit": "1941063",
+    "commit": "9244681081a9889a7366c323811a27fb49684a97",
+    "short_commit": "9244681",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/falaw",
-    "commit_url": "https://github.com/reeleehq/falaw/commit/19410636b3fd96923301b4194993d7fc11c7e4ec",
+    "commit_url": "https://github.com/reeleehq/falaw/commit/9244681081a9889a7366c323811a27fb49684a97",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/falaw",
-    "sha": "19410636b3fd96923301b4194993d7fc11c7e4ec",
+    "sha": "9244681081a9889a7366c323811a27fb49684a97",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47559564023",
-    "run_url": "https://github.com/reeleehq/falaw/actions/runs/47559564023",
+    "run_id": "47559819789",
+    "run_url": "https://github.com/reeleehq/falaw/actions/runs/47559819789",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,18 +56,20 @@
   },
   "site": {
     "modules_documented": 55,
-    "objects_documented": 847
+    "objects_documented": 849
   },
   "pypi": {
     "checked": true,
     "latest": "0.0.106",
-    "relation": "same",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 19410636b3fd96923301b4194993d7fc11c7e4ec\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 9244681081a9889a7366c323811a27fb49684a97\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.107) is ahead of the latest release on PyPI (0.0.106): these docs describe unreleased code."
+    ]
   }
 }
