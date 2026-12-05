@@ -56,7 +56,35 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 
 CallStatus = Literal["succeeded", "failed", "blocked"]
+
 """What became of one :class:`~falaw.CallPlan` in a run. See the module docstring."""
+
+
+def reported_inference_time_s(metrics: Optional[dict]) -> Optional[float]:
+    """``metrics["inference_time"]`` as finite, non-negative seconds, or ``None``."""
+    from .cost import as_seconds
+
+    return as_seconds((metrics or {}).get("inference_time"))
+
+
+def run_cost_usd(
+    call: "CallPlan", *, cache_hit: bool, inference_time_s: Optional[float]
+) -> Optional[float]:
+    """Estimated USD one executed call cost, or ``None`` when unknown.
+
+    ``0.0`` on a cache hit (nothing was billed); else the call's plan-time
+    estimate; else, for a model priced per compute second, its rate times the
+    run time fal reported (falaw#144; a reported ``0.0`` is a known ``$0``, so a
+    zero is the run's own claim, not a gap). The one rule the executor stamps on the
+    artifact and :class:`ExecutionReport` sums, so the two cannot disagree.
+    """
+    from .cost import compute_time_cost_usd
+
+    if cache_hit:
+        return 0.0
+    if call.estimated_cost_usd is not None:
+        return call.estimated_cost_usd
+    return compute_time_cost_usd(call.application, inference_time_s=inference_time_s)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -136,9 +164,23 @@ class CallOutcome:
         ...             metrics={"inference_time": "3.2"}).inference_time_s is None
         True
         """
-        from .cost import as_seconds
+        return reported_inference_time_s(self.metrics)
 
-        return as_seconds((self.metrics or {}).get("inference_time"))
+    @property
+    def run_cost_usd(self) -> Optional[float]:
+        """Estimated USD this call cost, or ``None`` when unknown.
+
+        See :func:`run_cost_usd`. A blocked call never ran, so it is ``None``;
+        a failed one answers from its plan-time estimate or reported run time
+        (the caller decides whether a failure bills).
+        """
+        if self.status == "blocked":
+            return None
+        return run_cost_usd(
+            self.call,
+            cache_hit=self.cache_hit,
+            inference_time_s=self.inference_time_s,
+        )
 
     def __post_init__(self) -> None:
         """Reject an outcome whose payload contradicts its status.
@@ -233,8 +275,10 @@ class ExecutionReport:
     def estimated_spend_usd(self) -> float:
         """Estimated USD billed by this run: succeeded calls that were **not** cache hits.
 
-        Estimated, because it sums :attr:`falaw.CallPlan.estimated_cost_usd` —
-        falaw does not read fal's invoice. Two deliberate exclusions:
+        Estimated, because it sums :attr:`CallOutcome.run_cost_usd` (the
+        plan-time estimate, or for a per-compute-second model its rate times
+        fal's reported run time) — falaw does not read fal's invoice. Two
+        deliberate exclusions:
 
         - **Cache hits cost nothing**, and this reads the *observed*
           :attr:`CallOutcome.cache_hit`, not the plan-time prediction.
@@ -245,7 +289,7 @@ class ExecutionReport:
         """
         return sum(
             (
-                o.call.estimated_cost_usd or 0.0
+                o.run_cost_usd or 0.0
                 for o in self.outcomes
                 if o.status == "succeeded" and not o.cache_hit
             ),
@@ -276,11 +320,7 @@ class ExecutionReport:
         def _may_have_billed(o: CallOutcome) -> bool:
             return o.status == "failed" or (o.status == "succeeded" and not o.cache_hit)
 
-        return any(
-            o.call.estimated_cost_usd is None
-            for o in self.outcomes
-            if _may_have_billed(o)
-        )
+        return any(o.run_cost_usd is None for o in self.outcomes if _may_have_billed(o))
 
     @property
     def cache_hit_savings_usd(self) -> float:

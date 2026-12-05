@@ -49,6 +49,29 @@ def _record(id_, **extra):
 
 
 class TestRefresh:
+    def test_a_run_priced_row_never_replaces_a_plan_time_price(self, tmp_path):
+        old = {"kind": "per_second", "amount": 0.1, "source": "approximate"}
+        path = _catalogue(tmp_path, [_record("m/a", cost_estimate=dict(old))])
+        http = _stub_http({"m/a": {"unit_price": 0.002, "unit": "compute second"}})
+
+        summary = refresh_model_prices(
+            write=True, api_key="k", http_get=http, models_path=path
+        )
+
+        (rec,) = json.loads(open(path).read())
+        assert rec["cost_estimate"] == old  # plan-time ceiling kept
+        assert summary["price_deltas"][0]["kept"] == "plan_time_estimate"
+
+    def test_a_run_priced_row_prices_a_model_that_had_no_price(self, tmp_path):
+        path = _catalogue(tmp_path, [_record("m/a")])
+        http = _stub_http({"m/a": {"unit_price": 0.002, "unit": "compute second"}})
+        summary = refresh_model_prices(
+            write=True, api_key="k", http_get=http, models_path=path
+        )
+        assert summary["newly_priced"] == ["m/a"]
+        (rec,) = json.loads(open(path).read())
+        assert rec["cost_estimate"]["kind"] == "per_compute_second"
+
     def test_an_api_price_lands_as_a_structured_estimate_with_source_and_date(
         self, tmp_path
     ):
@@ -319,7 +342,8 @@ class TestFetch:
         # duration), which falaw cannot supply at plan time — mapping it
         # would make those calls unpriceable. Deliberately unmapped.
         assert _cost_rule_for_unit("1m tokens") is None
-        assert _cost_rule_for_unit("compute seconds") is None
+        # machine time has its own kind (falaw#144), never per_second
+        assert _cost_rule_for_unit("compute seconds") == ("per_compute_second", 1.0)
         assert _cost_rule_for_unit("units") is None
         assert _cost_rule_for_unit("1000 characters") is None
 
