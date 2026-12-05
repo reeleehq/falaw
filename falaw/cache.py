@@ -106,8 +106,9 @@ def _manifest_path(key: str) -> str:
 
 # --- manifest encoding ------------------------------------------------------
 
-_EMBEDDABLE_FIELDS = ("raw", "wire_arguments")
-"""Manifest fields that carry a response or what was sent, as received."""
+_EMBEDDABLE_FIELDS = ("raw", "wire_arguments", "metrics")
+"""Manifest fields that carry a response, what was sent, or fal's run metrics,
+as received (any of them may hold a non-finite number strict JSON cannot)."""
 
 
 def _embedded_key(name: str) -> str:

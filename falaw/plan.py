@@ -1354,12 +1354,11 @@ def _outcome_from_future(call: CallPlan, index: int, future) -> CallOutcome:
     if error is not None:
         if not isinstance(error, Exception):
             raise error
+        metrics = None
+        if isinstance(error, RunFailed):
+            error, metrics = error.error, error.metrics
         return CallOutcome(
-            index=index,
-            call=call,
-            status="failed",
-            error=error,
-            metrics=getattr(error, FAILED_RUN_METRICS_ATTR, None),
+            index=index, call=call, status="failed", error=error, metrics=metrics
         )
     artifact, cache_hit, metrics = future.result()
     return CallOutcome(
@@ -1545,12 +1544,14 @@ def _execute_call(
     else:
         run = partial(get_backend_executor(call.backend), on_event=on_event)
     raw, metrics = _run_with_metrics(run, call.application, wire())
-    artifact = converter(raw, call)
-    return (
-        _stamp_observed_cost(artifact, call, cache_hit=False, metrics=metrics),
-        False,
-        metrics,
-    )
+    try:
+        artifact = converter(raw, call)
+        stamped = _stamp_observed_cost(artifact, call, cache_hit=False, metrics=metrics)
+    except Exception as error:
+        # The call ran and fal reported its metrics: a failed conversion of a
+        # paid response is the main "billed but failed" case (falaw#141).
+        raise RunFailed(error, metrics) from None
+    return stamped, False, metrics
 
 
 def _run_with_metrics(run: Callable[..., dict], application: str, arguments: dict):
@@ -1570,31 +1571,33 @@ def _run_with_metrics(run: Callable[..., dict], application: str, arguments: dic
         nonlocal metrics
         # ``done`` carries a run's metrics; so does ``error`` when fal reported
         # them for a failed run it may still have billed (falaw#153).
-        if event.kind in ("done", "error"):
-            metrics = dict(event.metrics) if event.metrics else None
+        # The last non-empty report wins: an ``error`` that carries none must
+        # not wipe the metrics of a run already heard.
+        if event.kind in ("done", "error") and event.metrics:
+            metrics = dict(event.metrics)
 
     with listening(_capture):
         try:
             raw = run(application, arguments)
         except Exception as error:
-            # Carried on the exception, not wrapped: the caller's typed
-            # exception hierarchy must reach the outcome unchanged.
-            _attach_failed_run_metrics(error, metrics)
-            raise
+            raise RunFailed(error, metrics) from None
     return raw, metrics
 
 
-FAILED_RUN_METRICS_ATTR = "falaw_run_metrics"
-"""Where a failed call's fal metrics ride on its exception (falaw#153)."""
+class RunFailed(Exception):
+    """Worker-to-executor record of a failed call: the error, and fal's run metrics.
 
+    Internal plumbing (falaw#153): :func:`_outcome_from_future` unwraps it, so
+    the caller's typed exception reaches the :class:`CallOutcome` unchanged and
+    nothing is written onto the exception itself (which may be a shared
+    instance, or one that refuses attributes). ``metrics`` is what fal reported
+    for the failed run, when it did: the run may still have been billed.
+    """
 
-def _attach_failed_run_metrics(error: BaseException, metrics: Optional[dict]) -> None:
-    """Set ``error.falaw_run_metrics`` when there are metrics; never raise."""
-    if metrics:
-        try:
-            setattr(error, FAILED_RUN_METRICS_ATTR, metrics)
-        except (AttributeError, TypeError):  # an exception type that refuses attributes
-            pass
+    def __init__(self, error: Exception, metrics: Optional[dict] = None):
+        super().__init__(error)
+        self.error = error
+        self.metrics = metrics
 
 
 def _stamp_observed_cost(

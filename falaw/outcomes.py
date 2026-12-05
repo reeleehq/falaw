@@ -283,16 +283,24 @@ class ExecutionReport:
 
         - **Cache hits cost nothing**, and this reads the *observed*
           :attr:`CallOutcome.cache_hit`, not the plan-time prediction.
-        - **Failed calls are not counted.** The vendor may or may not have
-          billed a call that raised, and falaw cannot know which; adding an
-          estimate for it would be inventing a number. Read
-          :attr:`failed` to see how many calls are unaccounted for.
+        - **Failed calls are not counted**, unless fal reported run metrics
+          for them and the model is priced per compute second: that is
+          evidence the runner spent the time (falaw#153), so its estimate is
+          counted. Otherwise the vendor may or may not have billed a call that
+          raised, and falaw cannot know which; adding an estimate for it would
+          be inventing a number. Read :attr:`failed` to see how many calls are
+          unaccounted for.
         """
         return sum(
             (
                 o.run_cost_usd or 0.0
                 for o in self.outcomes
-                if o.status == "succeeded" and not o.cache_hit
+                if (o.status == "succeeded" and not o.cache_hit)
+                or (
+                    o.status == "failed"
+                    and o.call.estimated_cost_usd is None
+                    and o.metrics
+                )
             ),
             0.0,
         )

@@ -185,7 +185,9 @@ def test_a_failed_run_keeps_the_run_time_fal_reported_and_prices_it(monkeypatch)
     assert outcome.status == "failed"
     assert outcome.metrics == {"inference_time": 3.0}
     assert outcome.run_cost_usd == pytest.approx(3.0 * RATE)
-    assert report.has_unknown_costs is False  # fal may have billed it: now priced
+    assert report.has_unknown_costs is False
+    # fal reported run time for it: evidence it ran, so the spend counts it
+    assert report.estimated_spend_usd == pytest.approx(3.0 * RATE)
 
 
 def test_a_failed_run_with_no_reported_metrics_stays_unknown(monkeypatch):
@@ -204,3 +206,52 @@ def test_run_metrics_are_stored_with_the_cache_entry(monkeypatch):
     args = {"prompt": "stored"}
     assert cache_get_metrics(APP, args) == {"inference_time": 2.5}
     assert cache_get_metrics(APP, {"prompt": "never-ran"}) is None
+
+
+def test_a_shared_exception_instance_does_not_leak_metrics_between_calls(monkeypatch):
+    shared = RuntimeError("one object, raised twice")
+    runs = iter([{"inference_time": 9.0}, None])
+
+    def subscribe(application, *, arguments, with_logs, on_queue_update):
+        metrics = next(runs)
+        on_queue_update(_InProgress())
+        if metrics:
+            on_queue_update(_Completed(logs=[], metrics=metrics))
+        raise shared
+
+    monkeypatch.setitem(
+        sys.modules,
+        "fal_client",
+        types.SimpleNamespace(
+            InProgress=_InProgress, Completed=_Completed, subscribe=subscribe
+        ),
+    )
+    report = execute_plan_isolated(Plan(calls=(_call("a"), _call("b"))))
+    first, second = report.outcomes
+    assert first.metrics == {"inference_time": 9.0}
+    assert second.metrics is None  # not the first call's 9.0 s
+    assert not hasattr(shared, "falaw_run_metrics")
+
+
+def test_a_failed_conversion_of_a_paid_response_keeps_the_run_time(monkeypatch):
+    _install_fal(monkeypatch, {"inference_time": 4.0})
+    import falaw.plan as plan_mod
+
+    def boom(raw, call):
+        raise ValueError("cannot convert")
+
+    monkeypatch.setattr(plan_mod, "_stamp_observed_cost", lambda *a, **k: boom(*a))
+    report = execute_plan_isolated(Plan(calls=(_call("conv"),)))
+    (outcome,) = report.outcomes
+    assert outcome.status == "failed" and isinstance(outcome.error, ValueError)
+    assert outcome.metrics == {"inference_time": 4.0}
+
+
+def test_non_finite_run_metrics_do_not_stop_the_cache_write():
+    from falaw.cache import cache_get_metrics, cache_put
+
+    cache_put(
+        APP, {"prompt": "nan"}, {"ok": 1}, metrics={"inference_time": float("nan")}
+    )
+    got = cache_get_metrics(APP, {"prompt": "nan"})
+    assert got is not None and got["inference_time"] != got["inference_time"]
