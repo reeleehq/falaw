@@ -325,6 +325,23 @@ def refresh_model_prices(
                     }
                 )
             continue
+        if (
+            kind == "per_compute_second"
+            and old is not None
+            and old.get("kind") != "per_compute_second"
+        ):
+            # A run-priced row cannot replace a price a plan can use: plan time
+            # would go from a ceiling to "unknown", flipping has_unknown_costs
+            # and refusing budget gates. Surfaced, never applied.
+            overwritten.append(
+                {
+                    "id": record["id"],
+                    "old": {k: old.get(k) for k in ("kind", "amount", "source")},
+                    "new": {"kind": kind, "amount": new_estimate["amount"]},
+                    "kept": "plan_time_estimate",
+                }
+            )
+            continue
         if old is None:
             newly_priced.append(record["id"])
         elif (old.get("kind"), old.get("amount")) != (kind, new_estimate["amount"]):

@@ -84,7 +84,7 @@ def test_the_run_prices_it_from_the_reported_inference_time(monkeypatch):
     _install_fal(monkeypatch, {"inference_time": 4.0})
     report = execute_plan_isolated(Plan(calls=(_call(),)))
     outcome = report.outcomes[0]
-    assert outcome.billed_cost_usd == pytest.approx(4.0 * RATE)
+    assert outcome.run_cost_usd == pytest.approx(4.0 * RATE)
     assert outcome.artifact.cost_usd == pytest.approx(4.0 * RATE)  # one rule
     assert report.estimated_spend_usd == pytest.approx(4.0 * RATE)
     assert report.has_unknown_costs is False
@@ -117,7 +117,7 @@ def test_a_dry_run_has_no_run_time_so_stays_unknown(monkeypatch):
 
 
 def test_a_plan_time_estimate_wins_over_the_run_time():
-    from falaw.outcomes import billed_cost_usd
+    from falaw.outcomes import run_cost_usd
 
     priced = CallPlan(
         tool="t",
@@ -126,7 +126,7 @@ def test_a_plan_time_estimate_wins_over_the_run_time():
         output_kind="audio",
         estimated_cost_usd=0.02,
     )
-    assert billed_cost_usd(priced, cache_hit=False, inference_time_s=100.0) == 0.02
+    assert run_cost_usd(priced, cache_hit=False, inference_time_s=100.0) == 0.02
 
 
 def test_only_a_per_compute_second_model_is_priced_from_run_time():
@@ -134,3 +134,33 @@ def test_only_a_per_compute_second_model_is_priced_from_run_time():
     assert compute_time_cost_usd(APP, inference_time_s=None) is None
     assert compute_time_cost_usd("fal-ai/flux/dev", inference_time_s=2.0) is None
     assert compute_time_cost_usd("fal-ai/not-catalogued", inference_time_s=2.0) is None
+
+
+def test_a_failed_or_blocked_compute_second_call_is_unknown_never_free():
+    from falaw.outcomes import CallOutcome
+
+    failed = CallOutcome(index=0, call=_call(), status="failed", error=RuntimeError())
+    blocked = CallOutcome(
+        index=1, call=_call(), status="blocked", reason="upstream failed"
+    )
+    assert failed.run_cost_usd is None  # no run time reported
+    assert blocked.run_cost_usd is None  # never ran
+    timed = CallOutcome(
+        index=0,
+        call=_call(),
+        status="failed",
+        error=RuntimeError(),
+        metrics={"inference_time": 2.0},
+    )
+    assert timed.run_cost_usd == pytest.approx(
+        2.0 * RATE
+    )  # a billed failure (falaw#153)
+
+
+def test_an_uncached_run_re_prices_instead_of_hitting_the_cache(monkeypatch):
+    _install_fal(monkeypatch, {"inference_time": 1.0})
+    plan = Plan(calls=(_call("fresh"),))
+    execute_plan_isolated(plan)
+    again = execute_plan_isolated(plan, use_cache=False)
+    assert again.outcomes[0].cache_hit is False
+    assert again.estimated_spend_usd == pytest.approx(1.0 * RATE)

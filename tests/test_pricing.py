@@ -49,6 +49,29 @@ def _record(id_, **extra):
 
 
 class TestRefresh:
+    def test_a_run_priced_row_never_replaces_a_plan_time_price(self, tmp_path):
+        old = {"kind": "per_second", "amount": 0.1, "source": "approximate"}
+        path = _catalogue(tmp_path, [_record("m/a", cost_estimate=dict(old))])
+        http = _stub_http({"m/a": {"unit_price": 0.002, "unit": "compute second"}})
+
+        summary = refresh_model_prices(
+            write=True, api_key="k", http_get=http, models_path=path
+        )
+
+        (rec,) = json.loads(open(path).read())
+        assert rec["cost_estimate"] == old  # plan-time ceiling kept
+        assert summary["price_deltas"][0]["kept"] == "plan_time_estimate"
+
+    def test_a_run_priced_row_prices_a_model_that_had_no_price(self, tmp_path):
+        path = _catalogue(tmp_path, [_record("m/a")])
+        http = _stub_http({"m/a": {"unit_price": 0.002, "unit": "compute second"}})
+        summary = refresh_model_prices(
+            write=True, api_key="k", http_get=http, models_path=path
+        )
+        assert summary["newly_priced"] == ["m/a"]
+        (rec,) = json.loads(open(path).read())
+        assert rec["cost_estimate"]["kind"] == "per_compute_second"
+
     def test_an_api_price_lands_as_a_structured_estimate_with_source_and_date(
         self, tmp_path
     ):

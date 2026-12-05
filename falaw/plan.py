@@ -82,7 +82,12 @@ from .degrade import (
     deferred_degrade_warnings,
     emit_degradation,
 )
-from .outcomes import CallOutcome, ExecutionReport, billed_cost_usd, inference_time_s
+from .outcomes import (
+    CallOutcome,
+    ExecutionReport,
+    reported_inference_time_s,
+    run_cost_usd,
+)
 
 
 CacheStatus = Literal["hit", "miss", "stale", "unknown"]
@@ -1585,14 +1590,14 @@ def _stamp_observed_cost(
     - observed miss, otherwise unpriced → ``None`` — unknown, never "free".
 
     One rule with :class:`~falaw.ExecutionReport`'s sums:
-    :func:`falaw.outcomes.billed_cost_usd`.
+    :func:`falaw.outcomes.run_cost_usd`.
 
     Still an estimate on a miss (prices come from the cost tables, not a
     vendor receipt) — run-level truth with the unknown-price flag lives on
     :class:`~falaw.ExecutionReport`.
     """
-    cost = billed_cost_usd(
-        call, cache_hit=cache_hit, inference_time_s=inference_time_s(metrics)
+    cost = run_cost_usd(
+        call, cache_hit=cache_hit, inference_time_s=reported_inference_time_s(metrics)
     )
     return artifact.model_copy(update={"cost_usd": cost})
 
