@@ -1,4 +1,4 @@
-> built 2026-11-23 23:12 UTC from 454a308 (main) · falaw 0.0.102. Details: build_info.json
+> built 2026-12-05 19:08 UTC from f720a26 (main) · falaw 0.0.103. Details: build_info.json
 
 # index.html.md
 
@@ -7175,9 +7175,9 @@ does not. The terms ledger ([`falaw.terms`](_autosummary/falaw.terms.html.md#mod
 ([`falaw.comfyui.licences`](_autosummary/falaw.comfyui.licences.html.md#module-falaw.comfyui.licences)) validate against this one definition, so the
 same licence is never spelled two ways.
 
-The SPDX list is deliberately a curated subset ([`SPDX_IDS`](_autosummary/falaw.licences.html.md#falaw.licences.SPDX_IDS)): the ids the
-ledgers actually use. Add one here when a row needs it, rather than pulling in
-the full list as a dependency.
+The vocabulary itself lives in looks (`looks/data/licence_vocabulary.json`,
+validated at import, looks#58): this module re-exports its names so the two
+packages cannot disagree. To admit another SPDX id, add it there.
 
 ```pycon
 >>> is_valid_licence("Apache-2.0")
@@ -7188,38 +7188,32 @@ True
 False
 ```
 
-### Module Attributes
-
-| [`SPDX_IDS`](_autosummary/falaw.licences.html.md#falaw.licences.SPDX_IDS)   | //spdx.org/licenses/).                                      |
-|-------------------------------------------------------------|-------------------------------------------------------------|
-| [`UNKNOWN`](_autosummary/falaw.licences.html.md#falaw.licences.UNKNOWN)    | The licence nobody has read yet; a ledger row may carry it. |
-
 ### Functions
 
-| [`is_valid_licence`](_autosummary/falaw.licences.html.md#falaw.licences.is_valid_licence)(expression, \*[, known])   | Whether *expression* is `unknown`, or ids from *known* / `LicenseRef-*` joined by `AND` / `OR`.   |
-|----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| [`validate_licence`](_autosummary/falaw.licences.html.md#falaw.licences.validate_licence)(expression, \*[, known])   | *expression* itself, or `ValueError` saying how to spell it.                                      |
+| [`is_valid_licence`](_autosummary/falaw.licences.html.md#falaw.licences.is_valid_licence)(expression, \*[, known])   | Whether *expression* is `unknown`, or names from *known* / `LicenseRef-*` joined by `AND` / `OR` (parentheses ignored).   |
+|----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| [`validate_licence`](_autosummary/falaw.licences.html.md#falaw.licences.validate_licence)(expression, \*[, known])   | *expression* itself, or `ValueError` saying how to spell it.                                                              |
 
-### falaw.licences.SPDX_IDS *= frozenset({'AGPL-3.0-only', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'GPL-2.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-3.0-only', 'MIT', 'MPL-2.0', 'Unlicense', 'WTFPL'})*
+### falaw.licences.is_valid_licence(expression, , known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
 
-//spdx.org/licenses/).
+Whether *expression* is `unknown`, or names from *known* / `LicenseRef-*`
+joined by `AND` / `OR` (parentheses ignored).
 
-* **Type:**
-  Standard SPDX ids falaw’s ledgers use (https
-
-### falaw.licences.UNKNOWN *= 'unknown'*
-
-The licence nobody has read yet; a ledger row may carry it.
-
-### falaw.licences.is_valid_licence(expression, , known=frozenset({'AGPL-3.0-only', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'GPL-2.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-3.0-only', 'MIT', 'MPL-2.0', 'Unlicense', 'WTFPL'}))
-
-Whether *expression* is `unknown`, or ids from *known* / `LicenseRef-*`
-joined by `AND` / `OR`.
+```pycon
+>>> is_valid_licence("Apache-2.0")
+True
+>>> is_valid_licence("MIT OR LicenseRef-vendor-terms")
+True
+>>> is_valid_licence("BSD-4-Clause")
+False
+>>> is_valid_licence("flux-1-dev-non-commercial-license")
+False
+```
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### falaw.licences.validate_licence(expression, , known=frozenset({'AGPL-3.0-only', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'GPL-2.0-only', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-3.0-only', 'MIT', 'MPL-2.0', 'Unlicense', 'WTFPL'}))
+### falaw.licences.validate_licence(expression, , known=frozenset({'0BSD', 'AGPL-3.0-only', 'AGPL-3.0-or-later', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'BlueOak-1.0.0', 'CC-BY-4.0', 'CC-BY-NC-4.0', 'CC-BY-NC-SA-4.0', 'CC-BY-SA-4.0', 'CC0-1.0', 'CDDL-1.0', 'EPL-2.0', 'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'ISC', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only', 'LGPL-3.0-or-later', 'MIT', 'MIT-0', 'MPL-2.0', 'Python-2.0', 'SSPL-1.0', 'Unlicense', 'WTFPL'}))
 
 *expression* itself, or `ValueError` saying how to spell it.
 
@@ -12269,16 +12263,18 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-11-23 23:12 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/454a308bf360fdcc0233eb7449a1f8b877dbed00"><code>454a308</code></a> on branch <code>main</code>, for **falaw 0.0.102** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:08 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/f720a2641322575c9264206887d52e21c38343f4"><code>f720a26</code></a> on branch <code>main</code>, for **falaw 0.0.103** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.103) is behind the latest release on PyPI (0.0.104): `pip install falaw` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/454a308bf360fdcc0233eb7449a1f8b877dbed00"><code>454a308bf360fdcc0233eb7449a1f8b877dbed00</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/f720a2641322575c9264206887d52e21c38343f4"><code>f720a2641322575c9264206887d52e21c38343f4</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12289,15 +12285,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/45286371092">45286371092</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47557663403">47557663403</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>454a308bf360fdcc0233eb7449a1f8b877dbed00</code> (in the history of the built commit) |
+| Event commit | <code>f720a2641322575c9264206887d52e21c38343f4</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -12316,14 +12312,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.102/">0.0.102</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/falaw/0.0.104/">0.0.104</a>, newer than the documented version (0.0.103).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 454a308bf360fdcc0233eb7449a1f8b877dbed00
-pip install "epythet==0.2.25"
+git checkout f720a2641322575c9264206887d52e21c38343f4
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T23:12:07Z",
+  "built_at": "2026-12-05T19:08:21Z",
   "package": {
     "name": "falaw",
-    "version": "0.0.102",
+    "version": "0.0.103",
     "display_name": "falaw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "454a308bf360fdcc0233eb7449a1f8b877dbed00",
-    "short_commit": "454a308",
+    "commit": "f720a2641322575c9264206887d52e21c38343f4",
+    "short_commit": "f720a26",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/falaw",
-    "commit_url": "https://github.com/reeleehq/falaw/commit/454a308bf360fdcc0233eb7449a1f8b877dbed00",
+    "commit_url": "https://github.com/reeleehq/falaw/commit/f720a2641322575c9264206887d52e21c38343f4",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/falaw",
-    "sha": "454a308bf360fdcc0233eb7449a1f8b877dbed00",
+    "sha": "f720a2641322575c9264206887d52e21c38343f4",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45286371092",
-    "run_url": "https://github.com/reeleehq/falaw/actions/runs/45286371092",
+    "run_id": "47557663403",
+    "run_url": "https://github.com/reeleehq/falaw/actions/runs/47557663403",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,18 +56,20 @@
   },
   "site": {
     "modules_documented": 55,
-    "objects_documented": 842
+    "objects_documented": 840
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.102",
-    "relation": "same",
+    "latest": "0.0.104",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 454a308bf360fdcc0233eb7449a1f8b877dbed00\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout f720a2641322575c9264206887d52e21c38343f4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.103) is behind the latest release on PyPI (0.0.104): `pip install falaw` gives newer code than these docs describe."
+    ]
   }
 }

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=33adb31a"></script>
+    <script src="../_static/documentation_options.js?v=97d53703"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.102" />
+  <meta name="docsearch:version" content="0.0.103" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -453,9 +453,9 @@
 does not. The terms ledger (<a class="reference internal" href="falaw.terms.html#module-falaw.terms" title="falaw.terms"><code class="xref py py-mod docutils literal notranslate"><span class="pre">falaw.terms</span></code></a>) and the ComfyUI licence screen
 (<a class="reference internal" href="falaw.comfyui.licences.html#module-falaw.comfyui.licences" title="falaw.comfyui.licences"><code class="xref py py-mod docutils literal notranslate"><span class="pre">falaw.comfyui.licences</span></code></a>) validate against this one definition, so the
 same licence is never spelled two ways.</p>
-<p>The SPDX list is deliberately a curated subset (<a class="reference internal" href="#falaw.licences.SPDX_IDS" title="falaw.licences.SPDX_IDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">SPDX_IDS</span></code></a>): the ids the
-ledgers actually use. Add one here when a row needs it, rather than pulling in
-the full list as a dependency.</p>
+<p>The vocabulary itself lives in looks (<code class="docutils literal notranslate"><span class="pre">looks/data/licence_vocabulary.json</span></code>,
+validated at import, looks#58): this module re-exports its names so the two
+packages cannot disagree. To admit another SPDX id, add it there.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">is_valid_licence</span><span class="p">(</span><span class="s2">"Apache-2.0"</span><span class="p">)</span>
 <span class="go">True</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">is_valid_licence</span><span class="p">(</span><span class="s2">"MIT OR Apache-2.0"</span><span class="p">)</span>
@@ -464,23 +464,11 @@ the full list as a dependency.</p>
 <span class="go">False</span>
 </pre></div>
 </div>
-<p class="rubric">Module Attributes</p>
-<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.licences.SPDX_IDS" title="falaw.licences.SPDX_IDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SPDX_IDS</span></code></a></p></td>
-<td><p>//spdx.org/licenses/).</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.licences.UNKNOWN" title="falaw.licences.UNKNOWN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNKNOWN</span></code></a></p></td>
-<td><p>The licence nobody has read yet; a ledger row may carry it.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#falaw.licences.is_valid_licence" title="falaw.licences.is_valid_licence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_valid_licence</span></code></a>(expression, *[, known])</p></td>
-<td><p>Whether <em>expression</em> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, or ids from <em>known</em> / <code class="docutils literal notranslate"><span class="pre">LicenseRef-*</span></code> joined by <code class="docutils literal notranslate"><span class="pre">AND</span></code> / <code class="docutils literal notranslate"><span class="pre">OR</span></code>.</p></td>
+<td><p>Whether <em>expression</em> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, or names from <em>known</em> / <code class="docutils literal notranslate"><span class="pre">LicenseRef-*</span></code> joined by <code class="docutils literal notranslate"><span class="pre">AND</span></code> / <code class="docutils literal notranslate"><span class="pre">OR</span></code> (parentheses ignored).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#falaw.licences.validate_licence" title="falaw.licences.validate_licence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_licence</span></code></a>(expression, *[, known])</p></td>
 <td><p><em>expression</em> itself, or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> saying how to spell it.</p></td>
@@ -488,28 +476,21 @@ the full list as a dependency.</p>
 </tbody>
 </table>
 </div>
-<dl class="py data">
-<dt class="sig sig-object py" id="falaw.licences.SPDX_IDS">
-<span class="sig-prename descclassname"><span class="pre">falaw.licences.</span></span><span class="sig-name descname"><span class="pre">SPDX_IDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'AGPL-3.0-only',</span> <span class="pre">'Apache-2.0',</span> <span class="pre">'BSD-2-Clause',</span> <span class="pre">'BSD-3-Clause',</span> <span class="pre">'CC-BY-4.0',</span> <span class="pre">'CC-BY-NC-4.0',</span> <span class="pre">'CC-BY-SA-4.0',</span> <span class="pre">'CC0-1.0',</span> <span class="pre">'GPL-2.0-only',</span> <span class="pre">'GPL-3.0-only',</span> <span class="pre">'GPL-3.0-or-later',</span> <span class="pre">'ISC',</span> <span class="pre">'LGPL-2.1-only',</span> <span class="pre">'LGPL-3.0-only',</span> <span class="pre">'MIT',</span> <span class="pre">'MPL-2.0',</span> <span class="pre">'Unlicense',</span> <span class="pre">'WTFPL'})</span></span><a class="headerlink" href="#falaw.licences.SPDX_IDS" title="Link to this definition">#</a></dt>
-<dd><p>//spdx.org/licenses/).</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Standard SPDX ids falaw’s ledgers use (https</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="falaw.licences.UNKNOWN">
-<span class="sig-prename descclassname"><span class="pre">falaw.licences.</span></span><span class="sig-name descname"><span class="pre">UNKNOWN</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'unknown'</span></span><a class="headerlink" href="#falaw.licences.UNKNOWN" title="Link to this definition">#</a></dt>
-<dd><p>The licence nobody has read yet; a ledger row may carry it.</p>
-</dd></dl>
-
 <dl class="py function">
 <dt class="sig sig-object py" id="falaw.licences.is_valid_licence">
-<span class="sig-prename descclassname"><span class="pre">falaw.licences.</span></span><span class="sig-name descname"><span class="pre">is_valid_licence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">known</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">frozenset({'AGPL-3.0-only',</span> <span class="pre">'Apache-2.0',</span> <span class="pre">'BSD-2-Clause',</span> <span class="pre">'BSD-3-Clause',</span> <span class="pre">'CC-BY-4.0',</span> <span class="pre">'CC-BY-NC-4.0',</span> <span class="pre">'CC-BY-SA-4.0',</span> <span class="pre">'CC0-1.0',</span> <span class="pre">'GPL-2.0-only',</span> <span class="pre">'GPL-3.0-only',</span> <span class="pre">'GPL-3.0-or-later',</span> <span class="pre">'ISC',</span> <span class="pre">'LGPL-2.1-only',</span> <span class="pre">'LGPL-3.0-only',</span> <span class="pre">'MIT',</span> <span class="pre">'MPL-2.0',</span> <span class="pre">'Unlicense',</span> <span class="pre">'WTFPL'})</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/licences.html#is_valid_licence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.licences.is_valid_licence" title="Link to this definition">#</a></dt>
-<dd><p>Whether <em>expression</em> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, or ids from <em>known</em> / <code class="docutils literal notranslate"><span class="pre">LicenseRef-*</span></code>
-joined by <code class="docutils literal notranslate"><span class="pre">AND</span></code> / <code class="docutils literal notranslate"><span class="pre">OR</span></code>.</p>
+<span class="sig-prename descclassname"><span class="pre">falaw.licences.</span></span><span class="sig-name descname"><span class="pre">is_valid_licence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">known</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">frozenset({'0BSD',</span> <span class="pre">'AGPL-3.0-only',</span> <span class="pre">'AGPL-3.0-or-later',</span> <span class="pre">'Apache-2.0',</span> <span class="pre">'BSD-2-Clause',</span> <span class="pre">'BSD-3-Clause',</span> <span class="pre">'BlueOak-1.0.0',</span> <span class="pre">'CC-BY-4.0',</span> <span class="pre">'CC-BY-NC-4.0',</span> <span class="pre">'CC-BY-NC-SA-4.0',</span> <span class="pre">'CC-BY-SA-4.0',</span> <span class="pre">'CC0-1.0',</span> <span class="pre">'CDDL-1.0',</span> <span class="pre">'EPL-2.0',</span> <span class="pre">'GPL-2.0-only',</span> <span class="pre">'GPL-2.0-or-later',</span> <span class="pre">'GPL-3.0-only',</span> <span class="pre">'GPL-3.0-or-later',</span> <span class="pre">'ISC',</span> <span class="pre">'LGPL-2.1-only',</span> <span class="pre">'LGPL-2.1-or-later',</span> <span class="pre">'LGPL-3.0-only',</span> <span class="pre">'LGPL-3.0-or-later',</span> <span class="pre">'MIT',</span> <span class="pre">'MIT-0',</span> <span class="pre">'MPL-2.0',</span> <span class="pre">'Python-2.0',</span> <span class="pre">'SSPL-1.0',</span> <span class="pre">'Unlicense',</span> <span class="pre">'WTFPL'})</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/licence.html#is_valid_licence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.licences.is_valid_licence" title="Link to this definition">#</a></dt>
+<dd><p>Whether <em>expression</em> is <code class="docutils literal notranslate"><span class="pre">unknown</span></code>, or names from <em>known</em> / <code class="docutils literal notranslate"><span class="pre">LicenseRef-*</span></code>
+joined by <code class="docutils literal notranslate"><span class="pre">AND</span></code> / <code class="docutils literal notranslate"><span class="pre">OR</span></code> (parentheses ignored).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">is_valid_licence</span><span class="p">(</span><span class="s2">"Apache-2.0"</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">is_valid_licence</span><span class="p">(</span><span class="s2">"MIT OR LicenseRef-vendor-terms"</span><span class="p">)</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">is_valid_licence</span><span class="p">(</span><span class="s2">"BSD-4-Clause"</span><span class="p">)</span>
+<span class="go">False</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">is_valid_licence</span><span class="p">(</span><span class="s2">"flux-1-dev-non-commercial-license"</span><span class="p">)</span>
+<span class="go">False</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
@@ -519,7 +500,7 @@ joined by <code class="docutils literal notranslate"><span class="pre">AND</span
 
 <dl class="py function">
 <dt class="sig sig-object py" id="falaw.licences.validate_licence">
-<span class="sig-prename descclassname"><span class="pre">falaw.licences.</span></span><span class="sig-name descname"><span class="pre">validate_licence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">known</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">frozenset({'AGPL-3.0-only',</span> <span class="pre">'Apache-2.0',</span> <span class="pre">'BSD-2-Clause',</span> <span class="pre">'BSD-3-Clause',</span> <span class="pre">'CC-BY-4.0',</span> <span class="pre">'CC-BY-NC-4.0',</span> <span class="pre">'CC-BY-SA-4.0',</span> <span class="pre">'CC0-1.0',</span> <span class="pre">'GPL-2.0-only',</span> <span class="pre">'GPL-3.0-only',</span> <span class="pre">'GPL-3.0-or-later',</span> <span class="pre">'ISC',</span> <span class="pre">'LGPL-2.1-only',</span> <span class="pre">'LGPL-3.0-only',</span> <span class="pre">'MIT',</span> <span class="pre">'MPL-2.0',</span> <span class="pre">'Unlicense',</span> <span class="pre">'WTFPL'})</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/licences.html#validate_licence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.licences.validate_licence" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">falaw.licences.</span></span><span class="sig-name descname"><span class="pre">validate_licence</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">known</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">frozenset({'0BSD',</span> <span class="pre">'AGPL-3.0-only',</span> <span class="pre">'AGPL-3.0-or-later',</span> <span class="pre">'Apache-2.0',</span> <span class="pre">'BSD-2-Clause',</span> <span class="pre">'BSD-3-Clause',</span> <span class="pre">'BlueOak-1.0.0',</span> <span class="pre">'CC-BY-4.0',</span> <span class="pre">'CC-BY-NC-4.0',</span> <span class="pre">'CC-BY-NC-SA-4.0',</span> <span class="pre">'CC-BY-SA-4.0',</span> <span class="pre">'CC0-1.0',</span> <span class="pre">'CDDL-1.0',</span> <span class="pre">'EPL-2.0',</span> <span class="pre">'GPL-2.0-only',</span> <span class="pre">'GPL-2.0-or-later',</span> <span class="pre">'GPL-3.0-only',</span> <span class="pre">'GPL-3.0-or-later',</span> <span class="pre">'ISC',</span> <span class="pre">'LGPL-2.1-only',</span> <span class="pre">'LGPL-2.1-or-later',</span> <span class="pre">'LGPL-3.0-only',</span> <span class="pre">'LGPL-3.0-or-later',</span> <span class="pre">'MIT',</span> <span class="pre">'MIT-0',</span> <span class="pre">'MPL-2.0',</span> <span class="pre">'Python-2.0',</span> <span class="pre">'SSPL-1.0',</span> <span class="pre">'Unlicense',</span> <span class="pre">'WTFPL'})</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/looks/licence.html#validate_licence"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.licences.validate_licence" title="Link to this definition">#</a></dt>
 <dd><p><em>expression</em> itself, or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> saying how to spell it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
@@ -577,8 +558,6 @@ joined by <code class="docutils literal notranslate"><span class="pre">AND</span
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.licences.SPDX_IDS"><code class="docutils literal notranslate"><span class="pre">SPDX_IDS</span></code></a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.licences.UNKNOWN"><code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.licences.is_valid_licence"><code class="docutils literal notranslate"><span class="pre">is_valid_licence()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.licences.validate_licence"><code class="docutils literal notranslate"><span class="pre">validate_licence()</span></code></a></li>
 </ul>

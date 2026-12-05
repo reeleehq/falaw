@@ -4,13 +4,6 @@ falaw.licences
 .. automodule:: falaw.licences
 
    
-   .. rubric:: Module Attributes
-
-   .. autosummary::
-   
-      SPDX_IDS
-      UNKNOWN
-   
    .. rubric:: Functions
 
    .. autosummary::
