@@ -168,6 +168,7 @@ def get_model(id: str) -> ModelRecord:
 
 
 # Tier ordering used to fall back to nearby tiers when an exact match is missing.
+# Ordered by output quality, not price (see ModelRecord.quality_tier, falaw#157).
 _TIER_ORDER = ("fast", "balanced", "high", "ultra")
 
 

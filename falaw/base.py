@@ -100,6 +100,13 @@ class ModelRecord:
     description: str = ""
     aliases: tuple[str, ...] = ()
     quality_tier: str = ""  # "fast" | "balanced" | "high" | "ultra" | "unranked"
+    """How good the output is *for this category*, not what it costs. A higher
+    tier is not a pricier one: ``image_edit`` at ``high`` (SeedEdit) is cheaper
+    than at ``balanced`` (FLUX Kontext dev), because the tiers rank editors by
+    quality. Re-ordering models by price would put a worse editor at ``high``
+    just because it costs more. A host that shows a quality dial should show the
+    record's ``cost_estimate`` beside it, never infer price from the tier
+    (falaw#157). If a ranking is wrong, swap the models between tiers."""
     cost_hint: str = ""  # legacy free-form text; kept for back-compat
     cost_estimate: Optional[CostEstimate] = None  # quantitative; preferred
     docs_url: str = ""
