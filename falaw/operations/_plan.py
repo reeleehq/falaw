@@ -752,6 +752,8 @@ def resolve_generate_audio(
             f"unknown kind {kind!r}; expected one of {sorted(GENERATE_AUDIO_DEFAULTS)}"
         )
     if lyrics is not None:
+        if not isinstance(lyrics, str) or not lyrics.strip():
+            raise ValueError("lyrics must be a non-empty string")
         if kind != "music":
             raise ValueError(f"lyrics are for kind='music', not {kind!r}")
         if model_id not in (None, DIFFRHYTHM):
@@ -765,7 +767,30 @@ def resolve_generate_audio(
     if duration_s is None:
         duration_s = spec.default_duration_s
     if duration_s is not None and spec.quantize:
+        if (
+            isinstance(duration_s, bool)
+            or not isinstance(duration_s, (int, float))
+            or not 0 < duration_s < float("inf")
+        ):
+            raise ValueError(
+                f"duration_s must be a positive number, got {duration_s!r}"
+            )
         duration_s = spec.quantize(duration_s)
+    if application == DIFFRHYTHM:
+        # The quote is computed on the snapped length and the managed names, so
+        # extra= may not move them: a hand-set "285s" would bill 3x the quote.
+        managed = {spec.prompt, spec.duration} | ({"lyrics"} if lyrics else set())
+        clash = sorted(managed & set(extra or {}))
+        if clash:
+            raise ValueError(
+                f"extra= may not set {clash} for {DIFFRHYTHM!r}: pass the prompt, "
+                "duration_s and lyrics= instead, so the quote matches what is sent"
+            )
+        if lyrics is None and "lyrics" not in (extra or {}):
+            raise ValueError(
+                f"{DIFFRHYTHM!r} sings given words: pass lyrics= (a call without "
+                "them is rejected by fal, and a rejected call may still bill)"
+            )
     arguments: dict = {spec.prompt: prompt, **spec.defaults}
     if lyrics is not None:
         arguments["lyrics"] = lyrics

@@ -283,3 +283,50 @@ def test_the_eager_call_sends_diffrhythms_wire_arguments(monkeypatch):
         )
     ]
     assert result.first.url.endswith("output.wav")
+
+
+def test_extra_cannot_move_what_the_quote_is_computed_on():
+    for extra in (
+        {"music_duration": "285s"},
+        {"lyrics": "other"},
+        {"style_prompt": "x"},
+    ):
+        with pytest.raises(ValueError, match="extra="):
+            plan_generate_audio("pop", kind="music", lyrics=LYRICS, extra=extra)
+
+
+def test_diffrhythm_without_lyrics_is_refused_not_sent_to_fail():
+    with pytest.raises(ValueError, match="lyrics="):
+        plan_generate_audio("pop", kind="music", model_id="fal-ai/diffrhythm")
+    # lyrics through extra= (the caller's own spelling) is allowed
+    plan = plan_generate_audio(
+        "pop", kind="music", model_id="fal-ai/diffrhythm", extra={"lyrics": LYRICS}
+    )
+    assert plan.arguments["lyrics"] == LYRICS
+
+
+@pytest.mark.parametrize("bad", ["", "   ", 123, ["a"]])
+def test_lyrics_must_be_a_non_empty_string(bad):
+    with pytest.raises(ValueError, match="non-empty string"):
+        plan_generate_audio("pop", kind="music", lyrics=bad)
+
+
+@pytest.mark.parametrize("bad", [0, -5, float("nan"), float("inf"), "30", True])
+def test_a_nonsense_duration_is_refused_not_quietly_snapped(bad):
+    with pytest.raises(ValueError, match="duration_s"):
+        plan_generate_audio("pop", kind="music", lyrics=LYRICS, duration_s=bad)
+
+
+def test_existing_kinds_are_pinned_to_what_they_always_planned():
+    music = plan_generate_audio("guitar", kind="music")
+    assert (music.application, music.arguments) == (
+        "fal-ai/lyria2",
+        {"prompt": "guitar"},
+    )
+    sfx = plan_generate_audio("rain", kind="sfx", duration_s=4)
+    assert sfx.application == "fal-ai/stable-audio-3/small/sfx/text-to-audio"
+    assert sfx.arguments == {
+        "prompt": "rain",
+        "enable_prompt_expansion": False,
+        "duration": 4.0,
+    }
