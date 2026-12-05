@@ -109,7 +109,9 @@ def voice_clone(
         "Generate ambient sound, an SFX bed, or music from a text prompt — "
         "the 'city night' / 'rain on a tin roof' bed a cut needs, without "
         "leaving the editor. `kind` picks the model family: 'ambient'/'sfx' "
-        "→ Stable Audio 3 SFX (commercially usable), 'music' → Lyria 2. Returns a falaw.Result "
+        "→ Stable Audio 3 SFX (commercially usable), 'music' → Lyria 2; with "
+        "`lyrics` (music only) a song that sings those words (DiffRhythm, the "
+        "prompt is its style, 95 s or 285 s). Returns a falaw.Result "
         "whose .first asset is the audio URL."
     ),
     tags=("audio", "ambient", "music", "generate"),
@@ -126,6 +128,13 @@ def voice_clone(
             "duration_s": {
                 "type": "number",
                 "description": "Target seconds (models that take a duration).",
+            },
+            "lyrics": {
+                "type": "string",
+                "description": (
+                    "A song's words, timestamped with [verse]/[chorus] sections "
+                    "(kind='music' only); routes to DiffRhythm."
+                ),
             },
             "model_id": {"type": "string"},
             "extra": {"type": "object"},
@@ -144,6 +153,7 @@ def generate_audio(
     duration_s: Optional[float] = None,
     model_id: Optional[str] = None,
     extra: Optional[dict] = None,
+    lyrics: Optional[str] = None,
 ) -> Result:
     """Generate ambient/SFX/music from a prompt. Argument shape mirrors
     :func:`falaw.plan_generate_audio` exactly, so planned and eager calls
@@ -151,7 +161,12 @@ def generate_audio(
     from ._plan import resolve_generate_audio
 
     model, arguments, _ = resolve_generate_audio(
-        prompt, kind=kind, duration_s=duration_s, model_id=model_id, extra=extra
+        prompt,
+        kind=kind,
+        duration_s=duration_s,
+        model_id=model_id,
+        extra=extra,
+        lyrics=lyrics,
     )
     raw = call_fal(model, arguments)
     return parse_response(raw, application=model, arguments=arguments)

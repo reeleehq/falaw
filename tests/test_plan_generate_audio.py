@@ -187,3 +187,99 @@ def test_sonilo_response_yields_one_asset_not_two():
         {"audio": clip, "audios": [clip]}, application="sonilo", arguments={}
     )
     assert len(r.assets) == 1
+
+
+# --- lyrics= (falaw#62): the one door to DiffRhythm ---------------------------
+
+LYRICS = "[verse]\n[00:10.00]Moonlight spills through broken blinds\n[chorus]\n[00:20.00]La la"
+
+
+def test_lyrics_route_music_to_diffrhythm_with_the_prompt_as_style():
+    plan = plan_generate_audio("synth pop", kind="music", lyrics=LYRICS)
+    assert plan.application == "fal-ai/diffrhythm"
+    assert plan.arguments == {
+        "style_prompt": "synth pop",
+        "lyrics": LYRICS,
+        "music_duration": "95s",
+    }
+    assert plan.estimated_cost_usd == pytest.approx(0.001 * 95)  # priced, not unknown
+
+
+@pytest.mark.parametrize(
+    "duration_s, expected, seconds",
+    [
+        (None, "95s", 95),
+        (30, "95s", 95),
+        (95, "95s", 95),
+        (96, "285s", 285),
+        (285, "285s", 285),
+    ],
+)
+def test_the_duration_snaps_to_a_length_diffrhythm_makes_and_is_quoted_on_it(
+    duration_s, expected, seconds
+):
+    plan = plan_generate_audio(
+        "pop", kind="music", lyrics=LYRICS, duration_s=duration_s
+    )
+    assert plan.arguments["music_duration"] == expected
+    assert plan.estimated_cost_usd == pytest.approx(0.001 * seconds)
+
+
+def test_a_song_longer_than_diffrhythm_makes_is_refused_at_plan_time():
+    with pytest.raises(ValueError, match="285"):
+        plan_generate_audio("pop", kind="music", lyrics=LYRICS, duration_s=300)
+
+
+def test_no_lyrics_leaves_every_existing_plan_exactly_as_it_was():
+    plain = plan_generate_audio("gentle guitar", kind="music")
+    assert plain.application == "fal-ai/lyria2"
+    assert "lyrics" not in plain.arguments
+
+
+@pytest.mark.parametrize(
+    "kwargs, match",
+    [
+        ({"kind": "sfx"}, "kind='music'"),
+        ({"kind": "music", "model_id": "fal-ai/lyria2"}, "extra="),
+    ],
+)
+def test_lyrics_that_cannot_be_sung_are_refused_not_dropped(kwargs, match):
+    with pytest.raises(ValueError, match=match):
+        plan_generate_audio("x", lyrics=LYRICS, **kwargs)
+
+
+def test_the_eager_and_planned_calls_share_one_argument_shape():
+    from falaw.operations._plan import resolve_generate_audio
+
+    plan = plan_generate_audio("pop", kind="music", lyrics=LYRICS, duration_s=200)
+    application, arguments, _ = resolve_generate_audio(
+        "pop", kind="music", lyrics=LYRICS, duration_s=200
+    )
+    assert (application, arguments) == (plan.application, plan.arguments)
+
+
+def test_the_tool_schema_advertises_lyrics():
+    from falaw import get_tool
+
+    assert "lyrics" in get_tool("generate_audio").input_schema["properties"]
+
+
+def test_the_eager_call_sends_diffrhythms_wire_arguments(monkeypatch):
+    """Recorded-shape fixture: DiffRhythm's response is an ``audio`` file; no network."""
+    import falaw.operations.audio as audio
+
+    sent = []
+
+    def fake_call_fal(application, arguments, **_):
+        sent.append((application, arguments))
+        return {"audio": {"url": "https://v3.fal.media/files/x/output.wav"}}
+
+    monkeypatch.setattr(audio, "call_fal", fake_call_fal)
+    result = audio.generate_audio("synth pop", kind="music", lyrics=LYRICS)
+    assert sent == [
+        (
+            "fal-ai/diffrhythm",
+            {"style_prompt": "synth pop", "lyrics": LYRICS, "music_duration": "95s"},
+        )
+    ]
+    assert result.first.url.endswith("output.wav")
