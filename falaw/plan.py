@@ -1354,7 +1354,13 @@ def _outcome_from_future(call: CallPlan, index: int, future) -> CallOutcome:
     if error is not None:
         if not isinstance(error, Exception):
             raise error
-        return CallOutcome(index=index, call=call, status="failed", error=error)
+        return CallOutcome(
+            index=index,
+            call=call,
+            status="failed",
+            error=error,
+            metrics=getattr(error, FAILED_RUN_METRICS_ATTR, None),
+        )
     artifact, cache_hit, metrics = future.result()
     return CallOutcome(
         index=index,
@@ -1562,12 +1568,33 @@ def _run_with_metrics(run: Callable[..., dict], application: str, arguments: dic
 
     def _capture(event) -> None:
         nonlocal metrics
-        if event.kind == "done":
+        # ``done`` carries a run's metrics; so does ``error`` when fal reported
+        # them for a failed run it may still have billed (falaw#153).
+        if event.kind in ("done", "error"):
             metrics = dict(event.metrics) if event.metrics else None
 
     with listening(_capture):
-        raw = run(application, arguments)
+        try:
+            raw = run(application, arguments)
+        except Exception as error:
+            # Carried on the exception, not wrapped: the caller's typed
+            # exception hierarchy must reach the outcome unchanged.
+            _attach_failed_run_metrics(error, metrics)
+            raise
     return raw, metrics
+
+
+FAILED_RUN_METRICS_ATTR = "falaw_run_metrics"
+"""Where a failed call's fal metrics ride on its exception (falaw#153)."""
+
+
+def _attach_failed_run_metrics(error: BaseException, metrics: Optional[dict]) -> None:
+    """Set ``error.falaw_run_metrics`` when there are metrics; never raise."""
+    if metrics:
+        try:
+            setattr(error, FAILED_RUN_METRICS_ATTR, metrics)
+        except (AttributeError, TypeError):  # an exception type that refuses attributes
+            pass
 
 
 def _stamp_observed_cost(

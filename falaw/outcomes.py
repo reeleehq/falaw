@@ -139,8 +139,9 @@ class CallOutcome:
     A copy of its final ``Completed.metrics``, as the call's ``done``
     :class:`~falaw.events.ProgressEvent` carried it (e.g.
     ``{"inference_time": 3.2}``), so editing it never touches the event. ``None``
-    when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal
-    reported none. An *observed* fact about this run, not a price: see
+    when nothing ran (a cache hit, a dry run, a call that never started) or fal
+    reported none. A call that **failed** carries the metrics fal reported on its
+    ``error`` event (falaw#153), since fal may bill a failed run. An *observed* fact about this run, not a price: see
     :attr:`inference_time_s`.
     """
 

@@ -164,3 +164,43 @@ def test_an_uncached_run_re_prices_instead_of_hitting_the_cache(monkeypatch):
     again = execute_plan_isolated(plan, use_cache=False)
     assert again.outcomes[0].cache_hit is False
     assert again.estimated_spend_usd == pytest.approx(1.0 * RATE)
+
+
+def _install_failing_fal(monkeypatch, metrics):
+    def subscribe(application, *, arguments, with_logs, on_queue_update):
+        on_queue_update(_InProgress())
+        on_queue_update(_Completed(logs=[], metrics=metrics))
+        raise RuntimeError("runner crashed after billing started")
+
+    fake = types.SimpleNamespace(
+        InProgress=_InProgress, Completed=_Completed, subscribe=subscribe
+    )
+    monkeypatch.setitem(sys.modules, "fal_client", fake)
+
+
+def test_a_failed_run_keeps_the_run_time_fal_reported_and_prices_it(monkeypatch):
+    _install_failing_fal(monkeypatch, {"inference_time": 3.0})
+    report = execute_plan_isolated(Plan(calls=(_call("boom"),)))
+    (outcome,) = report.outcomes
+    assert outcome.status == "failed"
+    assert outcome.metrics == {"inference_time": 3.0}
+    assert outcome.run_cost_usd == pytest.approx(3.0 * RATE)
+    assert report.has_unknown_costs is False  # fal may have billed it: now priced
+
+
+def test_a_failed_run_with_no_reported_metrics_stays_unknown(monkeypatch):
+    _install_failing_fal(monkeypatch, None)
+    report = execute_plan_isolated(Plan(calls=(_call("boom2"),)))
+    (outcome,) = report.outcomes
+    assert outcome.status == "failed" and outcome.metrics is None
+    assert report.has_unknown_costs is True
+
+
+def test_run_metrics_are_stored_with_the_cache_entry(monkeypatch):
+    from falaw.cache import cache_get_metrics
+
+    _install_fal(monkeypatch, {"inference_time": 2.5})
+    execute_plan_isolated(Plan(calls=(_call("stored"),)))
+    args = {"prompt": "stored"}
+    assert cache_get_metrics(APP, args) == {"inference_time": 2.5}
+    assert cache_get_metrics(APP, {"prompt": "never-ran"}) is None
