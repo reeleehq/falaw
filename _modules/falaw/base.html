@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -749,7 +749,14 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<span class="n">CostKind</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"per_call"</span><span class="p">,</span> <span class="s2">"per_image"</span><span class="p">,</span> <span class="s2">"per_second"</span><span class="p">,</span> <span class="s2">"per_token"</span><span class="p">,</span> <span class="s2">"per_megapixel"</span><span class="p">]</span>
+<span class="n">CostKind</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
+    <span class="s2">"per_call"</span><span class="p">,</span>
+    <span class="s2">"per_image"</span><span class="p">,</span>
+    <span class="s2">"per_second"</span><span class="p">,</span>
+    <span class="s2">"per_token"</span><span class="p">,</span>
+    <span class="s2">"per_megapixel"</span><span class="p">,</span>
+    <span class="s2">"per_compute_second"</span><span class="p">,</span>
+<span class="p">]</span>
 
 
 <div class="viewcode-block" id="CostEstimate">
@@ -764,7 +771,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            applies to video / TTS where output length matters.</span>
 <span class="sd">            ``per_image`` covers batch image gen. ``per_megapixel``</span>
 <span class="sd">            covers high-res image generation. ``per_token`` covers</span>
-<span class="sd">            LLM-style endpoints.</span>
+<span class="sd">            LLM-style endpoints. ``per_compute_second`` is the runner's</span>
+<span class="sd">            machine time, not output length: unknown before the call, and</span>
+<span class="sd">            priced afterwards from fal's reported ``inference_time``</span>
+<span class="sd">            (:func:`falaw.cost.compute_time_cost_usd`).</span>
 <span class="sd">        amount: USD (or ``currency``) per unit defined by ``kind``.</span>
 <span class="sd">        currency: ISO 4217 code. ``"USD"`` is the only supported value</span>
 <span class="sd">            today; the field exists so we can extend without a schema</span>

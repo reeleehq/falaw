@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -490,25 +490,28 @@ enough to gate on (e.g. <code class="docutils literal notranslate"><span class="
 <tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.as_seconds" title="falaw.cost.as_seconds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_seconds</span></code></a>(value, *[, allow_str])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">value</span></code> as a duration in seconds: a finite, non-negative float, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.estimate_call_cost" title="falaw.cost.estimate_call_cost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_call_cost</span></code></a>(record, *[, count, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.compute_time_cost_usd" title="falaw.cost.compute_time_cost_usd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compute_time_cost_usd</span></code></a>(application, *, ...)</p></td>
+<td><p>What a run of <code class="docutils literal notranslate"><span class="pre">application</span></code> cost at its catalogued compute-second rate.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.estimate_call_cost" title="falaw.cost.estimate_call_cost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_call_cost</span></code></a>(record, *[, count, ...])</p></td>
 <td><p>Cost of one fal call against <code class="docutils literal notranslate"><span class="pre">record</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.estimate_scene_cost" title="falaw.cost.estimate_scene_cost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_scene_cost</span></code></a>(scene, *[, tts_quality, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.estimate_scene_cost" title="falaw.cost.estimate_scene_cost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_scene_cost</span></code></a>(scene, *[, tts_quality, ...])</p></td>
 <td><p>Estimate the USD cost of a full <code class="xref py py-func docutils literal notranslate"><span class="pre">render_scene()</span></code> invocation.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.frame_pixels" title="falaw.cost.frame_pixels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_pixels</span></code></a>(resolution[, aspect_ratio])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.frame_pixels" title="falaw.cost.frame_pixels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_pixels</span></code></a>(resolution[, aspect_ratio])</p></td>
 <td><p>Pixels per frame of a <code class="docutils literal notranslate"><span class="pre">resolution</span></code> at <code class="docutils literal notranslate"><span class="pre">aspect_ratio</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;W:H&quot;</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.quote_aspect" title="falaw.cost.quote_aspect"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quote_aspect</span></code></a>(record[, aspect_ratio])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.quote_aspect" title="falaw.cost.quote_aspect"><code class="xref py py-obj docutils literal notranslate"><span class="pre">quote_aspect</span></code></a>(record[, aspect_ratio])</p></td>
 <td><p>The aspect ratio a quote assumes, so that it stays a ceiling.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.video_call_arguments" title="falaw.cost.video_call_arguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video_call_arguments</span></code></a>(record, arguments, *, ...)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.video_call_arguments" title="falaw.cost.video_call_arguments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video_call_arguments</span></code></a>(record, arguments, *, ...)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(wire</span> <span class="pre">arguments,</span> <span class="pre">seconds</span> <span class="pre">the</span> <span class="pre">call</span> <span class="pre">bills)</span></code> for a video call.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.video_duration_arg" title="falaw.cost.video_duration_arg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video_duration_arg</span></code></a>(record, duration_s)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.video_duration_arg" title="falaw.cost.video_duration_arg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video_duration_arg</span></code></a>(record, duration_s)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">duration_s</span></code> as the string fal's duration enum wants, or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cost.video_price_quantities" title="falaw.cost.video_price_quantities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video_price_quantities</span></code></a>(record, *[, seconds, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cost.video_price_quantities" title="falaw.cost.video_price_quantities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">video_price_quantities</span></code></a>(record, *[, seconds, ...])</p></td>
 <td><p>The quantity hints that price one video call against <code class="docutils literal notranslate"><span class="pre">record</span></code>.</p></td>
 </tr>
 </tbody>
@@ -597,6 +600,26 @@ run’s reported <code class="docutils literal notranslate"><span class="pre">in
 <span class="go">(3.0, 5.0, None)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">as_seconds</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span> <span class="mi">10</span><span class="o">**</span><span class="mi">400</span><span class="p">)]</span>
 <span class="go">[None, None, None, None]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="falaw.cost.compute_time_cost_usd">
+<span class="sig-prename descclassname"><span class="pre">falaw.cost.</span></span><span class="sig-name descname"><span class="pre">compute_time_cost_usd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">application</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">inference_time_s</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cost.html#compute_time_cost_usd"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cost.compute_time_cost_usd" title="Link to this definition">#</a></dt>
+<dd><p>What a run of <code class="docutils literal notranslate"><span class="pre">application</span></code> cost at its catalogued compute-second rate.</p>
+<p><code class="docutils literal notranslate"><span class="pre">inference_time_s</span></code> is the run time fal reported (<code class="docutils literal notranslate"><span class="pre">Completed.metrics</span></code>,
+read by <a class="reference internal" href="falaw.html#falaw.CallOutcome.inference_time_s" title="falaw.CallOutcome.inference_time_s"><code class="xref py py-attr docutils literal notranslate"><span class="pre">falaw.CallOutcome.inference_time_s</span></code></a>). <code class="docutils literal notranslate"><span class="pre">None</span></code> unless the
+catalogue prices <code class="docutils literal notranslate"><span class="pre">application</span></code> <code class="docutils literal notranslate"><span class="pre">per_compute_second</span></code> and a run time was
+reported (falaw#144). fal does not say <code class="docutils literal notranslate"><span class="pre">inference_time</span></code> is the billed
+quantity, so this is an estimate from an observed run time, not a receipt.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">compute_time_cost_usd</span><span class="p">(</span><span class="s2">"fal-ai/flux/dev"</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># per_megapixel</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -796,6 +819,7 @@ they are rate-equivalent tokens at the recorded rate: the quote stays
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cost.DFLT_VIDEO_RESOLUTION"><code class="docutils literal notranslate"><span class="pre">DFLT_VIDEO_RESOLUTION</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cost.RESOLUTION_SHORT_SIDE"><code class="docutils literal notranslate"><span class="pre">RESOLUTION_SHORT_SIDE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cost.as_seconds"><code class="docutils literal notranslate"><span class="pre">as_seconds()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cost.compute_time_cost_usd"><code class="docutils literal notranslate"><span class="pre">compute_time_cost_usd()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cost.estimate_call_cost"><code class="docutils literal notranslate"><span class="pre">estimate_call_cost()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cost.estimate_scene_cost"><code class="docutils literal notranslate"><span class="pre">estimate_scene_cost()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cost.frame_pixels"><code class="docutils literal notranslate"><span class="pre">frame_pixels()</span></code></a></li>

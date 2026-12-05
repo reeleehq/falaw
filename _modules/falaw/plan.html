@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -796,7 +796,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">deferred_degrade_warnings</span><span class="p">,</span>
     <span class="n">emit_degradation</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.outcomes</span><span class="w"> </span><span class="kn">import</span> <span class="n">CallOutcome</span><span class="p">,</span> <span class="n">ExecutionReport</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.outcomes</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">CallOutcome</span><span class="p">,</span>
+    <span class="n">ExecutionReport</span><span class="p">,</span>
+    <span class="n">reported_inference_time_s</span><span class="p">,</span>
+    <span class="n">run_cost_usd</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="n">CacheStatus</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"hit"</span><span class="p">,</span> <span class="s2">"miss"</span><span class="p">,</span> <span class="s2">"stale"</span><span class="p">,</span> <span class="s2">"unknown"</span><span class="p">]</span>
@@ -2300,7 +2305,11 @@ window.runMermaid = runMermaid;</script>
         <span class="n">run</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">get_backend_executor</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">backend</span><span class="p">),</span> <span class="n">on_event</span><span class="o">=</span><span class="n">on_event</span><span class="p">)</span>
     <span class="n">raw</span><span class="p">,</span> <span class="n">metrics</span> <span class="o">=</span> <span class="n">_run_with_metrics</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">call</span><span class="o">.</span><span class="n">application</span><span class="p">,</span> <span class="n">wire</span><span class="p">())</span>
     <span class="n">artifact</span> <span class="o">=</span> <span class="n">converter</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">call</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">_stamp_observed_cost</span><span class="p">(</span><span class="n">artifact</span><span class="p">,</span> <span class="n">call</span><span class="p">,</span> <span class="n">cache_hit</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="kc">False</span><span class="p">,</span> <span class="n">metrics</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">_stamp_observed_cost</span><span class="p">(</span><span class="n">artifact</span><span class="p">,</span> <span class="n">call</span><span class="p">,</span> <span class="n">cache_hit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span><span class="p">),</span>
+        <span class="kc">False</span><span class="p">,</span>
+        <span class="n">metrics</span><span class="p">,</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_run_with_metrics</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">dict</span><span class="p">],</span> <span class="n">application</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">arguments</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
@@ -2326,7 +2335,9 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">raw</span><span class="p">,</span> <span class="n">metrics</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_stamp_observed_cost</span><span class="p">(</span><span class="n">artifact</span><span class="p">,</span> <span class="n">call</span><span class="p">:</span> <span class="n">CallPlan</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cache_hit</span><span class="p">:</span> <span class="nb">bool</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_stamp_observed_cost</span><span class="p">(</span>
+    <span class="n">artifact</span><span class="p">,</span> <span class="n">call</span><span class="p">:</span> <span class="n">CallPlan</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cache_hit</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">metrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Return ``artifact`` with ``cost_usd`` set from the run's *observed* outcome.</span>
 
 <span class="sd">    The converter cannot know whether its response came from the cache — its</span>
@@ -2339,13 +2350,20 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    - observed cache hit → ``0.0`` — a *known* zero, nothing was billed;</span>
 <span class="sd">    - observed miss, priced model → ``call.estimated_cost_usd``;</span>
-<span class="sd">    - observed miss, unpriced model → ``None`` — unknown, never "free".</span>
+<span class="sd">    - observed miss, a model priced per compute second → its rate times the</span>
+<span class="sd">      run time fal reported in ``metrics`` (falaw#144);</span>
+<span class="sd">    - observed miss, otherwise unpriced → ``None`` — unknown, never "free".</span>
+
+<span class="sd">    One rule with :class:`~falaw.ExecutionReport`'s sums:</span>
+<span class="sd">    :func:`falaw.outcomes.run_cost_usd`.</span>
 
 <span class="sd">    Still an estimate on a miss (prices come from the cost tables, not a</span>
 <span class="sd">    vendor receipt) — run-level truth with the unknown-price flag lives on</span>
 <span class="sd">    :class:`~falaw.ExecutionReport`.</span>
 <span class="sd">    """</span>
-    <span class="n">cost</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">cache_hit</span> <span class="k">else</span> <span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span>
+    <span class="n">cost</span> <span class="o">=</span> <span class="n">run_cost_usd</span><span class="p">(</span>
+        <span class="n">call</span><span class="p">,</span> <span class="n">cache_hit</span><span class="o">=</span><span class="n">cache_hit</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="o">=</span><span class="n">reported_inference_time_s</span><span class="p">(</span><span class="n">metrics</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">artifact</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"cost_usd"</span><span class="p">:</span> <span class="n">cost</span><span class="p">})</span>
 
 

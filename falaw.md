@@ -1,4 +1,4 @@
-> built 2026-12-05 19:08 UTC from f720a26 (main) · falaw 0.0.103. Details: build_info.json
+> built 2026-12-05 19:15 UTC from ee6600b (main) · falaw 0.0.104. Details: build_info.json
 
 # index.html.md
 
@@ -479,10 +479,13 @@ constant per invocation regardless of size. `per_second`
 applies to video / TTS where output length matters.
 `per_image` covers batch image gen. `per_megapixel`
 covers high-res image generation. `per_token` covers
-LLM-style endpoints.
+LLM-style endpoints. `per_compute_second` is the runner’s
+machine time, not output length: unknown before the call, and
+priced afterwards from fal’s reported `inference_time`
+([`falaw.cost.compute_time_cost_usd()`](_autosummary/falaw.cost.html.md#falaw.cost.compute_time_cost_usd)).
 
 * **Type:**
-  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`]
+  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`, `'per_compute_second'`]
 
 #### amount
 
@@ -2506,6 +2509,7 @@ enough to gate on (e.g. `--budget=1.00`) and to surface in
 
 | [`as_seconds`](_autosummary/falaw.cost.html.md#falaw.cost.as_seconds)(value, \*[, allow_str])                 | `value` as a duration in seconds: a finite, non-negative float, or `None`.   |
 |-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| [`compute_time_cost_usd`](_autosummary/falaw.cost.html.md#falaw.cost.compute_time_cost_usd)(application, \*, ...)        | What a run of `application` cost at its catalogued compute-second rate.      |
 | [`estimate_call_cost`](_autosummary/falaw.cost.html.md#falaw.cost.estimate_call_cost)(record, \*[, count, ...])       | Cost of one fal call against `record`.                                       |
 | [`estimate_scene_cost`](_autosummary/falaw.cost.html.md#falaw.cost.estimate_scene_cost)(scene, \*[, tts_quality, ...]) | Estimate the USD cost of a full `render_scene()` invocation.                 |
 | [`frame_pixels`](_autosummary/falaw.cost.html.md#falaw.cost.frame_pixels)(resolution[, aspect_ratio])           | Pixels per frame of a `resolution` at `aspect_ratio` (`"W:H"`).              |
@@ -2575,6 +2579,24 @@ run’s reported `inference_time` (observed, falaw#127).
 (3.0, 5.0, None)
 >>> [as_seconds(v) for v in (True, -1.0, float("nan"), 10**400)]
 [None, None, None, None]
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### falaw.cost.compute_time_cost_usd(application, , inference_time_s)
+
+What a run of `application` cost at its catalogued compute-second rate.
+
+`inference_time_s` is the run time fal reported (`Completed.metrics`,
+read by [`falaw.CallOutcome.inference_time_s`](_autosummary/falaw.html.md#falaw.CallOutcome.inference_time_s)). `None` unless the
+catalogue prices `application` `per_compute_second` and a run time was
+reported (falaw#144). fal does not say `inference_time` is the billed
+quantity, so this is an estimate from an observed run time, not a receipt.
+
+```pycon
+>>> compute_time_cost_usd("fal-ai/flux/dev", inference_time_s=3.0) is None  # per_megapixel
+True
 ```
 
 * **Return type:**
@@ -3629,6 +3651,14 @@ Shorthand for `status == "succeeded"`.
 
 Human-readable explanation. Required for `blocked`; free otherwise.
 
+#### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
+
+Estimated USD this call cost, or `None` when unknown.
+
+See [`run_cost_usd()`](_autosummary/falaw.html.md#falaw.CallOutcome.run_cost_usd). A blocked call never ran, so it is `None`;
+a failed one answers from its plan-time estimate or reported run time
+(the caller decides whether a failure bills).
+
 #### status *: [Literal](https://docs.python.org/3/library/typing.html#typing.Literal)['succeeded', 'failed', 'blocked']*
 
 `"succeeded"` / `"failed"` / `"blocked"`. See the module docstring.
@@ -3878,10 +3908,13 @@ constant per invocation regardless of size. `per_second`
 applies to video / TTS where output length matters.
 `per_image` covers batch image gen. `per_megapixel`
 covers high-res image generation. `per_token` covers
-LLM-style endpoints.
+LLM-style endpoints. `per_compute_second` is the runner’s
+machine time, not output length: unknown before the call, and
+priced afterwards from fal’s reported `inference_time`
+([`falaw.cost.compute_time_cost_usd()`](_autosummary/falaw.cost.html.md#falaw.cost.compute_time_cost_usd)).
 
 * **Type:**
-  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`]
+  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`, `'per_compute_second'`]
 
 #### amount
 
@@ -3985,8 +4018,10 @@ The run-time counterpart of [`falaw.Plan.cache_hit_savings_usd`](_autosummary/fa
 
 succeeded calls that were **not** cache hits.
 
-Estimated, because it sums [`falaw.CallPlan.estimated_cost_usd`](_autosummary/falaw.html.md#falaw.CallPlan.estimated_cost_usd) —
-falaw does not read fal’s invoice. Two deliberate exclusions:
+Estimated, because it sums [`CallOutcome.run_cost_usd`](_autosummary/falaw.html.md#falaw.CallOutcome.run_cost_usd) (the
+plan-time estimate, or for a per-compute-second model its rate times
+fal’s reported run time) — falaw does not read fal’s invoice. Two
+deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](_autosummary/falaw.html.md#falaw.CallOutcome.cache_hit), not the plan-time prediction.
@@ -8911,6 +8946,12 @@ False
 | [`CallStatus`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallStatus)   | What became of one [`CallPlan`](_autosummary/falaw.html.md#falaw.CallPlan) in a run.   |
 |---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 
+### Functions
+
+| [`reported_inference_time_s`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.reported_inference_time_s)(metrics)     | `metrics["inference_time"]` as finite, non-negative seconds, or `None`.   |
+|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`run_cost_usd`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd)(call, \*, cache_hit, ...) | Estimated USD one executed call cost, or `None` when unknown.             |
+
 ### Classes
 
 | [`CallOutcome`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome)(\*, index, call, status[, ...])   | What happened to one [`CallPlan`](_autosummary/falaw.html.md#falaw.CallPlan), at its position in the Plan.   |
@@ -9003,6 +9044,14 @@ Shorthand for `status == "succeeded"`.
 
 Human-readable explanation. Required for `blocked`; free otherwise.
 
+#### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
+
+Estimated USD this call cost, or `None` when unknown.
+
+See [`run_cost_usd()`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd). A blocked call never ran, so it is `None`;
+a failed one answers from its plan-time estimate or reported run time
+(the caller decides whether a failure bills).
+
 #### status *: [Literal](https://docs.python.org/3/library/typing.html#typing.Literal)['succeeded', 'failed', 'blocked']*
 
 `"succeeded"` / `"failed"` / `"blocked"`. See the module docstring.
@@ -9058,8 +9107,10 @@ The run-time counterpart of [`falaw.Plan.cache_hit_savings_usd`](_autosummary/fa
 
 succeeded calls that were **not** cache hits.
 
-Estimated, because it sums [`falaw.CallPlan.estimated_cost_usd`](_autosummary/falaw.html.md#falaw.CallPlan.estimated_cost_usd) —
-falaw does not read fal’s invoice. Two deliberate exclusions:
+Estimated, because it sums [`CallOutcome.run_cost_usd`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome.run_cost_usd) (the
+plan-time estimate, or for a per-compute-second model its rate times
+fal’s reported run time) — falaw does not read fal’s invoice. Two
+deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome.cache_hit), not the plan-time prediction.
@@ -9120,6 +9171,26 @@ objects themselves are not serializable.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### falaw.outcomes.reported_inference_time_s(metrics)
+
+`metrics["inference_time"]` as finite, non-negative seconds, or `None`.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### falaw.outcomes.run_cost_usd(call, , cache_hit, inference_time_s)
+
+Estimated USD one executed call cost, or `None` when unknown.
+
+`0.0` on a cache hit (nothing was billed); else the call’s plan-time
+estimate; else, for a model priced per compute second, its rate times the
+run time fal reported (falaw#144; a reported `0.0` is a known `$0`, so a
+zero is the run’s own claim, not a gap). The one rule the executor stamps on the
+artifact and [`ExecutionReport`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport) sums, so the two cannot disagree.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
 
 # _autosummary/falaw.plan.html.md
@@ -10039,8 +10110,9 @@ Design rules, in order of importance:
   a free string (“image”, “megapixel”, GPU/compute units, …); only units with
   an unambiguous `CostKind` mapping become estimates. A
   GPU-second is machine time, not output time — mapping it to `per_second`
-  would misprice by the model’s realtime factor, so it stays unpriced and
-  visible in the summary instead.
+  would misprice by the model’s realtime factor, so “compute seconds” map to
+  their own kind, `per_compute_second`, which a plan leaves unknown and a
+  run prices from fal’s reported `inference_time` (falaw#144).
 - **The API wins, loudly.** A hand-written price the API disagrees with is
   overwritten, and the delta is reported — stale pricing data is the normal
   case, not the exception.
@@ -12263,18 +12335,18 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-12-05 19:08 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/f720a2641322575c9264206887d52e21c38343f4"><code>f720a26</code></a> on branch <code>main</code>, for **falaw 0.0.103** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:15 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/ee6600bcff0e13051fbf8c3147235f0e97dd4467"><code>ee6600b</code></a> on branch <code>main</code>, for **falaw 0.0.104** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.103) is behind the latest release on PyPI (0.0.104): `pip install falaw` gives newer code than these docs describe.
+- The documented version (0.0.104) is behind the latest release on PyPI (0.0.105): `pip install falaw` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/f720a2641322575c9264206887d52e21c38343f4"><code>f720a2641322575c9264206887d52e21c38343f4</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/ee6600bcff0e13051fbf8c3147235f0e97dd4467"><code>ee6600bcff0e13051fbf8c3147235f0e97dd4467</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12285,9 +12357,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47557663403">47557663403</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47558372238">47558372238</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>f720a2641322575c9264206887d52e21c38343f4</code> (in the history of the built commit) |
+| Event commit | <code>ee6600bcff0e13051fbf8c3147235f0e97dd4467</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12312,13 +12384,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.104/">0.0.104</a>, newer than the documented version (0.0.103).
+Latest release: <a href="https://pypi.org/project/falaw/0.0.105/">0.0.105</a>, newer than the documented version (0.0.104).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout f720a2641322575c9264206887d52e21c38343f4
+git checkout ee6600bcff0e13051fbf8c3147235f0e97dd4467
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

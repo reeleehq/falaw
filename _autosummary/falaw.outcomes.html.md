@@ -53,6 +53,12 @@ False
 | [`CallStatus`](#falaw.outcomes.CallStatus)   | What became of one [`CallPlan`](falaw.html.md#falaw.CallPlan) in a run.   |
 |---------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
 
+### Functions
+
+| [`reported_inference_time_s`](#falaw.outcomes.reported_inference_time_s)(metrics)     | `metrics["inference_time"]` as finite, non-negative seconds, or `None`.   |
+|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`run_cost_usd`](#falaw.outcomes.run_cost_usd)(call, \*, cache_hit, ...) | Estimated USD one executed call cost, or `None` when unknown.             |
+
 ### Classes
 
 | [`CallOutcome`](#falaw.outcomes.CallOutcome)(\*, index, call, status[, ...])   | What happened to one [`CallPlan`](falaw.html.md#falaw.CallPlan), at its position in the Plan.   |
@@ -145,6 +151,14 @@ Shorthand for `status == "succeeded"`.
 
 Human-readable explanation. Required for `blocked`; free otherwise.
 
+#### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
+
+Estimated USD this call cost, or `None` when unknown.
+
+See [`run_cost_usd()`](#falaw.outcomes.run_cost_usd). A blocked call never ran, so it is `None`;
+a failed one answers from its plan-time estimate or reported run time
+(the caller decides whether a failure bills).
+
 #### status *: [Literal](https://docs.python.org/3/library/typing.html#typing.Literal)['succeeded', 'failed', 'blocked']*
 
 `"succeeded"` / `"failed"` / `"blocked"`. See the module docstring.
@@ -200,8 +214,10 @@ The run-time counterpart of [`falaw.Plan.cache_hit_savings_usd`](falaw.html.md#f
 
 succeeded calls that were **not** cache hits.
 
-Estimated, because it sums [`falaw.CallPlan.estimated_cost_usd`](falaw.html.md#falaw.CallPlan.estimated_cost_usd) —
-falaw does not read fal’s invoice. Two deliberate exclusions:
+Estimated, because it sums [`CallOutcome.run_cost_usd`](#falaw.outcomes.CallOutcome.run_cost_usd) (the
+plan-time estimate, or for a per-compute-second model its rate times
+fal’s reported run time) — falaw does not read fal’s invoice. Two
+deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](#falaw.outcomes.CallOutcome.cache_hit), not the plan-time prediction.
@@ -262,3 +278,23 @@ objects themselves are not serializable.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### falaw.outcomes.reported_inference_time_s(metrics)
+
+`metrics["inference_time"]` as finite, non-negative seconds, or `None`.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### falaw.outcomes.run_cost_usd(call, , cache_hit, inference_time_s)
+
+Estimated USD one executed call cost, or `None` when unknown.
+
+`0.0` on a cache hit (nothing was billed); else the call’s plan-time
+estimate; else, for a model priced per compute second, its rate times the
+run time fal reported (falaw#144; a reported `0.0` is a known `$0`, so a
+zero is the run’s own claim, not a gap). The one rule the executor stamps on the
+artifact and [`ExecutionReport`](#falaw.outcomes.ExecutionReport) sums, so the two cannot disagree.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]

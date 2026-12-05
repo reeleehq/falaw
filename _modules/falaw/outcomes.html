@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -770,7 +770,41 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="n">CallStatus</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"succeeded"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="s2">"blocked"</span><span class="p">]</span>
+
 <span class="sd">"""What became of one :class:`~falaw.CallPlan` in a run. See the module docstring."""</span>
+
+
+<div class="viewcode-block" id="reported_inference_time_s">
+<a class="viewcode-back" href="../../_autosummary/falaw.outcomes.html#falaw.reported_inference_time_s">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">reported_inference_time_s</span><span class="p">(</span><span class="n">metrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""``metrics["inference_time"]`` as finite, non-negative seconds, or ``None``."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.cost</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_seconds</span>
+
+    <span class="k">return</span> <span class="n">as_seconds</span><span class="p">((</span><span class="n">metrics</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inference_time"</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="run_cost_usd">
+<a class="viewcode-back" href="../../_autosummary/falaw.outcomes.html#falaw.run_cost_usd">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_cost_usd</span><span class="p">(</span>
+    <span class="n">call</span><span class="p">:</span> <span class="s2">"CallPlan"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cache_hit</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Estimated USD one executed call cost, or ``None`` when unknown.</span>
+
+<span class="sd">    ``0.0`` on a cache hit (nothing was billed); else the call's plan-time</span>
+<span class="sd">    estimate; else, for a model priced per compute second, its rate times the</span>
+<span class="sd">    run time fal reported (falaw#144; a reported ``0.0`` is a known ``$0``, so a</span>
+<span class="sd">    zero is the run's own claim, not a gap). The one rule the executor stamps on the</span>
+<span class="sd">    artifact and :class:`ExecutionReport` sums, so the two cannot disagree.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.cost</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_time_cost_usd</span>
+
+    <span class="k">if</span> <span class="n">cache_hit</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">if</span> <span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span>
+    <span class="k">return</span> <span class="n">compute_time_cost_usd</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">application</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="o">=</span><span class="n">inference_time_s</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="CallOutcome">
@@ -852,9 +886,23 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        ...             metrics={"inference_time": "3.2"}).inference_time_s is None</span>
 <span class="sd">        True</span>
 <span class="sd">        """</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">.cost</span><span class="w"> </span><span class="kn">import</span> <span class="n">as_seconds</span>
+        <span class="k">return</span> <span class="n">reported_inference_time_s</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="n">as_seconds</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">metrics</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"inference_time"</span><span class="p">))</span>
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_cost_usd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Estimated USD this call cost, or ``None`` when unknown.</span>
+
+<span class="sd">        See :func:`run_cost_usd`. A blocked call never ran, so it is ``None``;</span>
+<span class="sd">        a failed one answers from its plan-time estimate or reported run time</span>
+<span class="sd">        (the caller decides whether a failure bills).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"blocked"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">run_cost_usd</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">call</span><span class="p">,</span>
+            <span class="n">cache_hit</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_hit</span><span class="p">,</span>
+            <span class="n">inference_time_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_time_s</span><span class="p">,</span>
+        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Reject an outcome whose payload contradicts its status.</span>
@@ -952,8 +1000,10 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="nf">estimated_spend_usd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Estimated USD billed by this run: succeeded calls that were **not** cache hits.</span>
 
-<span class="sd">        Estimated, because it sums :attr:`falaw.CallPlan.estimated_cost_usd` —</span>
-<span class="sd">        falaw does not read fal's invoice. Two deliberate exclusions:</span>
+<span class="sd">        Estimated, because it sums :attr:`CallOutcome.run_cost_usd` (the</span>
+<span class="sd">        plan-time estimate, or for a per-compute-second model its rate times</span>
+<span class="sd">        fal's reported run time) — falaw does not read fal's invoice. Two</span>
+<span class="sd">        deliberate exclusions:</span>
 
 <span class="sd">        - **Cache hits cost nothing**, and this reads the *observed*</span>
 <span class="sd">          :attr:`CallOutcome.cache_hit`, not the plan-time prediction.</span>
@@ -964,7 +1014,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span>
             <span class="p">(</span>
-                <span class="n">o</span><span class="o">.</span><span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span> <span class="ow">or</span> <span class="mf">0.0</span>
+                <span class="n">o</span><span class="o">.</span><span class="n">run_cost_usd</span> <span class="ow">or</span> <span class="mf">0.0</span>
                 <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span>
                 <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"succeeded"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">o</span><span class="o">.</span><span class="n">cache_hit</span>
             <span class="p">),</span>
@@ -995,11 +1045,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">def</span><span class="w"> </span><span class="nf">_may_have_billed</span><span class="p">(</span><span class="n">o</span><span class="p">:</span> <span class="n">CallOutcome</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"failed"</span> <span class="ow">or</span> <span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"succeeded"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">o</span><span class="o">.</span><span class="n">cache_hit</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="n">o</span><span class="o">.</span><span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span> <span class="ow">is</span> <span class="kc">None</span>
-            <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span>
-            <span class="k">if</span> <span class="n">_may_have_billed</span><span class="p">(</span><span class="n">o</span><span class="p">)</span>
-        <span class="p">)</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">run_cost_usd</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span> <span class="k">if</span> <span class="n">_may_have_billed</span><span class="p">(</span><span class="n">o</span><span class="p">))</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cache_hit_savings_usd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>

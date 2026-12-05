@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -465,8 +465,9 @@ the network; plans price themselves from the committed catalogue.</p></li>
 a free string (“image”, “megapixel”, GPU/compute units, …); only units with
 an unambiguous <code class="xref py py-data docutils literal notranslate"><span class="pre">CostKind</span></code> mapping become estimates. A
 GPU-second is machine time, not output time — mapping it to <code class="docutils literal notranslate"><span class="pre">per_second</span></code>
-would misprice by the model’s realtime factor, so it stays unpriced and
-visible in the summary instead.</p></li>
+would misprice by the model’s realtime factor, so “compute seconds” map to
+their own kind, <code class="docutils literal notranslate"><span class="pre">per_compute_second</span></code>, which a plan leaves unknown and a
+run prices from fal’s reported <code class="docutils literal notranslate"><span class="pre">inference_time</span></code> (falaw#144).</p></li>
 <li><p><strong>The API wins, loudly.</strong> A hand-written price the API disagrees with is
 overwritten, and the delta is reported — stale pricing data is the normal
 case, not the exception.</p></li>

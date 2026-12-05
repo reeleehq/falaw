@@ -35,10 +35,13 @@ constant per invocation regardless of size. `per_second`
 applies to video / TTS where output length matters.
 `per_image` covers batch image gen. `per_megapixel`
 covers high-res image generation. `per_token` covers
-LLM-style endpoints.
+LLM-style endpoints. `per_compute_second` is the runner’s
+machine time, not output length: unknown before the call, and
+priced afterwards from fal’s reported `inference_time`
+([`falaw.cost.compute_time_cost_usd()`](falaw.cost.html.md#falaw.cost.compute_time_cost_usd)).
 
 * **Type:**
-  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`]
+  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`, `'per_compute_second'`]
 
 #### amount
 

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1279,6 +1279,15 @@ reported none. An <em>observed</em> fact about this run, not a price: see
 <dd><p>Human-readable explanation. Required for <code class="docutils literal notranslate"><span class="pre">blocked</span></code>; free otherwise.</p>
 </dd></dl>
 
+<dl class="py property">
+<dt class="sig sig-object py" id="falaw.CallOutcome.run_cost_usd">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">run_cost_usd</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><span class="pre">Optional</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#falaw.CallOutcome.run_cost_usd" title="Link to this definition">#</a></dt>
+<dd><p>Estimated USD this call cost, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when unknown.</p>
+<p>See <a class="reference internal" href="#falaw.CallOutcome.run_cost_usd" title="falaw.CallOutcome.run_cost_usd"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_cost_usd()</span></code></a>. A blocked call never ran, so it is <code class="docutils literal notranslate"><span class="pre">None</span></code>;
+a failed one answers from its plan-time estimate or reported run time
+(the caller decides whether a failure bills).</p>
+</dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="falaw.CallOutcome.status">
 <span class="sig-name descname"><span class="pre">status</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'succeeded'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'failed'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'blocked'</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#falaw.CallOutcome.status" title="Link to this definition">#</a></dt>
@@ -1601,10 +1610,13 @@ constant per invocation regardless of size. <code class="docutils literal notran
 applies to video / TTS where output length matters.
 <code class="docutils literal notranslate"><span class="pre">per_image</span></code> covers batch image gen. <code class="docutils literal notranslate"><span class="pre">per_megapixel</span></code>
 covers high-res image generation. <code class="docutils literal notranslate"><span class="pre">per_token</span></code> covers
-LLM-style endpoints.</p>
+LLM-style endpoints. <code class="docutils literal notranslate"><span class="pre">per_compute_second</span></code> is the runner’s
+machine time, not output length: unknown before the call, and
+priced afterwards from fal’s reported <code class="docutils literal notranslate"><span class="pre">inference_time</span></code>
+(<a class="reference internal" href="falaw.cost.html#falaw.cost.compute_time_cost_usd" title="falaw.cost.compute_time_cost_usd"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.cost.compute_time_cost_usd()</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_call'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_image'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_second'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_token'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_megapixel'</span></span></code></span>]</span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_call'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_image'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_second'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_token'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_megapixel'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'per_compute_second'</span></span></code></span>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1747,8 +1759,10 @@ this type exists to prevent.</p>
 <dt class="sig sig-object py" id="falaw.ExecutionReport.estimated_spend_usd">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">estimated_spend_usd</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#falaw.ExecutionReport.estimated_spend_usd" title="Link to this definition">#</a></dt>
 <dd><p>succeeded calls that were <strong>not</strong> cache hits.</p>
-<p>Estimated, because it sums <a class="reference internal" href="#falaw.CallPlan.estimated_cost_usd" title="falaw.CallPlan.estimated_cost_usd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">falaw.CallPlan.estimated_cost_usd</span></code></a> —
-falaw does not read fal’s invoice. Two deliberate exclusions:</p>
+<p>Estimated, because it sums <a class="reference internal" href="#falaw.CallOutcome.run_cost_usd" title="falaw.CallOutcome.run_cost_usd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CallOutcome.run_cost_usd</span></code></a> (the
+plan-time estimate, or for a per-compute-second model its rate times
+fal’s reported run time) — falaw does not read fal’s invoice. Two
+deliberate exclusions:</p>
 <ul class="simple">
 <li><p><strong>Cache hits cost nothing</strong>, and this reads the <em>observed</em>
 <a class="reference internal" href="#falaw.CallOutcome.cache_hit" title="falaw.CallOutcome.cache_hit"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CallOutcome.cache_hit</span></code></a>, not the plan-time prediction.</p></li>
@@ -5689,6 +5703,7 @@ shot-list builder shows as its model-limits reference.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.metrics"><code class="docutils literal notranslate"><span class="pre">CallOutcome.metrics</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.ok"><code class="docutils literal notranslate"><span class="pre">CallOutcome.ok</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.reason"><code class="docutils literal notranslate"><span class="pre">CallOutcome.reason</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.run_cost_usd"><code class="docutils literal notranslate"><span class="pre">CallOutcome.run_cost_usd</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.status"><code class="docutils literal notranslate"><span class="pre">CallOutcome.status</span></code></a></li>
 </ul>
 </li>

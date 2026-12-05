@@ -18,6 +18,7 @@ falaw.cost
    .. autosummary::
    
       as_seconds
+      compute_time_cost_usd
       estimate_call_cost
       estimate_scene_cost
       frame_pixels

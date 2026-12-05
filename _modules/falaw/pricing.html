@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -731,8 +731,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">  a free string ("image", "megapixel", GPU/compute units, …); only units with</span>
 <span class="sd">  an unambiguous :data:`~falaw.base.CostKind` mapping become estimates. A</span>
 <span class="sd">  GPU-second is machine time, not output time — mapping it to ``per_second``</span>
-<span class="sd">  would misprice by the model's realtime factor, so it stays unpriced and</span>
-<span class="sd">  visible in the summary instead.</span>
+<span class="sd">  would misprice by the model's realtime factor, so "compute seconds" map to</span>
+<span class="sd">  their own kind, ``per_compute_second``, which a plan leaves unknown and a</span>
+<span class="sd">  run prices from fal's reported ``inference_time`` (falaw#144).</span>
 <span class="sd">- **The API wins, loudly.** A hand-written price the API disagrees with is</span>
 <span class="sd">  overwritten, and the delta is reported — stale pricing data is the normal</span>
 <span class="sd">  case, not the exception.</span>
@@ -760,6 +761,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"megapixel"</span><span class="p">:</span> <span class="s2">"per_megapixel"</span><span class="p">,</span>
     <span class="s2">"second"</span><span class="p">:</span> <span class="s2">"per_second"</span><span class="p">,</span>
     <span class="s2">"video_second"</span><span class="p">:</span> <span class="s2">"per_second"</span><span class="p">,</span>
+    <span class="s2">"compute second"</span><span class="p">:</span> <span class="s2">"per_compute_second"</span><span class="p">,</span>
     <span class="s2">"audio_second"</span><span class="p">:</span> <span class="s2">"per_second"</span><span class="p">,</span>
     <span class="s2">"token"</span><span class="p">:</span> <span class="s2">"per_token"</span><span class="p">,</span>
     <span class="s2">"call"</span><span class="p">:</span> <span class="s2">"per_call"</span><span class="p">,</span>
@@ -770,8 +772,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">Keyed in the singular; :func:`_cost_rule_for_unit` also accepts the plural</span>
 <span class="sd">forms the live API actually returns ("megapixels", "seconds") and a few</span>
 <span class="sd">unambiguous *scaled* units ("minutes", "10 seconds", "1m tokens"). Anything</span>
-<span class="sd">else — "compute seconds" (GPU time, not output time), "units",</span>
-<span class="sd">"generations", "video segments", "steps", "1000 characters" — is</span>
+<span class="sd">else — "units", "generations", "video segments", "steps", "1000 characters" — is</span>
 <span class="sd">deliberately unmapped — see the module docstring for why guessing would be</span>
 <span class="sd">worse than staying unpriced.</span>
 <span class="sd">"""</span>
@@ -1043,6 +1044,23 @@ window.runMermaid = runMermaid;</script>
                     <span class="p">}</span>
                 <span class="p">)</span>
             <span class="k">continue</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="n">kind</span> <span class="o">==</span> <span class="s2">"per_compute_second"</span>
+            <span class="ow">and</span> <span class="n">old</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="ow">and</span> <span class="n">old</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"per_compute_second"</span>
+        <span class="p">):</span>
+            <span class="c1"># A run-priced row cannot replace a price a plan can use: plan time</span>
+            <span class="c1"># would go from a ceiling to "unknown", flipping has_unknown_costs</span>
+            <span class="c1"># and refusing budget gates. Surfaced, never applied.</span>
+            <span class="n">overwritten</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="s2">"id"</span><span class="p">:</span> <span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
+                    <span class="s2">"old"</span><span class="p">:</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">old</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"kind"</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">)},</span>
+                    <span class="s2">"new"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="n">kind</span><span class="p">,</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="n">new_estimate</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]},</span>
+                    <span class="s2">"kept"</span><span class="p">:</span> <span class="s2">"plan_time_estimate"</span><span class="p">,</span>
+                <span class="p">}</span>
+            <span class="p">)</span>
+            <span class="k">continue</span>
         <span class="k">if</span> <span class="n">old</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">newly_priced</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span>
         <span class="k">elif</span> <span class="p">(</span><span class="n">old</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">),</span> <span class="n">old</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"amount"</span><span class="p">))</span> <span class="o">!=</span> <span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">new_estimate</span><span class="p">[</span><span class="s2">"amount"</span><span class="p">]):</span>
@@ -1123,7 +1141,7 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"Fetch fal's unit pricing for every model in `falaw/data/models.json` "</span>
         <span class="s2">"and write structured cost_estimates with source='api'. Hand-written "</span>
         <span class="s2">"prices the API disagrees with are overwritten and the delta reported. "</span>
-        <span class="s2">"Units with no CostKind mapping (GPU/compute units) are recorded, not "</span>
+        <span class="s2">"Units with no CostKind mapping (e.g. 'units', characters) are recorded, not "</span>
         <span class="s2">"guessed. Reads the vendor's free pricing endpoint; makes no billed "</span>
         <span class="s2">"call. Pass `write=True` to persist; default is a dry-run summary."</span>
     <span class="p">),</span>

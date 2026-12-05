@@ -21,8 +21,9 @@ Design rules, in order of importance:
   a free string (“image”, “megapixel”, GPU/compute units, …); only units with
   an unambiguous `CostKind` mapping become estimates. A
   GPU-second is machine time, not output time — mapping it to `per_second`
-  would misprice by the model’s realtime factor, so it stays unpriced and
-  visible in the summary instead.
+  would misprice by the model’s realtime factor, so “compute seconds” map to
+  their own kind, `per_compute_second`, which a plan leaves unknown and a
+  run prices from fal’s reported `inference_time` (falaw#144).
 - **The API wins, loudly.** A hand-written price the API disagrees with is
   overwritten, and the delta is reported — stale pricing data is the normal
   case, not the exception.

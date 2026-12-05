@@ -10,6 +10,13 @@ falaw.outcomes
    
       CallStatus
    
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      reported_inference_time_s
+      run_cost_usd
+   
    .. rubric:: Classes
 
    .. autosummary::

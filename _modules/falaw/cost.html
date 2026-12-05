@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=97d53703"></script>
+    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.103" />
+  <meta name="docsearch:version" content="0.0.104" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1020,7 +1020,39 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">tokens</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># unknown token count → unpriceable, NOT free</span>
         <span class="k">return</span> <span class="n">ce</span><span class="o">.</span><span class="n">amount</span> <span class="o">*</span> <span class="n">tokens</span> <span class="o">*</span> <span class="n">count</span>
+    <span class="c1"># per_compute_second: machine time is only known once the call has run, so</span>
+    <span class="c1"># a plan cannot price it; the run can (compute_time_cost_usd).</span>
     <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="compute_time_cost_usd">
+<a class="viewcode-back" href="../../_autosummary/falaw.cost.html#falaw.compute_time_cost_usd">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">compute_time_cost_usd</span><span class="p">(</span>
+    <span class="n">application</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""What a run of ``application`` cost at its catalogued compute-second rate.</span>
+
+<span class="sd">    ``inference_time_s`` is the run time fal reported (``Completed.metrics``,</span>
+<span class="sd">    read by :attr:`falaw.CallOutcome.inference_time_s`). ``None`` unless the</span>
+<span class="sd">    catalogue prices ``application`` ``per_compute_second`` and a run time was</span>
+<span class="sd">    reported (falaw#144). fal does not say ``inference_time`` is the billed</span>
+<span class="sd">    quantity, so this is an estimate from an observed run time, not a receipt.</span>
+
+<span class="sd">    &gt;&gt;&gt; compute_time_cost_usd("fal-ai/flux/dev", inference_time_s=3.0) is None  # per_megapixel</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model</span>
+
+    <span class="k">if</span> <span class="n">inference_time_s</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">ce</span> <span class="o">=</span> <span class="n">get_model</span><span class="p">(</span><span class="n">application</span><span class="p">)</span><span class="o">.</span><span class="n">cost_estimate</span>
+    <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">ce</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">ce</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"per_compute_second"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">ce</span><span class="o">.</span><span class="n">amount</span> <span class="o">*</span> <span class="n">inference_time_s</span></div>
 
 
 

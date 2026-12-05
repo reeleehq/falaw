@@ -430,6 +430,14 @@ Shorthand for `status == "succeeded"`.
 
 Human-readable explanation. Required for `blocked`; free otherwise.
 
+#### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
+
+Estimated USD this call cost, or `None` when unknown.
+
+See [`run_cost_usd()`](#falaw.CallOutcome.run_cost_usd). A blocked call never ran, so it is `None`;
+a failed one answers from its plan-time estimate or reported run time
+(the caller decides whether a failure bills).
+
 #### status *: [Literal](https://docs.python.org/3/library/typing.html#typing.Literal)['succeeded', 'failed', 'blocked']*
 
 `"succeeded"` / `"failed"` / `"blocked"`. See the module docstring.
@@ -679,10 +687,13 @@ constant per invocation regardless of size. `per_second`
 applies to video / TTS where output length matters.
 `per_image` covers batch image gen. `per_megapixel`
 covers high-res image generation. `per_token` covers
-LLM-style endpoints.
+LLM-style endpoints. `per_compute_second` is the runner’s
+machine time, not output length: unknown before the call, and
+priced afterwards from fal’s reported `inference_time`
+([`falaw.cost.compute_time_cost_usd()`](falaw.cost.html.md#falaw.cost.compute_time_cost_usd)).
 
 * **Type:**
-  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`]
+  [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'per_call'`, `'per_image'`, `'per_second'`, `'per_token'`, `'per_megapixel'`, `'per_compute_second'`]
 
 #### amount
 
@@ -786,8 +797,10 @@ The run-time counterpart of [`falaw.Plan.cache_hit_savings_usd`](#falaw.Plan.cac
 
 succeeded calls that were **not** cache hits.
 
-Estimated, because it sums [`falaw.CallPlan.estimated_cost_usd`](#falaw.CallPlan.estimated_cost_usd) —
-falaw does not read fal’s invoice. Two deliberate exclusions:
+Estimated, because it sums [`CallOutcome.run_cost_usd`](#falaw.CallOutcome.run_cost_usd) (the
+plan-time estimate, or for a per-compute-second model its rate times
+fal’s reported run time) — falaw does not read fal’s invoice. Two
+deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](#falaw.CallOutcome.cache_hit), not the plan-time prediction.

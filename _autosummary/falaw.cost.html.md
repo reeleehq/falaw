@@ -30,6 +30,7 @@ enough to gate on (e.g. `--budget=1.00`) and to surface in
 
 | [`as_seconds`](#falaw.cost.as_seconds)(value, \*[, allow_str])                 | `value` as a duration in seconds: a finite, non-negative float, or `None`.   |
 |-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| [`compute_time_cost_usd`](#falaw.cost.compute_time_cost_usd)(application, \*, ...)        | What a run of `application` cost at its catalogued compute-second rate.      |
 | [`estimate_call_cost`](#falaw.cost.estimate_call_cost)(record, \*[, count, ...])       | Cost of one fal call against `record`.                                       |
 | [`estimate_scene_cost`](#falaw.cost.estimate_scene_cost)(scene, \*[, tts_quality, ...]) | Estimate the USD cost of a full `render_scene()` invocation.                 |
 | [`frame_pixels`](#falaw.cost.frame_pixels)(resolution[, aspect_ratio])           | Pixels per frame of a `resolution` at `aspect_ratio` (`"W:H"`).              |
@@ -99,6 +100,24 @@ run’s reported `inference_time` (observed, falaw#127).
 (3.0, 5.0, None)
 >>> [as_seconds(v) for v in (True, -1.0, float("nan"), 10**400)]
 [None, None, None, None]
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### falaw.cost.compute_time_cost_usd(application, , inference_time_s)
+
+What a run of `application` cost at its catalogued compute-second rate.
+
+`inference_time_s` is the run time fal reported (`Completed.metrics`,
+read by [`falaw.CallOutcome.inference_time_s`](falaw.html.md#falaw.CallOutcome.inference_time_s)). `None` unless the
+catalogue prices `application` `per_compute_second` and a run time was
+reported (falaw#144). fal does not say `inference_time` is the billed
+quantity, so this is an estimate from an observed run time, not a receipt.
+
+```pycon
+>>> compute_time_cost_usd("fal-ai/flux/dev", inference_time_s=3.0) is None  # per_megapixel
+True
 ```
 
 * **Return type:**
