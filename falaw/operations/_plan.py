@@ -657,10 +657,31 @@ class _AudioArgs:
     samples: Optional[str] = None
     """Argument counting the samples billed per call, when the endpoint bills
     per sample (Mirelo returns two unless told otherwise)."""
+    quantize: Optional[Callable[[float], float]] = None
+    """Snaps a requested duration to the length the endpoint really makes (and
+    bills), or raises ``ValueError`` when it cannot make one that long."""
 
 
 def _whole_seconds(seconds: float) -> int:
     return max(1, int(round(float(seconds))))
+
+
+DIFFRHYTHM = "fal-ai/diffrhythm"
+"""The lyrics-driven song model ``generate_audio(lyrics=...)`` routes to."""
+
+DIFFRHYTHM_LENGTHS_S = (95, 285)
+"""The only lengths DiffRhythm makes (its ``music_duration`` is ``"95s"`` or ``"285s"``)."""
+
+
+def _diffrhythm_length(seconds: float) -> int:
+    """The smallest DiffRhythm length that holds ``seconds`` (and is billed)."""
+    for length in DIFFRHYTHM_LENGTHS_S:
+        if seconds <= length:
+            return length
+    raise ValueError(
+        f"DiffRhythm makes songs of {DIFFRHYTHM_LENGTHS_S[0]} s or "
+        f"{DIFFRHYTHM_LENGTHS_S[-1]} s at most; duration_s={seconds} is longer"
+    )
 
 
 #: Stable Audio 3 expands prompts by default, so the audio would no longer
@@ -693,6 +714,15 @@ _AUDIO_ARGS = {
     "fal-ai/elevenlabs/sound-effects/v2": _AudioArgs(
         prompt="text", duration="duration_seconds", default_duration_s=8
     ),
+    # The prompt is the *style* of a song whose words are the ``lyrics``
+    # argument (falaw#62); the length is one of two fixed strings.
+    DIFFRHYTHM: _AudioArgs(
+        prompt="style_prompt",
+        duration="music_duration",
+        cast=lambda seconds: f"{int(seconds)}s",
+        default_duration_s=DIFFRHYTHM_LENGTHS_S[0],
+        quantize=_diffrhythm_length,
+    ),
 }
 
 
@@ -703,6 +733,7 @@ def resolve_generate_audio(
     duration_s: Optional[float] = None,
     model_id: Optional[str] = None,
     extra: Optional[dict] = None,
+    lyrics: Optional[str] = None,
 ) -> tuple[str, dict, Optional[float]]:
     """``(application, arguments, billed_seconds)`` for a generate_audio call.
 
@@ -710,16 +741,59 @@ def resolve_generate_audio(
     model and the argument shape (so identical inputs share a cache entry).
     ``duration_s`` is forwarded only to endpoints that take one; ``billed_seconds``
     is what the quote is computed on (seconds x samples for per-sample endpoints).
+
+    ``lyrics`` (falaw#62) is a song's words, so it is for ``kind="music"`` and
+    selects :data:`DIFFRHYTHM`, the one priced catalogue model that sings given
+    words; ``prompt`` then becomes its style. Without ``lyrics`` the default
+    model is unchanged, so every existing call keeps its cache key.
     """
     if kind not in GENERATE_AUDIO_DEFAULTS:
         raise ValueError(
             f"unknown kind {kind!r}; expected one of {sorted(GENERATE_AUDIO_DEFAULTS)}"
         )
+    if lyrics is not None:
+        if not isinstance(lyrics, str) or not lyrics.strip():
+            raise ValueError("lyrics must be a non-empty string")
+        if kind != "music":
+            raise ValueError(f"lyrics are for kind='music', not {kind!r}")
+        if model_id not in (None, DIFFRHYTHM):
+            raise ValueError(
+                f"lyrics= selects {DIFFRHYTHM!r}; for {model_id!r} pass them "
+                "through extra= in that model's own spelling"
+            )
+        model_id = DIFFRHYTHM
     application = model_id or GENERATE_AUDIO_DEFAULTS[kind]
     spec = _AUDIO_ARGS.get(application, _AudioArgs())
     if duration_s is None:
         duration_s = spec.default_duration_s
+    if duration_s is not None and spec.quantize:
+        if (
+            isinstance(duration_s, bool)
+            or not isinstance(duration_s, (int, float))
+            or not 0 < duration_s < float("inf")
+        ):
+            raise ValueError(
+                f"duration_s must be a positive number, got {duration_s!r}"
+            )
+        duration_s = spec.quantize(duration_s)
+    if application == DIFFRHYTHM:
+        # The quote is computed on the snapped length and the managed names, so
+        # extra= may not move them: a hand-set "285s" would bill 3x the quote.
+        managed = {spec.prompt, spec.duration} | ({"lyrics"} if lyrics else set())
+        clash = sorted(managed & set(extra or {}))
+        if clash:
+            raise ValueError(
+                f"extra= may not set {clash} for {DIFFRHYTHM!r}: pass the prompt, "
+                "duration_s and lyrics= instead, so the quote matches what is sent"
+            )
+        if lyrics is None and "lyrics" not in (extra or {}):
+            raise ValueError(
+                f"{DIFFRHYTHM!r} sings given words: pass lyrics= (a call without "
+                "them is rejected by fal, and a rejected call may still bill)"
+            )
     arguments: dict = {spec.prompt: prompt, **spec.defaults}
+    if lyrics is not None:
+        arguments["lyrics"] = lyrics
     if duration_s is not None and spec.duration:
         arguments[spec.duration] = spec.cast(duration_s)
     arguments.update(extra or {})
@@ -739,6 +813,7 @@ def plan_generate_audio(
     metadata: Optional[dict] = None,
     consult_cache: bool = True,
     terms_context: Optional[TermsContext] = None,
+    lyrics: Optional[str] = None,
 ) -> CallPlan:
     """Plan a :func:`falaw.generate_audio` call (prompt → ambient/SFX/music).
 
@@ -754,9 +829,19 @@ def plan_generate_audio(
     duration argument where the model takes one (see
     :func:`resolve_generate_audio`) AND feeds the cost estimate; for models
     with no duration argument it is estimator-only.
+
+    ``lyrics`` (falaw#62): a song's words. With ``kind="music"`` they route the
+    call to DiffRhythm (priced, in the catalogue), the prompt becoming its
+    style, and ``duration_s`` snapping up to its 95 s or 285 s length, which is
+    what is quoted. Without ``lyrics``, nothing changes.
     """
     application, arguments, duration_s = resolve_generate_audio(
-        prompt, kind=kind, duration_s=duration_s, model_id=model_id, extra=extra
+        prompt,
+        kind=kind,
+        duration_s=duration_s,
+        model_id=model_id,
+        extra=extra,
+        lyrics=lyrics,
     )
     record = get_model(application)
     cost, basis = _catalogue_price(record, seconds=duration_s)

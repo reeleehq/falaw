@@ -377,7 +377,7 @@ Examples:
 
 ### `falaw.generate_audio`
 
-Generate ambient sound, an SFX bed, or music from a text prompt — the 'city night' / 'rain on a tin roof' bed a cut needs, without leaving the editor. `kind` picks the model family: 'ambient'/'sfx' → Stable Audio 3 SFX (commercially usable), 'music' → Lyria 2. Returns a falaw.Result whose .first asset is the audio URL.
+Generate ambient sound, an SFX bed, or music from a text prompt — the 'city night' / 'rain on a tin roof' bed a cut needs, without leaving the editor. `kind` picks the model family: 'ambient'/'sfx' → Stable Audio 3 SFX (commercially usable), 'music' → Lyria 2; with `lyrics` (music only) a song that sings those words (DiffRhythm, the prompt is its style, 95 s or 285 s). Returns a falaw.Result whose .first asset is the audio URL.
 
 Examples:
   - `falaw.generate_audio(**{'prompt': 'city street at night, distant traffic', 'kind': 'ambient'})`
