@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
+    <script src="../../_static/documentation_options.js?v=f82423d7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.104" />
+  <meta name="docsearch:version" content="0.0.105" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -861,8 +861,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    A copy of its final ``Completed.metrics``, as the call's ``done``</span>
 <span class="sd">    :class:`~falaw.events.ProgressEvent` carried it (e.g.</span>
 <span class="sd">    ``{"inference_time": 3.2}``), so editing it never touches the event. ``None``</span>
-<span class="sd">    when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal</span>
-<span class="sd">    reported none. An *observed* fact about this run, not a price: see</span>
+<span class="sd">    when nothing ran (a cache hit, a dry run, a call that never started) or fal</span>
+<span class="sd">    reported none. A call that **failed** carries the metrics fal reported on its</span>
+<span class="sd">    ``error`` event (falaw#153), since fal may bill a failed run. An *observed* fact about this run, not a price: see</span>
 <span class="sd">    :attr:`inference_time_s`.</span>
 <span class="sd">    """</span>
 
@@ -1007,16 +1008,24 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">        - **Cache hits cost nothing**, and this reads the *observed*</span>
 <span class="sd">          :attr:`CallOutcome.cache_hit`, not the plan-time prediction.</span>
-<span class="sd">        - **Failed calls are not counted.** The vendor may or may not have</span>
-<span class="sd">          billed a call that raised, and falaw cannot know which; adding an</span>
-<span class="sd">          estimate for it would be inventing a number. Read</span>
-<span class="sd">          :attr:`failed` to see how many calls are unaccounted for.</span>
+<span class="sd">        - **Failed calls are not counted**, unless fal reported run metrics</span>
+<span class="sd">          for them and the model is priced per compute second: that is</span>
+<span class="sd">          evidence the runner spent the time (falaw#153), so its estimate is</span>
+<span class="sd">          counted. Otherwise the vendor may or may not have billed a call that</span>
+<span class="sd">          raised, and falaw cannot know which; adding an estimate for it would</span>
+<span class="sd">          be inventing a number. Read :attr:`failed` to see how many calls are</span>
+<span class="sd">          unaccounted for.</span>
 <span class="sd">        """</span>
         <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span>
             <span class="p">(</span>
                 <span class="n">o</span><span class="o">.</span><span class="n">run_cost_usd</span> <span class="ow">or</span> <span class="mf">0.0</span>
                 <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span>
-                <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"succeeded"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">o</span><span class="o">.</span><span class="n">cache_hit</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"succeeded"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">o</span><span class="o">.</span><span class="n">cache_hit</span><span class="p">)</span>
+                <span class="ow">or</span> <span class="p">(</span>
+                    <span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"failed"</span>
+                    <span class="ow">and</span> <span class="n">o</span><span class="o">.</span><span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span> <span class="ow">is</span> <span class="kc">None</span>
+                    <span class="ow">and</span> <span class="n">o</span><span class="o">.</span><span class="n">metrics</span>
+                <span class="p">)</span>
             <span class="p">),</span>
             <span class="mf">0.0</span><span class="p">,</span>
         <span class="p">)</span>

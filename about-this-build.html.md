@@ -2,18 +2,16 @@
 
 # About this build
 
-This documentation was built on **2026-12-05 19:15 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/ee6600bcff0e13051fbf8c3147235f0e97dd4467"><code>ee6600b</code></a> on branch <code>main</code>, for **falaw 0.0.104** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:21 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/02e41d59fe67bffedf08922fa5d2ab55df7d27a0"><code>02e41d5</code></a> on branch <code>main</code>, for **falaw 0.0.105** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.104) is behind the latest release on PyPI (0.0.105): `pip install falaw` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/ee6600bcff0e13051fbf8c3147235f0e97dd4467"><code>ee6600bcff0e13051fbf8c3147235f0e97dd4467</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/02e41d59fe67bffedf08922fa5d2ab55df7d27a0"><code>02e41d59fe67bffedf08922fa5d2ab55df7d27a0</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -24,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47558372238">47558372238</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47558941018">47558941018</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>ee6600bcff0e13051fbf8c3147235f0e97dd4467</code> (in the history of the built commit) |
+| Event commit | <code>02e41d59fe67bffedf08922fa5d2ab55df7d27a0</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -51,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.105/">0.0.105</a>, newer than the documented version (0.0.104).
+Latest release: <a href="https://pypi.org/project/falaw/0.0.105/">0.0.105</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout ee6600bcff0e13051fbf8c3147235f0e97dd4467
+git checkout 02e41d59fe67bffedf08922fa5d2ab55df7d27a0
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

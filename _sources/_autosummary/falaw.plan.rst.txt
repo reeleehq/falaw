@@ -44,3 +44,9 @@ falaw.plan
       CostBasis
       Plan
    
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      RunFailed
+   

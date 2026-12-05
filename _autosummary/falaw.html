@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5c5ca7ce"></script>
+    <script src="../_static/documentation_options.js?v=f82423d7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.104" />
+  <meta name="docsearch:version" content="0.0.105" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1262,8 +1262,9 @@ estimate labelled as such, not a vendor receipt.</p>
 <p>A copy of its final <code class="docutils literal notranslate"><span class="pre">Completed.metrics</span></code>, as the call’s <code class="docutils literal notranslate"><span class="pre">done</span></code>
 <a class="reference internal" href="falaw.events.html#falaw.events.ProgressEvent" title="falaw.events.ProgressEvent"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProgressEvent</span></code></a> carried it (e.g.
 <code class="docutils literal notranslate"><span class="pre">{&quot;inference_time&quot;:</span> <span class="pre">3.2}</span></code>), so editing it never touches the event. <code class="docutils literal notranslate"><span class="pre">None</span></code>
-when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal
-reported none. An <em>observed</em> fact about this run, not a price: see
+when nothing ran (a cache hit, a dry run, a call that never started) or fal
+reported none. A call that <strong>failed</strong> carries the metrics fal reported on its
+<code class="docutils literal notranslate"><span class="pre">error</span></code> event (falaw#153), since fal may bill a failed run. An <em>observed</em> fact about this run, not a price: see
 <a class="reference internal" href="#falaw.CallOutcome.inference_time_s" title="falaw.CallOutcome.inference_time_s"><code class="xref py py-attr docutils literal notranslate"><span class="pre">inference_time_s</span></code></a>.</p>
 </dd></dl>
 
@@ -1766,10 +1767,13 @@ deliberate exclusions:</p>
 <ul class="simple">
 <li><p><strong>Cache hits cost nothing</strong>, and this reads the <em>observed</em>
 <a class="reference internal" href="#falaw.CallOutcome.cache_hit" title="falaw.CallOutcome.cache_hit"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CallOutcome.cache_hit</span></code></a>, not the plan-time prediction.</p></li>
-<li><p><strong>Failed calls are not counted.</strong> The vendor may or may not have
-billed a call that raised, and falaw cannot know which; adding an
-estimate for it would be inventing a number. Read
-<a class="reference internal" href="#falaw.ExecutionReport.failed" title="falaw.ExecutionReport.failed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">failed</span></code></a> to see how many calls are unaccounted for.</p></li>
+<li><p><strong>Failed calls are not counted</strong>, unless fal reported run metrics
+for them and the model is priced per compute second: that is
+evidence the runner spent the time (falaw#153), so its estimate is
+counted. Otherwise the vendor may or may not have billed a call that
+raised, and falaw cannot know which; adding an estimate for it would
+be inventing a number. Read <a class="reference internal" href="#falaw.ExecutionReport.failed" title="falaw.ExecutionReport.failed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">failed</span></code></a> to see how many calls are
+unaccounted for.</p></li>
 </ul>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -3058,7 +3062,7 @@ cache; pure id renames do not.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="falaw.cache_put">
-<span class="sig-prename descclassname"><span class="pre">falaw.</span></span><span class="sig-name descname"><span class="pre">cache_put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">application</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arguments</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wire_arguments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fal'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_extra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cache.html#cache_put"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cache_put" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">falaw.</span></span><span class="sig-name descname"><span class="pre">cache_put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">application</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arguments</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wire_arguments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fal'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_extra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metrics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cache.html#cache_put"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cache_put" title="Link to this definition">#</a></dt>
 <dd><p>Persist a fal response. Returns the entry directory path.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -3075,6 +3079,9 @@ the key.</p></li>
 the cache key only when non-default, same rule as
 <a class="reference internal" href="falaw.canonical.html#falaw.canonical.cache_key_payload" title="falaw.canonical.cache_key_payload"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.canonical.cache_key_payload()</span></code></a>; recorded in the
 manifest under the same condition, for debugging.</p></li>
+<li><p><strong>metrics</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span>) – fal’s run metrics for the call that produced <code class="docutils literal notranslate"><span class="pre">raw</span></code> (e.g.
+<code class="docutils literal notranslate"><span class="pre">{&quot;inference_time&quot;:</span> <span class="pre">3.2}</span></code>), kept beside it so a past run can be
+re-priced later (falaw#153). Never part of the key.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>

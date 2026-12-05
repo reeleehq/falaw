@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
+    <script src="../../_static/documentation_options.js?v=f82423d7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.104" />
+  <meta name="docsearch:version" content="0.0.105" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -820,8 +820,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1"># --- manifest encoding ------------------------------------------------------</span>
 
-<span class="n">_EMBEDDABLE_FIELDS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"raw"</span><span class="p">,</span> <span class="s2">"wire_arguments"</span><span class="p">)</span>
-<span class="sd">"""Manifest fields that carry a response or what was sent, as received."""</span>
+<span class="n">_EMBEDDABLE_FIELDS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"raw"</span><span class="p">,</span> <span class="s2">"wire_arguments"</span><span class="p">,</span> <span class="s2">"metrics"</span><span class="p">)</span>
+<span class="sd">"""Manifest fields that carry a response, what was sent, or fal's run metrics,</span>
+<span class="sd">as received (any of them may hold a non-finite number strict JSON cannot)."""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_embedded_key</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -905,6 +906,29 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="cache_get_metrics">
+<a class="viewcode-back" href="../../_autosummary/falaw.cache.html#falaw.cache_get_metrics">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">cache_get_metrics</span><span class="p">(</span>
+    <span class="n">application</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">arguments</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span>
+    <span class="n">key_extra</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""fal's run metrics recorded with a cache entry, or None.</span>
+
+<span class="sd">    None when there is no entry, or it predates metrics, or fal reported none.</span>
+<span class="sd">    The reader a re-quote of a past compute-second run joins through (falaw#153).</span>
+<span class="sd">    """</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">_manifest_path</span><span class="p">(</span>
+        <span class="n">_key</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">load_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metrics"</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="cache_put">
 <a class="viewcode-back" href="../../_autosummary/falaw.cache.html#falaw.cache_put">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">cache_put</span><span class="p">(</span>
@@ -916,6 +940,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">wire_arguments</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span>
     <span class="n">key_extra</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">metrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Persist a fal response. Returns the entry directory path.</span>
 
@@ -932,6 +957,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            the cache key only when non-default, same rule as</span>
 <span class="sd">            :func:`falaw.canonical.cache_key_payload`; recorded in the</span>
 <span class="sd">            manifest under the same condition, for debugging.</span>
+<span class="sd">        metrics: fal's run metrics for the call that produced ``raw`` (e.g.</span>
+<span class="sd">            ``{"inference_time": 3.2}``), kept beside it so a past run can be</span>
+<span class="sd">            re-priced later (falaw#153). Never part of the key.</span>
 
 <span class="sd">    The manifest is written to a temporary file and moved into place with</span>
 <span class="sd">    :func:`os.replace`, so a reader never sees a half-written entry. That is not</span>
@@ -954,6 +982,8 @@ window.runMermaid = runMermaid;</script>
         <span class="n">manifest</span><span class="p">[</span><span class="s2">"wire_arguments"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">wire_arguments</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">backend</span> <span class="o">!=</span> <span class="n">DFLT_BACKEND</span><span class="p">:</span>
         <span class="n">manifest</span><span class="p">[</span><span class="s2">"backend"</span><span class="p">]</span> <span class="o">=</span> <span class="n">backend</span>
+    <span class="k">if</span> <span class="n">metrics</span><span class="p">:</span>
+        <span class="n">manifest</span><span class="p">[</span><span class="s2">"metrics"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">metrics</span><span class="p">)</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">_manifest_path</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
     <span class="n">tmp</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="p">[:</span><span class="mi">8</span><span class="p">]</span><span class="si">}</span><span class="s2">.part"</span>
     <span class="k">try</span><span class="p">:</span>
@@ -1097,7 +1127,17 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">hit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">emit_cache_hit</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">on_event</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">hit</span>
-    <span class="n">raw</span> <span class="o">=</span> <span class="n">get_backend_executor</span><span class="p">(</span><span class="n">backend</span><span class="p">)(</span><span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="n">on_event</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">listening</span>
+
+    <span class="n">metrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_remember_metrics</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">nonlocal</span> <span class="n">metrics</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"done"</span> <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">:</span>
+            <span class="n">metrics</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">listening</span><span class="p">(</span><span class="n">_remember_metrics</span><span class="p">):</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="n">get_backend_executor</span><span class="p">(</span><span class="n">backend</span><span class="p">)(</span><span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="n">on_event</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">cache_put</span><span class="p">(</span>
             <span class="n">application</span><span class="p">,</span>
@@ -1106,6 +1146,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">wire_arguments</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">key_arguments</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">arguments</span><span class="p">,</span>
             <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span>
             <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span><span class="p">,</span>
+            <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="c1"># A paid result is never discarded (see falaw.plan.execute's failure</span>

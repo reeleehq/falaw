@@ -1,4 +1,4 @@
-> built 2026-12-05 19:15 UTC from ee6600b (main) · falaw 0.0.104. Details: build_info.json
+> built 2026-12-05 19:21 UTC from 02e41d5 (main) · falaw 0.0.105. Details: build_info.json
 
 # index.html.md
 
@@ -918,6 +918,7 @@ the network when the (model_id, arguments) tuple was seen before.
 
 | [`cache_get`](_autosummary/falaw.cache.html.md#falaw.cache.cache_get)(application, arguments, \*[, ...])       | Return the raw fal response if cached, else None.                       |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| [`cache_get_metrics`](_autosummary/falaw.cache.html.md#falaw.cache.cache_get_metrics)(application, arguments, \*)      | fal's run metrics recorded with a cache entry, or None.                 |
 | [`cache_put`](_autosummary/falaw.cache.html.md#falaw.cache.cache_put)(application, arguments, raw, \*[, ...])  | Persist a fal response.                                                 |
 | [`cache_stats`](_autosummary/falaw.cache.html.md#falaw.cache.cache_stats)()                                      | Quick summary of the cache: entry count, disk usage, and where it went. |
 | [`cached_call_fal`](_autosummary/falaw.cache.html.md#falaw.cache.cached_call_fal)(application, arguments, \*[, ...]) | Call a fal model, but reuse the cached response when present.           |
@@ -940,7 +941,17 @@ Return the raw fal response if cached, else None.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.cache.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None)
+### falaw.cache.cache_get_metrics(application, arguments, , backend='fal', key_extra=None)
+
+fal’s run metrics recorded with a cache entry, or None.
+
+None when there is no entry, or it predates metrics, or fal reported none.
+The reader a re-quote of a past compute-second run joins through (falaw#153).
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### falaw.cache.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
 
 Persist a fal response. Returns the entry directory path.
 
@@ -957,6 +968,9 @@ Persist a fal response. Returns the entry directory path.
     the cache key only when non-default, same rule as
     [`falaw.canonical.cache_key_payload()`](_autosummary/falaw.canonical.html.md#falaw.canonical.cache_key_payload); recorded in the
     manifest under the same condition, for debugging.
+  * **metrics** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – fal’s run metrics for the call that produced `raw` (e.g.
+    `{"inference_time": 3.2}`), kept beside it so a past run can be
+    re-priced later (falaw#153). Never part of the key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
@@ -3639,8 +3653,9 @@ fal’s own account of the run that produced the artifact (falaw#127).
 A copy of its final `Completed.metrics`, as the call’s `done`
 [`ProgressEvent`](_autosummary/falaw.events.html.md#falaw.events.ProgressEvent) carried it (e.g.
 `{"inference_time": 3.2}`), so editing it never touches the event. `None`
-when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal
-reported none. An *observed* fact about this run, not a price: see
+when nothing ran (a cache hit, a dry run, a call that never started) or fal
+reported none. A call that **failed** carries the metrics fal reported on its
+`error` event (falaw#153), since fal may bill a failed run. An *observed* fact about this run, not a price: see
 [`inference_time_s`](_autosummary/falaw.html.md#falaw.CallOutcome.inference_time_s).
 
 #### *property* ok *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
@@ -4025,10 +4040,13 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](_autosummary/falaw.html.md#falaw.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted.** The vendor may or may not have
-  billed a call that raised, and falaw cannot know which; adding an
-  estimate for it would be inventing a number. Read
-  [`failed`](_autosummary/falaw.html.md#falaw.ExecutionReport.failed) to see how many calls are unaccounted for.
+- **Failed calls are not counted**, unless fal reported run metrics
+  for them and the model is priced per compute second: that is
+  evidence the runner spent the time (falaw#153), so its estimate is
+  counted. Otherwise the vendor may or may not have billed a call that
+  raised, and falaw cannot know which; adding an estimate for it would
+  be inventing a number. Read [`failed`](_autosummary/falaw.html.md#falaw.ExecutionReport.failed) to see how many calls are
+  unaccounted for.
 
 * **Type:**
   Estimated USD billed by this run
@@ -5001,7 +5019,7 @@ Return the raw fal response if cached, else None.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None)
+### falaw.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
 
 Persist a fal response. Returns the entry directory path.
 
@@ -5018,6 +5036,9 @@ Persist a fal response. Returns the entry directory path.
     the cache key only when non-default, same rule as
     [`falaw.canonical.cache_key_payload()`](_autosummary/falaw.canonical.html.md#falaw.canonical.cache_key_payload); recorded in the
     manifest under the same condition, for debugging.
+  * **metrics** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – fal’s run metrics for the call that produced `raw` (e.g.
+    `{"inference_time": 3.2}`), kept beside it so a past run can be
+    re-priced later (falaw#153). Never part of the key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
@@ -9032,8 +9053,9 @@ fal’s own account of the run that produced the artifact (falaw#127).
 A copy of its final `Completed.metrics`, as the call’s `done`
 [`ProgressEvent`](_autosummary/falaw.events.html.md#falaw.events.ProgressEvent) carried it (e.g.
 `{"inference_time": 3.2}`), so editing it never touches the event. `None`
-when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal
-reported none. An *observed* fact about this run, not a price: see
+when nothing ran (a cache hit, a dry run, a call that never started) or fal
+reported none. A call that **failed** carries the metrics fal reported on its
+`error` event (falaw#153), since fal may bill a failed run. An *observed* fact about this run, not a price: see
 [`inference_time_s`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome.inference_time_s).
 
 #### *property* ok *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
@@ -9114,10 +9136,13 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted.** The vendor may or may not have
-  billed a call that raised, and falaw cannot know which; adding an
-  estimate for it would be inventing a number. Read
-  [`failed`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport.failed) to see how many calls are unaccounted for.
+- **Failed calls are not counted**, unless fal reported run metrics
+  for them and the model is priced per compute second: that is
+  evidence the runner spent the time (falaw#153), so its estimate is
+  counted. Otherwise the vendor may or may not have billed a call that
+  raised, and falaw cannot know which; adding an estimate for it would
+  be inventing a number. Read [`failed`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport.failed) to see how many calls are
+  unaccounted for.
 
 * **Type:**
   Estimated USD billed by this run
@@ -9297,6 +9322,11 @@ append it to a scene-level Plan:
 |----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | [`CostBasis`](_autosummary/falaw.plan.html.md#falaw.plan.CostBasis)(\*, pricer, priced[, quantities, ...])  | How a [`CallPlan.estimated_cost_usd`](_autosummary/falaw.plan.html.md#falaw.plan.CallPlan.estimated_cost_usd) was arrived at (falaw#60). |
 | [`Plan`](_autosummary/falaw.plan.html.md#falaw.plan.Plan)([calls])                                     | An ordered sequence of [`CallPlan`](_autosummary/falaw.plan.html.md#falaw.plan.CallPlan) — a render plan, in essence. |
+
+### Exceptions
+
+| [`RunFailed`](_autosummary/falaw.plan.html.md#falaw.plan.RunFailed)(error[, metrics])   | Worker-to-executor record of a failed call: the error, and fal's run metrics.   |
+|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 
 ### falaw.plan.CONTENT_REF_PREFIX *= 'sha256:'*
 
@@ -9597,6 +9627,18 @@ Return a new Plan with `calls[index]` replaced.
 
 * **Return type:**
   [`Plan`](_autosummary/falaw.plan.html.md#falaw.plan.Plan)
+
+### *exception* falaw.plan.RunFailed(error, metrics=None)
+
+Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
+
+Worker-to-executor record of a failed call: the error, and fal’s run metrics.
+
+Internal plumbing (falaw#153): `_outcome_from_future()` unwraps it, so
+the caller’s typed exception reaches the `CallOutcome` unchanged and
+nothing is written onto the exception itself (which may be a shared
+instance, or one that refuses attributes). `metrics` is what fal reported
+for the failed run, when it did: the run may still have been billed.
 
 ### falaw.plan.call_plan_from_dict(d)
 
@@ -12335,18 +12377,16 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-12-05 19:15 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/ee6600bcff0e13051fbf8c3147235f0e97dd4467"><code>ee6600b</code></a> on branch <code>main</code>, for **falaw 0.0.104** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:21 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/02e41d59fe67bffedf08922fa5d2ab55df7d27a0"><code>02e41d5</code></a> on branch <code>main</code>, for **falaw 0.0.105** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.104) is behind the latest release on PyPI (0.0.105): `pip install falaw` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/ee6600bcff0e13051fbf8c3147235f0e97dd4467"><code>ee6600bcff0e13051fbf8c3147235f0e97dd4467</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/02e41d59fe67bffedf08922fa5d2ab55df7d27a0"><code>02e41d59fe67bffedf08922fa5d2ab55df7d27a0</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12357,9 +12397,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47558372238">47558372238</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47558941018">47558941018</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>ee6600bcff0e13051fbf8c3147235f0e97dd4467</code> (in the history of the built commit) |
+| Event commit | <code>02e41d59fe67bffedf08922fa5d2ab55df7d27a0</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12384,13 +12424,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.105/">0.0.105</a>, newer than the documented version (0.0.104).
+Latest release: <a href="https://pypi.org/project/falaw/0.0.105/">0.0.105</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout ee6600bcff0e13051fbf8c3147235f0e97dd4467
+git checkout 02e41d59fe67bffedf08922fa5d2ab55df7d27a0
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

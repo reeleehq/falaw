@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=5c5ca7ce"></script>
+    <script src="../../_static/documentation_options.js?v=f82423d7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.104" />
+  <meta name="docsearch:version" content="0.0.105" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -2119,7 +2119,12 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">):</span>
             <span class="k">raise</span> <span class="n">error</span>
-        <span class="k">return</span> <span class="n">CallOutcome</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">call</span><span class="o">=</span><span class="n">call</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"failed"</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="n">error</span><span class="p">)</span>
+        <span class="n">metrics</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">RunFailed</span><span class="p">):</span>
+            <span class="n">error</span><span class="p">,</span> <span class="n">metrics</span> <span class="o">=</span> <span class="n">error</span><span class="o">.</span><span class="n">error</span><span class="p">,</span> <span class="n">error</span><span class="o">.</span><span class="n">metrics</span>
+        <span class="k">return</span> <span class="n">CallOutcome</span><span class="p">(</span>
+            <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span> <span class="n">call</span><span class="o">=</span><span class="n">call</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"failed"</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="n">error</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span>
+        <span class="p">)</span>
     <span class="n">artifact</span><span class="p">,</span> <span class="n">cache_hit</span><span class="p">,</span> <span class="n">metrics</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">CallOutcome</span><span class="p">(</span>
         <span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span>
@@ -2304,12 +2309,14 @@ window.runMermaid = runMermaid;</script>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">run</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span><span class="n">get_backend_executor</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">backend</span><span class="p">),</span> <span class="n">on_event</span><span class="o">=</span><span class="n">on_event</span><span class="p">)</span>
     <span class="n">raw</span><span class="p">,</span> <span class="n">metrics</span> <span class="o">=</span> <span class="n">_run_with_metrics</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">call</span><span class="o">.</span><span class="n">application</span><span class="p">,</span> <span class="n">wire</span><span class="p">())</span>
-    <span class="n">artifact</span> <span class="o">=</span> <span class="n">converter</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">call</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">(</span>
-        <span class="n">_stamp_observed_cost</span><span class="p">(</span><span class="n">artifact</span><span class="p">,</span> <span class="n">call</span><span class="p">,</span> <span class="n">cache_hit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span><span class="p">),</span>
-        <span class="kc">False</span><span class="p">,</span>
-        <span class="n">metrics</span><span class="p">,</span>
-    <span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">artifact</span> <span class="o">=</span> <span class="n">converter</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">call</span><span class="p">)</span>
+        <span class="n">stamped</span> <span class="o">=</span> <span class="n">_stamp_observed_cost</span><span class="p">(</span><span class="n">artifact</span><span class="p">,</span> <span class="n">call</span><span class="p">,</span> <span class="n">cache_hit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="c1"># The call ran and fal reported its metrics: a failed conversion of a</span>
+        <span class="c1"># paid response is the main "billed but failed" case (falaw#141).</span>
+        <span class="k">raise</span> <span class="n">RunFailed</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">metrics</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">return</span> <span class="n">stamped</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">metrics</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_run_with_metrics</span><span class="p">(</span><span class="n">run</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">dict</span><span class="p">],</span> <span class="n">application</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">arguments</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
@@ -2327,12 +2334,38 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_capture</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">nonlocal</span> <span class="n">metrics</span>
-        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"done"</span><span class="p">:</span>
-            <span class="n">metrics</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span> <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">metrics</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="c1"># ``done`` carries a run's metrics; so does ``error`` when fal reported</span>
+        <span class="c1"># them for a failed run it may still have billed (falaw#153).</span>
+        <span class="c1"># The last non-empty report wins: an ``error`` that carries none must</span>
+        <span class="c1"># not wipe the metrics of a run already heard.</span>
+        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"done"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">:</span>
+            <span class="n">metrics</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
 
     <span class="k">with</span> <span class="n">listening</span><span class="p">(</span><span class="n">_capture</span><span class="p">):</span>
-        <span class="n">raw</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">raw</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">RunFailed</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">metrics</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
     <span class="k">return</span> <span class="n">raw</span><span class="p">,</span> <span class="n">metrics</span>
+
+
+<div class="viewcode-block" id="RunFailed">
+<a class="viewcode-back" href="../../_autosummary/falaw.plan.html#falaw.RunFailed">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RunFailed</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Worker-to-executor record of a failed call: the error, and fal's run metrics.</span>
+
+<span class="sd">    Internal plumbing (falaw#153): :func:`_outcome_from_future` unwraps it, so</span>
+<span class="sd">    the caller's typed exception reaches the :class:`CallOutcome` unchanged and</span>
+<span class="sd">    nothing is written onto the exception itself (which may be a shared</span>
+<span class="sd">    instance, or one that refuses attributes). ``metrics`` is what fal reported</span>
+<span class="sd">    for the failed run, when it did: the run may still have been billed.</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">,</span> <span class="n">metrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="n">error</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span> <span class="o">=</span> <span class="n">metrics</span></div>
+
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_stamp_observed_cost</span><span class="p">(</span>

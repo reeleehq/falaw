@@ -418,8 +418,9 @@ fal’s own account of the run that produced the artifact (falaw#127).
 A copy of its final `Completed.metrics`, as the call’s `done`
 [`ProgressEvent`](falaw.events.html.md#falaw.events.ProgressEvent) carried it (e.g.
 `{"inference_time": 3.2}`), so editing it never touches the event. `None`
-when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal
-reported none. An *observed* fact about this run, not a price: see
+when nothing ran (a cache hit, a dry run, a call that never started) or fal
+reported none. A call that **failed** carries the metrics fal reported on its
+`error` event (falaw#153), since fal may bill a failed run. An *observed* fact about this run, not a price: see
 [`inference_time_s`](#falaw.CallOutcome.inference_time_s).
 
 #### *property* ok *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
@@ -804,10 +805,13 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](#falaw.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted.** The vendor may or may not have
-  billed a call that raised, and falaw cannot know which; adding an
-  estimate for it would be inventing a number. Read
-  [`failed`](#falaw.ExecutionReport.failed) to see how many calls are unaccounted for.
+- **Failed calls are not counted**, unless fal reported run metrics
+  for them and the model is priced per compute second: that is
+  evidence the runner spent the time (falaw#153), so its estimate is
+  counted. Otherwise the vendor may or may not have billed a call that
+  raised, and falaw cannot know which; adding an estimate for it would
+  be inventing a number. Read [`failed`](#falaw.ExecutionReport.failed) to see how many calls are
+  unaccounted for.
 
 * **Type:**
   Estimated USD billed by this run
@@ -1780,7 +1784,7 @@ Return the raw fal response if cached, else None.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None)
+### falaw.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
 
 Persist a fal response. Returns the entry directory path.
 
@@ -1797,6 +1801,9 @@ Persist a fal response. Returns the entry directory path.
     the cache key only when non-default, same rule as
     [`falaw.canonical.cache_key_payload()`](falaw.canonical.html.md#falaw.canonical.cache_key_payload); recorded in the
     manifest under the same condition, for debugging.
+  * **metrics** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – fal’s run metrics for the call that produced `raw` (e.g.
+    `{"inference_time": 3.2}`), kept beside it so a past run can be
+    re-priced later (falaw#153). Never part of the key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 

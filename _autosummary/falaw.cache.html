@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5c5ca7ce"></script>
+    <script src="../_static/documentation_options.js?v=f82423d7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.104" />
+  <meta name="docsearch:version" content="0.0.105" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -493,25 +493,28 @@ the network when the (model_id, arguments) tuple was seen before.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.cache_get" title="falaw.cache.cache_get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_get</span></code></a>(application, arguments, *[, ...])</p></td>
 <td><p>Return the raw fal response if cached, else None.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.cache_put" title="falaw.cache.cache_put"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_put</span></code></a>(application, arguments, raw, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.cache_get_metrics" title="falaw.cache.cache_get_metrics"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_get_metrics</span></code></a>(application, arguments, *)</p></td>
+<td><p>fal's run metrics recorded with a cache entry, or None.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.cache_put" title="falaw.cache.cache_put"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_put</span></code></a>(application, arguments, raw, *[, ...])</p></td>
 <td><p>Persist a fal response.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.cache_stats" title="falaw.cache.cache_stats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_stats</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.cache_stats" title="falaw.cache.cache_stats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_stats</span></code></a>()</p></td>
 <td><p>Quick summary of the cache: entry count, disk usage, and where it went.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.cached_call_fal" title="falaw.cache.cached_call_fal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cached_call_fal</span></code></a>(application, arguments, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.cached_call_fal" title="falaw.cache.cached_call_fal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cached_call_fal</span></code></a>(application, arguments, *[, ...])</p></td>
 <td><p>Call a fal model, but reuse the cached response when present.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.drop_cache_entry" title="falaw.cache.drop_cache_entry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">drop_cache_entry</span></code></a>(application, arguments, *)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.drop_cache_entry" title="falaw.cache.drop_cache_entry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">drop_cache_entry</span></code></a>(application, arguments, *)</p></td>
 <td><p>Delete the cache entry for <code class="docutils literal notranslate"><span class="pre">(application,</span> <span class="pre">arguments)</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.emit_cache_hit" title="falaw.cache.emit_cache_hit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">emit_cache_hit</span></code></a>(application[, on_event])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.emit_cache_hit" title="falaw.cache.emit_cache_hit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">emit_cache_hit</span></code></a>(application[, on_event])</p></td>
 <td><p>Emit the synthetic <code class="docutils literal notranslate"><span class="pre">cache_hit</span></code> progress event for <code class="docutils literal notranslate"><span class="pre">application</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.load_manifest" title="falaw.cache.load_manifest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_manifest</span></code></a>(path)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.load_manifest" title="falaw.cache.load_manifest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_manifest</span></code></a>(path)</p></td>
 <td><p>The cache manifest at <code class="docutils literal notranslate"><span class="pre">path</span></code>, embedded fields restored.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#falaw.cache.materialize_asset" title="falaw.cache.materialize_asset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">materialize_asset</span></code></a>(url, *[, key_hint, store, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.cache.materialize_asset" title="falaw.cache.materialize_asset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">materialize_asset</span></code></a>(url, *[, key_hint, store, ...])</p></td>
 <td><p>Download a remote asset to the cache and return the local path.</p></td>
 </tr>
 </tbody>
@@ -537,8 +540,21 @@ what decides the layout; the prune side reads this so the two cannot drift.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="falaw.cache.cache_get_metrics">
+<span class="sig-prename descclassname"><span class="pre">falaw.cache.</span></span><span class="sig-name descname"><span class="pre">cache_get_metrics</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">application</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arguments</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fal'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_extra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cache.html#cache_get_metrics"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cache.cache_get_metrics" title="Link to this definition">#</a></dt>
+<dd><p>fal’s run metrics recorded with a cache entry, or None.</p>
+<p>None when there is no entry, or it predates metrics, or fal reported none.
+The reader a re-quote of a past compute-second run joins through (falaw#153).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="falaw.cache.cache_put">
-<span class="sig-prename descclassname"><span class="pre">falaw.cache.</span></span><span class="sig-name descname"><span class="pre">cache_put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">application</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arguments</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wire_arguments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fal'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_extra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cache.html#cache_put"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cache.cache_put" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">falaw.cache.</span></span><span class="sig-name descname"><span class="pre">cache_put</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">application</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arguments</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">raw</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wire_arguments</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fal'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_extra</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metrics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cache.html#cache_put"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cache.cache_put" title="Link to this definition">#</a></dt>
 <dd><p>Persist a fal response. Returns the entry directory path.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -555,6 +571,9 @@ the key.</p></li>
 the cache key only when non-default, same rule as
 <a class="reference internal" href="falaw.canonical.html#falaw.canonical.cache_key_payload" title="falaw.canonical.cache_key_payload"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.canonical.cache_key_payload()</span></code></a>; recorded in the
 manifest under the same condition, for debugging.</p></li>
+<li><p><strong>metrics</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span>) – fal’s run metrics for the call that produced <code class="docutils literal notranslate"><span class="pre">raw</span></code> (e.g.
+<code class="docutils literal notranslate"><span class="pre">{&quot;inference_time&quot;:</span> <span class="pre">3.2}</span></code>), kept beside it so a past run can be
+re-priced later (falaw#153). Never part of the key.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -792,6 +811,7 @@ an origin that lies about its validators.</p></li>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cache.ASSETS_DIRNAME"><code class="docutils literal notranslate"><span class="pre">ASSETS_DIRNAME</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cache.cache_get"><code class="docutils literal notranslate"><span class="pre">cache_get()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cache.cache_get_metrics"><code class="docutils literal notranslate"><span class="pre">cache_get_metrics()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cache.cache_put"><code class="docutils literal notranslate"><span class="pre">cache_put()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cache.cache_stats"><code class="docutils literal notranslate"><span class="pre">cache_stats()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.cache.cached_call_fal"><code class="docutils literal notranslate"><span class="pre">cached_call_fal()</span></code></a></li>

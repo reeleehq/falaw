@@ -15,6 +15,7 @@ falaw.cache
    .. autosummary::
    
       cache_get
+      cache_get_metrics
       cache_put
       cache_stats
       cached_call_fal

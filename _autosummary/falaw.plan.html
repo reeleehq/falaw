@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=5c5ca7ce"></script>
+    <script src="../_static/documentation_options.js?v=f82423d7"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.104" />
+  <meta name="docsearch:version" content="0.0.105" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -598,6 +598,15 @@ append it to a scene-level Plan:</p>
 </tbody>
 </table>
 </div>
+<p class="rubric">Exceptions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.plan.RunFailed" title="falaw.plan.RunFailed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RunFailed</span></code></a>(error[, metrics])</p></td>
+<td><p>Worker-to-executor record of a failed call: the error, and fal's run metrics.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <dl class="py data">
 <dt class="sig sig-object py" id="falaw.plan.CONTENT_REF_PREFIX">
 <span class="sig-prename descclassname"><span class="pre">falaw.plan.</span></span><span class="sig-name descname"><span class="pre">CONTENT_REF_PREFIX</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'sha256:'</span></span><a class="headerlink" href="#falaw.plan.CONTENT_REF_PREFIX" title="Link to this definition">#</a></dt>
@@ -961,6 +970,20 @@ than pretending the unknown part is free (falaw#18).</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="falaw.plan.RunFailed">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">falaw.plan.</span></span><span class="sig-name descname"><span class="pre">RunFailed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metrics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/plan.html#RunFailed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.plan.RunFailed" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></a></p>
+<p>Worker-to-executor record of a failed call: the error, and fal’s run metrics.</p>
+<p>Internal plumbing (falaw#153): <code class="xref py py-func docutils literal notranslate"><span class="pre">_outcome_from_future()</span></code> unwraps it, so
+the caller’s typed exception reaches the <code class="xref py py-class docutils literal notranslate"><span class="pre">CallOutcome</span></code> unchanged and
+nothing is written onto the exception itself (which may be a shared
+instance, or one that refuses attributes). <code class="docutils literal notranslate"><span class="pre">metrics</span></code> is what fal reported
+for the failed run, when it did: the run may still have been billed.</p>
+<dl class="field-list simple">
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -1573,6 +1596,7 @@ call’s <code class="docutils literal notranslate"><span class="pre">arguments<
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.plan.Plan.with_call_replaced"><code class="docutils literal notranslate"><span class="pre">Plan.with_call_replaced()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.plan.RunFailed"><code class="docutils literal notranslate"><span class="pre">RunFailed</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.plan.call_plan_from_dict"><code class="docutils literal notranslate"><span class="pre">call_plan_from_dict()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.plan.call_plan_to_dict"><code class="docutils literal notranslate"><span class="pre">call_plan_to_dict()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.plan.cost_basis_from_dict"><code class="docutils literal notranslate"><span class="pre">cost_basis_from_dict()</span></code></a></li>

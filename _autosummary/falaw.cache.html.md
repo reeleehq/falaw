@@ -44,6 +44,7 @@ the network when the (model_id, arguments) tuple was seen before.
 
 | [`cache_get`](#falaw.cache.cache_get)(application, arguments, \*[, ...])       | Return the raw fal response if cached, else None.                       |
 |-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| [`cache_get_metrics`](#falaw.cache.cache_get_metrics)(application, arguments, \*)      | fal's run metrics recorded with a cache entry, or None.                 |
 | [`cache_put`](#falaw.cache.cache_put)(application, arguments, raw, \*[, ...])  | Persist a fal response.                                                 |
 | [`cache_stats`](#falaw.cache.cache_stats)()                                      | Quick summary of the cache: entry count, disk usage, and where it went. |
 | [`cached_call_fal`](#falaw.cache.cached_call_fal)(application, arguments, \*[, ...]) | Call a fal model, but reuse the cached response when present.           |
@@ -66,7 +67,17 @@ Return the raw fal response if cached, else None.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.cache.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None)
+### falaw.cache.cache_get_metrics(application, arguments, , backend='fal', key_extra=None)
+
+fal’s run metrics recorded with a cache entry, or None.
+
+None when there is no entry, or it predates metrics, or fal reported none.
+The reader a re-quote of a past compute-second run joins through (falaw#153).
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
+
+### falaw.cache.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
 
 Persist a fal response. Returns the entry directory path.
 
@@ -83,6 +94,9 @@ Persist a fal response. Returns the entry directory path.
     the cache key only when non-default, same rule as
     [`falaw.canonical.cache_key_payload()`](falaw.canonical.html.md#falaw.canonical.cache_key_payload); recorded in the
     manifest under the same condition, for debugging.
+  * **metrics** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – fal’s run metrics for the call that produced `raw` (e.g.
+    `{"inference_time": 3.2}`), kept beside it so a past run can be
+    re-priced later (falaw#153). Never part of the key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 

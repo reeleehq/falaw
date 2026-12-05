@@ -101,6 +101,11 @@ append it to a scene-level Plan:
 | [`CostBasis`](#falaw.plan.CostBasis)(\*, pricer, priced[, quantities, ...])  | How a [`CallPlan.estimated_cost_usd`](#falaw.plan.CallPlan.estimated_cost_usd) was arrived at (falaw#60). |
 | [`Plan`](#falaw.plan.Plan)([calls])                                     | An ordered sequence of [`CallPlan`](#falaw.plan.CallPlan) — a render plan, in essence. |
 
+### Exceptions
+
+| [`RunFailed`](#falaw.plan.RunFailed)(error[, metrics])   | Worker-to-executor record of a failed call: the error, and fal's run metrics.   |
+|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+
 ### falaw.plan.CONTENT_REF_PREFIX *= 'sha256:'*
 
 Prefix marking a content hash where a cache key would otherwise hold a URL.
@@ -400,6 +405,18 @@ Return a new Plan with `calls[index]` replaced.
 
 * **Return type:**
   [`Plan`](#falaw.plan.Plan)
+
+### *exception* falaw.plan.RunFailed(error, metrics=None)
+
+Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
+
+Worker-to-executor record of a failed call: the error, and fal’s run metrics.
+
+Internal plumbing (falaw#153): `_outcome_from_future()` unwraps it, so
+the caller’s typed exception reaches the `CallOutcome` unchanged and
+nothing is written onto the exception itself (which may be a shared
+instance, or one that refuses attributes). `metrics` is what fal reported
+for the failed run, when it did: the run may still have been billed.
 
 ### falaw.plan.call_plan_from_dict(d)
 

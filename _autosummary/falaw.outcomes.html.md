@@ -139,8 +139,9 @@ fal’s own account of the run that produced the artifact (falaw#127).
 A copy of its final `Completed.metrics`, as the call’s `done`
 [`ProgressEvent`](falaw.events.html.md#falaw.events.ProgressEvent) carried it (e.g.
 `{"inference_time": 3.2}`), so editing it never touches the event. `None`
-when nothing ran (a cache hit, a dry run, a call that did not succeed) or fal
-reported none. An *observed* fact about this run, not a price: see
+when nothing ran (a cache hit, a dry run, a call that never started) or fal
+reported none. A call that **failed** carries the metrics fal reported on its
+`error` event (falaw#153), since fal may bill a failed run. An *observed* fact about this run, not a price: see
 [`inference_time_s`](#falaw.outcomes.CallOutcome.inference_time_s).
 
 #### *property* ok *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
@@ -221,10 +222,13 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](#falaw.outcomes.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted.** The vendor may or may not have
-  billed a call that raised, and falaw cannot know which; adding an
-  estimate for it would be inventing a number. Read
-  [`failed`](#falaw.outcomes.ExecutionReport.failed) to see how many calls are unaccounted for.
+- **Failed calls are not counted**, unless fal reported run metrics
+  for them and the model is priced per compute second: that is
+  evidence the runner spent the time (falaw#153), so its estimate is
+  counted. Otherwise the vendor may or may not have billed a call that
+  raised, and falaw cannot know which; adding an estimate for it would
+  be inventing a number. Read [`failed`](#falaw.outcomes.ExecutionReport.failed) to see how many calls are
+  unaccounted for.
 
 * **Type:**
   Estimated USD billed by this run
