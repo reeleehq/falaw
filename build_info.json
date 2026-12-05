@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-05T19:21:26Z",
+  "built_at": "2026-12-05T19:28:02Z",
   "package": {
     "name": "falaw",
-    "version": "0.0.105",
+    "version": "0.0.106",
     "display_name": "falaw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "02e41d59fe67bffedf08922fa5d2ab55df7d27a0",
-    "short_commit": "02e41d5",
+    "commit": "19410636b3fd96923301b4194993d7fc11c7e4ec",
+    "short_commit": "1941063",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/falaw",
-    "commit_url": "https://github.com/reeleehq/falaw/commit/02e41d59fe67bffedf08922fa5d2ab55df7d27a0",
+    "commit_url": "https://github.com/reeleehq/falaw/commit/19410636b3fd96923301b4194993d7fc11c7e4ec",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/falaw",
-    "sha": "02e41d59fe67bffedf08922fa5d2ab55df7d27a0",
+    "sha": "19410636b3fd96923301b4194993d7fc11c7e4ec",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47558941018",
-    "run_url": "https://github.com/reeleehq/falaw/actions/runs/47558941018",
+    "run_id": "47559564023",
+    "run_url": "https://github.com/reeleehq/falaw/actions/runs/47559564023",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.105",
+    "latest": "0.0.106",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 02e41d59fe67bffedf08922fa5d2ab55df7d27a0\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 19410636b3fd96923301b4194993d7fc11c7e4ec\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

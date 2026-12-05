@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-05 19:21 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/02e41d59fe67bffedf08922fa5d2ab55df7d27a0"><code>02e41d5</code></a> on branch <code>main</code>, for **falaw 0.0.105** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 19:28 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/19410636b3fd96923301b4194993d7fc11c7e4ec"><code>1941063</code></a> on branch <code>main</code>, for **falaw 0.0.106** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/02e41d59fe67bffedf08922fa5d2ab55df7d27a0"><code>02e41d59fe67bffedf08922fa5d2ab55df7d27a0</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/19410636b3fd96923301b4194993d7fc11c7e4ec"><code>19410636b3fd96923301b4194993d7fc11c7e4ec</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47558941018">47558941018</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47559564023">47559564023</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>02e41d59fe67bffedf08922fa5d2ab55df7d27a0</code> (in the history of the built commit) |
+| Event commit | <code>19410636b3fd96923301b4194993d7fc11c7e4ec</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.105/">0.0.105</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/falaw/0.0.106/">0.0.106</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 02e41d59fe67bffedf08922fa5d2ab55df7d27a0
+git checkout 19410636b3fd96923301b4194993d7fc11c7e4ec
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

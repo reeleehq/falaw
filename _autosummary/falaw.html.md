@@ -2448,7 +2448,7 @@ the ids that actually price (O(unknown x log batch) extra requests).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.generate_audio(prompt, , kind='ambient', duration_s=None, model_id=None, extra=None)
+### falaw.generate_audio(prompt, , kind='ambient', duration_s=None, model_id=None, extra=None, lyrics=None)
 
 Generate ambient/SFX/music from a prompt. Argument shape mirrors
 [`falaw.plan_generate_audio()`](#falaw.plan_generate_audio) exactly, so planned and eager calls
@@ -3043,7 +3043,7 @@ hand-written plans stay easy.
 * **Return type:**
   [`Plan`](falaw.plan.html.md#falaw.plan.Plan)
 
-### falaw.plan_generate_audio(prompt, , kind='ambient', duration_s=None, model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_generate_audio(prompt, , kind='ambient', duration_s=None, model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None, lyrics=None)
 
 Plan a [`falaw.generate_audio()`](#falaw.generate_audio) call (prompt → ambient/SFX/music).
 
@@ -3059,6 +3059,11 @@ for why these are explicit ids). `duration_s` reaches the model as its
 duration argument where the model takes one (see
 `resolve_generate_audio()`) AND feeds the cost estimate; for models
 with no duration argument it is estimator-only.
+
+`lyrics` (falaw#62): a song’s words. With `kind="music"` they route the
+call to DiffRhythm (priced, in the catalogue), the prompt becoming its
+style, and `duration_s` snapping up to its 95 s or 285 s length, which is
+what is quoted. Without `lyrics`, nothing changes.
 
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)

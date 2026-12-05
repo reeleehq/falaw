@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=f82423d7"></script>
+    <script src="../../../_static/documentation_options.js?v=cfdca9bd"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.105" />
+  <meta name="docsearch:version" content="0.0.106" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -831,7 +831,9 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"Generate ambient sound, an SFX bed, or music from a text prompt — "</span>
         <span class="s2">"the 'city night' / 'rain on a tin roof' bed a cut needs, without "</span>
         <span class="s2">"leaving the editor. `kind` picks the model family: 'ambient'/'sfx' "</span>
-        <span class="s2">"→ Stable Audio 3 SFX (commercially usable), 'music' → Lyria 2. Returns a falaw.Result "</span>
+        <span class="s2">"→ Stable Audio 3 SFX (commercially usable), 'music' → Lyria 2; with "</span>
+        <span class="s2">"`lyrics` (music only) a song that sings those words (DiffRhythm, the "</span>
+        <span class="s2">"prompt is its style, 95 s or 285 s). Returns a falaw.Result "</span>
         <span class="s2">"whose .first asset is the audio URL."</span>
     <span class="p">),</span>
     <span class="n">tags</span><span class="o">=</span><span class="p">(</span><span class="s2">"audio"</span><span class="p">,</span> <span class="s2">"ambient"</span><span class="p">,</span> <span class="s2">"music"</span><span class="p">,</span> <span class="s2">"generate"</span><span class="p">),</span>
@@ -848,6 +850,13 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"duration_s"</span><span class="p">:</span> <span class="p">{</span>
                 <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"number"</span><span class="p">,</span>
                 <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Target seconds (models that take a duration)."</span><span class="p">,</span>
+            <span class="p">},</span>
+            <span class="s2">"lyrics"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
+                <span class="s2">"description"</span><span class="p">:</span> <span class="p">(</span>
+                    <span class="s2">"A song's words, timestamped with [verse]/[chorus] sections "</span>
+                    <span class="s2">"(kind='music' only); routes to DiffRhythm."</span>
+                <span class="p">),</span>
             <span class="p">},</span>
             <span class="s2">"model_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">},</span>
             <span class="s2">"extra"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">},</span>
@@ -866,6 +875,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">model_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">extra</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lyrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Result</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Generate ambient/SFX/music from a prompt. Argument shape mirrors</span>
 <span class="sd">    :func:`falaw.plan_generate_audio` exactly, so planned and eager calls</span>
@@ -873,7 +883,12 @@ window.runMermaid = runMermaid;</script>
     <span class="kn">from</span><span class="w"> </span><span class="nn">._plan</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_generate_audio</span>
 
     <span class="n">model</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">resolve_generate_audio</span><span class="p">(</span>
-        <span class="n">prompt</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span> <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="n">extra</span>
+        <span class="n">prompt</span><span class="p">,</span>
+        <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+        <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span>
+        <span class="n">extra</span><span class="o">=</span><span class="n">extra</span><span class="p">,</span>
+        <span class="n">lyrics</span><span class="o">=</span><span class="n">lyrics</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">raw</span> <span class="o">=</span> <span class="n">call_fal</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">parse_response</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">application</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">arguments</span><span class="o">=</span><span class="n">arguments</span><span class="p">)</span></div>

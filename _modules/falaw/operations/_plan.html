@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../../_static/documentation_options.js?v=f82423d7"></script>
+    <script src="../../../_static/documentation_options.js?v=cfdca9bd"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.105" />
+  <meta name="docsearch:version" content="0.0.106" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -1404,10 +1404,31 @@ window.runMermaid = runMermaid;</script>
     <span class="n">samples</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="w">    </span><span class="sd">"""Argument counting the samples billed per call, when the endpoint bills</span>
 <span class="sd">    per sample (Mirelo returns two unless told otherwise)."""</span>
+    <span class="n">quantize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="w">    </span><span class="sd">"""Snaps a requested duration to the length the endpoint really makes (and</span>
+<span class="sd">    bills), or raises ``ValueError`` when it cannot make one that long."""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_whole_seconds</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
     <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">seconds</span><span class="p">))))</span>
+
+
+<span class="n">DIFFRHYTHM</span> <span class="o">=</span> <span class="s2">"fal-ai/diffrhythm"</span>
+<span class="sd">"""The lyrics-driven song model ``generate_audio(lyrics=...)`` routes to."""</span>
+
+<span class="n">DIFFRHYTHM_LENGTHS_S</span> <span class="o">=</span> <span class="p">(</span><span class="mi">95</span><span class="p">,</span> <span class="mi">285</span><span class="p">)</span>
+<span class="sd">"""The only lengths DiffRhythm makes (its ``music_duration`` is ``"95s"`` or ``"285s"``)."""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_diffrhythm_length</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The smallest DiffRhythm length that holds ``seconds`` (and is billed)."""</span>
+    <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">DIFFRHYTHM_LENGTHS_S</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">seconds</span> <span class="o">&lt;=</span> <span class="n">length</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">length</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"DiffRhythm makes songs of </span><span class="si">{</span><span class="n">DIFFRHYTHM_LENGTHS_S</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> s or "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">DIFFRHYTHM_LENGTHS_S</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> s at most; duration_s=</span><span class="si">{</span><span class="n">seconds</span><span class="si">}</span><span class="s2"> is longer"</span>
+    <span class="p">)</span>
 
 
 <span class="c1">#: Stable Audio 3 expands prompts by default, so the audio would no longer</span>
@@ -1440,6 +1461,15 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"fal-ai/elevenlabs/sound-effects/v2"</span><span class="p">:</span> <span class="n">_AudioArgs</span><span class="p">(</span>
         <span class="n">prompt</span><span class="o">=</span><span class="s2">"text"</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="s2">"duration_seconds"</span><span class="p">,</span> <span class="n">default_duration_s</span><span class="o">=</span><span class="mi">8</span>
     <span class="p">),</span>
+    <span class="c1"># The prompt is the *style* of a song whose words are the ``lyrics``</span>
+    <span class="c1"># argument (falaw#62); the length is one of two fixed strings.</span>
+    <span class="n">DIFFRHYTHM</span><span class="p">:</span> <span class="n">_AudioArgs</span><span class="p">(</span>
+        <span class="n">prompt</span><span class="o">=</span><span class="s2">"style_prompt"</span><span class="p">,</span>
+        <span class="n">duration</span><span class="o">=</span><span class="s2">"music_duration"</span><span class="p">,</span>
+        <span class="n">cast</span><span class="o">=</span><span class="k">lambda</span> <span class="n">seconds</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">seconds</span><span class="p">)</span><span class="si">}</span><span class="s2">s"</span><span class="p">,</span>
+        <span class="n">default_duration_s</span><span class="o">=</span><span class="n">DIFFRHYTHM_LENGTHS_S</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="n">quantize</span><span class="o">=</span><span class="n">_diffrhythm_length</span><span class="p">,</span>
+    <span class="p">),</span>
 <span class="p">}</span>
 
 
@@ -1450,6 +1480,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">duration_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">model_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">extra</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lyrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">"""``(application, arguments, billed_seconds)`` for a generate_audio call.</span>
 
@@ -1457,16 +1488,59 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    model and the argument shape (so identical inputs share a cache entry).</span>
 <span class="sd">    ``duration_s`` is forwarded only to endpoints that take one; ``billed_seconds``</span>
 <span class="sd">    is what the quote is computed on (seconds x samples for per-sample endpoints).</span>
+
+<span class="sd">    ``lyrics`` (falaw#62) is a song's words, so it is for ``kind="music"`` and</span>
+<span class="sd">    selects :data:`DIFFRHYTHM`, the one priced catalogue model that sings given</span>
+<span class="sd">    words; ``prompt`` then becomes its style. Without ``lyrics`` the default</span>
+<span class="sd">    model is unchanged, so every existing call keeps its cache key.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">GENERATE_AUDIO_DEFAULTS</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"unknown kind </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">; expected one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">GENERATE_AUDIO_DEFAULTS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
+    <span class="k">if</span> <span class="n">lyrics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">lyrics</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">lyrics</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"lyrics must be a non-empty string"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="o">!=</span> <span class="s2">"music"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"lyrics are for kind='music', not </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">model_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">DIFFRHYTHM</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"lyrics= selects </span><span class="si">{</span><span class="n">DIFFRHYTHM</span><span class="si">!r}</span><span class="s2">; for </span><span class="si">{</span><span class="n">model_id</span><span class="si">!r}</span><span class="s2"> pass them "</span>
+                <span class="s2">"through extra= in that model's own spelling"</span>
+            <span class="p">)</span>
+        <span class="n">model_id</span> <span class="o">=</span> <span class="n">DIFFRHYTHM</span>
     <span class="n">application</span> <span class="o">=</span> <span class="n">model_id</span> <span class="ow">or</span> <span class="n">GENERATE_AUDIO_DEFAULTS</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span>
     <span class="n">spec</span> <span class="o">=</span> <span class="n">_AUDIO_ARGS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">_AudioArgs</span><span class="p">())</span>
     <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">duration_s</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">default_duration_s</span>
+    <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">quantize</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="n">duration_s</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">duration_s</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">duration_s</span> <span class="o">&lt;</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"duration_s must be a positive number, got </span><span class="si">{</span><span class="n">duration_s</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="n">duration_s</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">duration_s</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">application</span> <span class="o">==</span> <span class="n">DIFFRHYTHM</span><span class="p">:</span>
+        <span class="c1"># The quote is computed on the snapped length and the managed names, so</span>
+        <span class="c1"># extra= may not move them: a hand-set "285s" would bill 3x the quote.</span>
+        <span class="n">managed</span> <span class="o">=</span> <span class="p">{</span><span class="n">spec</span><span class="o">.</span><span class="n">prompt</span><span class="p">,</span> <span class="n">spec</span><span class="o">.</span><span class="n">duration</span><span class="p">}</span> <span class="o">|</span> <span class="p">({</span><span class="s2">"lyrics"</span><span class="p">}</span> <span class="k">if</span> <span class="n">lyrics</span> <span class="k">else</span> <span class="nb">set</span><span class="p">())</span>
+        <span class="n">clash</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">managed</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">extra</span> <span class="ow">or</span> <span class="p">{}))</span>
+        <span class="k">if</span> <span class="n">clash</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"extra= may not set </span><span class="si">{</span><span class="n">clash</span><span class="si">}</span><span class="s2"> for </span><span class="si">{</span><span class="n">DIFFRHYTHM</span><span class="si">!r}</span><span class="s2">: pass the prompt, "</span>
+                <span class="s2">"duration_s and lyrics= instead, so the quote matches what is sent"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">lyrics</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="s2">"lyrics"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">extra</span> <span class="ow">or</span> <span class="p">{}):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">DIFFRHYTHM</span><span class="si">!r}</span><span class="s2"> sings given words: pass lyrics= (a call without "</span>
+                <span class="s2">"them is rejected by fal, and a rejected call may still bill)"</span>
+            <span class="p">)</span>
     <span class="n">arguments</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="n">spec</span><span class="o">.</span><span class="n">prompt</span><span class="p">:</span> <span class="n">prompt</span><span class="p">,</span> <span class="o">**</span><span class="n">spec</span><span class="o">.</span><span class="n">defaults</span><span class="p">}</span>
+    <span class="k">if</span> <span class="n">lyrics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">arguments</span><span class="p">[</span><span class="s2">"lyrics"</span><span class="p">]</span> <span class="o">=</span> <span class="n">lyrics</span>
     <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">duration</span><span class="p">:</span>
         <span class="n">arguments</span><span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">duration</span><span class="p">]</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">duration_s</span><span class="p">)</span>
     <span class="n">arguments</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">extra</span> <span class="ow">or</span> <span class="p">{})</span>
@@ -1488,6 +1562,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">metadata</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">consult_cache</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">terms_context</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TermsContext</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lyrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CallPlan</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Plan a :func:`falaw.generate_audio` call (prompt → ambient/SFX/music).</span>
 
@@ -1503,9 +1578,19 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    duration argument where the model takes one (see</span>
 <span class="sd">    :func:`resolve_generate_audio`) AND feeds the cost estimate; for models</span>
 <span class="sd">    with no duration argument it is estimator-only.</span>
+
+<span class="sd">    ``lyrics`` (falaw#62): a song's words. With ``kind="music"`` they route the</span>
+<span class="sd">    call to DiffRhythm (priced, in the catalogue), the prompt becoming its</span>
+<span class="sd">    style, and ``duration_s`` snapping up to its 95 s or 285 s length, which is</span>
+<span class="sd">    what is quoted. Without ``lyrics``, nothing changes.</span>
 <span class="sd">    """</span>
     <span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">duration_s</span> <span class="o">=</span> <span class="n">resolve_generate_audio</span><span class="p">(</span>
-        <span class="n">prompt</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span> <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span> <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="n">extra</span>
+        <span class="n">prompt</span><span class="p">,</span>
+        <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span>
+        <span class="n">duration_s</span><span class="o">=</span><span class="n">duration_s</span><span class="p">,</span>
+        <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span>
+        <span class="n">extra</span><span class="o">=</span><span class="n">extra</span><span class="p">,</span>
+        <span class="n">lyrics</span><span class="o">=</span><span class="n">lyrics</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">record</span> <span class="o">=</span> <span class="n">get_model</span><span class="p">(</span><span class="n">application</span><span class="p">)</span>
     <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_catalogue_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">seconds</span><span class="o">=</span><span class="n">duration_s</span><span class="p">)</span>
