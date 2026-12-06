@@ -776,6 +776,14 @@ def resolve_generate_audio(
                 f"duration_s must be a positive number, got {duration_s!r}"
             )
         duration_s = spec.quantize(duration_s)
+    if spec.duration and spec.duration in (extra or {}) and application != DIFFRHYTHM:
+        # The quote is computed on duration_s, so extra= may not move the
+        # argument the endpoint bills on (falaw#177): it would change what is
+        # sent but not the quote.
+        raise ValueError(
+            f"extra= may not set {spec.duration!r} for {application!r}: pass "
+            "duration_s instead, so the quote matches what is sent"
+        )
     if application == DIFFRHYTHM:
         # The quote is computed on the snapped length and the managed names, so
         # extra= may not move them: a hand-set "285s" would bill 3x the quote.

@@ -295,6 +295,27 @@ def test_extra_cannot_move_what_the_quote_is_computed_on():
             plan_generate_audio("pop", kind="music", lyrics=LYRICS, extra=extra)
 
 
+@pytest.mark.parametrize(
+    "application, name",
+    [
+        ("fal-ai/mmaudio-v2/text-to-audio", "duration"),
+        ("fal-ai/stable-audio-3/small/sfx/text-to-audio", None),
+        ("mirelo-ai/sfx2.0/text-to-audio", "duration"),
+        ("sonilo/v1.1/text-to-sound-effects", "duration"),
+        ("fal-ai/elevenlabs/sound-effects/v2", "duration_seconds"),
+    ],
+)
+def test_extra_cannot_set_the_duration_argument_of_any_endpoint(application, name):
+    from falaw.operations._plan import _AUDIO_ARGS
+
+    name = name or _AUDIO_ARGS[application].duration
+    assert name  # every endpoint here bills on a duration argument
+    with pytest.raises(ValueError, match="duration_s instead"):
+        plan_generate_audio("rain", model_id=application, extra={name: 99})
+    # the sibling argument that is not the duration stays free
+    plan_generate_audio("rain", model_id=application, extra={"seed": 1})
+
+
 def test_diffrhythm_without_lyrics_is_refused_not_sent_to_fail():
     with pytest.raises(ValueError, match="lyrics="):
         plan_generate_audio("pop", kind="music", model_id="fal-ai/diffrhythm")
