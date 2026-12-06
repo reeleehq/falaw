@@ -102,7 +102,10 @@ def run_cost_basis(
 
     if cache_hit or call.estimated_cost_usd is not None:
         return None
-    if compute_time_cost_usd(call.application, inference_time_s=inference_time_s) is None:
+    if (
+        compute_time_cost_usd(call.application, inference_time_s=inference_time_s)
+        is None
+    ):
         return None
     return catalogue_cost_basis(call.application, compute_seconds=inference_time_s)
 

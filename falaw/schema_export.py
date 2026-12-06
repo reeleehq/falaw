@@ -762,7 +762,11 @@ def _cost_fixtures() -> list[dict]:
             category="image",
             cost_estimate=CostEstimate(**ce) if ce else None,
         )
-        hints = {k: case[k] for k in ("seconds", "megapixels", "tokens", "compute_seconds") if k in case}
+        hints = {
+            k: case[k]
+            for k in ("seconds", "megapixels", "tokens", "compute_seconds")
+            if k in case
+        }
         out.append(
             {
                 **case,
