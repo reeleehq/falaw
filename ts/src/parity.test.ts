@@ -95,7 +95,7 @@ describe('pickModel', () => {
 });
 
 describe('estimateCallCost', () => {
-  type Case = { cost_estimate: { kind: string; amount: number } | null; count: number; seconds?: number; megapixels?: number; tokens?: number; expected: number | null };
+  type Case = { cost_estimate: { kind: string; amount: number } | null; count: number; seconds?: number; megapixels?: number; tokens?: number; compute_seconds?: number; expected: number | null };
   it.each(load<Case[]>('cost.json'))('%o', (c) => {
     const record = { cost_estimate: c.cost_estimate ? { ...c.cost_estimate, currency: 'USD', notes: '', source: 'approximate' } : null };
     const got = estimateCallCost(record as Parameters<typeof estimateCallCost>[0], {
@@ -103,6 +103,7 @@ describe('estimateCallCost', () => {
       seconds: c.seconds ?? null,
       megapixels: c.megapixels ?? null,
       tokens: c.tokens ?? null,
+      compute_seconds: c.compute_seconds ?? null,
     });
     if (c.expected === null) expect(got).toBeNull();
     else expect(got).toBeCloseTo(c.expected, 12);

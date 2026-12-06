@@ -46,3 +46,7 @@ Known divergences, all in how a *number* is spelled: an integral-valued float (`
 ## How it stays in step with Python
 
 `schema/` at the repo root is written by `python -m falaw export-schema`: JSON Schemas for `CallPlan`, `Result` and `ModelRecord`, the catalogue byte for byte (its digest is `MODELS_TABLE_VERSION`), constants, and **parity fixtures** (planner inputs → the plan Python builds and its hash; raw responses → parsed results; model picks; cost cases; canonical blobs with their SHA-256). `npm run codegen` generates `src/generated/`; `npm test` replays every fixture. A change on either side that forgets the other fails CI.
+
+## Cost kinds and older consumers
+
+`estimateCallCost` prices `per_compute_second` records from a `compute_seconds` hint (an observed run time); without it the cost is `null`. A catalogue containing a `per_compute_second` record is rejected by a consumer built against a schema that predates that kind, so such a consumer should update before refreshing its catalogue.

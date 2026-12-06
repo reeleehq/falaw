@@ -255,3 +255,48 @@ def test_non_finite_run_metrics_do_not_stop_the_cache_write():
     )
     got = cache_get_metrics(APP, {"prompt": "nan"})
     assert got is not None and got["inference_time"] != got["inference_time"]
+
+
+# --- the seam (falaw#174): one rule for plan, run and reprice -----------------
+
+
+def test_compute_seconds_hint_prices_through_the_one_estimator(_compute_billed_model):
+    assert estimate_call_cost(
+        _compute_billed_model, count=2, compute_seconds=40
+    ) == pytest.approx(2 * 40 * RATE)
+    assert estimate_call_cost(_compute_billed_model, compute_seconds=None) is None
+    assert compute_time_cost_usd(APP, inference_time_s=40) == pytest.approx(40 * RATE)
+
+
+def test_a_run_priced_from_run_time_carries_a_basis_that_re_quotes(
+    _compute_billed_model, monkeypatch
+):
+    from dataclasses import replace
+
+    import falaw.reprice as reprice
+    from falaw import reprice_plan
+    from falaw.outcomes import CallOutcome, run_cost_basis
+
+    monkeypatch.setattr(reprice, "get_model", lambda _id: _compute_billed_model)
+    call = _call()
+    basis = run_cost_basis(call, cache_hit=False, inference_time_s=4.0)
+    assert basis.quantities == {"compute_seconds": 4.0}
+    outcome = CallOutcome(
+        index=0, call=call, status="failed", error=RuntimeError("x"), metrics={"inference_time": 4.0}
+    )
+    assert outcome.run_cost_basis == basis
+    quoted = replace(call, estimated_cost_usd=outcome.run_cost_usd, cost_basis=basis)
+    assert reprice_plan(Plan(calls=(quoted,))).calls[0].status == "unchanged"
+
+
+def test_no_run_basis_for_a_hit_an_estimate_or_a_model_not_priced_that_way():
+    from dataclasses import replace
+
+    from falaw.outcomes import run_cost_basis
+
+    assert run_cost_basis(_call(), cache_hit=True, inference_time_s=4.0) is None
+    assert run_cost_basis(_call(), cache_hit=False, inference_time_s=None) is None
+    priced = replace(_call(), estimated_cost_usd=0.02)
+    assert run_cost_basis(priced, cache_hit=False, inference_time_s=4.0) is None
+    other = replace(_call(), application="fal-ai/flux/dev")
+    assert run_cost_basis(other, cache_hit=False, inference_time_s=4.0) is None
