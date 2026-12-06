@@ -55,9 +55,10 @@ False
 
 ### Functions
 
-| [`reported_inference_time_s`](#falaw.outcomes.reported_inference_time_s)(metrics)     | `metrics["inference_time"]` as finite, non-negative seconds, or `None`.   |
-|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| [`run_cost_usd`](#falaw.outcomes.run_cost_usd)(call, \*, cache_hit, ...) | Estimated USD one executed call cost, or `None` when unknown.             |
+| [`reported_inference_time_s`](#falaw.outcomes.reported_inference_time_s)(metrics)       | `metrics["inference_time"]` as finite, non-negative seconds, or `None`.                                                                                                          |
+|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`run_cost_basis`](#falaw.outcomes.run_cost_basis)(call, \*, cache_hit, ...) | The [`CostBasis`](falaw.html.md#falaw.CostBasis) of a figure [`run_cost_usd()`](#falaw.outcomes.run_cost_usd) priced from run time. |
+| [`run_cost_usd`](#falaw.outcomes.run_cost_usd)(call, \*, cache_hit, ...)   | Estimated USD one executed call cost, or `None` when unknown.                                                                                                                    |
 
 ### Classes
 
@@ -151,6 +152,13 @@ Shorthand for `status == "succeeded"`.
 #### reason *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 Human-readable explanation. Required for `blocked`; free otherwise.
+
+#### *property* run_cost_basis *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[CostBasis](falaw.plan.html.md#falaw.plan.CostBasis)]*
+
+How [`run_cost_usd`](#falaw.outcomes.run_cost_usd) was priced when it came from the run time, else `None`.
+
+See [`run_cost_basis()`](#falaw.outcomes.run_cost_basis); the basis can be re-quoted with the same
+rule as a plan’s (falaw#174).
 
 #### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
 
@@ -289,6 +297,18 @@ objects themselves are not serializable.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### falaw.outcomes.run_cost_basis(call, , cache_hit, inference_time_s)
+
+The [`CostBasis`](falaw.html.md#falaw.CostBasis) of a figure [`run_cost_usd()`](#falaw.outcomes.run_cost_usd) priced from run time.
+
+Only the compute-second path (falaw#144) has one: the observed `compute_seconds`
+on the catalogue pricer, so [`falaw.reprice_plan()`](falaw.html.md#falaw.reprice_plan)’s rule re-quotes the run
+at today’s rate (falaw#174). `None` for a cache hit, a plan-time estimate, or
+an unpriced call.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`CostBasis`](falaw.plan.html.md#falaw.plan.CostBasis)]
 
 ### falaw.outcomes.run_cost_usd(call, , cache_hit, inference_time_s)
 

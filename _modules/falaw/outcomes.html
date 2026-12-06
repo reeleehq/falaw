@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=83be8e66"></script>
+    <script src="../../_static/documentation_options.js?v=27c60a7f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.108" />
+  <meta name="docsearch:version" content="0.0.109" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -766,7 +766,7 @@ window.runMermaid = runMermaid;</script>
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>  <span class="c1"># pragma: no cover - typing only</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">lacing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Artifact</span>
 
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.plan</span><span class="w"> </span><span class="kn">import</span> <span class="n">CallPlan</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.plan</span><span class="w"> </span><span class="kn">import</span> <span class="n">CallPlan</span><span class="p">,</span> <span class="n">CostBasis</span>
 
 
 <span class="n">CallStatus</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"succeeded"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="s2">"blocked"</span><span class="p">]</span>
@@ -804,6 +804,29 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span>
     <span class="k">return</span> <span class="n">compute_time_cost_usd</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">application</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="o">=</span><span class="n">inference_time_s</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="run_cost_basis">
+<a class="viewcode-back" href="../../_autosummary/falaw.outcomes.html#falaw.run_cost_basis">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_cost_basis</span><span class="p">(</span>
+    <span class="n">call</span><span class="p">:</span> <span class="s2">"CallPlan"</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cache_hit</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">"CostBasis"</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The :class:`~falaw.CostBasis` of a figure :func:`run_cost_usd` priced from run time.</span>
+
+<span class="sd">    Only the compute-second path (falaw#144) has one: the observed ``compute_seconds``</span>
+<span class="sd">    on the catalogue pricer, so :func:`falaw.reprice_plan`'s rule re-quotes the run</span>
+<span class="sd">    at today's rate (falaw#174). ``None`` for a cache hit, a plan-time estimate, or</span>
+<span class="sd">    an unpriced call.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.cost</span><span class="w"> </span><span class="kn">import</span> <span class="n">compute_time_cost_usd</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.reprice</span><span class="w"> </span><span class="kn">import</span> <span class="n">catalogue_cost_basis</span>
+
+    <span class="k">if</span> <span class="n">cache_hit</span> <span class="ow">or</span> <span class="n">call</span><span class="o">.</span><span class="n">estimated_cost_usd</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">compute_time_cost_usd</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">application</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="o">=</span><span class="n">inference_time_s</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">catalogue_cost_basis</span><span class="p">(</span><span class="n">call</span><span class="o">.</span><span class="n">application</span><span class="p">,</span> <span class="n">compute_seconds</span><span class="o">=</span><span class="n">inference_time_s</span><span class="p">)</span></div>
 
 
 
@@ -900,6 +923,21 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"blocked"</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="n">run_cost_usd</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">call</span><span class="p">,</span>
+            <span class="n">cache_hit</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_hit</span><span class="p">,</span>
+            <span class="n">inference_time_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_time_s</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_cost_basis</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">"CostBasis"</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""How :attr:`run_cost_usd` was priced when it came from the run time, else ``None``.</span>
+
+<span class="sd">        See :func:`run_cost_basis`; the basis can be re-quoted with the same</span>
+<span class="sd">        rule as a plan's (falaw#174).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"blocked"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="n">run_cost_basis</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">call</span><span class="p">,</span>
             <span class="n">cache_hit</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_hit</span><span class="p">,</span>
             <span class="n">inference_time_s</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_time_s</span><span class="p">,</span>

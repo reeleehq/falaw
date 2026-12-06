@@ -431,6 +431,13 @@ Shorthand for `status == "succeeded"`.
 
 Human-readable explanation. Required for `blocked`; free otherwise.
 
+#### *property* run_cost_basis *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[CostBasis](falaw.plan.html.md#falaw.plan.CostBasis)]*
+
+How [`run_cost_usd`](#falaw.CallOutcome.run_cost_usd) was priced when it came from the run time, else `None`.
+
+See [`run_cost_basis()`](#falaw.CallOutcome.run_cost_basis); the basis can be re-quoted with the same
+rule as a plan’s (falaw#174).
+
 #### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
 
 Estimated USD this call cost, or `None` when unknown.
@@ -2193,7 +2200,7 @@ Create an Environment with a canonical establishing image.
 * **Return type:**
   [`Environment`](falaw.scene.html.md#falaw.scene.Environment)
 
-### falaw.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None)
+### falaw.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
 
 Cost of one fal call against `record`.
 
@@ -2211,6 +2218,10 @@ propagates to `CallPlan.estimated_cost_usd` and lights up
 `Plan.has_unknown_costs`, which exists for exactly this case.
 Callers that know the quantity should pass it; `per_second` callers
 can fall back to `record.max_clip_seconds` for an upper bound.
+
+`per_compute_second` (the runner’s machine time) is priceable from a
+`compute_seconds` hint, in practice an observed run time (falaw#174);
+without it the cost is unknown, so a plan leaves it unknown.
 
 `per_megapixel` is deliberately different: an image’s pixel budget
 has a sane house default (below), so it stays priceable.

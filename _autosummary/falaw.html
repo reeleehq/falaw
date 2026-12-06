@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=83be8e66"></script>
+    <script src="../_static/documentation_options.js?v=27c60a7f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.108" />
+  <meta name="docsearch:version" content="0.0.109" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1278,6 +1278,14 @@ reported none. A call that <strong>failed</strong> carries the metrics fal repor
 <dt class="sig sig-object py" id="falaw.CallOutcome.reason">
 <span class="sig-name descname"><span class="pre">reason</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#falaw.CallOutcome.reason" title="Link to this definition">#</a></dt>
 <dd><p>Human-readable explanation. Required for <code class="docutils literal notranslate"><span class="pre">blocked</span></code>; free otherwise.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="falaw.CallOutcome.run_cost_basis">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">run_cost_basis</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><span class="pre">Optional</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="falaw.plan.html#falaw.plan.CostBasis" title="falaw.plan.CostBasis"><span class="pre">CostBasis</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#falaw.CallOutcome.run_cost_basis" title="Link to this definition">#</a></dt>
+<dd><p>How <a class="reference internal" href="#falaw.CallOutcome.run_cost_usd" title="falaw.CallOutcome.run_cost_usd"><code class="xref py py-attr docutils literal notranslate"><span class="pre">run_cost_usd</span></code></a> was priced when it came from the run time, else <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p>See <a class="reference internal" href="#falaw.CallOutcome.run_cost_basis" title="falaw.CallOutcome.run_cost_basis"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_cost_basis()</span></code></a>; the basis can be re-quoted with the same
+rule as a plan’s (falaw#174).</p>
 </dd></dl>
 
 <dl class="py property">
@@ -3556,7 +3564,7 @@ content hash across entries and are never dropped from here.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="falaw.estimate_call_cost">
-<span class="sig-prename descclassname"><span class="pre">falaw.</span></span><span class="sig-name descname"><span class="pre">estimate_call_cost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">megapixels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cost.html#estimate_call_cost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.estimate_call_cost" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">falaw.</span></span><span class="sig-name descname"><span class="pre">estimate_call_cost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">megapixels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cost.html#estimate_call_cost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.estimate_call_cost" title="Link to this definition">#</a></dt>
 <dd><p>Cost of one fal call against <code class="docutils literal notranslate"><span class="pre">record</span></code>.</p>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when the cost is <strong>unknown</strong>, so callers can
 distinguish “free” from “we can’t say”. That happens when the record
@@ -3571,6 +3579,9 @@ propagates to <code class="docutils literal notranslate"><span class="pre">CallP
 <code class="docutils literal notranslate"><span class="pre">Plan.has_unknown_costs</span></code>, which exists for exactly this case.
 Callers that know the quantity should pass it; <code class="docutils literal notranslate"><span class="pre">per_second</span></code> callers
 can fall back to <code class="docutils literal notranslate"><span class="pre">record.max_clip_seconds</span></code> for an upper bound.</p>
+<p><code class="docutils literal notranslate"><span class="pre">per_compute_second</span></code> (the runner’s machine time) is priceable from a
+<code class="docutils literal notranslate"><span class="pre">compute_seconds</span></code> hint, in practice an observed run time (falaw#174);
+without it the cost is unknown, so a plan leaves it unknown.</p>
 <p><code class="docutils literal notranslate"><span class="pre">per_megapixel</span></code> is deliberately different: an image’s pixel budget
 has a sane house default (below), so it stays priceable.</p>
 <dl class="field-list simple">
@@ -5726,6 +5737,7 @@ shot-list builder shows as its model-limits reference.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.metrics"><code class="docutils literal notranslate"><span class="pre">CallOutcome.metrics</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.ok"><code class="docutils literal notranslate"><span class="pre">CallOutcome.ok</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.reason"><code class="docutils literal notranslate"><span class="pre">CallOutcome.reason</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.run_cost_basis"><code class="docutils literal notranslate"><span class="pre">CallOutcome.run_cost_basis</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.run_cost_usd"><code class="docutils literal notranslate"><span class="pre">CallOutcome.run_cost_usd</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.CallOutcome.status"><code class="docutils literal notranslate"><span class="pre">CallOutcome.status</span></code></a></li>
 </ul>

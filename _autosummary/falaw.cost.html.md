@@ -114,6 +114,8 @@ read by [`falaw.CallOutcome.inference_time_s`](falaw.html.md#falaw.CallOutcome.i
 catalogue prices `application` `per_compute_second` and a run time was
 reported (falaw#144). fal does not say `inference_time` is the billed
 quantity, so this is an estimate from an observed run time, not a receipt.
+The rule itself is [`estimate_call_cost()`](#falaw.cost.estimate_call_cost) with `compute_seconds=`, the
+one rule plan, run and reprice share.
 
 ```pycon
 >>> compute_time_cost_usd("fal-ai/flux/dev", inference_time_s=3.0) is None  # per_megapixel
@@ -123,7 +125,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.cost.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None)
+### falaw.cost.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
 
 Cost of one fal call against `record`.
 
@@ -141,6 +143,10 @@ propagates to `CallPlan.estimated_cost_usd` and lights up
 `Plan.has_unknown_costs`, which exists for exactly this case.
 Callers that know the quantity should pass it; `per_second` callers
 can fall back to `record.max_clip_seconds` for an upper bound.
+
+`per_compute_second` (the runner’s machine time) is priceable from a
+`compute_seconds` hint, in practice an observed run time (falaw#174);
+without it the cost is unknown, so a plan leaves it unknown.
 
 `per_megapixel` is deliberately different: an image’s pixel budget
 has a sane house default (below), so it stays priceable.

@@ -15,6 +15,7 @@ falaw.outcomes
    .. autosummary::
    
       reported_inference_time_s
+      run_cost_basis
       run_cost_usd
    
    .. rubric:: Classes

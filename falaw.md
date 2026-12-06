@@ -1,4 +1,4 @@
-> built 2026-12-06 01:24 UTC from 6931d17 (main) · falaw 0.0.108. Details: build_info.json
+> built 2026-12-06 01:30 UTC from f6d5577 (main) · falaw 0.0.109. Details: build_info.json
 
 # index.html.md
 
@@ -2617,6 +2617,8 @@ read by [`falaw.CallOutcome.inference_time_s`](_autosummary/falaw.html.md#falaw.
 catalogue prices `application` `per_compute_second` and a run time was
 reported (falaw#144). fal does not say `inference_time` is the billed
 quantity, so this is an estimate from an observed run time, not a receipt.
+The rule itself is [`estimate_call_cost()`](_autosummary/falaw.cost.html.md#falaw.cost.estimate_call_cost) with `compute_seconds=`, the
+one rule plan, run and reprice share.
 
 ```pycon
 >>> compute_time_cost_usd("fal-ai/flux/dev", inference_time_s=3.0) is None  # per_megapixel
@@ -2626,7 +2628,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.cost.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None)
+### falaw.cost.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
 
 Cost of one fal call against `record`.
 
@@ -2644,6 +2646,10 @@ propagates to `CallPlan.estimated_cost_usd` and lights up
 `Plan.has_unknown_costs`, which exists for exactly this case.
 Callers that know the quantity should pass it; `per_second` callers
 can fall back to `record.max_clip_seconds` for an upper bound.
+
+`per_compute_second` (the runner’s machine time) is priceable from a
+`compute_seconds` hint, in practice an observed run time (falaw#174);
+without it the cost is unknown, so a plan leaves it unknown.
 
 `per_megapixel` is deliberately different: an image’s pixel budget
 has a sane house default (below), so it stays priceable.
@@ -3675,6 +3681,13 @@ Shorthand for `status == "succeeded"`.
 #### reason *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 Human-readable explanation. Required for `blocked`; free otherwise.
+
+#### *property* run_cost_basis *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[CostBasis](_autosummary/falaw.plan.html.md#falaw.plan.CostBasis)]*
+
+How [`run_cost_usd`](_autosummary/falaw.html.md#falaw.CallOutcome.run_cost_usd) was priced when it came from the run time, else `None`.
+
+See [`run_cost_basis()`](_autosummary/falaw.html.md#falaw.CallOutcome.run_cost_basis); the basis can be re-quoted with the same
+rule as a plan’s (falaw#174).
 
 #### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
 
@@ -5438,7 +5451,7 @@ Create an Environment with a canonical establishing image.
 * **Return type:**
   [`Environment`](_autosummary/falaw.scene.html.md#falaw.scene.Environment)
 
-### falaw.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None)
+### falaw.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
 
 Cost of one fal call against `record`.
 
@@ -5456,6 +5469,10 @@ propagates to `CallPlan.estimated_cost_usd` and lights up
 `Plan.has_unknown_costs`, which exists for exactly this case.
 Callers that know the quantity should pass it; `per_second` callers
 can fall back to `record.max_clip_seconds` for an upper bound.
+
+`per_compute_second` (the runner’s machine time) is priceable from a
+`compute_seconds` hint, in practice an observed run time (falaw#174);
+without it the cost is unknown, so a plan leaves it unknown.
 
 `per_megapixel` is deliberately different: an image’s pixel budget
 has a sane house default (below), so it stays priceable.
@@ -8994,9 +9011,10 @@ False
 
 ### Functions
 
-| [`reported_inference_time_s`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.reported_inference_time_s)(metrics)     | `metrics["inference_time"]` as finite, non-negative seconds, or `None`.   |
-|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| [`run_cost_usd`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd)(call, \*, cache_hit, ...) | Estimated USD one executed call cost, or `None` when unknown.             |
+| [`reported_inference_time_s`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.reported_inference_time_s)(metrics)       | `metrics["inference_time"]` as finite, non-negative seconds, or `None`.                                                                                                          |
+|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`run_cost_basis`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_basis)(call, \*, cache_hit, ...) | The [`CostBasis`](_autosummary/falaw.html.md#falaw.CostBasis) of a figure [`run_cost_usd()`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd) priced from run time. |
+| [`run_cost_usd`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd)(call, \*, cache_hit, ...)   | Estimated USD one executed call cost, or `None` when unknown.                                                                                                                    |
 
 ### Classes
 
@@ -9090,6 +9108,13 @@ Shorthand for `status == "succeeded"`.
 #### reason *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 Human-readable explanation. Required for `blocked`; free otherwise.
+
+#### *property* run_cost_basis *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[CostBasis](_autosummary/falaw.plan.html.md#falaw.plan.CostBasis)]*
+
+How [`run_cost_usd`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd) was priced when it came from the run time, else `None`.
+
+See [`run_cost_basis()`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_basis); the basis can be re-quoted with the same
+rule as a plan’s (falaw#174).
 
 #### *property* run_cost_usd *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[float](https://docs.python.org/3/builtins/functions.html#float)]*
 
@@ -9228,6 +9253,18 @@ objects themselves are not serializable.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### falaw.outcomes.run_cost_basis(call, , cache_hit, inference_time_s)
+
+The [`CostBasis`](_autosummary/falaw.html.md#falaw.CostBasis) of a figure [`run_cost_usd()`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd) priced from run time.
+
+Only the compute-second path (falaw#144) has one: the observed `compute_seconds`
+on the catalogue pricer, so [`falaw.reprice_plan()`](_autosummary/falaw.html.md#falaw.reprice_plan)’s rule re-quotes the run
+at today’s rate (falaw#174). `None` for a cache hit, a plan-time estimate, or
+an unpriced call.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`CostBasis`](_autosummary/falaw.plan.html.md#falaw.plan.CostBasis)]
 
 ### falaw.outcomes.run_cost_usd(call, , cache_hit, inference_time_s)
 
@@ -12402,7 +12439,7 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-12-06 01:24 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/6931d1726e30211a0d7633ad2113e0ef5d86a295"><code>6931d17</code></a> on branch <code>main</code>, for **falaw 0.0.108** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 01:30 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/f6d5577cba948ab2eae33831a2136c61ff34bea3"><code>f6d5577</code></a> on branch <code>main</code>, for **falaw 0.0.109** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12411,7 +12448,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/6931d1726e30211a0d7633ad2113e0ef5d86a295"><code>6931d1726e30211a0d7633ad2113e0ef5d86a295</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/f6d5577cba948ab2eae33831a2136c61ff34bea3"><code>f6d5577cba948ab2eae33831a2136c61ff34bea3</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12422,9 +12459,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47592763322">47592763322</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47593299226">47593299226</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>6931d1726e30211a0d7633ad2113e0ef5d86a295</code> (in the history of the built commit) |
+| Event commit | <code>f6d5577cba948ab2eae33831a2136c61ff34bea3</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12449,13 +12486,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.108/">0.0.108</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/falaw/0.0.109/">0.0.109</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 6931d1726e30211a0d7633ad2113e0ef5d86a295
+git checkout f6d5577cba948ab2eae33831a2136c61ff34bea3
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

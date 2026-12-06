@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=83be8e66"></script>
+    <script src="../_static/documentation_options.js?v=27c60a7f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.108" />
+  <meta name="docsearch:version" content="0.0.109" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -617,7 +617,9 @@ run’s reported <code class="docutils literal notranslate"><span class="pre">in
 read by <a class="reference internal" href="falaw.html#falaw.CallOutcome.inference_time_s" title="falaw.CallOutcome.inference_time_s"><code class="xref py py-attr docutils literal notranslate"><span class="pre">falaw.CallOutcome.inference_time_s</span></code></a>). <code class="docutils literal notranslate"><span class="pre">None</span></code> unless the
 catalogue prices <code class="docutils literal notranslate"><span class="pre">application</span></code> <code class="docutils literal notranslate"><span class="pre">per_compute_second</span></code> and a run time was
 reported (falaw#144). fal does not say <code class="docutils literal notranslate"><span class="pre">inference_time</span></code> is the billed
-quantity, so this is an estimate from an observed run time, not a receipt.</p>
+quantity, so this is an estimate from an observed run time, not a receipt.
+The rule itself is <a class="reference internal" href="#falaw.cost.estimate_call_cost" title="falaw.cost.estimate_call_cost"><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_call_cost()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">compute_seconds=</span></code>, the
+one rule plan, run and reprice share.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">compute_time_cost_usd</span><span class="p">(</span><span class="s2">"fal-ai/flux/dev"</span><span class="p">,</span> <span class="n">inference_time_s</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># per_megapixel</span>
 <span class="go">True</span>
 </pre></div>
@@ -631,7 +633,7 @@ quantity, so this is an estimate from an observed run time, not a receipt.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="falaw.cost.estimate_call_cost">
-<span class="sig-prename descclassname"><span class="pre">falaw.cost.</span></span><span class="sig-name descname"><span class="pre">estimate_call_cost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">megapixels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cost.html#estimate_call_cost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cost.estimate_call_cost" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">falaw.cost.</span></span><span class="sig-name descname"><span class="pre">estimate_call_cost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">record</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">megapixels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_seconds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/cost.html#estimate_call_cost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.cost.estimate_call_cost" title="Link to this definition">#</a></dt>
 <dd><p>Cost of one fal call against <code class="docutils literal notranslate"><span class="pre">record</span></code>.</p>
 <p>Returns <code class="docutils literal notranslate"><span class="pre">None</span></code> when the cost is <strong>unknown</strong>, so callers can
 distinguish “free” from “we can’t say”. That happens when the record
@@ -646,6 +648,9 @@ propagates to <code class="docutils literal notranslate"><span class="pre">CallP
 <code class="docutils literal notranslate"><span class="pre">Plan.has_unknown_costs</span></code>, which exists for exactly this case.
 Callers that know the quantity should pass it; <code class="docutils literal notranslate"><span class="pre">per_second</span></code> callers
 can fall back to <code class="docutils literal notranslate"><span class="pre">record.max_clip_seconds</span></code> for an upper bound.</p>
+<p><code class="docutils literal notranslate"><span class="pre">per_compute_second</span></code> (the runner’s machine time) is priceable from a
+<code class="docutils literal notranslate"><span class="pre">compute_seconds</span></code> hint, in practice an observed run time (falaw#174);
+without it the cost is unknown, so a plan leaves it unknown.</p>
 <p><code class="docutils literal notranslate"><span class="pre">per_megapixel</span></code> is deliberately different: an image’s pixel budget
 has a sane house default (below), so it stays priceable.</p>
 <dl class="field-list simple">
