@@ -1,4 +1,4 @@
-> built 2026-12-05 19:30 UTC from 9244681 (main) · falaw 0.0.107. Details: build_info.json
+> built 2026-12-06 01:24 UTC from 6931d17 (main) · falaw 0.0.108. Details: build_info.json
 
 # index.html.md
 
@@ -12402,18 +12402,16 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-12-05 19:30 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/9244681081a9889a7366c323811a27fb49684a97"><code>9244681</code></a> on branch <code>main</code>, for **falaw 0.0.107** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 01:24 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/6931d1726e30211a0d7633ad2113e0ef5d86a295"><code>6931d17</code></a> on branch <code>main</code>, for **falaw 0.0.108** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.107) is ahead of the latest release on PyPI (0.0.106): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/9244681081a9889a7366c323811a27fb49684a97"><code>9244681081a9889a7366c323811a27fb49684a97</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/6931d1726e30211a0d7633ad2113e0ef5d86a295"><code>6931d1726e30211a0d7633ad2113e0ef5d86a295</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12424,9 +12422,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47559819789">47559819789</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47592763322">47592763322</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>9244681081a9889a7366c323811a27fb49684a97</code> (in the history of the built commit) |
+| Event commit | <code>6931d1726e30211a0d7633ad2113e0ef5d86a295</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12451,13 +12449,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.106/">0.0.106</a>, older than the documented version (0.0.107).
+Latest release: <a href="https://pypi.org/project/falaw/0.0.108/">0.0.108</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 9244681081a9889a7366c323811a27fb49684a97
+git checkout 6931d1726e30211a0d7633ad2113e0ef5d86a295
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-05T19:30:35Z",
+  "built_at": "2026-12-06T01:24:24Z",
   "package": {
     "name": "falaw",
-    "version": "0.0.107",
+    "version": "0.0.108",
     "display_name": "falaw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "9244681081a9889a7366c323811a27fb49684a97",
-    "short_commit": "9244681",
+    "commit": "6931d1726e30211a0d7633ad2113e0ef5d86a295",
+    "short_commit": "6931d17",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/falaw",
-    "commit_url": "https://github.com/reeleehq/falaw/commit/9244681081a9889a7366c323811a27fb49684a97",
+    "commit_url": "https://github.com/reeleehq/falaw/commit/6931d1726e30211a0d7633ad2113e0ef5d86a295",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/falaw",
-    "sha": "9244681081a9889a7366c323811a27fb49684a97",
+    "sha": "6931d1726e30211a0d7633ad2113e0ef5d86a295",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47559819789",
-    "run_url": "https://github.com/reeleehq/falaw/actions/runs/47559819789",
+    "run_id": "47592763322",
+    "run_url": "https://github.com/reeleehq/falaw/actions/runs/47592763322",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,14 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.106",
-    "relation": "ahead",
+    "latest": "0.0.108",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 9244681081a9889a7366c323811a27fb49684a97\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 6931d1726e30211a0d7633ad2113e0ef5d86a295\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.107) is ahead of the latest release on PyPI (0.0.106): these docs describe unreleased code."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
