@@ -404,6 +404,11 @@ COST_CASES: tuple[dict, ...] = (
     {"cost_estimate": {"kind": "per_token", "amount": 0.000002}, "count": 1},
     {"cost_estimate": {"kind": "per_compute_second", "amount": 0.0005}, "count": 1},
     {
+        "cost_estimate": {"kind": "per_compute_second", "amount": 0.0005},
+        "count": 2,
+        "compute_seconds": 40,
+    },
+    {
         "cost_estimate": {"kind": "per_token", "amount": 0.000002},
         "count": 1,
         "tokens": 1500,
@@ -757,7 +762,7 @@ def _cost_fixtures() -> list[dict]:
             category="image",
             cost_estimate=CostEstimate(**ce) if ce else None,
         )
-        hints = {k: case[k] for k in ("seconds", "megapixels", "tokens") if k in case}
+        hints = {k: case[k] for k in ("seconds", "megapixels", "tokens", "compute_seconds") if k in case}
         out.append(
             {
                 **case,

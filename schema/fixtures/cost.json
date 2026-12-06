@@ -88,6 +88,15 @@
     "expected": null
   },
   {
+    "compute_seconds": 40,
+    "cost_estimate": {
+      "amount": 0.0005,
+      "kind": "per_compute_second"
+    },
+    "count": 2,
+    "expected": 0.04
+  },
+  {
     "cost_estimate": {
       "amount": 2e-06,
       "kind": "per_token"

@@ -52,7 +52,7 @@ from typing import TYPE_CHECKING, Any, Literal, Optional
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from lacing import Artifact
 
-    from .plan import CallPlan
+    from .plan import CallPlan, CostBasis
 
 
 CallStatus = Literal["succeeded", "failed", "blocked"]
@@ -85,6 +85,26 @@ def run_cost_usd(
     if call.estimated_cost_usd is not None:
         return call.estimated_cost_usd
     return compute_time_cost_usd(call.application, inference_time_s=inference_time_s)
+
+
+def run_cost_basis(
+    call: "CallPlan", *, cache_hit: bool, inference_time_s: Optional[float]
+) -> Optional["CostBasis"]:
+    """The :class:`~falaw.CostBasis` of a figure :func:`run_cost_usd` priced from run time.
+
+    Only the compute-second path (falaw#144) has one: the observed ``compute_seconds``
+    on the catalogue pricer, so :func:`falaw.reprice_plan`'s rule re-quotes the run
+    at today's rate (falaw#174). ``None`` for a cache hit, a plan-time estimate, or
+    an unpriced call.
+    """
+    from .cost import compute_time_cost_usd
+    from .reprice import catalogue_cost_basis
+
+    if cache_hit or call.estimated_cost_usd is not None:
+        return None
+    if compute_time_cost_usd(call.application, inference_time_s=inference_time_s) is None:
+        return None
+    return catalogue_cost_basis(call.application, compute_seconds=inference_time_s)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -178,6 +198,21 @@ class CallOutcome:
         if self.status == "blocked":
             return None
         return run_cost_usd(
+            self.call,
+            cache_hit=self.cache_hit,
+            inference_time_s=self.inference_time_s,
+        )
+
+    @property
+    def run_cost_basis(self) -> Optional["CostBasis"]:
+        """How :attr:`run_cost_usd` was priced when it came from the run time, else ``None``.
+
+        See :func:`run_cost_basis`; the basis can be re-quoted with the same
+        rule as a plan's (falaw#174).
+        """
+        if self.status == "blocked":
+            return None
+        return run_cost_basis(
             self.call,
             cache_hit=self.cache_hit,
             inference_time_s=self.inference_time_s,

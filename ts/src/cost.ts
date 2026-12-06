@@ -18,6 +18,8 @@ export interface CostHints {
   readonly seconds?: number | null;
   readonly megapixels?: number | null;
   readonly tokens?: number | null;
+  /** Machine time of a `per_compute_second` model: an observed run time, or a measured ceiling. */
+  readonly compute_seconds?: number | null;
 }
 
 export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hints: CostHints = {}): number | null {
@@ -38,6 +40,9 @@ export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hin
     case 'per_token':
       if (hints.tokens == null) return null;
       return ce.amount * hints.tokens * count;
+    case 'per_compute_second':
+      if (hints.compute_seconds == null) return null; // machine time unknown until the run
+      return ce.amount * hints.compute_seconds * count;
     default:
       return null;
   }

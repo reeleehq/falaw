@@ -236,6 +236,7 @@ def estimate_call_cost(
     seconds: float | None = None,
     megapixels: float | None = None,
     tokens: int | None = None,
+    compute_seconds: float | None = None,
 ) -> Optional[float]:
     """Cost of one fal call against ``record``.
 
@@ -253,6 +254,10 @@ def estimate_call_cost(
     ``Plan.has_unknown_costs``, which exists for exactly this case.
     Callers that know the quantity should pass it; ``per_second`` callers
     can fall back to ``record.max_clip_seconds`` for an upper bound.
+
+    ``per_compute_second`` (the runner's machine time) is priceable from a
+    ``compute_seconds`` hint, in practice an observed run time (falaw#174);
+    without it the cost is unknown, so a plan leaves it unknown.
 
     ``per_megapixel`` is deliberately different: an image's pixel budget
     has a sane house default (below), so it stays priceable.
@@ -277,8 +282,10 @@ def estimate_call_cost(
         if tokens is None:
             return None  # unknown token count → unpriceable, NOT free
         return ce.amount * tokens * count
-    # per_compute_second: machine time is only known once the call has run, so
-    # a plan cannot price it; the run can (compute_time_cost_usd).
+    if ce.kind == "per_compute_second":
+        if compute_seconds is None:
+            return None  # machine time unknown until the run, or a measured ceiling
+        return ce.amount * compute_seconds * count
     return None
 
 
@@ -292,6 +299,8 @@ def compute_time_cost_usd(
     catalogue prices ``application`` ``per_compute_second`` and a run time was
     reported (falaw#144). fal does not say ``inference_time`` is the billed
     quantity, so this is an estimate from an observed run time, not a receipt.
+    The rule itself is :func:`estimate_call_cost` with ``compute_seconds=``, the
+    one rule plan, run and reprice share.
 
     >>> compute_time_cost_usd("fal-ai/flux/dev", inference_time_s=3.0) is None  # per_megapixel
     True
@@ -301,12 +310,13 @@ def compute_time_cost_usd(
     if inference_time_s is None:
         return None
     try:
-        ce = get_model(application).cost_estimate
+        record = get_model(application)
     except KeyError:
         return None
+    ce = record.cost_estimate
     if ce is None or ce.kind != "per_compute_second":
         return None
-    return ce.amount * inference_time_s
+    return estimate_call_cost(record, compute_seconds=inference_time_s)
 
 
 def _shot_pricing_lines(
