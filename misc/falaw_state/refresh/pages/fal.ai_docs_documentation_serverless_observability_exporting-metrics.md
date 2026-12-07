@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Exporting Metrics
 
 > Export Prometheus-compatible metrics to Grafana, Datadog, or any monitoring tool.
@@ -19,25 +37,25 @@ curl -H "Authorization: Key $FAL_KEY" \
 
 ## Available Metrics
 
-| Metric                                   | Labels                                 | Description                                            |
-| ---------------------------------------- | -------------------------------------- | ------------------------------------------------------ |
-| `fal_app_runners`                        | `application`, `state`, `machine_type` | Number of runners currently allocated                  |
-| `fal_app_queue_size`                     | `application`                          | Requests waiting in queue                              |
-| `fal_app_concurrent_requests`            | `application`                          | Requests being actively processed                      |
-| `fal_app_requests_completed`             | `application`, `method`, `status`      | Requests completed in the last minute                  |
-| `fal_app_requests_received`              | `application`, `method`                | Requests received in the last minute                   |
-| `fal_app_request_latency`                | `application`, `le`                    | Completed requests bucketed by latency                 |
-| `fal_app_runner_cpu_usage_percent`       | `application`                          | CPU usage percent, summed across the app's runners     |
-| `fal_app_runner_memory_usage_bytes`      | `application`                          | Memory usage in bytes, summed across the app's runners |
-| `fal_app_runner_gpu_utilization_percent` | `application`                          | GPU utilization percent, summed across the app's GPUs  |
-| `fal_app_runner_vram_usage_percent`      | `application`                          | VRAM usage percent, summed across the app's GPUs       |
-| `fal_app_runner_gpu_count`               | `application`                          | Number of GPUs across the app's runners                |
+| Metric | Labels | Description |
+| - | - | - |
+| `fal_app_runners` | `application`, `state`, `machine_type` | Number of runners currently allocated |
+| `fal_app_queue_size` | `application` | Requests waiting in queue |
+| `fal_app_concurrent_requests` | `application` | Requests being actively processed |
+| `fal_app_requests_completed` | `application`, `method`, `status` | Requests completed in the last minute |
+| `fal_app_requests_received` | `application`, `method` | Requests received in the last minute |
+| `fal_app_request_latency` | `application`, `le` | Completed requests bucketed by latency |
+| `fal_app_runner_cpu_usage_percent` | `application` | CPU usage percent, summed across the app's runners |
+| `fal_app_runner_memory_usage_bytes` | `application` | Memory usage in bytes, summed across the app's runners |
+| `fal_app_runner_gpu_utilization_percent` | `application` | GPU utilization percent, summed across the app's GPUs |
+| `fal_app_runner_vram_usage_percent` | `application` | VRAM usage percent, summed across the app's GPUs |
+| `fal_app_runner_gpu_count` | `application` | Number of GPUs across the app's runners |
 
 The `state` label tracks whether a runner's container is up: `pending` while starting, `running` once up, and `dead` briefly after it exits.
 
-<Warning>
-  `state` is coarser than the runner status in `fal runners list`. A runner the CLI shows as `IDLE` (alive, not processing) and one it shows as `RUNNING` both report `state="running"`, so `fal_app_runners{state="running"}` counts runners that are up, not runners that are busy.
-</Warning>
+> [!WARNING]
+>
+> `state` is coarser than the runner status in `fal runners list`. A runner the CLI shows as `IDLE` (alive, not processing) and one it shows as `RUNNING` both report `state="running"`, so `fal_app_runners{state="running"}` counts runners that are up, not runners that are busy.
 
 ### Resource Metrics
 
@@ -80,10 +98,10 @@ fal_app_runner_cpu_usage_percent
 fal_app_runner_memory_usage_bytes / 1024^3
 ```
 
-<Note>
-  All metrics are gauges. The `fal_app_request_latency` metric uses histogram-style buckets (labeled by `le`) for latency distribution analysis.
-</Note>
+> [!NOTE]
+>
+> All metrics are gauges. The `fal_app_request_latency` metric uses histogram-style buckets (labeled by `le`) for latency distribution analysis.
 
-<Card title="Platform API Reference" icon="arrow-right" href="/docs/api-reference/platform-apis/for-serverless">
-  Full API specification for the metrics endpoint
-</Card>
+> [card] [Platform API Reference](https://fal.ai/docs/api-reference/platform-apis/for-serverless.md)
+>
+> Full API specification for the metrics endpoint

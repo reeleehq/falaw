@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Handle Inputs and Outputs
 
 > Define input and output schemas for your fal App endpoints that render correctly in the Playground.
 
-Every [fal App](/docs/documentation/getting-started/apps-and-execution) endpoint defines its interface through Python type annotations. The types you choose for your function parameters and return values determine what the [Playground](/docs/documentation/model-apis/playground) renders: text inputs, sliders, file uploaders, image galleries, video players, and more. Getting these right means your model is immediately testable from the browser without building a custom UI.
+Every [fal App](https://fal.ai/docs/documentation/getting-started/apps-and-execution) endpoint defines its interface through Python type annotations. The types you choose for your function parameters and return values determine what the [Playground](https://fal.ai/docs/documentation/model-apis/playground.md) renders: text inputs, sliders, file uploaders, image galleries, video players, and more. Getting these right means your model is immediately testable from the browser without building a custom UI.
 
-fal endpoints are fully compatible with [Pydantic](https://docs.pydantic.dev/) models. You can use standard Pydantic features like field validation, default values, and nested models. On top of that, fal provides `FalBaseModel` for field ordering and hidden fields, specialized field helpers (`ImageField`, `VideoField`, `AudioField`) for Playground rendering, and toolkit types (`Image`, `Video`, `Audio`, `File`) for returning media with metadata. For the runtime side of file handling (downloading user inputs and uploading generated outputs to CDN), see [Working with Files](/docs/documentation/development/working-with-files).
+fal endpoints are fully compatible with [Pydantic](https://docs.pydantic.dev/) models. You can use standard Pydantic features like field validation, default values, and nested models. On top of that, fal provides `FalBaseModel` for field ordering and hidden fields, specialized field helpers (`ImageField`, `VideoField`, `AudioField`) for Playground rendering, and toolkit types (`Image`, `Video`, `Audio`, `File`) for returning media with metadata. For the runtime side of file handling (downloading user inputs and uploading generated outputs to CDN), see [Working with Files](https://fal.ai/docs/documentation/development/working-with-files.md).
 
 ## FalBaseModel
 
@@ -19,7 +37,6 @@ For the best experience defining inputs and outputs, use `FalBaseModel` from the
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field, Hidden
-
 
 class TextToImageInput(FalBaseModel):
     FIELD_ORDERS = ["prompt", "negative_prompt", "image_size"]
@@ -37,11 +54,10 @@ class TextToImageInput(FalBaseModel):
 
 Use the `FIELD_ORDERS` class variable to control the order fields appear in the API schema and playground. Fields listed in `FIELD_ORDERS` appear first, in the specified order, followed by any remaining fields.
 
-This is particularly useful when you have a base model with common fields that multiple models inherit from. By default, Pydantic places child class fields before parent class fields in the schema. `FIELD_ORDERS` lets you ensure base model fields (like `prompt`) appear first for a consistent user experience.
+This is particularly useful when you have a base model with common fields that multiple models inherit from. `FIELD_ORDERS` lets you set the exact order of inherited and new fields, so that the most important fields (like `prompt`) appear first.
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field, ImageField
-
 
 # Base model with common fields
 class BaseTextInput(FalBaseModel):
@@ -49,7 +65,6 @@ class BaseTextInput(FalBaseModel):
 
     prompt: str = Field(description="Text prompt")
     negative_prompt: str = Field(default="", description="What to avoid")
-
 
 # Extended model for image-to-image
 class ImageToImageInput(BaseTextInput):
@@ -59,8 +74,6 @@ class ImageToImageInput(BaseTextInput):
     image_url: str = ImageField(description="Input image")
     strength: float = Field(default=0.8, description="How much to transform")
 
-
-# Without FIELD_ORDERS, schema would show: image_url, strength, prompt, negative_prompt
 # With FIELD_ORDERS, schema shows: prompt, negative_prompt, image_url, strength
 ```
 
@@ -72,13 +85,12 @@ Use `Hidden()` to wrap any field that should be available via API but hidden fro
 * Internal debugging flags
 * Advanced options that would clutter the UI
 
-<Warning>
-  Hidden fields must have a default value or `default_factory` since they cannot be required inputs in the UI.
-</Warning>
+> [!WARNING]
+>
+> Hidden fields must have a default value or `default_factory` since they cannot be required inputs in the UI.
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field, Hidden
-
 
 class MyInput(FalBaseModel):
     prompt: str = Field(description="User prompt")
@@ -92,16 +104,15 @@ class MyInput(FalBaseModel):
 
 For better playground rendering, use the specialized field helpers instead of plain `Field()`:
 
-| Helper            | UI Rendering         |
-| ----------------- | -------------------- |
-| `FileField(...)`  | Generic file upload  |
+| Helper | UI Rendering |
+| - | - |
+| `FileField(...)` | Generic file upload |
 | `ImageField(...)` | Image upload/preview |
-| `AudioField(...)` | Audio upload/player  |
-| `VideoField(...)` | Video upload/player  |
+| `AudioField(...)` | Audio upload/player |
+| `VideoField(...)` | Video upload/player |
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, ImageField, AudioField
-
 
 class MyInput(FalBaseModel):
     # Renders as image upload in playground
@@ -115,7 +126,7 @@ These helpers work with both Pydantic v1 and v2. See the [Standard Inputs and Ou
 
 ## Output Format for Playground Rendering
 
-The Playground detects media outputs by checking for objects that have both a `url` and `content_type` field. If you use the toolkit types (`Image`, `Video`, `Audio`, `File`), these fields are set automatically. But if you are returning raw dicts from a [custom Docker container](/docs/documentation/development/use-custom-container-image) or a [Direct Server Mode](/docs/documentation/development/migrate-external-docker-server#option-1-direct-server-mode) endpoint, you must include both fields for the Playground to render the output as media instead of raw JSON.
+The Playground detects media outputs by checking for objects that have both a `url` and `content_type` field. If you use the toolkit types (`Image`, `Video`, `Audio`, `File`), these fields are set automatically. But if you are returning raw dicts from a [custom Docker container](https://fal.ai/docs/documentation/development/use-custom-container-image.md) or a [Direct Server Mode](https://fal.ai/docs/documentation/development/migrate-external-docker-server.md#option-1-direct-server-mode) endpoint, you must include both fields for the Playground to render the output as media instead of raw JSON.
 
 ```json theme={null}
 {
@@ -128,16 +139,16 @@ The Playground detects media outputs by checking for objects that have both a `u
 
 The Playground recognizes these field names for automatic rendering:
 
-| Output field                           | Renders as              |
-| -------------------------------------- | ----------------------- |
-| `image` or `images`                    | Image preview / gallery |
-| `video`                                | Video player            |
-| `audio`, `audio_file`, or `audio_url`  | Audio player            |
-| `model_glb`, `model_obj`, `model_mesh` | 3D model viewer         |
+| Output field | Renders as |
+| - | - |
+| `image` or `images` | Image preview / gallery |
+| `video` | Video player |
+| `audio`, `audio_file`, or `audio_url` | Audio player |
+| `model_glb`, `model_obj`, `model_mesh` | 3D model viewer |
 
 Each object in the response must have at minimum `url` and `content_type`. Without `content_type`, the Playground falls back to displaying the result as raw JSON. Additional fields like `file_name`, `file_size`, `width`, and `height` are optional but improve the display.
 
-For [streaming endpoints](/docs/documentation/development/streaming) that send results via SSE, the same format applies to each event. Streaming endpoints typically use `data:` URIs (base64-encoded inline content) instead of CDN URLs, since uploading each intermediate frame to CDN would add latency. The Playground renders data URIs the same way as CDN URLs.
+For [streaming endpoints](https://fal.ai/docs/documentation/development/streaming.md) that send results via SSE, the same format applies to each event. Streaming endpoints typically use `data:` URIs (base64-encoded inline content) instead of CDN URLs, since uploading each intermediate frame to CDN would add latency. The Playground renders data URIs the same way as CDN URLs.
 
 ```json theme={null}
 {"image": {"url": "data:image/jpeg;base64,...", "content_type": "image/jpeg"}}
@@ -151,15 +162,14 @@ Name your field with a `file_url` suffix and it will be rendered as a file in th
 
 ```python theme={null}
 import fal
+from fal.toolkit import download_file
 from pydantic import BaseModel
-
 
 class MyInput(BaseModel):
     file_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -174,32 +184,27 @@ Alternatively if that naming convention is not suitable, you can use the `FileFi
 ```python theme={null}
 from fal.toolkit import FalBaseModel, FileField
 
-
 class MyInput(FalBaseModel):
     document: str = FileField(description="Upload a document")
 ```
 
-<Accordion title="Manual approach with json_schema_extra">
-  For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
-
-  <CodeGroup>
-    ```python Pydantic v2 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        document: str = Field(..., json_schema_extra={"ui": {"field": "file"}})
-    ```
-
-    ```python Pydantic v1 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        document: str = Field(..., ui={"field": "file"})
-    ```
-  </CodeGroup>
-</Accordion>
+> [accordion] Manual approach with json\_schema\_extra
+>
+> For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
+>
+> ```python Pydantic v2 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     document: str = Field(..., json_schema_extra={"ui": {"field": "file"}})
+> ```
+>
+> ```python Pydantic v1 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     document: str = Field(..., ui={"field": "file"})
+> ```
 
 ### File Output
 
@@ -208,7 +213,6 @@ Use the `File` type from `fal.toolkit` in your output schema. The Playground ren
 ```python theme={null}
 from fal.toolkit import File
 from pydantic import BaseModel
-
 
 class MyOutput(BaseModel):
     file: File
@@ -227,7 +231,7 @@ The response includes file metadata:
 }
 ```
 
-See [Working with Files](/docs/documentation/development/working-with-files#creating-files) for how to create `File` objects from local paths or bytes.
+See [Working with Files](https://fal.ai/docs/documentation/development/working-with-files.md#creating-files) for how to create `File` objects from local paths or bytes.
 
 ### Image Input
 
@@ -238,13 +242,11 @@ import fal
 from pydantic import BaseModel
 from fal.toolkit import download_file
 
-
 class MyInput(BaseModel):
     image_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -259,32 +261,27 @@ Alternatively if that naming convention is not suitable, you can use the `ImageF
 ```python theme={null}
 from fal.toolkit import FalBaseModel, ImageField
 
-
 class MyInput(FalBaseModel):
     photo: str = ImageField(description="Upload a photo")
 ```
 
-<Accordion title="Manual approach with json_schema_extra">
-  For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
-
-  <CodeGroup>
-    ```python Pydantic v2 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        photo: str = Field(..., json_schema_extra={"ui": {"field": "image"}})
-    ```
-
-    ```python Pydantic v1 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        photo: str = Field(..., ui={"field": "image"})
-    ```
-  </CodeGroup>
-</Accordion>
+> [accordion] Manual approach with json\_schema\_extra
+>
+> For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
+>
+> ```python Pydantic v2 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     photo: str = Field(..., json_schema_extra={"ui": {"field": "image"}})
+> ```
+>
+> ```python Pydantic v1 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     photo: str = Field(..., ui={"field": "image"})
+> ```
 
 ### Image Output
 
@@ -293,7 +290,6 @@ Use the `Image` type in your output schema. The Playground renders it as an imag
 ```python theme={null}
 from fal.toolkit import Image
 from pydantic import BaseModel
-
 
 class MyOutput(BaseModel):
     image: Image
@@ -314,7 +310,7 @@ The response includes image metadata with dimensions:
 }
 ```
 
-See [Working with Files](/docs/documentation/development/working-with-files#creating-files) for how to create `Image` objects from PIL images, bytes, or local files.
+See [Working with Files](https://fal.ai/docs/documentation/development/working-with-files.md#creating-files) for how to create `Image` objects from PIL images, bytes, or local files.
 
 ### Multiple Image Output
 
@@ -326,16 +322,13 @@ from typing import List
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     prompt: str
     num_images: int = 1
 
-
 class MyOutput(BaseModel):
     images: List[Image]
     has_nsfw_concepts: List[bool]
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -379,7 +372,6 @@ Use `image_urls` suffix to render a dataset of images in the playground.
 from typing import List
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     image_urls: List[str]
 ```
@@ -390,16 +382,14 @@ Name your field with a `audio_url` suffix and it will be rendered as an audio in
 
 ```python theme={null}
 import fal
-from typing import List
+from fal.toolkit import download_file
 from pydantic import BaseModel
-
 
 class MyInput(BaseModel):
     audio_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -414,32 +404,27 @@ Alternatively if that naming convention is not suitable, you can use the `AudioF
 ```python theme={null}
 from fal.toolkit import FalBaseModel, AudioField
 
-
 class MyInput(FalBaseModel):
     voice_sample: str = AudioField(description="Upload a voice sample")
 ```
 
-<Accordion title="Manual approach with json_schema_extra">
-  For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
-
-  <CodeGroup>
-    ```python Pydantic v2 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        voice_sample: str = Field(..., json_schema_extra={"ui": {"field": "audio"}})
-    ```
-
-    ```python Pydantic v1 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        voice_sample: str = Field(..., ui={"field": "audio"})
-    ```
-  </CodeGroup>
-</Accordion>
+> [accordion] Manual approach with json\_schema\_extra
+>
+> For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
+>
+> ```python Pydantic v2 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     voice_sample: str = Field(..., json_schema_extra={"ui": {"field": "audio"}})
+> ```
+>
+> ```python Pydantic v1 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     voice_sample: str = Field(..., ui={"field": "audio"})
+> ```
 
 ### Audio Output
 
@@ -448,7 +433,6 @@ Use the `Audio` type in your output schema. The Playground renders it as an audi
 ```python theme={null}
 from fal.toolkit import Audio
 from pydantic import BaseModel
-
 
 class MyOutput(BaseModel):
     audio: Audio
@@ -467,7 +451,7 @@ The response includes audio metadata:
 }
 ```
 
-See [Working with Files](/docs/documentation/development/working-with-files#creating-files) for how to create `Audio` objects from local files or bytes.
+See [Working with Files](https://fal.ai/docs/documentation/development/working-with-files.md#creating-files) for how to create `Audio` objects from local files or bytes.
 
 ### Multiple Audio Output
 
@@ -477,7 +461,6 @@ Return a list of `Audio` objects. The Playground renders each as a stacked wavef
 from typing import List
 from fal.toolkit import Audio
 from pydantic import BaseModel
-
 
 class MyOutput(BaseModel):
     audios: List[Audio]
@@ -493,7 +476,6 @@ Use `audio_urls` suffix to render a dataset of audios in the playground.
 from typing import List
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     audio_urls: List[str]
 ```
@@ -504,16 +486,14 @@ Name your field with a `video_url` suffix and it will be rendered as a video in 
 
 ```python theme={null}
 import fal
-from typing import List
+from fal.toolkit import download_file
 from pydantic import BaseModel
-
 
 class MyInput(BaseModel):
     video_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -528,32 +508,27 @@ Alternatively if that naming convention is not suitable, you can use the `VideoF
 ```python theme={null}
 from fal.toolkit import FalBaseModel, VideoField
 
-
 class MyInput(FalBaseModel):
     clip: str = VideoField(description="Upload a video clip")
 ```
 
-<Accordion title="Manual approach with json_schema_extra">
-  For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
-
-  <CodeGroup>
-    ```python Pydantic v2 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        clip: str = Field(..., json_schema_extra={"ui": {"field": "video"}})
-    ```
-
-    ```python Pydantic v1 theme={null}
-    from pydantic import BaseModel, Field
-
-
-    class MyInput(BaseModel):
-        clip: str = Field(..., ui={"field": "video"})
-    ```
-  </CodeGroup>
-</Accordion>
+> [accordion] Manual approach with json\_schema\_extra
+>
+> For advanced use cases, you can manually specify the `ui` metadata. The syntax differs between Pydantic versions:
+>
+> ```python Pydantic v2 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     clip: str = Field(..., json_schema_extra={"ui": {"field": "video"}})
+> ```
+>
+> ```python Pydantic v1 theme={null}
+> from pydantic import BaseModel, Field
+>
+> class MyInput(BaseModel):
+>     clip: str = Field(..., ui={"field": "video"})
+> ```
 
 ### Video Output
 
@@ -562,7 +537,6 @@ Use the `Video` type in your output schema. The Playground renders it as a video
 ```python theme={null}
 from fal.toolkit import Video
 from pydantic import BaseModel
-
 
 class MyOutput(BaseModel):
     video: Video
@@ -581,7 +555,7 @@ The response includes video metadata:
 }
 ```
 
-See [Working with Files](/docs/documentation/development/working-with-files#creating-files) for how to create `Video` objects from local files or bytes.
+See [Working with Files](https://fal.ai/docs/documentation/development/working-with-files.md#creating-files) for how to create `Video` objects from local files or bytes.
 
 ### Multiple Video Output
 
@@ -591,7 +565,6 @@ Return a list of `Video` objects. The Playground renders each video as a stacked
 from typing import List
 from fal.toolkit import Video
 from pydantic import BaseModel
-
 
 class MyOutput(BaseModel):
     videos: List[Video]
@@ -607,7 +580,6 @@ Use `video_urls` suffix to render a dataset of videos in the playground.
 from typing import List
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     video_urls: List[str]
 ```
@@ -618,7 +590,6 @@ Name your field with a `mask_image_url` or `mask_url` suffix (or prefix) and the
 
 ```python theme={null}
 from pydantic import BaseModel
-
 
 class InpaintInput(BaseModel):
     image_url: str
@@ -636,21 +607,19 @@ If your input uses a Pydantic model named `RGBColor` with `r`, `g`, `b` integer 
 from pydantic import BaseModel, Field
 from typing import List
 
-
 class RGBColor(BaseModel):
     r: int = Field(ge=0, le=255)
     g: int = Field(ge=0, le=255)
     b: int = Field(ge=0, le=255)
-
 
 class MyInput(BaseModel):
     background_color: RGBColor = RGBColor(r=255, g=255, b=255)
     color_palette: List[RGBColor] = []
 ```
 
-<Note>
-  The Playground detects this by the type name `RGBColor`. The model must be named exactly `RGBColor` for the color picker to render.
-</Note>
+> [!NOTE]
+>
+> The Playground detects this by the type name `RGBColor`. The model must be named exactly `RGBColor` for the color picker to render.
 
 ### Image Size Input
 
@@ -659,11 +628,10 @@ Use `ImageSizeInput` from `fal.toolkit` to render an image size selector with pr
 ```python theme={null}
 import fal
 from fal.toolkit import ImageSizeInput, get_image_size
-
+from pydantic import BaseModel
 
 class MyInput(BaseModel):
     image_size: ImageSizeInput = "square_hd"
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -682,7 +650,6 @@ Name your field with a `face_image_url` suffix and the Playground renders a came
 ```python theme={null}
 from pydantic import BaseModel
 
-
 class FaceSwapInput(BaseModel):
     face_image_url: str
     target_image_url: str
@@ -695,12 +662,11 @@ Use `ui.field = "camera_control"` or name your field ending with `advanced_camer
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field
 
-
 class VideoInput(FalBaseModel):
     prompt: str
     camera_control: dict = Field(
         default={"movement_type": "default", "movement_value": 0},
-        json_schema_extra={"ui": {"field": "camera_control"}},
+        json_schema_extra={"ui": {"field": "camera_control"}}
     )
 ```
 
@@ -710,7 +676,6 @@ Name your field with a `model_url` suffix and the Playground renders a 3D model 
 
 ```python theme={null}
 from pydantic import BaseModel
-
 
 class TextureInput(BaseModel):
     model_url: str
@@ -724,7 +689,6 @@ Name your field with a `data_url` or `archive_url` suffix to render a dataset up
 ```python theme={null}
 from pydantic import BaseModel
 
-
 class TrainingInput(BaseModel):
     training_data_url: str
     trigger_word: str
@@ -737,7 +701,6 @@ Fields ending in `model_name` automatically render as a preset selector. The Pla
 ```python theme={null}
 from pydantic import BaseModel, Field
 
-
 class MyInput(BaseModel):
     model_name: str = Field(
         default="stabilityai/stable-diffusion-xl-base-1.0",
@@ -745,7 +708,7 @@ class MyInput(BaseModel):
             "stabilityai/stable-diffusion-xl-base-1.0",
             "runwayml/stable-diffusion-v1-5",
             "black-forest-labs/FLUX.1-dev",
-        ],
+        ]
     )
 ```
 
@@ -763,21 +726,17 @@ import numpy as np
 from pydantic import BaseModel
 from fal.toolkit import File
 
-
 class DepthInput(BaseModel):
     image_url: str
 
-
 class DepthOutput(BaseModel):
     depth_map: File
-
 
 class DepthApp(fal.App):
     machine_type = "GPU-A100"
 
     def setup(self):
         import cv2
-
         self.cv2 = cv2
 
     @fal.endpoint("/")
@@ -793,9 +752,9 @@ class DepthApp(fal.App):
         )
 ```
 
-<Note>
-  EXR rendering in the Playground is **output only**. Uploading EXR files as input is not currently supported.
-</Note>
+> [!NOTE]
+>
+> EXR rendering in the Playground is **output only**. Uploading EXR files as input is not currently supported.
 
 ***
 
@@ -805,12 +764,12 @@ The Playground can render 3D model files with an interactive viewer (orbit contr
 
 Supported formats:
 
-| Format        | Extension | Renderer                         |
-| ------------- | --------- | -------------------------------- |
-| glTF Binary   | `.glb`    | Google Model Viewer (AR-capable) |
-| Wavefront OBJ | `.obj`    | Three.js with orbit controls     |
-| FBX           | `.fbx`    | Three.js with animation support  |
-| Mesh          | `.mesh`   | Google Model Viewer              |
+| Format | Extension | Renderer |
+| - | - | - |
+| glTF Binary | `.glb` | Google Model Viewer (AR-capable) |
+| Wavefront OBJ | `.obj` | Three.js with orbit controls |
+| FBX | `.fbx` | Three.js with animation support |
+| Mesh | `.mesh` | Google Model Viewer |
 
 Use `File.from_path()` to return 3D files with the correct extension:
 
@@ -819,14 +778,11 @@ import fal
 from pydantic import BaseModel
 from fal.toolkit import File
 
-
 class MeshInput(BaseModel):
     image_url: str
 
-
 class MeshOutput(BaseModel):
     mesh: File
-
 
 class MeshApp(fal.App):
     machine_type = "GPU-A100"
@@ -848,9 +804,9 @@ class MeshApp(fal.App):
 
 The Playground detects 3D output by checking the URL file extension. GLB is the recommended format for best Playground compatibility, as it supports textures, materials, and AR preview.
 
-<Tip>
-  For examples of deploying 3D models on fal, see [Deploy 3D Progressive Rendering](/docs/examples/video-generation/deploy-3d-progressive-rendering).
-</Tip>
+> [!TIP]
+>
+> For examples of deploying 3D models on fal, see [Deploy 3D Progressive Rendering](https://fal.ai/docs/examples/video-generation/deploy-3d-progressive-rendering.md).
 
 ***
 
@@ -860,31 +816,31 @@ Your Pydantic schema controls how the Playground renders each input field. The P
 
 ### Widget Reference
 
-| Python Type / Pattern                            | Playground Widget                      |
-| ------------------------------------------------ | -------------------------------------- |
-| `str`                                            | Text input                             |
-| `str` named `prompt` or ending in `_prompt`      | Textarea (3 rows)                      |
-| `bool`                                           | Toggle switch                          |
-| `int` or `float` with `ge` and `le`              | Slider + number input                  |
-| `int` ending in `seed`                           | Number input + randomize button        |
-| `Literal["a", "b", "c"]` or `Enum`               | Dropdown select                        |
-| `List[Literal[...]]` or `List[Enum]`             | Checkboxes                             |
-| `str` ending in `_image_url` or `ImageField`     | Image upload (drag-drop, paste, URL)   |
-| `str` ending in `_face_image_url`                | Camera capture + image upload          |
-| `str` ending in `_mask_image_url` or `_mask_url` | Image upload + mask painter            |
-| `str` ending in `_video_url` or `VideoField`     | Video upload with preview              |
-| `str` ending in `_audio_url` or `AudioField`     | Audio upload + microphone recording    |
-| `str` ending in `_file_url` or `FileField`       | Generic file upload                    |
-| `str` ending in `_model_url`                     | 3D model upload                        |
-| `str` ending in `_data_url` or `_archive_url`    | Dataset/archive upload                 |
-| `str` ending in `model_name` with `examples`     | Preset selector + custom input         |
-| `List[Image]` or ending in `_image_urls`         | Multi-image picker                     |
-| `RGBColor` model (with `r`, `g`, `b` fields)     | Color picker                           |
-| `List[RGBColor]`                                 | Color palette editor                   |
-| `ImageSizeInput` (from `fal.toolkit`)            | Image size selector (presets + custom) |
-| `ui.field = "camera_control"`                    | Camera motion selector                 |
-| Nested Pydantic model                            | Recursive form (indented section)      |
-| `List[str]` or `List[int]`                       | Add/remove input list                  |
+| Python Type / Pattern | Playground Widget |
+| - | - |
+| `str` | Text input |
+| `str` named `prompt` or ending in `_prompt` | Textarea (3 rows) |
+| `bool` | Toggle switch |
+| `int` or `float` with `ge` and `le` | Slider + number input |
+| `int` ending in `seed` | Number input + randomize button |
+| `Literal["a", "b", "c"]` or `Enum` | Dropdown select |
+| `List[Literal[...]]` or `List[Enum]` | Checkboxes |
+| `str` ending in `_image_url` or `ImageField` | Image upload (drag-drop, paste, URL) |
+| `str` ending in `_face_image_url` | Camera capture + image upload |
+| `str` ending in `_mask_image_url` or `_mask_url` | Image upload + mask painter |
+| `str` ending in `_video_url` or `VideoField` | Video upload with preview |
+| `str` ending in `_audio_url` or `AudioField` | Audio upload + microphone recording |
+| `str` ending in `_file_url` or `FileField` | Generic file upload |
+| `str` ending in `_model_url` | 3D model upload |
+| `str` ending in `_data_url` or `_archive_url` | Dataset/archive upload |
+| `str` ending in `model_name` with `examples` | Preset selector + custom input |
+| `List[Image]` or ending in `_image_urls` | Multi-image picker |
+| `RGBColor` model (with `r`, `g`, `b` fields) | Color picker |
+| `List[RGBColor]` | Color palette editor |
+| `ImageSizeInput` (from `fal.toolkit`) | Image size selector (presets + custom) |
+| `ui.field = "camera_control"` | Camera motion selector |
+| Nested Pydantic model | Recursive form (indented section) |
+| `List[str]` or `List[int]` | Add/remove input list |
 
 ### Examples
 
@@ -902,7 +858,6 @@ class MyInput(BaseModel):
 ```python theme={null}
 from typing import Literal
 
-
 class MyInput(BaseModel):
     scheduler: Literal["euler", "ddim", "dpm++"] = "euler"
     image_size: Literal["square_hd", "landscape_16_9", "portrait_4_3"] = "square_hd"
@@ -916,7 +871,6 @@ If a field currently has one allowed value but will gain more options later, add
 from typing import Literal
 
 from fal.toolkit import FalBaseModel, Field
-
 
 class MyInput(FalBaseModel):
     example_field: Literal["value1"] = Field(
@@ -940,11 +894,11 @@ class MyInput(BaseModel):
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field
 
-
 class MyInput(FalBaseModel):
     prompt: str = Field(description="This automatically renders as textarea")
     system_message: str = Field(
-        default="", json_schema_extra={"ui": {"field": "textarea"}}
+        default="",
+        json_schema_extra={"ui": {"field": "textarea"}}
     )
 ```
 
@@ -952,7 +906,6 @@ class MyInput(FalBaseModel):
 
 ```python theme={null}
 from typing import List, Literal
-
 
 class MyInput(BaseModel):
     styles: List[Literal["photorealistic", "anime", "oil-painting", "watercolor"]] = []
@@ -965,34 +918,70 @@ You can control Playground behavior with `json_schema_extra` metadata on any fie
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field
 
-
 class MyInput(FalBaseModel):
     prompt: str = Field(description="Main prompt")
 
     # Override the widget type
-    notes: str = Field(default="", json_schema_extra={"ui": {"field": "textarea"}})
+    notes: str = Field(
+        default="",
+        json_schema_extra={"ui": {"field": "textarea"}}
+    )
 
     # Show helper text below the field
     lora_url: str = Field(
         default="",
-        json_schema_extra={"ui": {"hint": "Paste a HuggingFace or Civitai URL"}},
+        json_schema_extra={"ui": {"hint": "Paste a HuggingFace or Civitai URL"}}
     )
 
     # Mark as read-only in Playground (API-only parameter)
-    internal_config: str = Field(default="", json_schema_extra={"ui": {"frozen": True}})
+    internal_config: str = Field(
+        default="",
+        json_schema_extra={"ui": {"frozen": True}}
+    )
 
     # Force field into the main form (not "Additional Settings")
     negative_prompt: str = Field(
-        default="", json_schema_extra={"ui": {"important": True}}
+        default="",
+        json_schema_extra={"ui": {"important": True}}
     )
 ```
 
-| Property       | Effect                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `ui.field`     | Override widget type (`"textarea"`, `"image"`, `"video"`, `"audio"`, `"file"`, `"seed"`, `"camera_control"`, `"presets"`) |
-| `ui.hint`      | Helper text shown below the field                                                                                         |
-| `ui.frozen`    | Field is read-only with an "API only" badge                                                                               |
-| `ui.important` | Field appears in the main form section                                                                                    |
+| Property | Effect |
+| - | - |
+| `ui.field` | Override widget type (`"textarea"`, `"image"`, `"video"`, `"audio"`, `"file"`, `"seed"`, `"camera_control"`, `"presets"`) |
+| `ui.hint` | Helper text shown below the field |
+| `ui.frozen` | Field is read-only with an "API only" badge |
+| `ui.important` | Field appears in the main form section |
+| `ui.compare_with` | On an output field, names the input field for a before-and-after view. See [Before and After Comparison](#before-and-after-comparison). |
+
+### Before and After Comparison
+
+Add `ui.compare_with` to an output field to show the result next to the input in the Playground. The value is the name of an input field. For a video output, the Playground shows a drag handle over the playing video. For an image output, the Playground shows the image slider.
+
+```python theme={null}
+from pydantic import BaseModel, Field
+from fal.toolkit import Video
+
+class EnhanceInput(BaseModel):
+    video_url: str = Field(description="Clip to enhance")
+
+class EnhanceOutput(BaseModel):
+    video: Video = Field(json_schema_extra={"ui": {"compare_with": "video_url"}})
+```
+
+This property works for private Serverless apps and for public apps. You do not need to upgrade the fal SDK.
+
+The Playground shows the before-and-after view only when these conditions are true:
+
+* The input field has the same media kind as the output: a video input for a video output, an image input for an image output. Name the input so it ends in `video_url` or `image_url`, or set `ui.field` to `"video"` or `"image"` on it. For a list of URLs, the Playground compares against the first URL.
+* The input URL is an uploaded file, a fal media URL, or an `https` URL on a different site. The Playground ignores URLs on its own site.
+* The result is one video or one image. GIF video results and results with more than one output show no before-and-after view.
+
+The before-and-after view appears only in the Playground. The request history and the request details do not show the view.
+
+> [!WARNING]
+>
+> On Pydantic v2, do not set `ui=` and `json_schema_extra` on the same field. If you set both, Pydantic drops the `ui` value. Put all `ui` keys in `json_schema_extra`.
 
 ### Field Grouping
 

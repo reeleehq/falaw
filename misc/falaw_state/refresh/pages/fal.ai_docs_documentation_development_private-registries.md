@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Private Docker Registries
 
 > How to authenticate with private registries like Docker Hub, Google Artifact Registry, AWS ECR, and Azure Container Registry.
 
-When your base image or referenced container image is hosted on a private registry, you need to provide authentication credentials so fal can pull it. This page covers the setup for Docker Hub, Google Artifact Registry, Amazon ECR, and Azure Container Registry, including how to manage tokens securely using fal's [secrets management](/docs/documentation/development/manage-secrets-securely).
+When your base image or referenced container image is hosted on a private registry, you need to provide authentication credentials so fal can pull it. This page covers the setup for Docker Hub, Google Artifact Registry, Amazon ECR, and Azure Container Registry, including how to manage tokens securely using fal's [secrets management](https://fal.ai/docs/documentation/development/manage-secrets-securely.md).
 
-These credentials are passed via the `registries` parameter on [ContainerImage](/docs/documentation/development/use-custom-container-image), or under the app's `image.registries` configuration in [`pyproject.toml`](/docs/api-reference/python-sdk/pyproject-toml#container-image). In `pyproject.toml`, this works with both `dockerfile` and `image`, and uses the same shape: registry host to `username` and `password`. Each registry uses a different authentication method, so follow the section below that matches your registry provider.
+These credentials are passed via the `registries` parameter on [ContainerImage](https://fal.ai/docs/documentation/development/use-custom-container-image.md), or under the app's `image.registries` configuration in [`pyproject.toml`](https://fal.ai/docs/api-reference/python-sdk/pyproject-toml#container-image). In `pyproject.toml`, this works with both `dockerfile` and `image`, and uses the same shape: registry host to `username` and `password`. Each registry uses a different authentication method, so follow the section below that matches your registry provider.
 
 A password written as `$SECRET_NAME` references the fal secret of that name. If your actual password starts with a `$`, escape it as `$$` (for example, write `$$abc` for the literal password `$abc`).
 
@@ -47,38 +65,36 @@ password = "$DOCKERHUB_TOKEN"
 
 We recommend using a service account and setting a base64-encoded version of the key as a fal secret.
 
-<Steps>
-  <Step title="Create a JSON key for a service account.">
-    Download the key file to your local machine.
-  </Step>
+**1. Create a JSON key for a service account.**
 
-  <Step title="Encode the key in base64.">
-    ```shell theme={null}
-    cat key.json | base64
-    ```
-  </Step>
+Download the key file to your local machine.
 
-  <Step title="Set the result as a fal secret.">
-    ```shell theme={null}
-    fal secrets set GOOGLE_AR_JSON_BASE64="<base64-value>"
-    ```
-  </Step>
+**2. Encode the key in base64.**
 
-  <Step title="Use the secret in your code.">
-    ```python theme={null}
-    class MyModel(fal.App):
-        image = fal.container.ContainerImage.from_dockerfile_str(
-            "FROM us-central1-docker.pkg.dev/my-project/my-repo/image:tag",
-            registries={
-                "us-central1-docker.pkg.dev": {
-                    "username": "_json_key_base64",
-                    "password": "$GOOGLE_AR_JSON_BASE64",
-                },
+```shell theme={null}
+cat key.json | base64
+```
+
+**3. Set the result as a fal secret.**
+
+```shell theme={null}
+fal secrets set GOOGLE_AR_JSON_BASE64="<base64-value>"
+```
+
+**4. Use the secret in your code.**
+
+```python theme={null}
+class MyModel(fal.App):
+    image = fal.container.ContainerImage.from_dockerfile_str(
+        "FROM us-central1-docker.pkg.dev/my-project/my-repo/image:tag",
+        registries={
+            "us-central1-docker.pkg.dev": {
+                "username": "_json_key_base64",
+                "password": "$GOOGLE_AR_JSON_BASE64",
             },
-        )
-    ```
-  </Step>
-</Steps>
+        },
+    )
+```
 
 The same service account credentials can be configured in `pyproject.toml`:
 
@@ -105,22 +121,20 @@ import os
 import boto3
 import base64
 
-
 def get_ecr_token(region: str) -> str:
     ecr_client = boto3.client(
-        "ecr",
+        'ecr',
         aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
         aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
-        region_name=region,
+        region_name=region
     )
     response = ecr_client.get_authorization_token()
-    auth_data = response["authorizationData"][0]
-    token = auth_data["authorizationToken"]
+    auth_data = response['authorizationData'][0]
+    token = auth_data['authorizationToken']
     # Decode from base64, format is "AWS:password"
-    decoded_token = base64.b64decode(token).decode("utf-8")
-    _, password = decoded_token.split(":", 1)
+    decoded_token = base64.b64decode(token).decode('utf-8')
+    _, password = decoded_token.split(':', 1)
     return password
-
 
 class MyModel(fal.App):
     image = fal.container.ContainerImage.from_dockerfile_str(
@@ -160,41 +174,39 @@ password = "$AWS_ECR_PASSWORD"
 
 We recommend using a service principal with the `AcrPull` role. Unlike ECR there is no short-lived token to refresh. Note that service principal passwords created by `az ad sp create-for-rbac` are valid for 1 year by default (pass `--years` to adjust), so update the fal secret when you rotate the credential.
 
-<Steps>
-  <Step title="Create a service principal with pull access to your registry.">
-    ```shell theme={null}
-    az ad sp create-for-rbac \
-      --name fal-acr-pull \
-      --role AcrPull \
-      --scopes "$(az acr show --name myregistry --query id --output tsv)"
-    ```
+**1. Create a service principal with pull access to your registry.**
 
-    Note the `appId` and `password` from the output.
-  </Step>
+```shell theme={null}
+az ad sp create-for-rbac \
+  --name fal-acr-pull \
+  --role AcrPull \
+  --scopes "$(az acr show --name myregistry --query id --output tsv)"
+```
 
-  <Step title="Set the password as a fal secret.">
-    ```shell theme={null}
-    fal secrets set 'AZURE_ACR_PASSWORD=<service-principal-password>'
-    ```
+Note the `appId` and `password` from the output.
 
-    Quote the value: service principal passwords often contain characters your shell would otherwise interpret.
-  </Step>
+**2. Set the password as a fal secret.**
 
-  <Step title="Use the secret in your code.">
-    ```python theme={null}
-    class MyModel(fal.App):
-        image = fal.container.ContainerImage.from_dockerfile_str(
-            "FROM myregistry.azurecr.io/image:tag",
-            registries={
-                "myregistry.azurecr.io": {
-                    "username": "<service-principal-app-id>",
-                    "password": "$AZURE_ACR_PASSWORD",
-                },
+```shell theme={null}
+fal secrets set 'AZURE_ACR_PASSWORD=<service-principal-password>'
+```
+
+Quote the value: service principal passwords often contain characters your shell would otherwise interpret.
+
+**3. Use the secret in your code.**
+
+```python theme={null}
+class MyModel(fal.App):
+    image = fal.container.ContainerImage.from_dockerfile_str(
+        "FROM myregistry.azurecr.io/image:tag",
+        registries={
+            "myregistry.azurecr.io": {
+                "username": "<service-principal-app-id>",
+                "password": "$AZURE_ACR_PASSWORD",
             },
-        )
-    ```
-  </Step>
-</Steps>
+        },
+    )
+```
 
 A [repository-scoped ACR token](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-token-based-repository-permissions) or the registry's admin user also work as the username/password pair. Avoid pasting the output of `az acr login --expose-token`, since those Entra ID access tokens expire after a few hours.
 

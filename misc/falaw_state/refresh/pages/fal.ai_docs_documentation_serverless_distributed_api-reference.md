@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # API Reference
 
 > Essential API reference for fal.distributed: the key methods you need to build multi-GPU applications
@@ -31,14 +49,12 @@ DistributedRunner(
 ```python theme={null}
 from fal.distributed import DistributedRunner, DistributedWorker
 
-
 class MyWorker(DistributedWorker):
     def setup(self, **kwargs):
         self.model = load_model().to(self.device)
-
+    
     def __call__(self, prompt: str, **kwargs):
         return self.model.generate(prompt)
-
 
 # Create runner for 4 GPUs
 runner = DistributedRunner(
@@ -97,9 +113,9 @@ class MyApp(fal.App):
 4. Starts the keepalive timer if configured
 5. Returns when all workers are initialized and ready
 
-<Note>
-  This method must be called before using `invoke()` or `stream()`. It's typically called once in your app's `setup()` method.
-</Note>
+> [!NOTE]
+>
+> This method must be called before using `invoke()` or `stream()`. It's typically called once in your app's `setup()` method.
 
 ***
 
@@ -122,11 +138,13 @@ async def invoke(
 
 **Returns:**
 
-* `Any`: The result returned by rank 0 worker's `__call__()` method.
+* `Any`: The result returned by rank 0 worker's `__call__()` method. If a worker
+  raises during execution, `invoke()` does not raise: the returned dictionary carries
+  an `"error"` key describing the failure - check for it before using the result.
 
 **Raises:**
 
-* `RuntimeError`: If workers are not running or encounter an error during execution.
+* `RuntimeError`: If the worker processes are not running.
 * `TimeoutError`: If the operation exceeds the timeout.
 
 **Example:**
@@ -135,29 +153,27 @@ async def invoke(
 @fal.endpoint("/generate")
 async def generate(self, request: GenerateRequest) -> GenerateResponse:
     # Invoke workers to generate images
-    result = await self.runner.invoke(
-        {
-            "prompt": request.prompt,
-            "num_steps": request.num_steps,
-            "width": 1024,
-            "height": 1024,
-        }
-    )
-
+    result = await self.runner.invoke({
+        "prompt": request.prompt,
+        "num_steps": request.num_steps,
+        "width": 1024,
+        "height": 1024,
+    })
+    
     return GenerateResponse(image=result["image"])
 ```
 
 **How it works:**
 
-1. Serializes the payload and sends it to all workers
+1. Serializes the payload and sends it to rank 0, which broadcasts it to every rank
 2. Each worker executes its `__call__()` method with `streaming=False`
 3. Workers coordinate using PyTorch distributed operations (e.g., `dist.gather()`)
 4. Only rank 0 returns the result
 5. Result is deserialized and returned to the caller
 
-<Tip>
-  Use `invoke()` for standard (non-streaming) requests where you need the final result only.
-</Tip>
+> [!TIP]
+>
+> Use `invoke()` for standard (non-streaming) requests where you need the final result only.
 
 ***
 
@@ -210,16 +226,16 @@ async def stream_generate(self, request: GenerateRequest) -> StreamingResponse:
 
 **How it works:**
 
-1. Serializes the payload and sends it to all workers
+1. Serializes the payload and sends it to rank 0, which broadcasts it to every rank
 2. Each worker executes its `__call__()` method with `streaming=True`
 3. Workers can call `self.add_streaming_result()` to send intermediate updates
 4. The runner yields each intermediate result as it's received
 5. After workers finish, yields the final result
 6. Automatically handles serialization based on `as_text_events`
 
-<Tip>
-  Set `as_text_events=True` when using with `StreamingResponse` for browser-compatible Server-Sent Events.
-</Tip>
+> [!TIP]
+>
+> Set `as_text_events=True` when using with `StreamingResponse` for browser-compatible Server-Sent Events.
 
 ***
 
@@ -340,9 +356,9 @@ class FluxWorker(DistributedWorker):
         self.rank_print("Model loaded successfully")
 ```
 
-<Tip>
-  Heavy operations like model loading should go in `setup()`, not `__call__()`, so they only happen once per worker.
-</Tip>
+> [!TIP]
+>
+> Heavy operations like model loading should go in `setup()`, not `__call__()`, so they only happen once per worker.
 
 ***
 
@@ -368,18 +384,22 @@ def __call__(self, streaming: bool = False, **kwargs: Any) -> Any
 ```python theme={null}
 class FluxWorker(DistributedWorker):
     def __call__(
-        self, prompt: str, num_steps: int = 20, streaming: bool = False, **kwargs
+        self,
+        prompt: str,
+        num_steps: int = 20,
+        streaming: bool = False,
+        **kwargs
     ) -> dict:
         """Generate an image on this GPU"""
         import torch.distributed as dist
-
+        
         # Each GPU generates independently
         image = self.pipeline(
             prompt=prompt,
             num_inference_steps=num_steps,
             output_type="pt",
         ).images[0]
-
+        
         # Gather all images to rank 0
         if self.rank == 0:
             gather_list = [
@@ -388,14 +408,14 @@ class FluxWorker(DistributedWorker):
             ]
         else:
             gather_list = None
-
+        
         dist.gather(image, gather_list, dst=0)
-
+        
         # Only rank 0 returns the result
         if self.rank == 0:
             combined_image = create_grid(gather_list)
             return {"image": combined_image}
-
+        
         return {}  # Other ranks return empty dict
 ```
 
@@ -429,26 +449,23 @@ def __call__(self, prompt: str, num_steps: int = 20, streaming: bool = False):
     for step in range(num_steps):
         # Generate intermediate result
         latent = self.model.step(prompt)
-
+        
         # Stream progress (only rank 0)
         if streaming and self.rank == 0 and step % 5 == 0:
             preview_image = self.decode_latent(latent)
-            self.add_streaming_result(
-                {
-                    "step": step,
-                    "progress": (step + 1) / num_steps,
-                    "preview": preview_image,
-                },
-                as_text_event=True,
-            )
-
+            self.add_streaming_result({
+                "step": step,
+                "progress": (step + 1) / num_steps,
+                "preview": preview_image,
+            }, as_text_event=True)
+    
     # Return final result
     return {"image": final_image}
 ```
 
-<Note>
-  Only call `add_streaming_result()` from rank 0 to avoid duplicate messages to the client.
-</Note>
+> [!NOTE]
+>
+> Only call `add_streaming_result()` from rank 0 to avoid duplicate messages to the client.
 
 ***
 
@@ -515,45 +532,45 @@ All GPUs have the same model, process different batches, and sync gradients:
 class DDPWorker(DistributedWorker):
     def setup(self, **kwargs):
         from torch.nn.parallel import DistributedDataParallel as DDP
-
+        
         self.model = MyModel().to(self.device)
-
+        
         # Wrap with DDP for gradient synchronization
         self.model = DDP(
             self.model,
             device_ids=[self.rank],
             output_device=self.rank,
         )
-
+        
         self.optimizer = torch.optim.Adam(self.model.parameters())
-
+    
     def __call__(self, data_path: str, **kwargs):
         import torch.distributed as dist
-
+        
         # Load and distribute data
         if self.rank == 0:
             data = load_data(data_path)
         else:
             data = None
-
+        
         # Broadcast to all ranks
         data = dist.broadcast_object_list([data], src=0)[0]
-
+        
         # Each GPU processes different batch
-        local_batch = data[self.rank :: self.world_size]
-
+        local_batch = data[self.rank::self.world_size]
+        
         # Training loop
         for batch in local_batch:
             loss = self.model(batch)
             loss.backward()  # DDP syncs gradients automatically
             self.optimizer.step()
             self.optimizer.zero_grad()
-
+        
         # Only rank 0 saves checkpoint
         if self.rank == 0:
             torch.save(self.model.state_dict(), "checkpoint.pt")
             return {"checkpoint": "checkpoint.pt"}
-
+        
         return {}
 ```
 
@@ -567,23 +584,20 @@ Stream intermediate results during long-running operations:
 class StreamingWorker(DistributedWorker):
     def __call__(self, prompt: str, steps: int = 50, streaming: bool = False):
         import torch.distributed as dist
-
+        
         for step in range(steps):
             result = self.model.step(prompt)
-
+            
             # Stream progress every 5 steps
             if streaming and self.rank == 0 and step % 5 == 0:
-                self.add_streaming_result(
-                    {
-                        "step": step,
-                        "progress": step / steps,
-                    },
-                    as_text_event=True,
-                )
-
+                self.add_streaming_result({
+                    "step": step,
+                    "progress": step / steps,
+                }, as_text_event=True)
+            
             # Sync all workers
             dist.barrier()
-
+        
         # Return final result
         if self.rank == 0:
             return {"output": result}
@@ -594,20 +608,18 @@ class StreamingWorker(DistributedWorker):
 
 ## Next Steps
 
-<CardGroup cols={2}>
-  <Card title="Multi-GPU Inference Tutorial" icon="bolt" href="/docs/serverless/tutorials/deploy-multi-gpu-inference">
-    Complete example with data parallelism
-  </Card>
+> [card] [Multi-GPU Inference Tutorial](https://fal.ai/docs/serverless/tutorials/deploy-multi-gpu-inference.md)
+>
+> Complete example with data parallelism
 
-  <Card title="Multi-GPU Training Example" icon="graduation-cap" href="https://github.com/fal-ai-community/fal-demos/tree/main/fal_demos/distributed/training/flux_lora">
-    Complete example with DDP training
-  </Card>
+> [card] [Multi-GPU Training Example](https://github.com/fal-ai-community/fal-demos/tree/main/fal_demos/distributed/training/flux_lora)
+>
+> Complete example with DDP training
 
-  <Card title="Event Streaming" icon="signal-stream" href="/docs/serverless/distributed/streaming">
-    Learn about streaming intermediate results
-  </Card>
+> [card] [Event Streaming](https://fal.ai/docs/serverless/distributed/streaming.md)
+>
+> Learn about streaming intermediate results
 
-  <Card title="Overview" icon="book" href="/docs/serverless/distributed/overview">
-    High-level overview of multi-GPU workloads
-  </Card>
-</CardGroup>
+> [card] [Overview](https://fal.ai/docs/serverless/distributed/overview.md)
+>
+> High-level overview of multi-GPU workloads

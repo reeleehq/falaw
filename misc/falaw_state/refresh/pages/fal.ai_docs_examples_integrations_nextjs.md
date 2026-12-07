@@ -2,23 +2,41 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Add fal.ai to your Next.js app Integration
+
+> Add fal to a Next.js app. Install @fal-ai/client and @fal-ai/server-proxy, add a proxy route that keeps your API key on the server, and generate an image.
 
 ## You will learn how to:
 
-<Steps>
-  <Step>
-    Install the fal.ai libraries
-  </Step>
+**Step 1**
 
-  <Step>
-    Add a server proxy to protect your credentials
-  </Step>
+Install the fal.ai libraries
 
-  <Step>
-    Generate an image using SDXL
-  </Step>
-</Steps>
+**Step 2**
+
+Add a server proxy to protect your credentials
+
+**Step 3**
+
+Generate an image using SDXL
 
 ## Prerequisites
 
@@ -30,19 +48,17 @@
 
 Using your favorite package manager, install both the `@fal-ai/client` and `@fal-ai/server-proxy` libraries.
 
-<CodeGroup>
-  ```bash npm icon="npm" theme={null}
-  npm install @fal-ai/client @fal-ai/server-proxy
-  ```
+```bash npm icon="npm" theme={null}
+npm install @fal-ai/client @fal-ai/server-proxy
+```
 
-  ```bash yarn icon="yarn" theme={null}
-  yarn add @fal-ai/client @fal-ai/server-proxy
-  ```
+```bash yarn icon="yarn" theme={null}
+yarn add @fal-ai/client @fal-ai/server-proxy
+```
 
-  ```bash pnpm icon="square-terminal" theme={null}
-  pnpm add @fal-ai/client @fal-ai/server-proxy
-  ```
-</CodeGroup>
+```bash pnpm icon="square-terminal" theme={null}
+pnpm add @fal-ai/client @fal-ai/server-proxy
+```
 
 ## 2. Setup the proxy
 
@@ -119,11 +135,11 @@ fal.config({
 });
 ```
 
-<Note>
-  **Protect your API Key**
-
-  Although the client can be configured with credentials, use that only for rapid prototyping. We recommend you always use the proxy to avoid exposing your API Key in the client before you deploy your web application. See the [server-side guide](/docs/model-apis/model-endpoints/server-side) for more details.
-</Note>
+> [!NOTE]
+>
+> **Protect your API Key**
+>
+> Although the client can be configured with credentials, use that only for rapid prototyping. We recommend you always use the proxy to avoid exposing your API Key in the client before you deploy your web application. See the [server-side guide](https://fal.ai/docs/model-apis/model-endpoints/server-side) for more details.
 
 ## 4. Generate an image
 
@@ -153,6 +169,6 @@ Image generation is just one of the many cool things you can do with fal. Make s
 
 * Check our demo application at [github.com/fal-ai/serverless-js/apps/demo-nextjs-app-router](https://github.com/fal-ai/fal-js/tree/main/apps/demo-nextjs-app-router)
 * Check all the available [Model APIs](https://fal.ai/models)
-* Learn how to write your own model APIs on [Introduction to serverless functions](/docs/serverless)
-* Read more about function endpoints on [private serverless models](/docs/serverless)
-* Check the next page to learn how to [deploy your app to Vercel](/docs/model-apis/integrations/vercel)
+* Learn how to write your own model APIs on [Introduction to serverless functions](https://fal.ai/docs/serverless.md)
+* Read more about function endpoints on [private serverless models](https://fal.ai/docs/serverless.md)
+* Check the next page to learn how to [deploy your app to Vercel](https://fal.ai/docs/model-apis/integrations/vercel.md)

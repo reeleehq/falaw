@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # App Lifecycle
 
 > The complete lifecycle of a fal app, from writing code to runner shutdown.
 
 Every fal app follows the same lifecycle, whether it is a simple Hello World or a production image generation pipeline. Understanding this sequence helps you write more efficient apps, debug startup issues, and handle shutdown gracefully.
 
-This page walks through each stage in order using `fal.App`, the class-based approach. If you are migrating an existing Docker server and do not need `fal.App` lifecycle hooks, see [Direct Server Mode](/docs/documentation/development/migrate-external-docker-server#option-1-direct-server-mode), which supports the same scaling parameters. For how to define your app's environment (pip packages vs Docker containers), see [Defining Your Environment](/docs/documentation/development/container-setup). For how runners scale up and down based on demand, see [Runners and Caching](/docs/documentation/getting-started/runners-and-caching).
+This page walks through each stage in order using `fal.App`, the class-based approach. If you are migrating an existing Docker server and do not need `fal.App` lifecycle hooks, see [Direct Server Mode](https://fal.ai/docs/documentation/development/migrate-external-docker-server.md#option-1-direct-server-mode), which supports the same scaling parameters. For how to define your app's environment (pip packages vs Docker containers), see [Defining Your Environment](https://fal.ai/docs/documentation/development/container-setup.md). For how runners scale up and down based on demand, see [Runners and Caching](https://fal.ai/docs/documentation/getting-started/runners-and-caching).
 
 ## Defining Your App
 
@@ -18,14 +36,11 @@ You write a Python class that inherits from `fal.App`. This class declares what 
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
 
-
 class Output(BaseModel):
     result: str
-
 
 class MyApp(fal.App):
     machine_type = "GPU-H100"
@@ -33,7 +48,6 @@ class MyApp(fal.App):
 
     def setup(self):
         from transformers import pipeline
-
         self.pipe = pipeline("text-generation", model="gpt2", device="cuda")
 
     @fal.endpoint("/")
@@ -47,11 +61,11 @@ class MyApp(fal.App):
 
 ## Serialization and Build
 
-When you run `fal run` or `fal deploy` with a file reference such as `app.py::MyApp`, fal pickles your app class on your local machine and ships it to the cloud. All top-level code in your file (module imports, constants, helper functions) executes locally during this step. fal then builds a container from your [requirements](/docs/documentation/development/fal-runtime) list or [custom Dockerfile](/docs/documentation/development/use-custom-container-image), installing your dependencies into the remote environment.
+When you run `fal run` or `fal deploy` with a file reference such as `app.py::MyApp`, fal pickles your app class on your local machine and ships it to the cloud. All top-level code in your file (module imports, constants, helper functions) executes locally during this step. fal then builds a container from your [requirements](https://fal.ai/docs/documentation/development/fal-runtime.md) list or [custom Dockerfile](https://fal.ai/docs/documentation/development/use-custom-container-image.md), installing your dependencies into the remote environment.
 
 This default serialization step creates a boundary between what runs locally and what runs remotely. Understanding this boundary is essential for debugging, managing secrets, and controlling what gets shipped.
 
-If your app is packaged as an installable Python project, you can configure a [`python_entry_point`](/docs/documentation/development/import-code#package-entry-points) in `pyproject.toml` instead. In that mode, fal installs your package and the runner imports the configured `<module>:<symbol>` in the remote environment, so the app definition is not pickled from your local process.
+If your app is packaged as an installable Python project, you can configure a [`python_entry_point`](https://fal.ai/docs/documentation/development/import-code#package-entry-points) in `pyproject.toml` instead. In that mode, fal installs your package and the runner imports the configured `<module>:<symbol>` in the remote environment, so the app definition is not pickled from your local process.
 
 ### What runs locally
 
@@ -63,10 +77,8 @@ import fal
 
 CONFIG = {"api_key": os.environ["MY_API_KEY"]}
 
-
 def helper(x):
     import torch
-
     return torch.tensor(x)
 ```
 
@@ -83,17 +95,15 @@ import fal
 
 CONFIG = {"model_name": "stabilityai/sdxl-base"}
 
-
 class MyApp(fal.App):
     machine_type = "GPU-A100"
     requirements = ["torch", "diffusers"]
 
     def setup(self):
         from diffusers import StableDiffusionXLPipeline
-
-        self.pipe = StableDiffusionXLPipeline.from_pretrained(CONFIG["model_name"]).to(
-            "cuda"
-        )
+        self.pipe = StableDiffusionXLPipeline.from_pretrained(
+            CONFIG["model_name"]
+        ).to("cuda")
 
     @fal.endpoint("/")
     def generate(self, input: dict) -> dict:
@@ -109,15 +119,15 @@ For file-reference deploys, objects that pickle well (strings, numbers, dicts, l
 
 For package entry-point deploys, the boundary shifts: the package is installed in the remote environment and the configured symbol is imported there. Top-level code in that package runs on the runner when it is imported, not while `fal deploy` is preparing the app locally.
 
-If you need to pass secrets to your app, avoid putting them in top-level code where they would be pickled into the payload. Instead, use fal's [secrets management](/docs/documentation/development/manage-secrets-securely) to store them securely and access them via [environment variables](/docs/documentation/development/environment-variables) on the runner.
+If you need to pass secrets to your app, avoid putting them in top-level code where they would be pickled into the payload. Instead, use fal's [secrets management](https://fal.ai/docs/documentation/development/manage-secrets-securely.md) to store them securely and access them via [environment variables](https://fal.ai/docs/documentation/development/environment-variables.md) on the runner.
 
 ## Runner Startup
 
-New [runners](/docs/documentation/deployment/runners) are created in several situations: when incoming requests exceed the capacity of existing runners, when [min\_concurrency](/docs/documentation/deployment/scale-your-application) requires runners to be warm even without traffic, or when [concurrency\_buffer](/docs/documentation/deployment/scale-your-application) maintains spare runners ahead of demand so new requests hit a warm runner instead of triggering a cold start. If a request arrives and an idle runner is already available, it is routed there immediately with no startup needed. Only when no idle runner is available does fal provision a new machine, pull the container image, and start your app. The platform calls `setup()` before routing any requests to the new runner.
+New [runners](https://fal.ai/docs/documentation/deployment/runners.md) are created in several situations: when incoming requests exceed the capacity of existing runners, when [min\_concurrency](https://fal.ai/docs/documentation/deployment/scale-your-application.md) requires runners to be warm even without traffic, or when [concurrency\_buffer](https://fal.ai/docs/documentation/deployment/scale-your-application.md) maintains spare runners ahead of demand so new requests hit a warm runner instead of triggering a cold start. If a request arrives and an idle runner is already available, it is routed there immediately with no startup needed. Only when no idle runner is available does fal provision a new machine, pull the container image, and start your app. The platform calls `setup()` before routing any requests to the new runner.
 
-`setup()` is the right place for expensive one-time work: downloading model weights, loading them into GPU memory, compiling kernels, or running a warmup inference. The runner is not considered ready until `setup()` completes successfully. If it fails or exceeds the [startup\_timeout](/docs/documentation/deployment/scale-your-application), the runner is terminated and replaced. Requests that were waiting for this runner stay in the queue and are routed to the next available runner.
+`setup()` is the right place for expensive one-time work: downloading model weights, loading them into GPU memory, compiling kernels, or running a warmup inference. The runner is not considered ready until `setup()` completes successfully. If it fails or exceeds the [startup\_timeout](https://fal.ai/docs/documentation/deployment/scale-your-application.md), the runner is terminated and replaced. Requests that were waiting for this runner stay in the queue and are routed to the next available runner.
 
-Because `setup()` runs once per runner (not once per request), expensive operations only happen at startup. Subsequent requests reuse the loaded model. For strategies to speed up this step, see [Optimizing Cold Starts](/docs/documentation/serverless/optimizations/optimize-cold-starts).
+Because `setup()` runs once per runner (not once per request), expensive operations only happen at startup. Subsequent requests reuse the loaded model. For strategies to speed up this step, see [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md).
 
 ```python theme={null}
 def setup(self):
@@ -134,11 +144,11 @@ def setup(self):
 
 ## Serving Requests
 
-Once `setup()` completes, the runner enters the IDLE state and starts accepting requests. Each incoming request is routed to an available runner and dispatched to the matching `@fal.endpoint` method. If [max\_multiplexing](/docs/documentation/deployment/scale-your-application) is greater than 1, a single runner can handle multiple requests concurrently.
+Once `setup()` completes, the runner enters the IDLE state and starts accepting requests. Each incoming request is routed to an available runner and dispatched to the matching `@fal.endpoint` method. If [max\_multiplexing](https://fal.ai/docs/documentation/deployment/scale-your-application.md) is greater than 1, a single runner can handle multiple requests concurrently.
 
-Your endpoint methods run on the remote machine with full access to `self` (including anything you loaded in `setup()`). Inputs and outputs are validated through your Pydantic models. For details on defining schemas and how they map to the Playground UI, see [Handle Inputs and Outputs](/docs/documentation/development/handle-inputs-and-outputs).
+Your endpoint methods run on the remote machine with full access to `self` (including anything you loaded in `setup()`). Inputs and outputs are validated through your Pydantic models. For details on defining schemas and how they map to the Playground UI, see [Handle Inputs and Outputs](https://fal.ai/docs/documentation/development/handle-inputs-and-outputs.md).
 
-Between requests, the runner stays alive for the duration of the [keep\_alive](/docs/documentation/deployment/scale-your-application) period. If no new requests arrive before keep\_alive expires, the runner begins shutting down.
+Between requests, the runner stays alive for the duration of the [keep\_alive](https://fal.ai/docs/documentation/deployment/scale-your-application.md) period. If no new requests arrive before keep\_alive expires, the runner begins shutting down.
 
 ## Shutdown
 
@@ -150,7 +160,7 @@ Runners shut down when they reach their keep\_alive expiration, when you manuall
 4. `teardown()` is called after all requests complete.
 5. When the grace period, counted from `SIGTERM`, expires (5 seconds by default), the runner is forcefully terminated with `SIGKILL`.
 
-The grace period defaults to **5 seconds** but is configurable up to a maximum of **1 hour** via the [`termination_grace_period_seconds`](/docs/documentation/deployment/scale-your-application#termination_grace_period_seconds) property on your app. This window is a shared budget between finishing in-flight requests and running `teardown()`, so increase it if your cleanup needs more time.
+The grace period defaults to **5 seconds** but is configurable up to a maximum of **1 hour** via the [`termination_grace_period_seconds`](https://fal.ai/docs/documentation/deployment/scale-your-application#termination_grace_period_seconds) property on your app. This window is a shared budget between finishing in-flight requests and running `teardown()`, so increase it if your cleanup needs more time.
 
 ```python theme={null}
 class MyApp(fal.App):
@@ -165,14 +175,13 @@ class MyApp(fal.App):
 
 `teardown()` is called after all in-flight requests have finished. Use it to close database connections, release resources, flush logs, or perform any final cleanup before the runner is terminated.
 
-Because `teardown()` only runs once in-flight requests complete, it may be skipped entirely if those requests consume the whole grace period before it can start. To avoid this, use `handle_exit()` to stop request processing early and leave enough of the grace period for cleanup, or increase [`termination_grace_period_seconds`](/docs/documentation/deployment/scale-your-application#termination_grace_period_seconds).
+Because `teardown()` only runs once in-flight requests complete, it may be skipped entirely if those requests consume the whole grace period before it can start. To avoid this, use `handle_exit()` to stop request processing early and leave enough of the grace period for cleanup, or increase [`termination_grace_period_seconds`](https://fal.ai/docs/documentation/deployment/scale-your-application#termination_grace_period_seconds).
 
 ### Example
 
 ```python theme={null}
 import threading
 import fal
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -199,14 +208,14 @@ class MyApp(fal.App):
 
 In this example, `setup()` loads a model and opens a database connection. The endpoint checks `self.exit` on each iteration so it can stop early when `SIGTERM` arrives. `handle_exit()` sets the flag, and `teardown()` closes the database connection after the request finishes.
 
-<Warning>
-  If you are using `fal` versions before 1.61.0, runners are terminated immediately without a grace period.
-</Warning>
+> [!WARNING]
+>
+> If you are using `fal` versions before 1.61.0, runners are terminated immediately without a grace period.
 
-<Note>
-  While it is possible to add your own signal handlers, we recommend using `handle_exit()` instead. The `setup()`, `handle_exit()`, and `teardown()` methods provide a clean and predictable lifecycle without the complexity of custom signal handling.
-</Note>
+> [!NOTE]
+>
+> While it is possible to add your own signal handlers, we recommend using `handle_exit()` instead. The `setup()`, `handle_exit()`, and `teardown()` methods provide a clean and predictable lifecycle without the complexity of custom signal handling.
 
 ## Next Steps
 
-From here, [Defining Your Environment](/docs/documentation/development/container-setup) covers how to choose between pip requirements and custom Docker containers. [Runners and Caching](/docs/documentation/getting-started/runners-and-caching) explains runner states, scaling behavior, and the multi-layer caching system. For handling graceful cancellation of in-flight requests from the caller side, see [Handle Cancellations](/docs/documentation/development/handle-cancellations).
+From here, [Defining Your Environment](https://fal.ai/docs/documentation/development/container-setup.md) covers how to choose between pip requirements and custom Docker containers. [Runners and Caching](https://fal.ai/docs/documentation/getting-started/runners-and-caching) explains runner states, scaling behavior, and the multi-layer caching system. For handling graceful cancellation of in-flight requests from the caller side, see [Handle Cancellations](https://fal.ai/docs/documentation/development/handle-cancellations.md).

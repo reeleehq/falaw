@@ -2,21 +2,35 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Use a Custom Container Image
 
 > Bring your own Dockerfile to fal for full control over system packages, CUDA versions, and base images.
 
-When the [fal Runtime](/docs/documentation/development/fal-runtime) does not cover your needs, you can bring your own Dockerfile. This gives you full control over system packages, base images, CUDA versions, and non-Python dependencies while still using fal's endpoint system, scaling, and observability. Your Dockerfile is defined inline as a string in your app class, and fal handles the build, caching, and deployment.
+When the [fal Runtime](https://fal.ai/docs/documentation/development/fal-runtime.md) does not cover your needs, you can bring your own Dockerfile. This gives you full control over system packages, base images, CUDA versions, and non-Python dependencies while still using fal's endpoint system, scaling, and observability. Your Dockerfile is defined inline as a string in your app class, and fal handles the build, caching, and deployment.
 
-If you are migrating an existing Docker-based server rather than building a new app, see [Deploy an Existing Server](/docs/documentation/development/migrate-external-docker-server) which covers the `exposed_port` pattern for zero-code migration. For an overview of when to use a Dockerfile versus pip requirements, see [Environment and Runtime](/docs/documentation/development/container-setup).
+If you are migrating an existing Docker-based server rather than building a new app, see [Deploy an Existing Server](https://fal.ai/docs/documentation/development/migrate-external-docker-server.md) which covers the `exposed_port` pattern for zero-code migration. For an overview of when to use a Dockerfile versus pip requirements, see [Environment and Runtime](https://fal.ai/docs/documentation/development/container-setup.md).
 
-<Note>
-  This page assumes your custom container still runs a `fal.App`. If your Dockerfile already starts an HTTP server and you want to deploy it without a `fal.App` wrapper, use [Direct Server Mode](/docs/documentation/development/migrate-external-docker-server#option-1-direct-server-mode).
-</Note>
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=1000&end=1029&autoplay=1'><img src='/docs/docs/images/video-thumbs/use-custom-container-image.jpg' alt='Custom Container Images - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
+> [!NOTE]
+>
+> This page assumes your custom container still runs a `fal.App`. If your Dockerfile already starts an HTTP server and you want to deploy it without a `fal.App` wrapper, use [Direct Server Mode](https://fal.ai/docs/documentation/development/migrate-external-docker-server.md#option-1-direct-server-mode).
 
 ## Basic Usage
 
@@ -25,7 +39,7 @@ Use `ContainerImage.from_dockerfile_str()` to define your Dockerfile inline, or 
 ```python theme={null}
 import fal
 from fal.container import ContainerImage
-from fal.toolkit import Image, optimize
+from fal.toolkit import Image
 from pydantic import BaseModel, Field
 
 dockerfile_str = """
@@ -34,14 +48,11 @@ RUN apt-get update && apt-get install -y ffmpeg curl && rm -rf /var/lib/apt/list
 RUN pip install --no-cache-dir diffusers transformers accelerate
 """
 
-
 class Input(BaseModel):
     prompt: str = Field(description="The prompt to generate an image from.")
 
-
 class Output(BaseModel):
     image: Image
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -57,18 +68,15 @@ class MyApp(fal.App):
             variant="fp16",
         ).to("cuda")
 
-        self.pipeline.unet = optimize(self.pipeline.unet)
-        self.pipeline.vae = optimize(self.pipeline.vae)
-
     @fal.endpoint("/")
     def generate(self, input: Input) -> Output:
         result = self.pipeline(prompt=input.prompt, num_inference_steps=30)
         return Output(image=Image.from_pil(result.images[0]))
 ```
 
-<Note>
-  For a complete walkthrough deploying a containerized app, see the [custom containers example](/docs/examples/deploy-models-with-custom-containers).
-</Note>
+> [!NOTE]
+>
+> For a complete walkthrough deploying a containerized app, see the [custom containers example](https://fal.ai/docs/examples/deploy-models-with-custom-containers.md).
 
 ## fal Platform Requirements
 
@@ -91,9 +99,9 @@ RUN pip install --no-cache-dir fal
 
 ## COPY and Build Context
 
-<Warning>
-  **Experimental Feature** - COPY and ADD support for local files is currently experimental.
-</Warning>
+> [!WARNING]
+>
+> **Experimental Feature** - COPY and ADD support for local files is currently experimental.
 
 fal supports standard Docker `COPY` and `ADD` commands to include local files in your container builds. Paths are resolved relative to the current working directory (where you run `fal deploy`), or you can specify a custom `context_dir`.
 
@@ -106,7 +114,6 @@ RUN pip install -r requirements.txt
 COPY src/ ./src/
 """
 
-
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str(dockerfile_str)
 ```
@@ -115,7 +122,8 @@ You can customize the build context directory for monorepos or shared code:
 
 ```python theme={null}
 image = ContainerImage.from_dockerfile_str(
-    dockerfile_str, context_dir=Path(__file__).parent / "docker_context"
+    dockerfile_str,
+    context_dir=Path(__file__).parent / "docker_context"
 )
 ```
 
@@ -137,9 +145,9 @@ COPY config/*.json /app/config/
 COPY file1.py file2.py /app/
 ```
 
-<Note>
-  Files uploaded via `app_files` are already in the build context and will not be re-uploaded. fal uses content-based hashing to deduplicate files. With file-reference apps, the file containing your `fal.App` class is not part of the container image - it is pickled and sent at deploy time, so changes to your app code do not trigger a container rebuild. If you use a [`python_entry_point`](/docs/documentation/development/import-code#package-entry-points), install your package in the image and treat those package files as normal image build inputs.
-</Note>
+> [!NOTE]
+>
+> Files uploaded via `app_files` are already in the build context and will not be re-uploaded. fal uses content-based hashing to deduplicate files. With file-reference apps, the file containing your `fal.App` class is not part of the container image - it is pickled and sent at deploy time, so changes to your app code do not trigger a container rebuild. If you use a [`python_entry_point`](https://fal.ai/docs/documentation/development/import-code#package-entry-points), install your package in the image and treat those package files as normal image build inputs.
 
 ### .dockerignore
 
@@ -147,13 +155,13 @@ Create a `.dockerignore` file in your project to exclude files from the build co
 
 ```python theme={null}
 # Inline patterns
-image = ContainerImage.from_dockerfile_str(
-    dockerfile_str, dockerignore=[".git", "*.pyc", "__pycache__", ".env", "data/"]
-)
+image = ContainerImage.from_dockerfile_str(dockerfile_str, dockerignore=[
+    ".git", "*.pyc", "__pycache__", ".env", "data/"
+])
 
 # Or reference an external file
-image = ContainerImage.from_dockerfile_str(
-    dockerfile_str, dockerignore_path=".dockerignore"
+image = ContainerImage.from_dockerfile_str(dockerfile_str,
+    dockerignore_path=".dockerignore"
 )
 
 # Or use the add_dockerignore method
@@ -205,20 +213,17 @@ fal deploy --no-cache path/to/my_app.py::MyApp
 
 ## Build Secrets
 
-Use [BuildKit secret mounts](https://docs.docker.com/build/building/secrets/#secret-mounts) to pass secrets at build time without baking them into image layers. Secret values prefixed with `$` are resolved from your [fal secrets](/docs/documentation/development/manage-secrets-securely).
+Use [BuildKit secret mounts](https://docs.docker.com/build/building/secrets/#secret-mounts) to pass secrets at build time without baking them into image layers. Secret values prefixed with `$` are resolved from your [fal secrets](https://fal.ai/docs/documentation/development/manage-secrets-securely.md).
 
 ```python theme={null}
 class MyApp(fal.App):
-    image = ContainerImage.from_dockerfile_str(
-        """
+    image = ContainerImage.from_dockerfile_str("""
         FROM python:3.11
         RUN --mount=type=secret,id=pip_token \\
             pip install --extra-index-url \\
             https://$(cat /run/secrets/pip_token)@pypi.company.com/simple \\
             my-private-package
-    """,
-        secrets={"pip_token": "$MY_PIP_TOKEN"},
-    )
+    """, secrets={"pip_token": "$MY_PIP_TOKEN"})
 ```
 
 ## Build Args
@@ -227,69 +232,60 @@ Use `build_args` to pass standard Docker build arguments. Build args are not sec
 
 ```python theme={null}
 class MyApp(fal.App):
-    image = ContainerImage.from_dockerfile_str(
-        """
+    image = ContainerImage.from_dockerfile_str("""
         ARG PY_VERSION=3.11
         FROM python:${PY_VERSION}-slim
         ARG EXTRA_INDEX_URL
         RUN pip install --no-cache-dir --extra-index-url ${EXTRA_INDEX_URL} mypkg
-    """,
-        build_args={
-            "PY_VERSION": "3.11",
-            "EXTRA_INDEX_URL": "https://example.com/simple",
-        },
-    )
+    """, build_args={
+        "PY_VERSION": "3.11",
+        "EXTRA_INDEX_URL": "https://example.com/simple",
+    })
 ```
 
 ## Using Private Registries
 
-If your base image is hosted on a private registry (Docker Hub, Google Artifact Registry, AWS ECR, or Azure Container Registry), you provide credentials via the `registries` parameter. See [Private Registries](/docs/documentation/development/private-registries) for step-by-step authentication setup.
+If your base image is hosted on a private registry (Docker Hub, Google Artifact Registry, AWS ECR, or Azure Container Registry), you provide credentials via the `registries` parameter. See [Private Registries](https://fal.ai/docs/documentation/development/private-registries.md) for step-by-step authentication setup.
 
 ## ContainerImage Parameters
 
 Both `ContainerImage.from_dockerfile_str()` and `ContainerImage.from_dockerfile()` accept the following parameters:
 
-| Parameter           | Type              | Default           | Description                                        |
-| ------------------- | ----------------- | ----------------- | -------------------------------------------------- |
-| `build_args`        | `Dict[str, str]`  | `{}`              | Docker `--build-arg` values                        |
-| `secrets`           | `Dict[str, str]`  | `{}`              | BuildKit `--secret` values (not baked into layers) |
-| `registries`        | `Dict[str, Dict]` | `{}`              | Private registry credentials                       |
-| `context_dir`       | `Path`            | Current directory | Build context directory                            |
-| `dockerignore`      | `List[str]`       | Default patterns  | Patterns to exclude from context                   |
-| `dockerignore_path` | `Path`            | None              | Path to `.dockerignore` file                       |
-| `compression`       | `str`             | `"gzip"`          | Image layer compression (`"gzip"`, `"zstd"`)       |
-| `force_compression` | `bool`            | `False`           | Force re-compression of all layers                 |
+| Parameter | Type | Default | Description |
+| - | - | - | - |
+| `build_args` | `Dict[str, str]` | `{}` | Docker `--build-arg` values |
+| `secrets` | `Dict[str, str]` | `{}` | BuildKit `--secret` values (not baked into layers) |
+| `registries` | `Dict[str, Dict]` | `{}` | Private registry credentials |
+| `context_dir` | `Path` | Current directory | Build context directory |
+| `dockerignore` | `List[str]` | Default patterns | Patterns to exclude from context |
+| `dockerignore_path` | `Path` | None | Path to `.dockerignore` file |
+| `compression` | `str` | `"gzip"` | Image layer compression (`"gzip"`, `"zstd"`) |
+| `force_compression` | `bool` | `False` | Force re-compression of all layers |
 
 ### build\_args
 
 Docker build arguments passed as `--build-arg` during image build. Use to parameterize your Dockerfile.
 
 ```python theme={null}
-image = ContainerImage.from_dockerfile_str(
-    """
+image = ContainerImage.from_dockerfile_str("""
     ARG CUDA_VERSION=12.1
     FROM nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu22.04
     RUN pip install torch
-""",
-    build_args={"CUDA_VERSION": "12.4"},
-)
+""", build_args={"CUDA_VERSION": "12.4"})
 ```
 
 ### secrets
 
-Build-time secrets mounted via BuildKit `--secret`. Unlike `build_args`, secrets are not baked into image layers. Use for private package indexes or git tokens. Values prefixed with `$` are resolved from your [fal secrets](/docs/documentation/development/manage-secrets-securely) at build time.
+Build-time secrets mounted via BuildKit `--secret`. Unlike `build_args`, secrets are not baked into image layers. Use for private package indexes or git tokens. Values prefixed with `$` are resolved from your [fal secrets](https://fal.ai/docs/documentation/development/manage-secrets-securely.md) at build time.
 
 ```python theme={null}
-image = ContainerImage.from_dockerfile_str(
-    """
+image = ContainerImage.from_dockerfile_str("""
     FROM python:3.11
     RUN --mount=type=secret,id=pip_token \\
         pip install --extra-index-url \\
         https://$(cat /run/secrets/pip_token)@pypi.company.com/simple \\
         my-private-package
-""",
-    secrets={"pip_token": "$MY_PIP_TOKEN"},
-)
+""", secrets={"pip_token": "$MY_PIP_TOKEN"})
 ```
 
 ### context\_dir
@@ -297,7 +293,9 @@ image = ContainerImage.from_dockerfile_str(
 The build context directory. Files from this directory are available via `COPY` in your Dockerfile. Defaults to the current working directory.
 
 ```python theme={null}
-image = ContainerImage.from_dockerfile("docker/Dockerfile", context_dir="./my-project")
+image = ContainerImage.from_dockerfile("docker/Dockerfile",
+    context_dir="./my-project"
+)
 ```
 
 ### dockerignore / dockerignore\_path
@@ -315,4 +313,4 @@ Before deploying, verify:
 
 ## Next Steps
 
-For production-ready Dockerfile examples and optimization tips, see [Docker Templates and Best Practices](/docs/documentation/development/docker-templates). To optimize container image size and cold start times, see [Optimize Container Images](/docs/documentation/serverless/optimizations/optimize-container-images).
+For production-ready Dockerfile examples and optimization tips, see [Docker Templates and Best Practices](https://fal.ai/docs/documentation/development/docker-templates.md). To optimize container image size and cold start times, see [Optimize Container Images](https://fal.ai/docs/documentation/serverless/optimizations/optimize-container-images.md).

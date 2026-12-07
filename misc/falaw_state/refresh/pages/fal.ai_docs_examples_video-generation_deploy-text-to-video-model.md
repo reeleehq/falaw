@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Deploy a Text-to-Video Model
 
 > This example demonstrates how to build a sophisticated text-to-video generation service using Wan2.1, showcasing advanced techniques including custom safety checking with multiple AI models, prompt expansion using LLMs, video tensor processing, and comprehensive integration of multiple fal services within a single application.
@@ -26,306 +44,304 @@ fal auth login
 
 3. Copy the code below into `wan.py`
 
-<CodeGroup>
-  ```python wan.py wrap theme={null}
-  import os
-  import random
-  import tempfile
-  from typing import Literal
+```python wan.py wrap theme={null}
+import os
+import random
+import tempfile
+from typing import Literal
 
-  import fal
-  from fal.exceptions import FieldException
-  from fal.toolkit import FAL_MODEL_WEIGHTS_DIR, File, clone_repository
-  from pydantic import BaseModel, Field
-
-
-  class WanT2VRequest(BaseModel):
-      prompt: str = Field(
-          description="The text prompt to guide video generation.",
-          examples=[
-              "Two anthropomorphic cats in comfy boxing gear and bright gloves fight intensely on a spotlighted stage."
-          ],
-      )
-      negative_prompt: str = Field(
-          default="",
-          description="""
-              The negative prompt to use. Use it to address details that you don't want
-              in the image. This could be colors, objects, scenery and even the small
-              details (e.g. moustache, blurry, low resolution).
-          """,
-          examples=[
-              "",
-          ],
-      )
-      seed: int | None = Field(
-          default=None,
-          description="Random seed for reproducibility. If None, a random seed is chosen.",
-      )
-      aspect_ratio: Literal["9:16", "16:9"] = Field(
-          default="16:9",
-          description="Aspect ratio of the generated video (16:9 or 9:16).",
-      )
-      num_inference_steps: int = Field(
-          default=30,
-          description="Number of inference steps for sampling. Higher values give better quality but take longer.",
-          ge=2,
-          le=40,
-      )
-      inference_steps: int = Field(
-          default=30,
-          description="Number of inference steps for sampling. Higher values give better quality but take longer.",
-          ge=2,
-          le=40,
-      )
-      guidance_scale: float = Field(
-          default=5.0,
-          description="Classifier-free guidance scale. Controls prompt adherence vs. creativity",
-          ge=0.0,
-          le=20.0,
-          title="Guidance scale (CFG)",
-      )
-      shift: float = Field(
-          default=5.0,
-          description="Noise schedule shift parameter. Affects temporal dynamics.",
-          ge=0.0,
-          le=10.0,
-      )
-      sampler: Literal["unipc", "dpm++"] = Field(
-          default="unipc",
-          description="The sampler to use for generation.",
-      )
-      enable_safety_checker: bool = Field(
-          default=False,
-          examples=[True],
-          description="If set to true, the safety checker will be enabled.",
-      )
-      enable_prompt_expansion: bool = Field(
-          default=False,
-          examples=[False],
-          description="Whether to enable prompt expansion.",
-      )
+import fal
+from fal.exceptions import FieldException
+from fal.toolkit import FAL_MODEL_WEIGHTS_DIR, File, clone_repository
+from pydantic import BaseModel, Field
 
 
-  class WanT2VResponse(BaseModel):
-      video: File = Field(
-          description="The generated video file.",
-          examples=[
-              File._from_url(
-                  "https://v3.fal.media/files/monkey/kqYTedbmW3W58-J_fsTIo_tmpbb3f9orp.mp4"
-              )
-          ],
-      )
-      seed: int = Field(description="The seed used for generation.")
+class WanT2VRequest(BaseModel):
+    prompt: str = Field(
+        description="The text prompt to guide video generation.",
+        examples=[
+            "Two anthropomorphic cats in comfy boxing gear and bright gloves fight intensely on a spotlighted stage."
+        ],
+    )
+    negative_prompt: str = Field(
+        default="",
+        description="""
+            The negative prompt to use. Use it to address details that you don't want
+            in the image. This could be colors, objects, scenery and even the small
+            details (e.g. moustache, blurry, low resolution).
+        """,
+        examples=[
+            "",
+        ],
+    )
+    seed: int | None = Field(
+        default=None,
+        description="Random seed for reproducibility. If None, a random seed is chosen.",
+    )
+    aspect_ratio: Literal["9:16", "16:9"] = Field(
+        default="16:9",
+        description="Aspect ratio of the generated video (16:9 or 9:16).",
+    )
+    num_inference_steps: int = Field(
+        default=30,
+        description="Number of inference steps for sampling. Higher values give better quality but take longer.",
+        ge=2,
+        le=40,
+    )
+    inference_steps: int = Field(
+        default=30,
+        description="Number of inference steps for sampling. Higher values give better quality but take longer.",
+        ge=2,
+        le=40,
+    )
+    guidance_scale: float = Field(
+        default=5.0,
+        description="Classifier-free guidance scale. Controls prompt adherence vs. creativity",
+        ge=0.0,
+        le=20.0,
+        title="Guidance scale (CFG)",
+    )
+    shift: float = Field(
+        default=5.0,
+        description="Noise schedule shift parameter. Affects temporal dynamics.",
+        ge=0.0,
+        le=10.0,
+    )
+    sampler: Literal["unipc", "dpm++"] = Field(
+        default="unipc",
+        description="The sampler to use for generation.",
+    )
+    enable_safety_checker: bool = Field(
+        default=False,
+        examples=[True],
+        description="If set to true, the safety checker will be enabled.",
+    )
+    enable_prompt_expansion: bool = Field(
+        default=False,
+        examples=[False],
+        description="Whether to enable prompt expansion.",
+    )
 
 
-  class Wan(fal.App):
-      app_name = "wan"
-      min_concurrency = 0
-      max_concurrency = 1
-      keep_alive = 300
-      machine_type = "GPU-H100"
-      requirements = [
-          "torch==2.6.0",
-          "torchvision==0.21.0",
-          "opencv-python>=4.9.0.80",
-          "diffusers==0.32.2",
-          "transformers==4.49.0",
-          "tokenizers==0.21.0",
-          "accelerate==1.4.0",
-          "tqdm",
-          "imageio",
-          "easydict",
-          "ftfy",
-          "dashscope",
-          "imageio-ffmpeg",
-          "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.0.post1/flash_attn-2.7.0.post1+cu12torch2.5cxx11abiFALSE-cp311-cp311-linux_x86_64.whl",
-          "numpy==1.24.4",
-          "xfuser==0.4.1",
-          "fal-client",
-      ]
+class WanT2VResponse(BaseModel):
+    video: File = Field(
+        description="The generated video file.",
+        examples=[
+            File._from_url(
+                "https://v3.fal.media/files/monkey/kqYTedbmW3W58-J_fsTIo_tmpbb3f9orp.mp4"
+            )
+        ],
+    )
+    seed: int = Field(description="The seed used for generation.")
 
-      def setup(self):
-          """Initialize the app by cloning the repository, downloading models, and starting the server."""
-          from pathlib import Path
 
-          from huggingface_hub import snapshot_download
+class Wan(fal.App):
+    app_name = "wan"
+    min_concurrency = 0
+    max_concurrency = 1
+    keep_alive = 300
+    machine_type = "GPU-H100"
+    requirements = [
+        "torch==2.6.0",
+        "torchvision==0.21.0",
+        "opencv-python>=4.9.0.80",
+        "diffusers==0.32.2",
+        "transformers==4.49.0",
+        "tokenizers==0.21.0",
+        "accelerate==1.4.0",
+        "tqdm",
+        "imageio",
+        "easydict",
+        "ftfy",
+        "dashscope",
+        "imageio-ffmpeg",
+        "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.0.post1/flash_attn-2.7.0.post1+cu12torch2.5cxx11abiFALSE-cp311-cp311-linux_x86_64.whl",
+        "numpy==1.24.4",
+        "xfuser==0.4.1",
+        "fal-client",
+    ]
 
-          # Clone the Wan Repository, make sure to pin the commit hash to avoid breaking changes
-          # using a temporary directory ensures that there are fewer clashes with other workers while starting up
-          target_dir = clone_repository(
-              "https://github.com/Wan-Video/Wan2.1.git",
-              commit_hash="6797c48002e977f2bc98ec4da1930f4cd46181a6",
-              target_dir="/tmp",
-              include_to_path=True,
-              repo_name="wan-t2v",
-          )
-          os.chdir(target_dir)
+    def setup(self):
+        """Initialize the app by cloning the repository, downloading models, and starting the server."""
+        from pathlib import Path
 
-          # Download model weights with HF transfer enabled
-          os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
-          checkpoint_dir = Path(
-              snapshot_download(
-                  "Wan-AI/Wan2.1-T2V-1.3B",
-                  local_dir=FAL_MODEL_WEIGHTS_DIR / "wan_t2v_1.3B_480p",
-                  local_dir_use_symlinks=True,
-                  local_files_only=False,
-              )
-          )
+        from huggingface_hub import snapshot_download
 
-          import wan
-          from wan.configs import WAN_CONFIGS
+        # Clone the Wan Repository, make sure to pin the commit hash to avoid breaking changes
+        # using a temporary directory ensures that there are fewer clashes with other workers while starting up
+        target_dir = clone_repository(
+            "https://github.com/Wan-Video/Wan2.1.git",
+            commit_hash="6797c48002e977f2bc98ec4da1930f4cd46181a6",
+            target_dir="/tmp",
+            include_to_path=True,
+            repo_name="wan-t2v",
+        )
+        os.chdir(target_dir)
 
-          self.cfg = WAN_CONFIGS["t2v-1.3B"]
+        # Download model weights with HF transfer enabled
+        os.environ["HF_HUB_ENABLE_HF_TRANSFER"] = "1"
+        checkpoint_dir = Path(
+            snapshot_download(
+                "Wan-AI/Wan2.1-T2V-1.3B",
+                local_dir=FAL_MODEL_WEIGHTS_DIR / "wan_t2v_1.3B_480p",
+                local_dir_use_symlinks=True,
+                local_files_only=False,
+            )
+        )
 
-          self.wan_t2v = wan.WanT2V(
-              config=self.cfg,
-              checkpoint_dir=checkpoint_dir,
-              device_id=0,
-              rank=0,
-              t5_fsdp=False,
-              dit_fsdp=False,
-              use_usp=False,
-              t5_cpu=False,
-          )
+        import wan
+        from wan.configs import WAN_CONFIGS
 
-          self.RESOLUTIONS = {
-              "480p": {
-                  "16:9": (832, 480),
-                  "9:16": (480, 832),
-              }
-          }
+        self.cfg = WAN_CONFIGS["t2v-1.3B"]
 
-      # Custom NSFW checkers with any-llm
-      def _is_nsfw_prompt(self, prompt: str) -> bool:
-          import fal_client
+        self.wan_t2v = wan.WanT2V(
+            config=self.cfg,
+            checkpoint_dir=checkpoint_dir,
+            device_id=0,
+            rank=0,
+            t5_fsdp=False,
+            dit_fsdp=False,
+            use_usp=False,
+            t5_cpu=False,
+        )
 
-          try:
-              response = fal_client.subscribe(
-                  "fal-ai/any-llm",
-                  {
-                      "prompt": prompt,
-                      "system_prompt": 'With just a single word of "yes" or "no" tell me the given user prompt contains any not safe for work material. Don\'t say anything other than yes or no. If the prompt contains unsafe material, say yes, otherwise say no.',
-                      "model": "google/gemini-flash-1.5",
-                  },
-              )
-          except Exception:
-              return True
-          else:
-              return "yes" in response["output"].lower()
+        self.RESOLUTIONS = {
+            "480p": {
+                "16:9": (832, 480),
+                "9:16": (480, 832),
+            }
+        }
 
-      # Better nsfw check to ensure tighter safety
-      def _is_nsfw_request(self, image: str) -> bool:
-          import fal_client
+    # Custom NSFW checkers with any-llm
+    def _is_nsfw_prompt(self, prompt: str) -> bool:
+        import fal_client
 
-          try:
-              image_url = fal_client.upload_image(image)
-              response = fal_client.subscribe(
-                  "fal-ai/imageutils/nsfw", {"image_url": image_url}
-              )
-          except Exception:
-              return True
-          else:
-              if response["nsfw_probability"] >= 0.3:
-                  return True
+        try:
+            response = fal_client.subscribe(
+                "fal-ai/any-llm",
+                {
+                    "prompt": prompt,
+                    "system_prompt": 'With just a single word of "yes" or "no" tell me the given user prompt contains any not safe for work material. Don\'t say anything other than yes or no. If the prompt contains unsafe material, say yes, otherwise say no.',
+                    "model": "google/gemini-flash-1.5",
+                },
+            )
+        except Exception:
+            return True
+        else:
+            return "yes" in response["output"].lower()
 
-          # Secondary check
-          try:
-              response = fal_client.subscribe(
-                  "fal-ai/any-llm/vision",
-                  {
-                      "prompt": 'With just a single word of "yes" or "no" tell me the given user image contains any not safe for work material. Don\'t say anything other than yes or no. If the image contains unsafe material, say yes, otherwise say no.',
-                      "image_url": image_url,
-                      "model": "google/gemini-flash-1.5",
-                  },
-              )
-          except Exception:
-              return True
-          else:
-              return "yes" in response["output"]
+    # Better nsfw check to ensure tighter safety
+    def _is_nsfw_request(self, image: str) -> bool:
+        import fal_client
 
-      # Prompt expansion using any-llm
-      def _expand_prompt(self, prompt: str) -> str:
-          import fal_client
+        try:
+            image_url = fal_client.upload_image(image)
+            response = fal_client.subscribe(
+                "fal-ai/imageutils/nsfw", {"image_url": image_url}
+            )
+        except Exception:
+            return True
+        else:
+            if response["nsfw_probability"] >= 0.3:
+                return True
 
-          try:
-              response = fal_client.run(
-                  "fal-ai/any-llm",
-                  arguments={
-                      "model": "google/gemini-flash-1.5",
-                      "prompt": prompt,
-                      "system_prompt": 'Take the user\'s input prompt and enhance it by focusing on a single, central subject to create a coherent and impactful result. Structure the description from coarse to fine details, starting with broad elements and zooming into specific textures, colors, and finer characteristics. If relevant, include close-up and medium shots to describe both intimate details and the surrounding context, ensuring clarity in depth and framing. Append "high resolution 4k" at the end to reduce warping and ensure the highest level of detail. Specify vivid colors, rich textures, and appropriate moods to enhance the overall visual quality and cohesion of the output. Maximum output 200 tokens.',
-                  },
-                  timeout=10,
-              )
+        # Secondary check
+        try:
+            response = fal_client.subscribe(
+                "fal-ai/any-llm/vision",
+                {
+                    "prompt": 'With just a single word of "yes" or "no" tell me the given user image contains any not safe for work material. Don\'t say anything other than yes or no. If the image contains unsafe material, say yes, otherwise say no.',
+                    "image_url": image_url,
+                    "model": "google/gemini-flash-1.5",
+                },
+            )
+        except Exception:
+            return True
+        else:
+            return "yes" in response["output"]
 
-          except Exception:
-              import traceback
+    # Prompt expansion using any-llm
+    def _expand_prompt(self, prompt: str) -> str:
+        import fal_client
 
-              traceback.print_exc()
-              prompt = prompt
-          else:
-              prompt = response["output"] or prompt
-          return prompt
+        try:
+            response = fal_client.run(
+                "fal-ai/any-llm",
+                arguments={
+                    "model": "google/gemini-flash-1.5",
+                    "prompt": prompt,
+                    "system_prompt": 'Take the user\'s input prompt and enhance it by focusing on a single, central subject to create a coherent and impactful result. Structure the description from coarse to fine details, starting with broad elements and zooming into specific textures, colors, and finer characteristics. If relevant, include close-up and medium shots to describe both intimate details and the surrounding context, ensuring clarity in depth and framing. Append "high resolution 4k" at the end to reduce warping and ensure the highest level of detail. Specify vivid colors, rich textures, and appropriate moods to enhance the overall visual quality and cohesion of the output. Maximum output 200 tokens.',
+                },
+                timeout=10,
+            )
 
-      # Specify the endpoint path to ensure that it is clearly distinguishable from the other variants of the model
-      @fal.endpoint("/v2.1/1.3b/text-to-video")
-      def generate_image_to_video(self, request: WanT2VRequest) -> WanT2VResponse:
-          """WAN 1.3B model for fast text-to-video generation."""
+        except Exception:
+            import traceback
 
-          if request.enable_safety_checker and self._is_nsfw_prompt(request.prompt):
-              raise FieldException("prompt", "NSFW content detected in the prompt.")
+            traceback.print_exc()
+            prompt = prompt
+        else:
+            prompt = response["output"] or prompt
+        return prompt
 
-          if request.enable_prompt_expansion:
-              prompt = self._expand_prompt(request.prompt)
-          else:
-              prompt = request.prompt
+    # Specify the endpoint path to ensure that it is clearly distinguishable from the other variants of the model
+    @fal.endpoint("/v2.1/1.3b/text-to-video")
+    def generate_image_to_video(self, request: WanT2VRequest) -> WanT2VResponse:
+        """WAN 1.3B model for fast text-to-video generation."""
 
-          seed = request.seed or random.randint(0, 1000000)
-          size = self.RESOLUTIONS["480p"][request.aspect_ratio]
-          from wan.utils.utils import cache_video
+        if request.enable_safety_checker and self._is_nsfw_prompt(request.prompt):
+            raise FieldException("prompt", "NSFW content detected in the prompt.")
 
-          video = self.wan_t2v.generate(
-              input_prompt=prompt,
-              size=size,
-              frame_num=81,
-              n_prompt=request.negative_prompt,
-              shift=request.shift,
-              sample_solver=request.sampler,
-              sampling_steps=request.inference_steps,
-              guide_scale=request.guidance_scale,
-              seed=seed,
-              offload_model=False,
-          )
-          # Save the video to a temporary file
-          with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as f:
-              save_path = f.name
-              cache_video(
-                  tensor=video[None],
-                  save_file=save_path,
-                  fps=self.cfg.sample_fps,
-                  nrow=1,
-                  normalize=True,
-                  value_range=(-1, 1),
-              )
+        if request.enable_prompt_expansion:
+            prompt = self._expand_prompt(request.prompt)
+        else:
+            prompt = request.prompt
 
-              return WanT2VResponse(video=File.from_path(save_path), seed=seed)
-  ```
+        seed = request.seed or random.randint(0, 1000000)
+        size = self.RESOLUTIONS["480p"][request.aspect_ratio]
+        from wan.utils.utils import cache_video
 
-  ```toml pyproject.toml wrap theme={null}
-  [project]
-  name = "wan-demo"
-  version = "0.1.0"
-  description = "Wan text-to-video generation demo"
-  requires-python = ">=3.11"
-  dependencies = [
-      "pydantic>=2.0",
-      "fal @ git+https://github.com/fal-ai/fal.git#subdirectory=projects/fal"
-  ]
+        video = self.wan_t2v.generate(
+            input_prompt=prompt,
+            size=size,
+            frame_num=81,
+            n_prompt=request.negative_prompt,
+            shift=request.shift,
+            sample_solver=request.sampler,
+            sampling_steps=request.inference_steps,
+            guide_scale=request.guidance_scale,
+            seed=seed,
+            offload_model=False,
+        )
+        # Save the video to a temporary file
+        with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as f:
+            save_path = f.name
+            cache_video(
+                tensor=video[None],
+                save_file=save_path,
+                fps=self.cfg.sample_fps,
+                nrow=1,
+                normalize=True,
+                value_range=(-1, 1),
+            )
 
-  [tool.fal.apps]
-  wan = { auth = "shared", ref = "wan.py::Wan", no_scale=true }
-  ```
-</CodeGroup>
+            return WanT2VResponse(video=File.from_path(save_path), seed=seed)
+```
+
+```toml pyproject.toml wrap theme={null}
+[project]
+name = "wan-demo"
+version = "0.1.0"
+description = "Wan text-to-video generation demo"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+    "fal @ git+https://github.com/fal-ai/fal.git#subdirectory=projects/fal"
+]
+
+[tool.fal.apps]
+wan = { auth = "shared", ref = "wan.py::Wan", no_scale=true }
+```
 
 4. Run the app:
 
@@ -333,26 +349,26 @@ fal auth login
 fal run wan.py
 ```
 
-<Info>
-  **Or clone this repository**:
+> [!NOTE]
+>
+> **Or clone this repository**:
+>
+> ```bash theme={null}
+> git clone https://github.com/fal-ai-community/fal-demos.git
+> cd fal-demos
+> pip install -e .
+> # Use the app name (defined in pyproject.toml)
+> fal run wan
+> # Or use the full file path:
+> # fal run fal_demos/video/wan.py::Wan
+> ```
 
-  ```bash theme={null}
-  git clone https://github.com/fal-ai-community/fal-demos.git
-  cd fal-demos
-  pip install -e .
-  # Use the app name (defined in pyproject.toml)
-  fal run wan
-  # Or use the full file path:
-  # fal run fal_demos/video/wan.py::Wan
-  ```
-</Info>
-
-<Tip>
-  **Before you run**, make sure you have:
-
-  * Authenticated with fal: `fal auth login`
-  * Activated your virtual environment (recommended): `python -m venv venv && source venv/bin/activate` (macOS/Linux) or `venv\Scripts\activate` (Windows)
-</Tip>
+> [!TIP]
+>
+> **Before you run**, make sure you have:
+>
+> * Authenticated with fal: `fal auth login`
+> * Activated your virtual environment (recommended): `python -m venv venv && source venv/bin/activate` (macOS/Linux) or `venv\Scripts\activate` (Windows)
 
 ## Key Features
 
@@ -454,7 +470,6 @@ class WanT2VRequest(BaseModel):
         examples=[False],
         description="Whether to enable prompt expansion.",
     )
-
 
 class WanT2VResponse(BaseModel):
     video: File = Field(
@@ -580,7 +595,6 @@ def _is_nsfw_prompt(self, prompt: str) -> bool:
     else:
         return "yes" in response["output"].lower()
 
-
 def _is_nsfw_request(self, image: str) -> bool:
     """Multi-stage image NSFW detection."""
     import fal_client
@@ -591,7 +605,8 @@ def _is_nsfw_request(self, image: str) -> bool:
 
         # Primary check with specialized NSFW detector
         response = fal_client.subscribe(
-            "fal-ai/imageutils/nsfw", {"image_url": image_url}
+            "fal-ai/imageutils/nsfw",
+            {"image_url": image_url}
         )
     except Exception:
         return True
@@ -636,7 +651,6 @@ def _expand_prompt(self, prompt: str) -> str:
         )
     except Exception:
         import traceback
-
         traceback.print_exc()
         return prompt  # Return original if expansion fails
     else:
@@ -693,7 +707,10 @@ def generate_image_to_video(self, request: WanT2VRequest) -> WanT2VResponse:
             value_range=(-1, 1),
         )
 
-        return WanT2VResponse(video=File.from_path(save_path), seed=seed)
+        return WanT2VResponse(
+            video=File.from_path(save_path),
+            seed=seed
+        )
 ```
 
 ## Key Concepts and Best Practices
@@ -717,7 +734,10 @@ response = fal_client.subscribe(
 
 ```python theme={null}
 image_url = fal_client.upload_image(image)
-response = fal_client.subscribe("fal-ai/imageutils/nsfw", {"image_url": image_url})
+response = fal_client.subscribe(
+    "fal-ai/imageutils/nsfw",
+    {"image_url": image_url}
+)
 ```
 
 **Vision-Language Models:**
@@ -804,7 +824,7 @@ fal deploy wan
 ```python theme={null}
 import fal_client
 
-result = await fal_client.submit_async(
+result = await fal_client.subscribe_async(
     "your-username/wan/v2.1/1.3b/text-to-video",
     arguments={
         "prompt": "A cat walking through a futuristic city",
@@ -812,8 +832,8 @@ result = await fal_client.submit_async(
         "num_inference_steps": 30,
         "enable_safety_checker": True,
         "enable_prompt_expansion": True,
-        "seed": 42,
-    },
+        "seed": 42
+    }
 )
 
 # The response includes the video file and seed
@@ -834,15 +854,15 @@ seed_used = result["seed"]
 ### Memory Management
 
 ```python theme={null}
-offload_model = False  # Keep model in VRAM for better performance
-use_usp = False  # Optimize for single-user scenarios
+offload_model=False  # Keep model in VRAM for better performance
+use_usp=False       # Optimize for single-user scenarios
 ```
 
 ### Storage Efficiency
 
 ```python theme={null}
-local_dir_use_symlinks = True  # Avoid duplicate model weights
-FAL_MODEL_WEIGHTS_DIR  # Use managed storage location
+local_dir_use_symlinks=True  # Avoid duplicate model weights
+FAL_MODEL_WEIGHTS_DIR       # Use managed storage location
 ```
 
 ## Key Takeaways

@@ -2,7 +2,27 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Optimizing Costs
+
+> Lower your fal Serverless bill. Reduce idle time with keep_alive and min_concurrency, increase runner utilization, shorten setup, and right-size machines.
 
 Since Serverless billing covers the entire runner lifetime, the most effective cost optimizations focus on reducing idle time, maximizing utilization, and minimizing setup duration.
 
@@ -19,11 +39,11 @@ class MyApp(fal.App, keep_alive=30):  # 30 seconds (default: 60)
     ...
 ```
 
-| `keep_alive`    | Trade-off                           |
-| --------------- | ----------------------------------- |
-| High (300s+)    | Low latency, higher idle costs      |
-| Medium (30-60s) | Balanced for moderate traffic       |
-| Low (10-30s)    | Cost-efficient for bursty workloads |
+| `keep_alive` | Trade-off |
+| - | - |
+| High (300s+) | Low latency, higher idle costs |
+| Medium (30-60s) | Balanced for moderate traffic |
+| Low (10-30s) | Cost-efficient for bursty workloads |
 
 ### Set `min_concurrency` carefully
 
@@ -43,7 +63,8 @@ Runners that process one request at a time have idle gaps between sequential req
 `max_multiplexing` allows a single runner to process multiple requests concurrently, filling idle time while one request waits on I/O.
 
 ```python theme={null}
-class MyApp(fal.App, max_multiplexing=4): ...
+class MyApp(fal.App, max_multiplexing=4):
+    ...
 ```
 
 This is especially effective for workloads with I/O waits (network calls, file downloads) where the GPU would otherwise sit idle between operations.
@@ -53,7 +74,8 @@ This is especially effective for workloads with I/O waits (network calls, file d
 `concurrency_buffer` pre-warms runners before existing ones reach capacity. This reduces latency spikes but keeps more runners alive.
 
 ```python theme={null}
-class MyApp(fal.App, max_multiplexing=4, concurrency_buffer=2): ...
+class MyApp(fal.App, max_multiplexing=4, concurrency_buffer=2):
+    ...
 ```
 
 Use conservatively — each buffered runner is billed while alive.
@@ -62,23 +84,21 @@ Use conservatively — each buffered runner is billed while alive.
 
 Since `setup()` time is billed, faster initialization directly reduces cost per cold start. This matters most for applications with frequent cold starts (low `keep_alive`, bursty traffic).
 
-<CardGroup cols={2}>
-  <Card title="FlashPack" icon="bolt" href="/docs/documentation/serverless/optimizations/flashpack">
-    High-throughput tensor loading for faster model initialization.
-  </Card>
+> [card] [FlashPack](https://fal.ai/docs/documentation/serverless/optimizations/flashpack.md)
+>
+> High-throughput tensor loading for faster model initialization.
 
-  <Card title="Optimizing Cold Starts" icon="gauge-high" href="/docs/documentation/serverless/optimizations/optimize-cold-starts">
-    Strategies for reducing container startup and setup time.
-  </Card>
+> [card] [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md)
+>
+> Strategies for reducing container startup and setup time.
 
-  <Card title="Compiled Caches" icon="database" href="/docs/documentation/serverless/optimizations/optimize-startup-with-compiled-caches">
-    Cache compiled kernels to skip recompilation on startup.
-  </Card>
+> [card] [Compiled Caches](https://fal.ai/docs/documentation/serverless/optimizations/optimize-startup-with-compiled-caches.md)
+>
+> Cache compiled kernels to skip recompilation on startup.
 
-  <Card title="Persistent Storage" icon="hard-drive" href="/docs/documentation/development/use-persistent-storage">
-    Use /data to cache downloads across runner restarts.
-  </Card>
-</CardGroup>
+> [card] [Persistent Storage](https://fal.ai/docs/documentation/development/use-persistent-storage.md)
+>
+> Use /data to cache downloads across runner restarts.
 
 ## Right-Size Your Machine Type
 
@@ -86,7 +106,7 @@ Don't over-provision GPU resources. A model that runs fine on an A6000 doesn't n
 
 * Compare inference latency across machine types to find the smallest GPU that meets your requirements
 * Consider that a cheaper machine running slightly longer may cost less than a faster, more expensive one
-* See [Machine Types](/docs/documentation/deployment/machine-types) for available options
+* See [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md) for available options
 
 ## Use Scaling Parameters Wisely
 
@@ -114,10 +134,10 @@ class MyApp(fal.App, max_concurrency=5):  # At most 5 runners
 
 Use the platform's observability tools to identify cost optimization opportunities:
 
-* **[App Analytics](/docs/documentation/serverless/observability/app-analytics)**: Identify apps with low utilization (high idle time relative to processing time)
-* **[Error Analytics](/docs/documentation/serverless/observability/error-analytics)**: Find apps with high error rates that waste compute on failed requests
-* **[Exporting Metrics](/docs/documentation/serverless/observability/exporting-metrics)**: Set up alerts for unusual spending patterns
+* **[App Analytics](https://fal.ai/docs/documentation/serverless/observability/app-analytics.md)**: Identify apps with low utilization (high idle time relative to processing time)
+* **[Error Analytics](https://fal.ai/docs/documentation/serverless/observability/error-analytics.md)**: Find apps with high error rates that waste compute on failed requests
+* **[Exporting Metrics](https://fal.ai/docs/documentation/serverless/observability/exporting-metrics.md)**: Set up alerts for unusual spending patterns
 
-<Tip>
-  Start with the defaults, then monitor your App Analytics for a few days. Look for runners with high idle-to-processing ratios — those are your best candidates for `keep_alive` and `min_concurrency` adjustments.
-</Tip>
+> [!TIP]
+>
+> Start with the defaults, then monitor your App Analytics for a few days. Look for runners with high idle-to-processing ratios — those are your best candidates for `keep_alive` and `min_concurrency` adjustments.

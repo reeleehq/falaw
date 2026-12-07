@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Deployment Overview
 
 > Ship your fal applications to production, manage revisions and environments, configure scaling, and choose the right machine type.
 
-Deployment is where your [fal App](/docs/documentation/development/app-lifecycle) goes from local development to a production API that serves real traffic. When you run `fal deploy`, fal builds your code into a container image, pushes it to a registry, and makes it available at a permanent endpoint ID. From that point, [runners](/docs/documentation/deployment/runners) spin up on demand to handle requests, scale automatically based on traffic, and shut down when idle. You can roll back to any previous version instantly, deploy to separate [environments](/docs/documentation/deployment/manage-environments) for staging and production, and tune [scaling parameters](/docs/documentation/deployment/scale-your-application) without redeploying.
+Deployment is where your [fal App](https://fal.ai/docs/documentation/development/app-lifecycle.md) goes from local development to a production API that serves real traffic. When you run `fal deploy`, fal builds your code into a container image, pushes it to a registry, and makes it available at a permanent endpoint ID. From that point, [runners](https://fal.ai/docs/documentation/deployment/runners.md) spin up on demand to handle requests, scale automatically based on traffic, and shut down when idle. You can roll back to any previous version instantly, deploy to separate [environments](https://fal.ai/docs/documentation/deployment/manage-environments.md) for staging and production, and tune [scaling parameters](https://fal.ai/docs/documentation/deployment/scale-your-application.md) without redeploying.
 
-Before diving into this section, make sure you have [installed the CLI](/docs/documentation/development/getting-started/installation) and built your app following the [Development](/docs/documentation/serverless/index) guides. The pages here cover everything after your code is written: understanding what runners are, deploying to production, managing versions and environments, choosing hardware, and configuring scaling. If you are migrating from another platform, the [migration guides](/docs/documentation/development/migrate-external-docker-server) can help you get started faster.
+Before diving into this section, make sure you have [installed the CLI](https://fal.ai/docs/documentation/development/getting-started/installation.md) and built your app following the [Development](https://fal.ai/docs/documentation/serverless/index.md) guides. The pages here cover everything after your code is written: understanding what runners are, deploying to production, managing versions and environments, choosing hardware, and configuring scaling. If you are migrating from another platform, the [migration guides](https://fal.ai/docs/documentation/development/migrate-external-docker-server.md) can help you get started faster.
 
 ## Quick Start
 
@@ -18,62 +36,56 @@ The simplest deployment is a single command:
 fal deploy path/to/myapp.py::MyApp
 ```
 
-This builds your app remotely, creates a persistent deployment, and gives you an endpoint ID like `your-username/my-model` that callers use with the [fal client SDKs](/docs/documentation/model-apis/inference).
+This builds your app remotely, creates a persistent deployment, and gives you an endpoint ID like `your-username/my-model` that callers use with the [fal client SDKs](https://fal.ai/docs/documentation/model-apis/inference.md).
 
 ## Runners and Requests
 
 Before deploying, it helps to understand the execution model. When a caller submits a request, it enters a persistent queue and is dispatched to a runner. Runners are compute instances that pull your container image, run `setup()`, and serve requests until they scale down. Understanding how requests flow through the queue and how runners start, process, and shut down is essential for debugging latency, configuring scaling, and managing costs.
 
-<CardGroup cols={2}>
-  <Card title="Understanding Requests" icon="arrow-right-arrow-left" href="/docs/documentation/deployment/requests">
-    Request lifecycle, retry interaction, and platform architecture diagram
-  </Card>
+> [card] [Understanding Requests](https://fal.ai/docs/documentation/deployment/requests.md)
+>
+> Request lifecycle, retry interaction, and platform architecture diagram
 
-  <Card title="Understanding Runners" icon="server" href="/docs/documentation/deployment/runners">
-    Runner lifecycle states, startup, shutdown, and scaling behavior
-  </Card>
+> [card] [Understanding Runners](https://fal.ai/docs/documentation/deployment/runners.md)
+>
+> Runner lifecycle states, startup, shutdown, and scaling behavior
 
-  <Card title="Caching" icon="layer-group" href="/docs/documentation/deployment/caching">
-    How Docker layers, model weights, and compiled artifacts are cached across runners
-  </Card>
-</CardGroup>
+> [card] [Caching](https://fal.ai/docs/documentation/deployment/caching.md)
+>
+> How Docker layers, model weights, and compiled artifacts are cached across runners
 
 ## Deploying and Managing
 
 Deployment creates a versioned revision of your app. Each deploy creates a new revision, so you can roll back to any previous version instantly if something goes wrong. You choose a rollout strategy (recreate for speed, rolling for zero downtime), configure authentication (private, public, or shared billing), and optionally deploy to separate environments for staging and production.
 
-<CardGroup cols={2}>
-  <Card title="Deploy to Production" icon="rocket" href="/docs/documentation/deployment/deploy-to-production">
-    Build, configure, and ship your app with rollout strategies and auth modes
-  </Card>
+> [card] [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md)
+>
+> Build, configure, and ship your app with rollout strategies and auth modes
 
-  <Card title="Manage Deployments" icon="list-check" href="/docs/documentation/deployment/manage-deployments">
-    List, update, and delete deployed apps
-  </Card>
+> [card] [Manage Deployments](https://fal.ai/docs/documentation/deployment/manage-deployments.md)
+>
+> List, update, and delete deployed apps
 
-  <Card title="Rollbacks" icon="rotate-left" href="/docs/documentation/deployment/rollbacks">
-    Switch between revisions or replace runners with rollouts
-  </Card>
+> [card] [Rollbacks](https://fal.ai/docs/documentation/deployment/rollbacks.md)
+>
+> Switch between revisions or replace runners with rollouts
 
-  <Card title="Environments" icon="sliders" href="/docs/documentation/deployment/manage-environments">
-    Isolate staging and production with separate secrets and config
-  </Card>
-</CardGroup>
+> [card] [Environments](https://fal.ai/docs/documentation/deployment/manage-environments.md)
+>
+> Isolate staging and production with separate secrets and config
 
 ## Scaling and Hardware
 
 Once deployed, you control how your app scales. Scaling parameters determine how many runners stay warm, how quickly new ones spin up, and how many requests each runner handles concurrently. Machine types determine the hardware backing each runner, from lightweight CPU instances to H200 and B200 GPUs.
 
-<CardGroup cols={2}>
-  <Card title="Scaling Parameters" icon="arrows-up-down" href="/docs/documentation/deployment/scale-your-application">
-    Configure concurrency, keep-alive, multiplexing, and scaling delays
-  </Card>
+> [card] [Scaling Parameters](https://fal.ai/docs/documentation/deployment/scale-your-application.md)
+>
+> Configure concurrency, keep-alive, multiplexing, and scaling delays
 
-  <Card title="Scaling Configuration" icon="gear" href="/docs/documentation/deployment/scaling-configuration">
-    Set parameters via code, CLI, or dashboard, and understand --reset-scale
-  </Card>
+> [card] [Scaling Configuration](https://fal.ai/docs/documentation/deployment/scaling-configuration.md)
+>
+> Set parameters via code, CLI, or dashboard, and understand --reset-scale
 
-  <Card title="Machine Types" icon="microchip" href="/docs/documentation/deployment/machine-types">
-    Choose from CPU and GPU hardware based on memory, compute, and VRAM needs
-  </Card>
-</CardGroup>
+> [card] [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md)
+>
+> Choose from CPU and GPU hardware based on memory, compute, and VRAM needs

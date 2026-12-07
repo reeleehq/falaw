@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Flux Pro Kontext API
 
 > API reference for Flux Pro Kontext. FLUX.1 Kontext [pro] handles both text and reference images as inputs, seamlessly enabling targeted, local edits and complex transformations of entire scenes.
@@ -9,85 +27,75 @@
 **Endpoint:** `POST https://fal.run/fal-ai/flux-pro/kontext`
 **Endpoint ID:** `fal-ai/flux-pro/kontext`
 
-<Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/flux-pro/kontext/playground">
-  Run this model interactively with your own prompts.
-</Card>
+> [card] [Try it in the Playground](https://fal.ai/models/fal-ai/flux-pro/kontext/playground)
+>
+> Run this model interactively with your own prompts.
 
 ## Quick Start
 
-<CodeGroup>
-  ```python title="Python" theme={null}
-  import fal_client
+```python title="Python" theme={null}
+import fal_client
 
+def on_queue_update(update):
+    if isinstance(update, fal_client.InProgress):
+        for log in update.logs:
+           print(log["message"])
 
-  def on_queue_update(update):
-      if isinstance(update, fal_client.InProgress):
-          for log in update.logs:
-              print(log["message"])
-
-
-  result = fal_client.subscribe(
-      "fal-ai/flux-pro/kontext",
-      arguments={
-          "prompt": "Put a donut next to the flour.",
-          "image_url": "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png",
-      },
-      with_logs=True,
-      on_queue_update=on_queue_update,
-  )
-  print(result)
-  ```
-
-  ```javascript title="JavaScript" theme={null}
-  import { fal } from "@fal-ai/client";
-
-  const result = await fal.subscribe("fal-ai/flux-pro/kontext", {
-    input: {
-        prompt: "Put a donut next to the flour.",
-        image_url: "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png"
-      },
-    logs: true,
-    onQueueUpdate: (update) => {
-      if (update.status === "IN_PROGRESS") {
-        update.logs.map((log) => log.message).forEach(console.log);
-      }
+result = fal_client.subscribe(
+    "fal-ai/flux-pro/kontext",
+    arguments={
+        "prompt": "Put a donut next to the flour.",
+        "image_url": "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png"
     },
-  });
-  console.log(result.data);
-  console.log(result.requestId);
-  ```
+    with_logs=True,
+    on_queue_update=on_queue_update,
+)
+print(result)
+```
 
-  ```bash title="cURL" theme={null}
-  curl --request POST \
-    --url https://fal.run/fal-ai/flux-pro/kontext \
-    --header "Authorization: Key $FAL_KEY" \
-    --header "Content-Type: application/json" \
-    --data '{
-    "prompt": "Put a donut next to the flour.",
-    "image_url": "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png"
-  }'
-  ```
-</CodeGroup>
+```javascript title="JavaScript" theme={null}
+import { fal } from "@fal-ai/client";
+
+const result = await fal.subscribe("fal-ai/flux-pro/kontext", {
+  input: {
+      prompt: "Put a donut next to the flour.",
+      image_url: "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png"
+    },
+  logs: true,
+  onQueueUpdate: (update) => {
+    if (update.status === "IN_PROGRESS") {
+      update.logs.map((log) => log.message).forEach(console.log);
+    }
+  },
+});
+console.log(result.data);
+console.log(result.requestId);
+```
+
+```bash title="cURL" theme={null}
+curl --request POST \
+  --url https://fal.run/fal-ai/flux-pro/kontext \
+  --header "Authorization: Key $FAL_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+  "prompt": "Put a donut next to the flour.",
+  "image_url": "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png"
+}'
+```
 
 ## Examples
 
 > Change the car color to red
 
-<Frame>
-  <img src="https://fal.media/files/elephant/foZaaLzgc--Vlcy3XwrNQ_c51f2cc166534c5997dcc0b072e41e09.jpg" alt="Generated image: Change the car color to red" />
-</Frame>
+![Generated image: Change the car color to red](https://fal.media/files/elephant/foZaaLzgc--Vlcy3XwrNQ_c51f2cc166534c5997dcc0b072e41e09.jpg)
 
 > Change to daytime while maintaining the same style of the painting
 
-<Frame>
-  <img src="https://fal.media/files/rabbit/GRI9hy9WsdNvdvwVTX7TP_4964a4d288b843c5a530e53a5466eaca.jpg" alt="Generated image: Change to daytime while maintaining the same style of the painting" />
-</Frame>
+![Generated image: Change to daytime while maintaining the same style of the painting](https://fal.media/files/rabbit/GRI9hy9WsdNvdvwVTX7TP_4964a4d288b843c5a530e53a5466eaca.jpg)
 
 > Convert to pencil sketch with natural graphite lines, cross-hatching, and visible paper texture
 
-<Frame>
-  <img src="https://fal.media/files/rabbit/GjGQSyySh5WG7HVsQNMyf_a24abeceb8cb4d2f9c31c55cd33b5c8c.jpg" alt="Generated image: Convert to pencil sketch with natural graphite lines, cross-hatching, and visibl" />
-</Frame>
+![Generated image: Convert to pencil sketch with natural graphite lines, cross-hatching, and visibl](https://fal.media/files/rabbit/GjGQSyySh5WG7HVsQNMyf_a24abeceb8cb4d2f9c31c55cd33b5c8c.jpg)
 
 ## FLUX.1 Kontext \[pro] - Advanced Image-to-Image Generation and Editing
 
@@ -151,13 +159,10 @@ For Python:
 from fal_client import FalClient
 
 client = FalClient("YOUR_FAL_KEY")
-result = client.subscribe(
-    "fal-ai/flux-pro/kontext",
-    {
-        "prompt": "Change the red car to blue while keeping everything else the same",
-        "image_url": "https://your-image-url.com/image.jpg",
-    },
-)
+result = client.subscribe("fal-ai/flux-pro/kontext", {
+    "prompt": "Change the red car to blue while keeping everything else the same",
+    "image_url": "https://your-image-url.com/image.jpg"
+})
 ```
 
 ### Technical Specifications
@@ -258,7 +263,7 @@ Ready to transform your images with intelligent editing? Sign up now at [https:/
 
 ## Related
 
-* [FLUX.1 Kontext \[max\]](/model-api-reference/image-generation-api/flux.1-kontext) — Image Generation
+* [FLUX.1 Kontext \[max\]](https://fal.ai/docs/model-api-reference/image-generation-api/flux.1-kontext) — Image Generation
 
 ## Capabilities
 
@@ -274,78 +279,78 @@ Ready to transform your images with intelligent editing? Sign up now at [https:/
 
 ### Input Schema
 
-<ParamField body="prompt" type="string" required>
-  The prompt to generate an image from.
-</ParamField>
+**prompt** `string` *required*
 
-<ParamField body="seed" type="integer">
-  The same seed and the same prompt given to the same version of the model
-  will output the same image every time.
-</ParamField>
+The prompt to generate an image from.
 
-<ParamField body="guidance_scale" type="float" default="3.5">
-  The CFG (Classifier Free Guidance) scale is a measure of how close you want
-  the model to stick to your prompt when looking for a related image to show you. Default value: `3.5`
+**seed** `integer`
 
-  Range: `1` to `20`
-</ParamField>
+The same seed and the same prompt given to the same version of the model
+will output the same image every time.
 
-<ParamField body="sync_mode" type="boolean" default="false">
-  If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
-</ParamField>
+**guidance\_scale** `float` (default: 3.5)
 
-<ParamField body="num_images" type="integer" default="1">
-  The number of images to generate. Default value: `1`
+The CFG (Classifier Free Guidance) scale is a measure of how close you want
+the model to stick to your prompt when looking for a related image to show you. Default value: `3.5`
 
-  Range: `1` to `4`
-</ParamField>
+Range: `1` to `20`
 
-<ParamField body="output_format" type="OutputFormatEnum" default="jpeg">
-  The format of the generated image. Default value: `"jpeg"`
+**sync\_mode** `boolean` (default: false)
 
-  Possible values: `jpeg`, `png`
-</ParamField>
+If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
 
-<ParamField body="safety_tolerance" type="SafetyToleranceEnum" default="2">
-  The safety tolerance level for the generated image. 1 being the most strict and 5 being the most permissive. Default value: `"2"`
+**num\_images** `integer` (default: 1)
 
-  Possible values: `1`, `2`, `3`, `4`, `5`, `6`
-</ParamField>
+The number of images to generate. Default value: `1`
 
-<ParamField body="enhance_prompt" type="boolean" default="false">
-  Whether to enhance the prompt for better results.
-</ParamField>
+Range: `1` to `4`
 
-<ParamField body="aspect_ratio" type="Enum">
-  The aspect ratio of the generated image.
+**output\_format** `OutputFormatEnum` (default: jpeg)
 
-  Possible values: `21:9`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16`, `9:21`
-</ParamField>
+The format of the generated image. Default value: `"jpeg"`
 
-<ParamField body="image_url" type="string" required>
-  Image prompt for the omni model.
-</ParamField>
+Possible values: `jpeg`, `png`
+
+**safety\_tolerance** `SafetyToleranceEnum` (default: 2)
+
+The safety tolerance level for the generated image. 1 being the most strict and 5 being the most permissive. Default value: `"2"`
+
+Possible values: `1`, `2`, `3`, `4`, `5`, `6`
+
+**enhance\_prompt** `boolean` (default: false)
+
+Whether to enhance the prompt for better results.
+
+**aspect\_ratio** `Enum`
+
+The aspect ratio of the generated image.
+
+Possible values: `21:9`, `16:9`, `4:3`, `3:2`, `1:1`, `2:3`, `3:4`, `9:16`, `9:21`
+
+**image\_url** `string` *required*
+
+Image prompt for the omni model.
 
 ### Output Schema
 
-<ParamField body="images" type="list<fal__toolkit__image__image__Image>" required>
-  The generated image files info.
-</ParamField>
+**images** `list\<fal__toolkit__image__image__Image\>` *required*
 
-<ParamField body="timings" type="Timings" required />
+The generated image files info.
 
-<ParamField body="seed" type="integer" required>
-  Seed of the generated Image. It will be the same value of the one passed in the
-  input or the randomly generated that was used in case none was passed.
-</ParamField>
+**timings** `Timings` *required*
 
-<ParamField body="has_nsfw_concepts" type="list<boolean>" required>
-  Whether the generated images contain NSFW concepts.
-</ParamField>
+**seed** `integer` *required*
 
-<ParamField body="prompt" type="string" required>
-  The prompt used for generating the image.
-</ParamField>
+Seed of the generated Image. It will be the same value of the one passed in the
+input or the randomly generated that was used in case none was passed.
+
+**has\_nsfw\_concepts** `list\<boolean\>` *required*
+
+Whether the generated images contain NSFW concepts.
+
+**prompt** `string` *required*
+
+The prompt used for generating the image.
 
 ## Input Example
 

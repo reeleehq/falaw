@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Deploy 3D Progressive Rendering
 
 > Build a real-time text-to-3D and image-to-3D application with live voxel streaming using SAM-3D Objects.
@@ -10,15 +28,13 @@ This example demonstrates how to build a 3D reconstruction pipeline that streams
 voxel data in real-time during diffusion. Watch your 3D models take shape
 progressively as geometry and appearance diffusion stages run.
 
-<div style={{ display: 'flex', gap: '16px', marginTop: '24px', marginBottom: '24px' }}>
-  <video autoPlay loop muted playsInline controls style={{ flex: 1, borderRadius: '8px', maxWidth: '50%' }}>
-    <source src="https://storage.googleapis.com/falserverless/example_inputs/3d.mp4" type="video/mp4" />
-  </video>
+<video autoPlay loop muted playsInline controls>
+  <source src="https://storage.googleapis.com/falserverless/example_inputs/3d.mp4" type="video/mp4" />
+</video>
 
-  <video autoPlay loop muted playsInline controls style={{ flex: 1, borderRadius: '8px', maxWidth: '50%' }}>
-    <source src="https://storage.googleapis.com/falserverless/example_inputs/minecraft3Dstream.mp4" type="video/mp4" />
-  </video>
-</div>
+<video autoPlay loop muted playsInline controls>
+  <source src="https://storage.googleapis.com/falserverless/example_inputs/minecraft3Dstream.mp4" type="video/mp4" />
+</video>
 
 ## 🚀 Try this Example
 
@@ -70,9 +86,9 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) to see the demo.
 
-<Tip>
-  You can use the hosted endpoint `rehan/sam-3d-stream` directly, or deploy your own custom endpoint to modify the reconstruction pipeline.
-</Tip>
+> [!TIP]
+>
+> You can use the hosted endpoint `rehan/sam-3d-stream` directly, or deploy your own custom endpoint to modify the reconstruction pipeline.
 
 ## How it Works
 
@@ -111,7 +127,6 @@ import fal
 from fal.container import ContainerImage
 from fastapi.responses import StreamingResponse
 
-
 class SAM3DStreamApp(
     fal.App,
     keep_alive=600,
@@ -123,7 +138,7 @@ class SAM3DStreamApp(
     def setup(self):
         # Download model weights and initialize pipeline
         from huggingface_hub import snapshot_download
-
+        
         snapshot_download(
             "jetjodh/sam-3d-objects",
             local_dir=str(CACHE_DIR),
@@ -133,28 +148,24 @@ class SAM3DStreamApp(
     @fal.endpoint("/stream")
     def stream_3d_reconstruction(self, input: SAM3DStreamInput, request: Request):
         """Stream 3D reconstruction with real-time voxel visualization."""
-
+        
         def geometry_callback(stage, step, total_steps, coords, **kwargs):
             # Encode and queue voxel data for streaming
             voxel_data = encode_voxels_binary(coords)
-            progress_queue.put(
-                {
-                    "stage": "geometry",
-                    "step": step,
-                    "voxel_data": voxel_data,
-                }
-            )
+            progress_queue.put({
+                "stage": "geometry",
+                "step": step,
+                "voxel_data": voxel_data,
+            })
 
         def appearance_callback(stage, step, total_steps, coords, colors, **kwargs):
             # Stream colored voxels during appearance diffusion
             voxel_data = encode_voxels_binary(coords, colors)
-            progress_queue.put(
-                {
-                    "stage": "appearance",
-                    "step": step,
-                    "voxel_data": voxel_data,
-                }
-            )
+            progress_queue.put({
+                "stage": "appearance",
+                "step": step,
+                "voxel_data": voxel_data,
+            })
 
         # Run pipeline with streaming callbacks
         outputs = self.pipeline.run(
@@ -173,14 +184,14 @@ class SAM3DStreamApp(
 
 The streaming endpoint emits these event types:
 
-| Event          | Description                                                      |
-| -------------- | ---------------------------------------------------------------- |
-| `loading`      | Initial setup and image loading                                  |
-| `geometry`     | Voxel coordinates during geometry diffusion (Stage 1)            |
-| `appearance`   | Voxel coordinates + colors during appearance diffusion (Stage 2) |
-| `mesh_preview` | Vertex-colored mesh (instant preview before texture baking)      |
-| `glb_ready`    | Final textured GLB model data                                    |
-| `complete`     | Final URLs for Gaussian splat and GLB files                      |
+| Event | Description |
+| - | - |
+| `loading` | Initial setup and image loading |
+| `geometry` | Voxel coordinates during geometry diffusion (Stage 1) |
+| `appearance` | Voxel coordinates + colors during appearance diffusion (Stage 2) |
+| `mesh_preview` | Vertex-colored mesh (instant preview before texture baking) |
+| `glb_ready` | Final textured GLB model data |
+| `complete` | Final URLs for Gaussian splat and GLB files |
 
 ## Binary Voxel Encoding
 
@@ -289,7 +300,6 @@ RUN git clone https://github.com/rehan-remade/sam-3d-objects.git && \
 RUN pip install kaolin pytorch3d gsplat
 """
 
-
 class SAM3DStreamApp(
     fal.App,
     kind="container",
@@ -300,14 +310,14 @@ class SAM3DStreamApp(
 
 ## Input Parameters
 
-| Parameter               | Type          | Default  | Description                         |
-| ----------------------- | ------------- | -------- | ----------------------------------- |
-| `image_url`             | string        | required | URL of the image to reconstruct     |
-| `mask_urls`             | list\[string] | `[]`     | Optional mask URLs for segmentation |
-| `prompt`                | string        | `"car"`  | Text prompt for auto-segmentation   |
-| `seed`                  | int           | random   | Random seed for reproducibility     |
-| `stream_geometry_every` | int           | `1`      | Emit geometry updates every N steps |
-| `stream_colors_every`   | int           | `1`      | Emit color updates every N steps    |
+| Parameter | Type | Default | Description |
+| - | - | - | - |
+| `image_url` | string | required | URL of the image to reconstruct |
+| `mask_urls` | list\[string] | `[]` | Optional mask URLs for segmentation |
+| `prompt` | string | `"car"` | Text prompt for auto-segmentation |
+| `seed` | int | random | Random seed for reproducibility |
+| `stream_geometry_every` | int | `1` | Emit geometry updates every N steps |
+| `stream_colors_every` | int | `1` | Emit color updates every N steps |
 
 ## Project Structure
 

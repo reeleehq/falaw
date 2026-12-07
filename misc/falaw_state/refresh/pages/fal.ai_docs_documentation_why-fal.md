@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Why fal?
 
 > Industry-leading inference speed for generative AI, trusted by top AI applications
@@ -14,12 +32,8 @@
 import fal_client
 
 # Switch models by changing one string
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-)
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"})
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"})
 ```
 
 **Fastest inference for generative media.** Speed is where fal started and where it continues to invest the most. Proprietary optimizations, including custom CUDA kernels, optimized attention layers, and inference engine tuning, consistently deliver the fastest inference for diffusion and generative media workloads. Reliability matches the speed: 99.99% historical uptime, fault tolerance, and intelligent request queuing are built in.
@@ -30,20 +44,18 @@ result = fal_client.subscribe(
 
 ## Serverless
 
-**Deploy your own models on battle-tested infrastructure.** Every endpoint on the [fal Marketplace](https://fal.ai/models) runs on [fal Serverless](/docs/documentation/serverless), the same infrastructure you deploy your own models on. fal has been running this system for over 3 years, serving tens of millions of requests daily. If fal Serverless breaks, fal's own products break. That alignment means the engine your code runs on is constantly being optimized.
+**Deploy your own models on battle-tested infrastructure.** Every endpoint on the [fal Marketplace](https://fal.ai/models) runs on [fal Serverless](https://fal.ai/docs/documentation/serverless.md), the same infrastructure you deploy your own models on. fal has been running this system for over 3 years, serving tens of millions of requests daily. If fal Serverless breaks, fal's own products break. That alignment means the engine your code runs on is constantly being optimized.
 
 **Scale automatically, or reserve capacity.** fal scales from zero to thousands of GPUs across H100s, H200s, A100s, and more. For teams that need guaranteed capacity, fal also offers reserved GPU allocations.
 
-**Dedicated engineering support.** Every customer gets a dedicated Slack channel with engineers across timezones. For enterprise contracts, fal's ML specialists work directly with your team, optimizing your code, tuning cold starts, and iterating from development through production. Migration is straightforward too: bring your existing [container images](/docs/documentation/development/use-custom-container-image), use the [quickstart](/docs/documentation/development/getting-started/quick-start) to deploy in minutes, or connect to the [MCP](/docs/documentation/serverless/mcp) and migrate in one shot.
+**Dedicated engineering support.** Every customer gets a dedicated Slack channel with engineers across timezones. For enterprise contracts, fal's ML specialists work directly with your team, optimizing your code, tuning cold starts, and iterating from development through production. Migration is straightforward too: bring your existing [container images](https://fal.ai/docs/documentation/development/use-custom-container-image.md), use the [quickstart](https://fal.ai/docs/documentation/development/getting-started/quick-start.md) to deploy in minutes, or connect to the [MCP](https://fal.ai/docs/documentation/serverless/mcp) and migrate in one shot.
 
 ***
 
-<CardGroup cols={2}>
-  <Card title="Model APIs" icon="cube" href="/docs/documentation/model-apis/overview">
-    Start calling 1,000+ models with a single API
-  </Card>
+> [card] [Model APIs](https://fal.ai/docs/documentation/model-apis/overview.md)
+>
+> Start calling 1,000+ models with a single API
 
-  <Card title="Serverless" icon="rocket" href="/docs/documentation/serverless">
-    Deploy your own models on fal's infrastructure
-  </Card>
-</CardGroup>
+> [card] [Serverless](https://fal.ai/docs/documentation/serverless.md)
+>
+> Deploy your own models on fal's infrastructure

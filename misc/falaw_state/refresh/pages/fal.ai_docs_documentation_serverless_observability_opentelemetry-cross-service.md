@@ -2,11 +2,29 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Cross-Service Tracing
 
 > Propagate trace context between two fal apps so that preprocessing and inference appear as children of a single parent trace
 
-When a request passes through more than one fal app, each app creates its own spans by default and those spans appear as separate, unrelated traces in your backend. Passing W3C trace context between apps connects them under a single trace ID, so preprocessing and inference show up as children of one root span. For single-app tracing, see [Custom Traces](/docs/documentation/serverless/observability/opentelemetry-traces).
+When a request passes through more than one fal app, each app creates its own spans by default and those spans appear as separate, unrelated traces in your backend. Passing W3C trace context between apps connects them under a single trace ID, so preprocessing and inference show up as children of one root span. For single-app tracing, see [Custom Traces](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-traces.md).
 
 ## How Context Propagation Works
 
@@ -25,7 +43,7 @@ fal deploy pipeline.py::TextToImageWorker
 fal deploy pipeline.py::ImagePipeline
 ```
 
-Both apps must have `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS` set as fal secrets. See [Custom Traces](/docs/documentation/serverless/observability/opentelemetry-traces#prerequisites) for backend options and how to store credentials.
+Both apps must have `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS` set as fal secrets. See [Custom Traces](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-traces.md#prerequisites) for backend options and how to store credentials.
 
 ## Implementation
 
@@ -53,7 +71,6 @@ def setup_tracer(service_name: str):
 
 # App 1: ImagePipeline - validates and preprocesses the prompt, then calls TextToImageWorker
 
-
 class PipelineInput(BaseModel):
     prompt: str = Field(description="The prompt to generate an image from")
     worker_app: str = Field(description="Deployed app id of TextToImageWorker")
@@ -73,9 +90,7 @@ class ImagePipeline(fal.App):
     ]
 
     def setup(self):
-        from opentelemetry.trace.propagation.tracecontext import (
-            TraceContextTextMapPropagator,
-        )
+        from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
         self.tracer, self.tracer_provider = setup_tracer("image-pipeline")
         self._propagator = TraceContextTextMapPropagator()
@@ -112,7 +127,6 @@ class ImagePipeline(fal.App):
 
 # App 2: TextToImageWorker - receives context and runs SDXL inference
 
-
 class WorkerInput(BaseModel):
     prompt: str
     trace_context: dict  # W3C traceparent injected by ImagePipeline
@@ -140,9 +154,7 @@ class TextToImageWorker(fal.App):
 
         import torch
         from diffusers import StableDiffusionXLPipeline
-        from opentelemetry.trace.propagation.tracecontext import (
-            TraceContextTextMapPropagator,
-        )
+        from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
         self.tracer, self.tracer_provider = setup_tracer("text-to-image-worker")
         self._propagator = TraceContextTextMapPropagator()
@@ -194,22 +206,18 @@ The `inference` span in `TextToImageWorker` is a child of `image-pipeline` in `I
 
 The entity map shows both apps connected, and the span tree shows spans from both services under the same trace ID:
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/zo-kE_ST4HOR1zo1/images/observability/opentelemetry-cross-service-traces.png?fit=max&auto=format&n=zo-kE_ST4HOR1zo1&q=85&s=f20142220cd0c39c75d2adac5d1c9763" alt="Cross-service trace showing image-pipeline root span with preprocess-prompt, call-inference-worker, and inference children spanning two fal apps" width="2426" height="1578" data-path="images/observability/opentelemetry-cross-service-traces.png" />
-</Frame>
+![Cross-service trace showing image-pipeline root span with preprocess-prompt, call-inference-worker, and inference children spanning two fal apps](https://mintcdn.com/fal-d8505a2e/zo-kE_ST4HOR1zo1/images/observability/opentelemetry-cross-service-traces.png?fit=max\&auto=format\&n=zo-kE_ST4HOR1zo1\&q=85\&s=f20142220cd0c39c75d2adac5d1c9763)
 
-<Note>
-  Both apps must export to the same OTLP backend for the trace to appear connected. If each app sends spans to a different backend, they will not be correlated even though they share a trace ID.
-</Note>
+> [!NOTE]
+>
+> Both apps must export to the same OTLP backend for the trace to appear connected. If each app sends spans to a different backend, they will not be correlated even though they share a trace ID.
 
 ## What's Next
 
-<CardGroup cols={2}>
-  <Card title="Custom Traces" icon="code-branch" href="/docs/documentation/serverless/observability/opentelemetry-traces">
-    Instrument a single app with spans for each inference stage
-  </Card>
+> [card] [Custom Traces](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-traces.md)
+>
+> Instrument a single app with spans for each inference stage
 
-  <Card title="Production Configuration" icon="sliders" href="/docs/documentation/serverless/observability/opentelemetry-production">
-    Sampling, batch export tuning, and graceful flush on shutdown
-  </Card>
-</CardGroup>
+> [card] [Production Configuration](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-production.md)
+>
+> Sampling, batch export tuning, and graceful flush on shutdown

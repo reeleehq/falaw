@@ -2,21 +2,35 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Import Code
 
 > Bring local Python packages, modules, files, and external repositories into your fal app's remote environment.
 
-When your app spans multiple files, uses local utility modules, or depends on code from a private repository, you need a way to include that code in the remote environment where your [runners](/docs/documentation/getting-started/runners-and-caching) execute. This page covers the mechanisms fal provides: local-path `requirements` for installable Python projects, `app_files` for local files and directories, `local_python_modules` for Python modules that should be serialized alongside your app, and `clone_repository` for pulling external Git repos at startup.
+When your app spans multiple files, uses local utility modules, or depends on code from a private repository, you need a way to include that code in the remote environment where your [runners](https://fal.ai/docs/documentation/getting-started/runners-and-caching) execute. This page covers the mechanisms fal provides: local-path `requirements` for installable Python projects, `app_files` for local files and directories, `local_python_modules` for Python modules that should be serialized alongside your app, and `clone_repository` for pulling external Git repos at startup.
 
-These mechanisms work with the [fal Runtime](/docs/documentation/development/fal-runtime) (pip requirements). If your app uses a [custom Docker container](/docs/documentation/development/use-custom-container-image), package or copy your code in the Dockerfile instead.
+These mechanisms work with the [fal Runtime](https://fal.ai/docs/documentation/development/fal-runtime.md) (pip requirements). If your app uses a [custom Docker container](https://fal.ai/docs/documentation/development/use-custom-container-image.md), package or copy your code in the Dockerfile instead.
 
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=864&end=923&autoplay=1'><img src='/docs/docs/images/video-thumbs/import-code.jpg' alt='App Files - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
-
-<Warning>
-  Local-path `requirements`, `app_files`, and `local_python_modules` are only supported with the fal Runtime. If your app uses a custom `ContainerImage`, use `COPY` and `RUN pip install ...` in your Dockerfile to include local code.
-</Warning>
+> [!WARNING]
+>
+> Local-path `requirements`, `app_files`, and `local_python_modules` are only supported with the fal Runtime. If your app uses a custom `ContainerImage`, use `COPY` and `RUN pip install ...` in your Dockerfile to include local code.
 
 ## Choosing the Right Mechanism
 
@@ -72,7 +86,8 @@ For `fal.function`, pass the same option to the decorator:
 
 ```python theme={null}
 @fal.function(requirements=[".[extra]"], requirements_context_dir="../projects/foo")
-def predict(input: MyInput) -> MyOutput: ...
+def predict(input: MyInput) -> MyOutput:
+    ...
 ```
 
 When using `pyproject.toml` app configuration, set the same fields on the app entry:
@@ -250,7 +265,6 @@ The `local_python_modules` attribute ships a Python module alongside your app by
 ```python theme={null}
 from mymodule import myfunction
 
-
 class MyApp(fal.App):
     local_python_modules = ["mymodule"]
 
@@ -269,7 +283,6 @@ Use `clone_repository` to pull code from a Git repository at runner startup. The
 ```python theme={null}
 from fal.toolkit import clone_repository
 
-
 class MyApp(fal.App):
     def setup(self):
         path = clone_repository(
@@ -279,8 +292,39 @@ class MyApp(fal.App):
         )
 
         import myproject
-
         ...
 ```
 
-Setting `include_to_path=True` adds the cloned directory to `PYTHONPATH`, so you can import modules from the repository directly. For private repositories, include a personal access token in the URL: `https://YOUR_TOKEN@github.com/myorg/private-repo.git`.
+Setting `include_to_path=True` adds the cloned directory to `sys.path`, so you can import modules from the repository directly.
+
+For a private repository, build the URL from a
+[secret](https://fal.ai/docs/documentation/development/manage-secrets-securely.md). Do not write the
+token in your code. `clone_repository` runs in `setup()`, which is runtime, so
+fal supplies the secret as a normal environment variable.
+
+```python theme={null}
+import os
+
+import fal
+from fal.toolkit import clone_repository
+
+class MyApp(fal.App):
+    def setup(self):
+        token = os.environ["GITHUB_TOKEN"]
+        path = clone_repository(
+            f"https://{token}@github.com/myorg/private-repo.git",
+            commit_hash="1418c53bcfaf4efc1034207dcb39d093d5fff645",
+            include_to_path=True,
+        )
+```
+
+> [!NOTE]
+>
+> A private package in `requirements` works differently. That install runs at
+> build time, before a runner exists. fal puts the secret in the requirement
+> string and does not set an environment variable. Write `${GITHUB_TOKEN}` in the
+> string, and do not call `os.environ`.
+>
+> Use this rule. Code in `setup()` or in an endpoint is runtime, so use
+> `os.environ`. Entries in `requirements` are build time, so use `${...}`. Refer
+> to [Private Packages](https://fal.ai/docs/documentation/getting-started/manage-dependencies#private-packages).

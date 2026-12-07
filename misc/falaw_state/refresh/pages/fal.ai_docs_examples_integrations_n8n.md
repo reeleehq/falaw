@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Using fal within an n8n workflow
 
 > This guide will demonstrate, step-by-step, how to use fal within an n8n workflow.
@@ -16,226 +34,178 @@
 
 This n8n workflow consists of three main HTTP requests:
 
-<Steps>
-  <Step title="Submit Request">
-    Send a POST request to initiate content generation
-  </Step>
+**1. Submit Request**
 
-  <Step title="Check Status">
-    Poll the status of your request using GET
-  </Step>
+Send a POST request to initiate content generation
 
-  <Step title="Retrieve Result">
-    Fetch the final generated content
-  </Step>
-</Steps>
+**2. Check Status**
+
+Poll the status of your request using GET
+
+**3. Retrieve Result**
+
+Fetch the final generated content
 
 ## Step 1: Create Your Workflow
 
-<Steps>
-  <Step>
-    In n8n, create a new workflow
-  </Step>
+**Step 1**
 
-  <Step>
-    Start with a **Manual Trigger** node to initiate the workflow manually
-  </Step>
-</Steps>
+In n8n, create a new workflow
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/01.webp?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=86505fc90245b94c09161f2a1762d388" alt="" width="2266" height="1646" data-path="images/n8n/01.webp" />
-</Frame>
+**Step 2**
+
+Start with a **Manual Trigger** node to initiate the workflow manually
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/01.webp?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=86505fc90245b94c09161f2a1762d388)
 
 ## Step 2: Submit Request (POST)
 
 ### Add HTTP Request Node
 
-<Steps>
-  <Step>
-    Add an **HTTP Request** node after your trigger
-  </Step>
+**Step 1**
 
-  <Step>
-    Set the **Method** to `POST`
-  </Step>
-</Steps>
+Add an **HTTP Request** node after your trigger
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/02.webp?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=cd7de677bed6fd24446726e7fdfd5999" alt="" width="2266" height="1646" data-path="images/n8n/02.webp" />
-</Frame>
+**Step 2**
+
+Set the **Method** to `POST`
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/02.webp?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=cd7de677bed6fd24446726e7fdfd5999)
 
 ### Configure the URL
 
-<Steps>
-  <Step>
-    Navigate to [fal.ai](https://fal.ai/dashboard) and select your desired model (e.g., `fal-ai/veo3/fast`)
+**Step 1**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/03.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=3f36e5adf0e0359186dc049e83546101" alt="" width="2458" height="1912" data-path="images/n8n/03.png" />
-    </Frame>
-  </Step>
+Navigate to [fal.ai](https://fal.ai/dashboard) and select your desired model (e.g., `fal-ai/veo3/fast`)
 
-  <Step>
-    Click on the **API** tab, select "HTTP (cURL)" and "Submit a request". Copy and save the URL and data JSON as those will be needed for later.
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/03.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=3f36e5adf0e0359186dc049e83546101)
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/04.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=c9b0c680a03dd7291a1457743c8ebb62" alt="" width="2028" height="906" data-path="images/n8n/04.png" />
-    </Frame>
-  </Step>
+**Step 2**
 
-  <Step>
-    Copy the URL (e.g., `https://queue.fal.run/fal-ai/veo3/fast`) and paste it into the URL field in n8n
+Click on the **API** tab, select "HTTP (cURL)" and "Submit a request". Copy and save the URL and data JSON as those will be needed for later.
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/05.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=c1d3192e62f6b9d6868d2ae32e4004dd" alt="" width="2266" height="1646" data-path="images/n8n/05.png" />
-    </Frame>
-  </Step>
-</Steps>
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/04.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=c9b0c680a03dd7291a1457743c8ebb62)
+
+**Step 3**
+
+Copy the URL (e.g., `https://queue.fal.run/fal-ai/veo3/fast`) and paste it into the URL field in n8n
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/05.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=c1d3192e62f6b9d6868d2ae32e4004dd)
 
 ### Set Up Authentication
 
-<Steps>
-  <Step>
-    Navigate to [fal.ai API Keys](https://fal.ai/dashboard/keys), create a new key and copy its value.
+**Step 1**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/06.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=d2104fe703ca052d8123a24e5f2a85df" alt="" width="2448" height="1420" data-path="images/n8n/06.png" />
-    </Frame>
-  </Step>
+Navigate to [fal.ai API Keys](https://fal.ai/dashboard/keys), create a new key and copy its value.
 
-  <Step>
-    Back in n8n, in the **Authentication** section, select **Generic Credential Type**
-  </Step>
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/06.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=d2104fe703ca052d8123a24e5f2a85df)
 
-  <Step>
-    Choose **Header Auth** from the dropdown
-  </Step>
+**Step 2**
 
-  <Step>
-    Click **+ Create new credential**
-  </Step>
+Back in n8n, in the **Authentication** section, select **Generic Credential Type**
 
-  <Step>
-    Set:
+**Step 3**
 
-    * **Name**: `Authorization`
-    * **Value**: `Key YOUR_FAL_KEY`
-  </Step>
+Choose **Header Auth** from the dropdown
 
-  <Step>
-    Save the credential and close
+**Step 4**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/07.webp?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=7dc459c9cb98b714d5faa0e7950ae1dc" alt="" width="2266" height="1646" data-path="images/n8n/07.webp" />
-    </Frame>
-  </Step>
-</Steps>
+Click **+ Create new credential**
+
+**Step 5**
+
+Set:
+
+* **Name**: `Authorization`
+* **Value**: `Key YOUR_FAL_KEY`
+
+**Step 6**
+
+Save the credential and close
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/07.webp?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=7dc459c9cb98b714d5faa0e7950ae1dc)
 
 ### Configure Request Body
 
-<Steps>
-  <Step>
-    Toggle **Send Body** to `ON`
-  </Step>
+**Step 1**
 
-  <Step>
-    Set **Body Content Type** to `JSON`
-  </Step>
+Toggle **Send Body** to `ON`
 
-  <Step>
-    Choose **Specify Body** as `USING JSON`
+**Step 2**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/08.webp?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=5fc79b5a0908e101aafa7fd35b5d476f" alt="" width="2266" height="1646" data-path="images/n8n/08.webp" />
-    </Frame>
-  </Step>
+Set **Body Content Type** to `JSON`
 
-  <Step>
-    In fal, go again to the model page, select **JSON** from dropdown and copy the payload
+**Step 3**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/09.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=6e0c82d5d7c580e9aa49ec9e8ea66ada" alt="" width="2502" height="1646" data-path="images/n8n/09.png" />
-    </Frame>
-  </Step>
+Choose **Specify Body** as `USING JSON`
 
-  <Step>
-    Copy the JSON payload and paste it into n8n's JSON text box
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/08.webp?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=5fc79b5a0908e101aafa7fd35b5d476f)
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/10.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=ad419e143400976fa0a08921b391c968" alt="" width="2266" height="1646" data-path="images/n8n/10.png" />
-    </Frame>
-  </Step>
-</Steps>
+**Step 4**
+
+In fal, go again to the model page, select **JSON** from dropdown and copy the payload
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/09.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=6e0c82d5d7c580e9aa49ec9e8ea66ada)
+
+**Step 5**
+
+Copy the JSON payload and paste it into n8n's JSON text box
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/10.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=ad419e143400976fa0a08921b391c968)
 
 ### Execute the Node
 
-<Steps>
-  <Step>
-    Click **Execute Node** to test the request. You should receive a response with a request ID.
+**Step 1**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/11.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=c8cdd5bb3f4083774e498441e820dbd9" alt="" width="2266" height="1646" data-path="images/n8n/11.png" />
-    </Frame>
-  </Step>
-</Steps>
+Click **Execute Node** to test the request. You should receive a response with a request ID.
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/11.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=c8cdd5bb3f4083774e498441e820dbd9)
 
 ## Step 3: Check Status (GET)
 
 ### Add Second HTTP Request Node
 
-<Steps>
-  <Step>
-    Click on the first HTTP Request node and add another **HTTP Request** node
-  </Step>
+**Step 1**
 
-  <Step>
-    Set the **Method** to `GET`
-  </Step>
-</Steps>
+Click on the first HTTP Request node and add another **HTTP Request** node
+
+**Step 2**
+
+Set the **Method** to `GET`
 
 ### Configure Status Check URL
 
-<Steps>
-  <Step>
-    In fal, go to your model's **API** section and find the **GET** URL for status checking
+**Step 1**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/12.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=d8963881f4ac744d8e40644115f0aeaa" alt="" width="2032" height="542" data-path="images/n8n/12.png" />
-    </Frame>
-  </Step>
+In fal, go to your model's **API** section and find the **GET** URL for status checking
 
-  <Step>
-    Copy this URL and paste it into the URL field
-  </Step>
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/12.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=d8963881f4ac744d8e40644115f0aeaa)
 
-  <Step>
-    You'll need to replace the request ID from the previous step on this URL, with `{{ $json.request_id }}`
+**Step 2**
 
-    <Frame>
-      <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/13.webp?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=ded90911ad1c72b9f3dd21e580dfdf63" alt="" width="2266" height="1646" data-path="images/n8n/13.webp" />
-    </Frame>
-  </Step>
-</Steps>
+Copy this URL and paste it into the URL field
+
+**Step 3**
+
+You'll need to replace the request ID from the previous step on this URL, with `{{ $json.request_id }}`
+
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/13.webp?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=ded90911ad1c72b9f3dd21e580dfdf63)
 
 ### Set Authentication
 
-<Steps>
-  <Step>
-    Use the same **Header Auth** credential created earlier
-  </Step>
+**Step 1**
 
-  <Step>
-    Select your existing **Authorization** credential
-  </Step>
-</Steps>
+Use the same **Header Auth** credential created earlier
+
+**Step 2**
+
+Select your existing **Authorization** credential
 
 ### Execute the Node
 
 1. This will check the status of your generation request.
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/14.webp?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=80f6186759e48b38a2512042c4fa2c79" alt="" width="2266" height="1646" data-path="images/n8n/14.webp" />
-</Frame>
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/n8n/14.webp?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=80f6186759e48b38a2512042c4fa2c79)
 
 ## Step 4: Retrieve Result (GET)
 
@@ -246,7 +216,7 @@ This n8n workflow consists of three main HTTP requests:
 
 ### Configure Result URL
 
-1. Use the result URL provided in the status response by setting the URL to `{{ $json.request_url }}`
+1. Use the result URL from the status response. Set the URL to `{{ $json.response_url }}`.
 
 ### Set Authentication
 
@@ -258,23 +228,21 @@ This will retrieve your final generated content.
 
 ## Testing Your Workflow
 
-<Steps>
-  <Step>
-    Save your workflow
-  </Step>
+**Step 1**
 
-  <Step>
-    Click **Execute Workflow** to run the complete process
-  </Step>
+Save your workflow
 
-  <Step>
-    Monitor each node to ensure successful execution
-  </Step>
+**Step 2**
 
-  <Step>
-    Check the final node output for your generated content
-  </Step>
-</Steps>
+Click **Execute Workflow** to run the complete process
+
+**Step 3**
+
+Monitor each node to ensure successful execution
+
+**Step 4**
+
+Check the final node output for your generated content
 
 ## Best Practices
 

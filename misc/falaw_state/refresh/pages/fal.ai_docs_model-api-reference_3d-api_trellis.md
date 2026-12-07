@@ -2,324 +2,332 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Trellis API
 
 > API reference for Trellis. Generate 3D models from your images using Trellis. A native 3D generative model enabling versatile and high-quality 3D asset creation.
 
-<Tabs>
-  <Tab title="Trellis">
-    **Endpoint:** `POST https://fal.run/fal-ai/trellis`
-    **Endpoint ID:** `fal-ai/trellis`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/trellis/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/trellis",
-          arguments={
-              "image_url": "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png"
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/trellis", {
-        input: {
-            image_url: "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png"
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/trellis \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "image_url": "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png"
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="image_url" type="string" required>
-      URL of the input image to convert to 3D
-    </ParamField>
-
-    <ParamField body="seed" type="integer">
-      Random seed for reproducibility
-    </ParamField>
-
-    <ParamField body="ss_guidance_strength" type="float" default="7.5">
-      Guidance strength for sparse structure generation Default value: `7.5`
-
-      Range: `0` to `10`
-    </ParamField>
-
-    <ParamField body="ss_sampling_steps" type="integer" default="12">
-      Sampling steps for sparse structure generation Default value: `12`
-
-      Range: `1` to `50`
-    </ParamField>
-
-    <ParamField body="slat_guidance_strength" type="float" default="3">
-      Guidance strength for structured latent generation Default value: `3`
-
-      Range: `0` to `10`
-    </ParamField>
-
-    <ParamField body="slat_sampling_steps" type="integer" default="12">
-      Sampling steps for structured latent generation Default value: `12`
-
-      Range: `1` to `50`
-    </ParamField>
-
-    <ParamField body="mesh_simplify" type="float" default="0.95">
-      Mesh simplification factor Default value: `0.95`
-
-      Range: `0.9` to `0.98`
-    </ParamField>
-
-    <ParamField body="texture_size" type="TextureSizeEnum" default="1024">
-      Texture resolution Default value: `"1024"`
-
-      Possible values: `512`, `1024`, `2048`
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="model_mesh" type="File" required>
-      Generated 3D mesh file
-    </ParamField>
-
-    <ParamField body="timings" type="Timings" required>
-      Processing timings
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "image_url": "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png",
-      "ss_guidance_strength": 7.5,
-      "ss_sampling_steps": 12,
-      "slat_guidance_strength": 3,
-      "slat_sampling_steps": 12,
-      "mesh_simplify": 0.95,
-      "texture_size": 1024
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "model_mesh": {
-        "url": "",
-        "content_type": "image/png",
-        "file_name": "z9RV14K95DvU.png",
-        "file_size": 4404019
-      }
-    }
-    ```
-  </Tab>
-
-  <Tab title="Multi">
-    **Endpoint:** `POST https://fal.run/fal-ai/trellis/multi`
-    **Endpoint ID:** `fal-ai/trellis/multi`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/trellis/multi/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/trellis/multi",
-          arguments={
-              "image_urls": [
-                  "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
-                  "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
-                  "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png",
-              ]
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/trellis/multi", {
-        input: {
-            image_urls: [
-              "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
-              "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
-              "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png"
-            ]
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/trellis/multi \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "image_urls": [
-          "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
-          "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
-          "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png"
-        ]
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="image_urls" type="list<string>" required>
-      List of URLs of input images to convert to 3D
-    </ParamField>
-
-    <ParamField body="seed" type="integer">
-      Random seed for reproducibility
-    </ParamField>
-
-    <ParamField body="ss_guidance_strength" type="float" default="7.5">
-      Guidance strength for sparse structure generation Default value: `7.5`
-
-      Range: `0` to `10`
-    </ParamField>
-
-    <ParamField body="ss_sampling_steps" type="integer" default="12">
-      Sampling steps for sparse structure generation Default value: `12`
-
-      Range: `1` to `50`
-    </ParamField>
-
-    <ParamField body="slat_guidance_strength" type="float" default="3">
-      Guidance strength for structured latent generation Default value: `3`
-
-      Range: `0` to `10`
-    </ParamField>
-
-    <ParamField body="slat_sampling_steps" type="integer" default="12">
-      Sampling steps for structured latent generation Default value: `12`
-
-      Range: `1` to `50`
-    </ParamField>
-
-    <ParamField body="mesh_simplify" type="float" default="0.95">
-      Mesh simplification factor Default value: `0.95`
-
-      Range: `0.9` to `0.98`
-    </ParamField>
-
-    <ParamField body="texture_size" type="TextureSizeEnum" default="1024">
-      Texture resolution Default value: `"1024"`
-
-      Possible values: `512`, `1024`, `2048`
-    </ParamField>
-
-    <ParamField body="multiimage_algo" type="MultiimageAlgoEnum" default="stochastic">
-      Algorithm for multi-image generation Default value: `"stochastic"`
-
-      Possible values: `stochastic`, `multidiffusion`
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="model_mesh" type="File" required>
-      Generated 3D mesh file
-    </ParamField>
-
-    <ParamField body="timings" type="Timings" required>
-      Processing timings
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "image_urls": [
-        "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
-        "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
-        "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png"
-      ],
-      "ss_guidance_strength": 7.5,
-      "ss_sampling_steps": 12,
-      "slat_guidance_strength": 3,
-      "slat_sampling_steps": 12,
-      "mesh_simplify": 0.95,
-      "texture_size": 1024,
-      "multiimage_algo": "stochastic"
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "model_mesh": {
-        "url": "",
-        "content_type": "image/png",
-        "file_name": "z9RV14K95DvU.png",
-        "file_size": 4404019
-      }
-    }
-    ```
-  </Tab>
-</Tabs>
+> [tab] Trellis
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/trellis`
+> **Endpoint ID:** `fal-ai/trellis`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/trellis/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/trellis",
+>     arguments={
+>         "image_url": "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png"
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/trellis", {
+>   input: {
+>       image_url: "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png"
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/trellis \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "image_url": "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png"
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **image\_url** `string` *required*
+>
+> URL of the input image to convert to 3D
+>
+> **seed** `integer`
+>
+> Random seed for reproducibility
+>
+> **ss\_guidance\_strength** `float` (default: 7.5)
+>
+> Guidance strength for sparse structure generation Default value: `7.5`
+>
+> Range: `0` to `10`
+>
+> **ss\_sampling\_steps** `integer` (default: 12)
+>
+> Sampling steps for sparse structure generation Default value: `12`
+>
+> Range: `1` to `50`
+>
+> **slat\_guidance\_strength** `float` (default: 3)
+>
+> Guidance strength for structured latent generation Default value: `3`
+>
+> Range: `0` to `10`
+>
+> **slat\_sampling\_steps** `integer` (default: 12)
+>
+> Sampling steps for structured latent generation Default value: `12`
+>
+> Range: `1` to `50`
+>
+> **mesh\_simplify** `float` (default: 0.95)
+>
+> Mesh simplification factor Default value: `0.95`
+>
+> Range: `0.9` to `0.98`
+>
+> **texture\_size** `TextureSizeEnum` (default: 1024)
+>
+> Texture resolution Default value: `"1024"`
+>
+> Possible values: `512`, `1024`, `2048`
+>
+> ### Output Schema
+>
+> **model\_mesh** `File` *required*
+>
+> Generated 3D mesh file
+>
+> **timings** `Timings` *required*
+>
+> Processing timings
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "image_url": "https://storage.googleapis.com/falserverless/web-examples/rodin3d/warriorwoman.png",
+>   "ss_guidance_strength": 7.5,
+>   "ss_sampling_steps": 12,
+>   "slat_guidance_strength": 3,
+>   "slat_sampling_steps": 12,
+>   "mesh_simplify": 0.95,
+>   "texture_size": 1024
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "model_mesh": {
+>     "url": "",
+>     "content_type": "image/png",
+>     "file_name": "z9RV14K95DvU.png",
+>     "file_size": 4404019
+>   }
+> }
+> ```
+
+> [tab] Multi
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/trellis/multi`
+> **Endpoint ID:** `fal-ai/trellis/multi`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/trellis/multi/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/trellis/multi",
+>     arguments={
+>         "image_urls": [
+>             "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
+>             "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
+>             "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png"
+>         ]
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/trellis/multi", {
+>   input: {
+>       image_urls: [
+>         "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
+>         "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
+>         "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png"
+>       ]
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/trellis/multi \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "image_urls": [
+>     "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
+>     "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
+>     "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png"
+>   ]
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **image\_urls** `list\<string\>` *required*
+>
+> List of URLs of input images to convert to 3D
+>
+> **seed** `integer`
+>
+> Random seed for reproducibility
+>
+> **ss\_guidance\_strength** `float` (default: 7.5)
+>
+> Guidance strength for sparse structure generation Default value: `7.5`
+>
+> Range: `0` to `10`
+>
+> **ss\_sampling\_steps** `integer` (default: 12)
+>
+> Sampling steps for sparse structure generation Default value: `12`
+>
+> Range: `1` to `50`
+>
+> **slat\_guidance\_strength** `float` (default: 3)
+>
+> Guidance strength for structured latent generation Default value: `3`
+>
+> Range: `0` to `10`
+>
+> **slat\_sampling\_steps** `integer` (default: 12)
+>
+> Sampling steps for structured latent generation Default value: `12`
+>
+> Range: `1` to `50`
+>
+> **mesh\_simplify** `float` (default: 0.95)
+>
+> Mesh simplification factor Default value: `0.95`
+>
+> Range: `0.9` to `0.98`
+>
+> **texture\_size** `TextureSizeEnum` (default: 1024)
+>
+> Texture resolution Default value: `"1024"`
+>
+> Possible values: `512`, `1024`, `2048`
+>
+> **multiimage\_algo** `MultiimageAlgoEnum` (default: stochastic)
+>
+> Algorithm for multi-image generation Default value: `"stochastic"`
+>
+> Possible values: `stochastic`, `multidiffusion`
+>
+> ### Output Schema
+>
+> **model\_mesh** `File` *required*
+>
+> Generated 3D mesh file
+>
+> **timings** `Timings` *required*
+>
+> Processing timings
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "image_urls": [
+>     "https://storage.googleapis.com/falserverless/model_tests/video_models/front.png",
+>     "https://storage.googleapis.com/falserverless/model_tests/video_models/back.png",
+>     "https://storage.googleapis.com/falserverless/model_tests/video_models/left.png"
+>   ],
+>   "ss_guidance_strength": 7.5,
+>   "ss_sampling_steps": 12,
+>   "slat_guidance_strength": 3,
+>   "slat_sampling_steps": 12,
+>   "mesh_simplify": 0.95,
+>   "texture_size": 1024,
+>   "multiimage_algo": "stochastic"
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "model_mesh": {
+>     "url": "",
+>     "content_type": "image/png",
+>     "file_name": "z9RV14K95DvU.png",
+>     "file_size": 4404019
+>   }
+> }
+> ```
 
 ## Trellis - Advanced AI Model for 3D Generation
 
@@ -383,9 +391,9 @@ const result = await fal.subscribe("fal-ai/trellis", {
 Python:
 
 ```python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/trellis", {"image_url": "https://example.com/your-image.jpg"}
-)
+result = fal_client.subscribe("fal-ai/trellis", {
+    "image_url": "https://example.com/your-image.jpg"
+})
 ```
 
 ### Advanced Features
@@ -550,7 +558,7 @@ Get started with Trellis today and experience the next generation of AI-powered 
 
 ## Related
 
-* [Trellis](/model-api-reference/3d-api/trellis) — 3D
+* [Trellis](https://fal.ai/docs/model-api-reference/3d-api/trellis.md) — 3D
 
 ## Limitations
 

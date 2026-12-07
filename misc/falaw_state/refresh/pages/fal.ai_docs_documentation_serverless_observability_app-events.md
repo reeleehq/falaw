@@ -2,15 +2,29 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # App Events
 
 > Track deployments, runner lifecycle, and config changes with a full audit trail.
 
 App Events gives you a chronological timeline of everything that happens to your application -- who deployed, when runners started or failed, and what configuration changed. Use it to debug incidents, audit team activity, and understand your app's lifecycle.
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=222&end=278&autoplay=1'><img src='/docs/docs/images/video-thumbs/app-events.jpg' alt='App Events - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
 
 ## What You Can Track
 
@@ -35,18 +49,16 @@ curl "https://rest.fal.ai/applications/your-username/your-app/events?since=2026-
 
 ### Parameters
 
-| Parameter    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `since`      | Start time (ISO 8601)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `until`      | End time (ISO 8601)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Parameter | Description |
+| - | - |
+| `since` | Start time (ISO 8601) |
+| `until` | End time (ISO 8601) |
 | `categories` | Filter by event category. Repeat the parameter to pass several. Runner values are `runner_started`, `runner_pending`, `runner_docker_pull`, `runner_setup`, `runner_finished`, `runner_failed`, `runner_startup_failure`, `runner_draining`, `runner_stopping`; deployment values are `deployment_started`, `deployment_ended`, `deployment_failed`, `deployment_rolling_started`, `deployment_rolling_ended`, `deployment_rolling_failed`, `deployment_rolling_rolled_back`, `deployment_recreate_applied`; config changes are `config_changed`. |
 
-<CardGroup cols={2}>
-  <Card title="Error Analytics" icon="arrow-right" href="/docs/documentation/serverless/observability/error-analytics">
-    Analyze error patterns across your apps
-  </Card>
+> [card] [Error Analytics](https://fal.ai/docs/documentation/serverless/observability/error-analytics.md)
+>
+> Analyze error patterns across your apps
 
-  <Card title="Slack Notifications" icon="arrow-right" href="/docs/documentation/serverless/observability/slack-notifications">
-    Get notified when runners fail
-  </Card>
-</CardGroup>
+> [card] [Slack Notifications](https://fal.ai/docs/documentation/serverless/observability/slack-notifications.md)
+>
+> Get notified when runners fail

@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Model search
 
 > 
@@ -16,6 +34,12 @@ Retrieve specific model endpoint(s) by ID. Supports single or multiple IDs.
 **3. Search Mode** (search parameters):
 Filter models by free-text query, category, or status.
 
+**Ordering (list/search):**
+- `sort=relevant` uses Explore's shared Trending browse order without keywords and relevance order with keywords. Trending data can fall back to publication dates when unavailable.
+- `sort=recent` sorts the complete filtered set by publication date (creation date when the publication date is missing), before pagination.
+- An explicit sort is acknowledged by `ordering.sort`. Omitting sort preserves the default response. Find mode always preserves the supplied endpoint ID order and has no ordering acknowledgement.
+- Keep sort, filters and limit unchanged when following `next_cursor`; cursors are page positions, not snapshots, and catalog/ranking updates can change later pages.
+
 **Expansion:**
 Use `expand` to include additional data in each model object:
 - `openapi-3.0` — full OpenAPI 3.0 schema in the `openapi` field
@@ -27,7 +51,7 @@ Use `expand` to include additional data in each model object:
 - `fal-ai/minimax/video-01/image-to-video`
 - `fal-ai/hunyuan3d-v21`
 
-See [fal.ai Model APIs](https://docs.fal.ai/model-apis) for more details.
+See [fal.ai Model APIs](https://fal.ai/docs/documentation/model-apis/overview) for more details.
 
 **Authentication:** Optional. Providing an API key grants higher rate limits.
 
@@ -38,6 +62,8 @@ See [fal.ai Model APIs](https://docs.fal.ai/model-apis) for more details.
 - Get OpenAPI schemas for code generation
 - Build model selection interfaces
     
+
+**Authentication:** not required.
 
 
 
@@ -81,6 +107,24 @@ paths:
         Filter models by free-text query, category, or status.
 
 
+        **Ordering (list/search):**
+
+        - `sort=relevant` uses Explore's shared Trending browse order without
+        keywords and relevance order with keywords. Trending data can fall back
+        to publication dates when unavailable.
+
+        - `sort=recent` sorts the complete filtered set by publication date
+        (creation date when the publication date is missing), before pagination.
+
+        - An explicit sort is acknowledged by `ordering.sort`. Omitting sort
+        preserves the default response. Find mode always preserves the supplied
+        endpoint ID order and has no ordering acknowledgement.
+
+        - Keep sort, filters and limit unchanged when following `next_cursor`;
+        cursors are page positions, not snapshots, and catalog/ranking updates
+        can change later pages.
+
+
         **Expansion:**
 
         Use `expand` to include additional data in each model object:
@@ -102,7 +146,8 @@ paths:
         - `fal-ai/hunyuan3d-v21`
 
 
-        See [fal.ai Model APIs](https://docs.fal.ai/model-apis) for more
+        See [fal.ai Model
+        APIs](https://fal.ai/docs/documentation/model-apis/overview) for more
         details.
 
 
@@ -122,6 +167,8 @@ paths:
 
         - Build model selection interfaces
             
+
+        **Authentication:** not required.
       operationId: getModels
       parameters:
         - schema:
@@ -203,6 +250,29 @@ paths:
           required: false
           description: Filter models by status - omit to include all statuses
           name: status
+          in: query
+        - schema:
+            type: string
+            enum:
+              - relevant
+              - recent
+            description: >-
+              List/search ordering: relevant uses Explore's shared Trending
+              browse order or keyword relevance; recent sorts by publication
+              date (creation date when the publication date is missing).
+              Defaults to relevant. Ignored in endpoint_id find mode, which
+              preserves input order. Keep sort, filters and limit unchanged when
+              following a cursor.
+            example: recent
+          required: false
+          description: >-
+            List/search ordering: relevant uses Explore's shared Trending browse
+            order or keyword relevance; recent sorts by publication date
+            (creation date when the publication date is missing). Defaults to
+            relevant. Ignored in endpoint_id find mode, which preserves input
+            order. Keep sort, filters and limit unchanged when following a
+            cursor.
+          name: sort
           in: query
         - schema:
             anyOf:
@@ -332,7 +402,11 @@ paths:
                               description: Model group information (optional)
                             highlighted:
                               type: boolean
-                              description: Whether the model is highlighted
+                              description: >-
+                                Whether the model is highlighted (deprecated,
+                                always false)
+                              deprecated: true
+                              example: false
                             kind:
                               type: string
                               enum:
@@ -361,7 +435,11 @@ paths:
                               description: Estimated duration in minutes (optional)
                             pinned:
                               type: boolean
-                              description: Whether the model is pinned
+                              description: >-
+                                Whether the model is pinned (deprecated, always
+                                false)
+                              deprecated: true
+                              example: false
                           required:
                             - display_name
                             - category
@@ -460,6 +538,23 @@ paths:
                     description: >-
                       Boolean indicating if more results are available
                       (convenience field derived from next_cursor)
+                  ordering:
+                    type: object
+                    properties:
+                      sort:
+                        type: string
+                        enum:
+                          - relevant
+                          - recent
+                        description: List/search ordering applied to this response
+                    required:
+                      - sort
+                    description: >-
+                      Acknowledges an explicitly requested list/search sort.
+                      Absent on legacy default requests and endpoint_id find
+                      mode. Relevant is shared discovery ordering, not a quality
+                      or latency ranking; its Trending data can fall back to
+                      publication dates when unavailable.
                 required:
                   - models
                   - has_more
@@ -480,7 +575,7 @@ paths:
                       thumbnail_url: https://fal.media/files/example.jpg
                       model_url: https://fal.run/fal-ai/flux/dev
                       date: '2024-08-01T00:00:00Z'
-                      highlighted: true
+                      highlighted: false
                       pinned: false
                 next_cursor: null
                 has_more: false
@@ -649,6 +744,7 @@ paths:
                   type: server_error
                   message: An unexpected error occurred
       security:
+        - {}
         - apiKey: []
 components:
   securitySchemes:
@@ -657,7 +753,8 @@ components:
       in: header
       name: Authorization
       description: >-
-        API key must be prefixed with "Key ", e.g. Authorization: Key
-        YOUR_API_KEY
+        Key on the `API` preset, or any key whose permissions include the ones
+        this API lists. APIs with no required permission accept any key. Prefix
+        it with "Key ", e.g. Authorization: Key YOUR_API_KEY
 
 ````

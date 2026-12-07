@@ -2,60 +2,76 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Model APIs
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
 
-> Access 1,000+ production-ready AI models through simple API calls
+# Model APIs: Generate Images, Video, and Audio
 
-Model APIs gives you instant access to state-of-the-art AI models for image, video, audio, and multimodal generation. Every model is already optimized and production-ready, so you can [authenticate](/docs/documentation/model-apis/authentication) and start generating immediately.
+> Call 1,000+ image, video, audio, and multimodal models through one API. Install the Python or JavaScript client, set FAL_KEY, and run your first model.
 
-Each model runs on fal's infrastructure with automatic scaling, [queue-based reliability](/docs/documentation/model-apis/inference/queue), and [pay-per-use billing](/docs/documentation/model-apis/pricing). You call them the same way whether you use the [Python or JavaScript client](/docs/documentation/model-apis/inference/client-setup) or raw HTTP. If you need to deploy your own model instead, see [Serverless](/docs/documentation/serverless).
+Model APIs gives you instant access to state-of-the-art AI models for image, video, audio, and multimodal generation. Every model is already optimized and production-ready, so you can [authenticate](https://fal.ai/docs/documentation/model-apis/authentication.md) and start generating immediately.
+
+Each model runs on fal's infrastructure with automatic scaling, [queue-based reliability](https://fal.ai/docs/documentation/model-apis/inference/queue.md), and [pay-per-use billing](https://fal.ai/docs/documentation/model-apis/pricing.md). You call them the same way whether you use the [Python or JavaScript client](https://fal.ai/docs/documentation/model-apis/inference/client-setup.md) or [raw HTTP](https://fal.ai/docs/api-reference/inference-api.md). If you need to deploy your own model instead, see [Serverless](https://fal.ai/docs/documentation/serverless.md). For an overview of how Model APIs and Serverless work together, see the [fal inference platform](https://fal.ai/inference).
 
 ## Quick Example
 
-Generate an image in three lines of code. Install the client, set your [API key](/docs/documentation/model-apis/authentication), and call a model.
+Generate an image in three lines of code. Install the client, set your [API key](https://fal.ai/docs/documentation/model-apis/authentication.md), and call a model.
 
-<CodeGroup>
-  ```python Python theme={null}
-  import fal_client
+```python Python theme={null}
+import fal_client
 
-  result = fal_client.subscribe(
-      "fal-ai/nano-banana-2", arguments={"prompt": "a futuristic cityscape at sunset"}
-  )
-  print(result["images"][0]["url"])
-  ```
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a futuristic cityscape at sunset"
+})
+print(result["images"][0]["url"])
+```
 
-  ```javascript JavaScript theme={null}
-  import { fal } from "@fal-ai/client";
+```javascript JavaScript theme={null}
+import { fal } from "@fal-ai/client";
 
-  const result = await fal.subscribe("fal-ai/nano-banana-2", {
-    input: { prompt: "a futuristic cityscape at sunset" }
-  });
-  console.log(result.data.images[0].url);
-  ```
+const result = await fal.subscribe("fal-ai/nano-banana-2", {
+  input: { prompt: "a futuristic cityscape at sunset" }
+});
+console.log(result.data.images[0].url);
+```
 
-  ```bash cURL theme={null}
-  curl -X POST "https://queue.fal.run/fal-ai/nano-banana-2" \
-    -H "Authorization: Key $FAL_KEY" \
-    -H "Content-Type: application/json" \
-    -d '{"prompt": "a futuristic cityscape at sunset"}'
-  ```
-</CodeGroup>
+```bash cURL theme={null}
+curl -X POST "https://queue.fal.run/fal-ai/nano-banana-2" \
+  -H "Authorization: Key $FAL_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "a futuristic cityscape at sunset"}'
+```
 
-The response includes a [CDN URL](/docs/documentation/model-apis/fal-cdn) for the generated image, along with metadata like dimensions and seed. Every model follows the same pattern: send inputs as JSON, receive outputs as JSON with media URLs.
+The response includes a [CDN URL](https://fal.ai/docs/documentation/model-apis/fal-cdn.md) for the generated image, along with metadata like dimensions and seed. Every model follows the same pattern: send inputs as JSON, receive outputs as JSON with media URLs.
 
 ## How It Works
 
-Every model on fal is exposed as an HTTP endpoint. You can call it directly, or go through the [queue](/docs/documentation/model-apis/inference/queue) for automatic retries, status tracking, and scaling. There are several calling patterns depending on your use case.
+Every model on fal is exposed as an HTTP endpoint, documented in the [Inference API reference](https://fal.ai/docs/api-reference/inference-api.md). You can call it directly, or go through the [queue](https://fal.ai/docs/documentation/model-apis/inference/queue.md) for automatic retries, status tracking, and scaling. There are several calling patterns depending on your use case.
 
-**[Direct (`run`)](/docs/documentation/model-apis/inference/synchronous)** sends a synchronous HTTP request to `fal.run` and returns the result directly. This is the simplest approach for quick scripts and prototyping.
+**[Direct (`run`)](https://fal.ai/docs/documentation/model-apis/inference/synchronous)** sends a synchronous HTTP request to `fal.run` and returns the result directly. This is the simplest approach for quick scripts and prototyping.
 
-**[Subscribe](/docs/documentation/model-apis/inference/synchronous)** uses the queue under the hood but handles polling automatically, so it feels synchronous. This is what the Quick Example above uses.
+**[Subscribe](https://fal.ai/docs/documentation/model-apis/inference/synchronous.md)** uses the queue under the hood but handles polling automatically, so it feels synchronous. This is what the Quick Example above uses.
 
-**[Asynchronous (`submit`)](/docs/documentation/model-apis/inference/queue)** gives you full control over the queue. Submit a request and return immediately, then poll for status or receive results via [webhook](/docs/documentation/model-apis/inference/webhooks). This is the recommended approach for production workloads with parallel processing.
+**[Asynchronous (`submit`)](https://fal.ai/docs/documentation/model-apis/inference/queue)** gives you full control over the queue. Submit a request and return immediately, then poll for status or receive results via [webhook](https://fal.ai/docs/documentation/model-apis/inference/webhooks.md). This is the recommended approach for production workloads with parallel processing.
 
-**[Streaming](/docs/documentation/model-apis/inference/streaming)** delivers output progressively as the model generates it. This is useful for LLMs that produce tokens incrementally, or for showing generation progress in a UI.
+**[Streaming](https://fal.ai/docs/documentation/model-apis/inference/streaming.md)** delivers output progressively as the model generates it. This is useful for LLMs that produce tokens incrementally, or for showing generation progress in a UI.
 
-**[`realtime()`](/docs/documentation/model-apis/inference/real-time)** uses WebSockets for persistent connections, bypassing the queue entirely for sub-100ms latency. Only available for models with an explicit real-time endpoint.
+**[`realtime()`](https://fal.ai/docs/documentation/model-apis/inference/real-time)** uses WebSockets for persistent connections, bypassing the queue entirely for sub-100ms latency. Only available for models with an explicit real-time endpoint.
 
 ## What You Can Generate
 
@@ -63,110 +79,98 @@ The [model gallery](https://fal.ai/models) has 1,000+ models spanning several ca
 
 ### Image Generation and Editing
 
-<CardGroup cols={3}>
-  <Card title="Nano Banana 2" href="https://fal.ai/models/fal-ai/nano-banana-2" img="https://v3b.fal.media/files/b/0a900b9e/ptbZcVWIQ_fXGGHfv8Zez_0ea5ca41bdf143a29e21e30a53120672.jpg">
-    Google's fast image generation and editing model
-  </Card>
+> [card] [Nano Banana 2](https://fal.ai/models/fal-ai/nano-banana-2)
+>
+> Google's fast image generation and editing model
 
-  <Card title="Nano Banana Pro" href="https://fal.ai/models/fal-ai/nano-banana-pro" img="https://v3b.fal.media/files/b/kangaroo/WcNt4yo_7RJaCZa0Og6gE_37660458463d4008959517c59a40aafd.jpg">
-    State-of-the-art image generation with realism and typography
-  </Card>
+> [card] [Nano Banana Pro](https://fal.ai/models/fal-ai/nano-banana-pro)
+>
+> State-of-the-art image generation with realism and typography
 
-  <Card title="Flux 2 Flex" href="https://fal.ai/models/fal-ai/flux-2-flex" img="https://v3b.fal.media/files/b/panda/LqyVE8NElm_vf-t27Yfkz_6c1dd3323df343e4a3ec968d8f67024c.jpg">
-    Enhanced typography and text rendering from BFL
-  </Card>
+> [card] [Flux 2 Flex](https://fal.ai/models/fal-ai/flux-2-flex)
+>
+> Enhanced typography and text rendering from BFL
 
-  <Card title="Recraft V4 Pro" href="https://fal.ai/models/fal-ai/recraft/v4/pro/text-to-image" img="https://v3b.fal.media/files/b/0a8e35b5/OO8LkBQxwwkEj6SVlP3Bl_2ebfa787acba475b883a9f4ad9106032.jpg">
-    Professional design and marketing visuals
-  </Card>
+> [card] [Recraft V4 Pro](https://fal.ai/models/fal-ai/recraft/v4/pro/text-to-image)
+>
+> Professional design and marketing visuals
 
-  <Card title="Nano Banana 2 Edit" href="https://fal.ai/models/fal-ai/nano-banana-2/edit" img="https://v3b.fal.media/files/b/0a900b75/DHb_RgXoXsYLdvzQz6mdn_95e87a44239c43448939b4c382dd957c.jpg">
-    Intelligent image editing with Google's latest model
-  </Card>
+> [card] [Nano Banana 2 Edit](https://fal.ai/models/fal-ai/nano-banana-2/edit)
+>
+> Intelligent image editing with Google's latest model
 
-  <Card title="FLUX Kontext Pro" href="https://fal.ai/models/fal-ai/flux-pro/kontext" img="https://v3b.fal.media/files/b/0a8691ce/SR0_u1zPJbx8jCIO6bJR0_8c83f0d66bbd48f3b55f825117941f84.jpg">
-    Targeted edits and complex scene transformations
-  </Card>
-</CardGroup>
+> [card] [FLUX Kontext Pro](https://fal.ai/models/fal-ai/flux-pro/kontext)
+>
+> Targeted edits and complex scene transformations
 
 ### Video Generation
 
-<CardGroup cols={3}>
-  <Card title="Veo 3.1" href="https://fal.ai/models/fal-ai/veo3.1" img="https://v3b.fal.media/files/b/tiger/IwzOGSbzp6e8N00QuLtFF_129417bb24f248298e95c3fa2b1b82fb.jpg">
-    Google DeepMind's latest video model with sound
-  </Card>
+> [card] [Kling 3.0 Pro](https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video)
+>
+> Cinematic image-to-video with fluid motion
 
-  <Card title="Kling 3.0 Pro" href="https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/image-to-video" img="https://v3b.fal.media/files/b/0a8cfd08/Ji4e0i6Afbeql3Wr5UTz6_ab60b14661424612bf19059e97e996a5.jpg">
-    Cinematic image-to-video with fluid motion
-  </Card>
+> [card] [Kling O3](https://fal.ai/models/fal-ai/kling-video/o3/standard/image-to-video)
+>
+> Start and end frame animation with scene guidance
 
-  <Card title="Kling O3" href="https://fal.ai/models/fal-ai/kling-video/o3/standard/image-to-video" img="https://v3b.fal.media/files/b/0a8d2007/gV_LMXNrguqRaDB9sLqir_b5d36b36de5a40bdb5cb2cd3f8af29d7.jpg">
-    Start and end frame animation with scene guidance
-  </Card>
+> [card] [LTX-2 19B](https://fal.ai/models/fal-ai/ltx-2-19b/image-to-video)
+>
+> Video with audio from images using LTX-2
 
-  <Card title="Sora 2" href="https://fal.ai/models/fal-ai/sora-2/text-to-video" img="https://v3b.fal.media/files/b/lion/0bXyMS_zSKpeaG3LM6ARv_d4ee6acbfd9a4168b012a848c33b154d.jpg">
-    OpenAI's video model with audio generation
-  </Card>
+> [card] [FLUX 3 Max](https://fal.ai/models/blackforestlabs/flux-3-max/text-to-video)
+>
+> Text-to-video with optional audio, post-trained by fal with Black Forest Labs
 
-  <Card title="LTX-2 19B" href="https://fal.ai/models/fal-ai/ltx-2-19b/image-to-video" img="https://v3b.fal.media/files/b/0a8935fe/Ezbvf27opeW6gEoDS4nlw_da7064399f9c4342b5e118f6875ec389.jpg">
-    Video with audio from images using LTX-2
-  </Card>
-
-  <Card title="Sora 2 Pro" href="https://fal.ai/models/fal-ai/sora-2/text-to-video/pro" img="https://v3b.fal.media/files/b/lion/0bXyMS_zSKpeaG3LM6ARv_d4ee6acbfd9a4168b012a848c33b154d.jpg">
-    OpenAI's premium video model with enhanced quality
-  </Card>
-</CardGroup>
+> [card] [MiniMax H3 Max](https://fal.ai/models/minimax/h3-max/text-to-video)
+>
+> Video with synchronized audio, post-trained by fal from MiniMax H3
 
 ### Audio and Speech
 
-<CardGroup cols={3}>
-  <Card title="Chatterbox TTS" href="https://fal.ai/models/fal-ai/chatterbox/text-to-speech" img="https://v3.fal.media/files/rabbit/FzzCnGuQNXLOEYuQq8CE8_7afb3290e0de46d5a7e4d13495938e3f.jpg">
-    Natural text-to-speech from Resemble AI
-  </Card>
+> [card] [Chatterbox TTS](https://fal.ai/models/fal-ai/chatterbox/text-to-speech)
+>
+> Natural text-to-speech from Resemble AI
 
-  <Card title="MiniMax Speech-02 HD" href="https://fal.ai/models/fal-ai/minimax/speech-02-hd" img="https://v3.fal.media/files/panda/A-mMZvJzo3C_kFbO7NmMi_28b71bd757bf4319973fb209c96453f9.jpg">
-    High-quality multi-voice text-to-speech
-  </Card>
+> [card] [MiniMax Speech-02 HD](https://fal.ai/models/fal-ai/minimax/speech-02-hd)
+>
+> High-quality multi-voice text-to-speech
 
-  <Card title="Dia TTS" href="https://fal.ai/models/fal-ai/dia-tts/voice-clone" img="https://storage.googleapis.com/fal_cdn/fal/Sound-4.jpg">
-    Multi-speaker dialogue with voice cloning
-  </Card>
+> [card] [Dia TTS](https://fal.ai/models/fal-ai/dia-tts/voice-clone)
+>
+> Multi-speaker dialogue with voice cloning
 
-  <Card title="Beatoven Music" href="https://fal.ai/models/fal-ai/beatoven/music-generation" img="https://v3b.fal.media/files/b/rabbit/-fqZhGXxiW3usZOZ267NO_9c5cd9c1-62d9-4ed9-8c8e-3c148614c137.png">
-    Royalty-free instrumental music generation
-  </Card>
+> [card] [Beatoven Music](https://fal.ai/models/fal-ai/beatoven/music-generation)
+>
+> Royalty-free instrumental music generation
 
-  <Card title="Beatoven SFX" href="https://fal.ai/models/fal-ai/beatoven/sound-effect-generation" img="https://v3b.fal.media/files/b/penguin/SV2axpXDRJpr3LamW4PGo_9bca6ced-1271-4fbf-9869-c8db8ff81977.png">
-    Professional sound effect generation
-  </Card>
+> [card] [Beatoven SFX](https://fal.ai/models/fal-ai/beatoven/sound-effect-generation)
+>
+> Professional sound effect generation
 
-  <Card title="ElevenLabs Music" href="https://fal.ai/models/fal-ai/elevenlabs/music" img="https://v3b.fal.media/files/b/0a875694/SZffdb8layV90JxfN5fkP_d2048a658d9e4dc9973598f3542833a0.jpg">
-    High quality, realistic music generation
-  </Card>
-</CardGroup>
+> [card] [ElevenLabs Music](https://fal.ai/models/fal-ai/elevenlabs/music)
+>
+> High quality, realistic music generation
 
-<Card title="Explore All Models" icon="cube" href="https://fal.ai/explore" arrow={true}>
-  Browse 1,000+ models across image, video, audio, 3D, and more
-</Card>
+> [card] [Explore All Models](https://fal.ai/explore)
+>
+> Browse 1,000+ models across image, video, audio, 3D, and more
 
-Every model page on fal.ai includes a [Playground](/docs/documentation/model-apis/playground) for testing, full API documentation with [input/output schemas](/docs/documentation/model-apis/common-parameters), [pricing](/docs/documentation/model-apis/pricing), and ready-to-copy code examples.
+Every model page on fal.ai includes a [Playground](https://fal.ai/docs/documentation/model-apis/playground.md) for testing, full API documentation with [input/output schemas](https://fal.ai/docs/documentation/model-apis/common-parameters.md), [pricing](https://fal.ai/docs/documentation/model-apis/pricing.md), and ready-to-copy code examples.
 
 ## Next Steps
 
-<CardGroup cols={2}>
-  <Card title="Playground" icon="play" href="/docs/documentation/model-apis/playground">
-    Test and compare models interactively before integrating
-  </Card>
+> [card] [Playground](https://fal.ai/docs/documentation/model-apis/playground.md)
+>
+> Test and compare models interactively before integrating
 
-  <Card title="Inference" icon="server" href="/docs/documentation/model-apis/inference">
-    Learn the different ways to call models
-  </Card>
+> [card] [Inference](https://fal.ai/docs/documentation/model-apis/inference.md)
+>
+> Learn the different ways to call models
 
-  <Card title="Client Setup" icon="code" href="/docs/documentation/model-apis/inference/client-setup">
-    Install and configure the fal client for Python, JavaScript, and more
-  </Card>
+> [card] [Client Setup](https://fal.ai/docs/documentation/model-apis/inference/client-setup.md)
+>
+> Install and configure the fal client for Python, JavaScript, and more
 
-  <Card title="Examples" icon="flask" href="/docs/examples">
-    Step-by-step tutorials for image, video, and audio generation
-  </Card>
-</CardGroup>
+> [card] [Examples](https://fal.ai/docs/examples.md)
+>
+> Step-by-step tutorials for image, video, and audio generation

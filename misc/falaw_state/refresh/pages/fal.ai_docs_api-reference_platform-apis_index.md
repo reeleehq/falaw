@@ -2,42 +2,56 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Introduction to Platform APIs
 
 > Platform APIs provide programmatic access to platform resources including model metadata, usage tracking, analytics, and fal Assets.
 
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=1029&end=1111&autoplay=1'><img src='/docs/docs/images/video-thumbs/platform-apis.jpg' alt='Platform APIs - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>
+> [card] [Platform APIs for Models](https://fal.ai/docs/api-reference/platform-apis/for-models.md)
+>
+> Access model metadata, pricing information, usage tracking, and analytics for Model APIs
 
-<Card title="Platform APIs for Models" icon="arrow-right" href="/docs/api-reference/platform-apis/for-models">
-  Access model metadata, pricing information, usage tracking, and analytics for Model APIs
-</Card>
+> [card] [Platform APIs for Assets](https://fal.ai/docs/api-reference/platform-apis/for-assets.md)
+>
+> Browse, search, upload, and organize generated or uploaded media in fal Assets
 
-<Card title="Platform APIs for Assets" icon="arrow-right" href="/docs/api-reference/platform-apis/for-assets">
-  Browse, search, upload, and organize generated or uploaded media in fal Assets
-</Card>
+> [card] [Platform APIs for Storage](https://fal.ai/docs/api-reference/platform-apis/for-storage.md)
+>
+> Control access, sign URLs, and manage lifecycle settings for fal CDN files
 
-<Card title="Platform APIs for Storage" icon="arrow-right" href="/docs/api-reference/platform-apis/for-storage">
-  Control access, sign URLs, and manage lifecycle settings for fal CDN files
-</Card>
+> [card] [Platform APIs for Serverless](https://fal.ai/docs/api-reference/platform-apis/for-serverless.md)
+>
+> APIs to manage and monitor your serverless applications
 
-<Card title="Platform APIs for Serverless" icon="arrow-right" href="/docs/api-reference/platform-apis/for-serverless">
-  APIs to manage and monitor your serverless applications
-</Card>
+> [card] [Platform APIs for Compute](https://fal.ai/docs/api-reference/platform-apis/for-compute.md)
+>
+> Manage compute instances with lifecycle control and monitoring capabilities
 
-<Card title="Platform APIs for Compute" icon="arrow-right" href="/docs/api-reference/platform-apis/for-compute">
-  Manage compute instances with lifecycle control and monitoring capabilities
-</Card>
+> [card] [Platform APIs for Workflows](https://fal.ai/docs/api-reference/platform-apis/for-workflows.md)
+>
+> List and retrieve workflow metadata and definitions
 
-<Card title="Platform APIs for Workflows" icon="arrow-right" href="/docs/api-reference/platform-apis/for-workflows">
-  List and retrieve workflow metadata and definitions
-</Card>
+> [card] [Platform APIs for Accounts](https://fal.ai/docs/api-reference/platform-apis/for-accounts.md)
+>
+> Access account billing information and FOCUS-compliant cost reports
 
-<Card title="Platform APIs for Accounts" icon="arrow-right" href="/docs/api-reference/platform-apis/for-accounts">
-  Access account billing information and FOCUS-compliant cost reports
-</Card>
-
-<Note>
-  For executing models and generating content, see [Model APIs](/docs/documentation/model-apis/overview).
-</Note>
+> [!NOTE]
+>
+> For executing models and generating content, see [Model APIs](https://fal.ai/docs/documentation/model-apis/overview.md). To call models over HTTP, see the [Inference API](https://fal.ai/docs/api-reference/inference-api.md).

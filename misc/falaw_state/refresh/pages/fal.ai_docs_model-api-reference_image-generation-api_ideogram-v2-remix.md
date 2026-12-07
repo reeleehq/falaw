@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Ideogram V2 Remix API
 
 > API reference for Ideogram V2 Remix. Reimagine existing images with Ideogram V2's remix feature. Create variations and adaptations while preserving core elements and adding new creative directions thr
@@ -9,70 +27,66 @@
 **Endpoint:** `POST https://fal.run/fal-ai/ideogram/v2/remix`
 **Endpoint ID:** `fal-ai/ideogram/v2/remix`
 
-<Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/ideogram/v2/remix/playground">
-  Run this model interactively with your own prompts.
-</Card>
+> [card] [Try it in the Playground](https://fal.ai/models/fal-ai/ideogram/v2/remix/playground)
+>
+> Run this model interactively with your own prompts.
 
 ## Quick Start
 
-<CodeGroup>
-  ```python title="Python" theme={null}
-  import fal_client
+```python title="Python" theme={null}
+import fal_client
 
+def on_queue_update(update):
+    if isinstance(update, fal_client.InProgress):
+        for log in update.logs:
+           print(log["message"])
 
-  def on_queue_update(update):
-      if isinstance(update, fal_client.InProgress):
-          for log in update.logs:
-              print(log["message"])
-
-
-  result = fal_client.subscribe(
-      "fal-ai/ideogram/v2/remix",
-      arguments={
-          "prompt": "An ice field in north atlantic",
-          "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png",
-      },
-      with_logs=True,
-      on_queue_update=on_queue_update,
-  )
-  print(result)
-  ```
-
-  ```javascript title="JavaScript" theme={null}
-  import { fal } from "@fal-ai/client";
-
-  const result = await fal.subscribe("fal-ai/ideogram/v2/remix", {
-    input: {
-        prompt: "An ice field in north atlantic",
-        image_url: "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png"
-      },
-    logs: true,
-    onQueueUpdate: (update) => {
-      if (update.status === "IN_PROGRESS") {
-        update.logs.map((log) => log.message).forEach(console.log);
-      }
+result = fal_client.subscribe(
+    "fal-ai/ideogram/v2/remix",
+    arguments={
+        "prompt": "An ice field in north atlantic",
+        "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png"
     },
-  });
-  console.log(result.data);
-  console.log(result.requestId);
-  ```
+    with_logs=True,
+    on_queue_update=on_queue_update,
+)
+print(result)
+```
 
-  ```bash title="cURL" theme={null}
-  curl --request POST \
-    --url https://fal.run/fal-ai/ideogram/v2/remix \
-    --header "Authorization: Key $FAL_KEY" \
-    --header "Content-Type: application/json" \
-    --data '{
-    "prompt": "An ice field in north atlantic",
-    "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png"
-  }'
-  ```
-</CodeGroup>
+```javascript title="JavaScript" theme={null}
+import { fal } from "@fal-ai/client";
+
+const result = await fal.subscribe("fal-ai/ideogram/v2/remix", {
+  input: {
+      prompt: "An ice field in north atlantic",
+      image_url: "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png"
+    },
+  logs: true,
+  onQueueUpdate: (update) => {
+    if (update.status === "IN_PROGRESS") {
+      update.logs.map((log) => log.message).forEach(console.log);
+    }
+  },
+});
+console.log(result.data);
+console.log(result.requestId);
+```
+
+```bash title="cURL" theme={null}
+curl --request POST \
+  --url https://fal.run/fal-ai/ideogram/v2/remix \
+  --header "Authorization: Key $FAL_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+  "prompt": "An ice field in north atlantic",
+  "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png"
+}'
+```
 
 ## Related
 
-* [Ideogram V2](/model-api-reference/image-generation-api/ideogram-v2) — Image Generation
-* [Ideogram V2 Edit](/model-api-reference/image-generation-api/ideogram-v2-edit) — Image Generation
+* [Ideogram V2](https://fal.ai/docs/model-api-reference/image-generation-api/ideogram-v2.md) — Image Generation
+* [Ideogram V2 Edit](https://fal.ai/docs/model-api-reference/image-generation-api/ideogram-v2-edit.md) — Image Generation
 
 ## Capabilities
 
@@ -87,51 +101,51 @@
 
 ### Input Schema
 
-<ParamField body="prompt" type="string" required>
-  The prompt to remix the image with
-</ParamField>
+**prompt** `string` *required*
 
-<ParamField body="image_url" type="string" required>
-  The image URL to remix
-</ParamField>
+The prompt to remix the image with
 
-<ParamField body="aspect_ratio" type="AspectRatioEnum" default="1:1">
-  The aspect ratio of the generated image Default value: `"1:1"`
+**image\_url** `string` *required*
 
-  Possible values: `10:16`, `16:10`, `9:16`, `16:9`, `4:3`, `3:4`, `1:1`, `1:3`, `3:1`, `3:2`, `2:3`
-</ParamField>
+The image URL to remix
 
-<ParamField body="strength" type="float" default="0.8">
-  Strength of the input image in the remix Default value: `0.8`
+**aspect\_ratio** `AspectRatioEnum` (default: 1:1)
 
-  Range: `0.01` to `1`
-</ParamField>
+The aspect ratio of the generated image Default value: `"1:1"`
 
-<ParamField body="expand_prompt" type="boolean" default="true">
-  Whether to expand the prompt with MagicPrompt functionality. Default value: `true`
-</ParamField>
+Possible values: `10:16`, `16:10`, `9:16`, `16:9`, `4:3`, `3:4`, `1:1`, `1:3`, `3:1`, `3:2`, `2:3`
 
-<ParamField body="seed" type="integer">
-  Seed for the random number generator
-</ParamField>
+**strength** `float` (default: 0.8)
 
-<ParamField body="style" type="StyleEnum" default="auto">
-  The style of the generated image Default value: `"auto"`
+Strength of the input image in the remix Default value: `0.8`
 
-  Possible values: `auto`, `general`, `realistic`, `design`, `render_3D`, `anime`
-</ParamField>
+Range: `0.01` to `1`
 
-<ParamField body="sync_mode" type="boolean" default="false">
-  If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
-</ParamField>
+**expand\_prompt** `boolean` (default: true)
+
+Whether to expand the prompt with MagicPrompt functionality. Default value: `true`
+
+**seed** `integer`
+
+Seed for the random number generator
+
+**style** `StyleEnum` (default: auto)
+
+The style of the generated image Default value: `"auto"`
+
+Possible values: `auto`, `general`, `realistic`, `design`, `render_3D`, `anime`
+
+**sync\_mode** `boolean` (default: false)
+
+If `True`, the media will be returned as a data URI and the output data won't be available in the request history.
 
 ### Output Schema
 
-<ParamField body="images" type="list<File>" required />
+**images** `list\<File\>` *required*
 
-<ParamField body="seed" type="integer" required>
-  Seed used for the random number generator
-</ParamField>
+**seed** `integer` *required*
+
+Seed used for the random number generator
 
 ## Input Example
 

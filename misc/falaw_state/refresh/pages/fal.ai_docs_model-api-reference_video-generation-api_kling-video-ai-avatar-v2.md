@@ -2,229 +2,237 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Kling Video Ai Avatar V2 API
 
 > API reference for Kling Video Ai Avatar V2. Kling AI Avatar v2 Pro: The premium endpoint for creating avatar videos with realistic humans, animals, cartoons, or stylized characters
 
-<Tabs>
-  <Tab title="Pro">
-    **Endpoint:** `POST https://fal.run/fal-ai/kling-video/ai-avatar/v2/pro`
-    **Endpoint ID:** `fal-ai/kling-video/ai-avatar/v2/pro`
+> [tab] Pro
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/kling-video/ai-avatar/v2/pro`
+> **Endpoint ID:** `fal-ai/kling-video/ai-avatar/v2/pro`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/pro/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/kling-video/ai-avatar/v2/pro",
+>     arguments={
+>         "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>         "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/kling-video/ai-avatar/v2/pro", {
+>   input: {
+>       image_url: "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>       audio_url: "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/kling-video/ai-avatar/v2/pro \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>   "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **image\_url** `string` *required*
+>
+> The URL of the image to use as your avatar
+>
+> **audio\_url** `string` *required*
+>
+> The URL of the audio file.
+>
+> **prompt** `string` (default: .)
+>
+> The prompt to use for the video generation. Default value: `"."`
+>
+> ### Output Schema
+>
+> **video** `File` *required*
+>
+> The generated video
+>
+> **duration** `float` *required*
+>
+> Duration of the output video in seconds.
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>   "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3",
+>   "prompt": "."
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "video": {
+>     "url": "https://v3.fal.media/files/penguin/ln3x7H1p1jL0Pwo7675NI_output.mp4"
+>   }
+> }
+> ```
 
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/pro/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/kling-video/ai-avatar/v2/pro",
-          arguments={
-              "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-              "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3",
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/kling-video/ai-avatar/v2/pro", {
-        input: {
-            image_url: "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-            audio_url: "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/kling-video/ai-avatar/v2/pro \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-        "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="image_url" type="string" required>
-      The URL of the image to use as your avatar
-    </ParamField>
-
-    <ParamField body="audio_url" type="string" required>
-      The URL of the audio file.
-    </ParamField>
-
-    <ParamField body="prompt" type="string" default=".">
-      The prompt to use for the video generation. Default value: `"."`
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="video" type="File" required>
-      The generated video
-    </ParamField>
-
-    <ParamField body="duration" type="float" required>
-      Duration of the output video in seconds.
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-      "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3",
-      "prompt": "."
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "video": {
-        "url": "https://v3.fal.media/files/penguin/ln3x7H1p1jL0Pwo7675NI_output.mp4"
-      }
-    }
-    ```
-  </Tab>
-
-  <Tab title="Standard">
-    **Endpoint:** `POST https://fal.run/fal-ai/kling-video/ai-avatar/v2/standard`
-    **Endpoint ID:** `fal-ai/kling-video/ai-avatar/v2/standard`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/standard/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/kling-video/ai-avatar/v2/standard",
-          arguments={
-              "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-              "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3",
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/kling-video/ai-avatar/v2/standard", {
-        input: {
-            image_url: "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-            audio_url: "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/kling-video/ai-avatar/v2/standard \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-        "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="image_url" type="string" required>
-      The URL of the image to use as your avatar
-    </ParamField>
-
-    <ParamField body="audio_url" type="string" required>
-      The URL of the audio file.
-    </ParamField>
-
-    <ParamField body="prompt" type="string" default=".">
-      The prompt to use for the video generation. Default value: `"."`
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="video" type="File" required>
-      The generated video
-    </ParamField>
-
-    <ParamField body="duration" type="float" required>
-      Duration of the output video in seconds.
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-      "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3",
-      "prompt": "."
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "video": {
-        "url": "https://v3.fal.media/files/penguin/ln3x7H1p1jL0Pwo7675NI_output.mp4"
-      }
-    }
-    ```
-  </Tab>
-</Tabs>
+> [tab] Standard
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/kling-video/ai-avatar/v2/standard`
+> **Endpoint ID:** `fal-ai/kling-video/ai-avatar/v2/standard`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/standard/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/kling-video/ai-avatar/v2/standard",
+>     arguments={
+>         "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>         "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/kling-video/ai-avatar/v2/standard", {
+>   input: {
+>       image_url: "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>       audio_url: "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/kling-video/ai-avatar/v2/standard \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>   "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **image\_url** `string` *required*
+>
+> The URL of the image to use as your avatar
+>
+> **audio\_url** `string` *required*
+>
+> The URL of the audio file.
+>
+> **prompt** `string` (default: .)
+>
+> The prompt to use for the video generation. Default value: `"."`
+>
+> ### Output Schema
+>
+> **video** `File` *required*
+>
+> The generated video
+>
+> **duration** `float` *required*
+>
+> Duration of the output video in seconds.
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
+>   "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3",
+>   "prompt": "."
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "video": {
+>     "url": "https://v3.fal.media/files/penguin/ln3x7H1p1jL0Pwo7675NI_output.mp4"
+>   }
+> }
+> ```
 
 Kuaishou's Kling AI Avatar v2 Pro transforms static images into synchronized talking avatar videos at \$0.115 per second of output. Trading simplicity for production-grade lip sync and motion quality, this premium endpoint handles realistic humans, animals, cartoons, and stylized characters without manual rigging. Built for content creators who need broadcast-quality avatar videos without the technical overhead of traditional animation pipelines.
 
@@ -250,25 +258,25 @@ Kling AI Avatar v2 Pro uses audio-synchronized motion generation to animate any 
 
 Pricing scales linearly with output duration, making cost predictable for batch production workflows.
 
-| Metric                 | Result               | Context                                                                                                        |
-| :--------------------- | :------------------- | :------------------------------------------------------------------------------------------------------------- |
-| **Cost per Second**    | \$0.115              | Approximately 8.7 seconds of video per \$1.00 on fal                                                           |
-| **Cost per Minute**    | \$6.90               | Predictable scaling for longer content                                                                         |
-| **Standard Tier Cost** | \$0.0562/second      | [Kling AI Avatar v2 Standard](https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/standard) at \~49% savings |
-| **Output Duration**    | Matches audio length | Video automatically scaled to audio file duration                                                              |
+| Metric | Result | Context |
+| :- | :- | :- |
+| **Cost per Second** | \$0.115 | Approximately 8.7 seconds of video per \$1.00 on fal |
+| **Cost per Minute** | \$6.90 | Predictable scaling for longer content |
+| **Standard Tier Cost** | \$0.0562/second | [Kling AI Avatar v2 Standard](https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/standard) at \~49% savings |
+| **Output Duration** | Matches audio length | Video automatically scaled to audio file duration |
 
 ***
 
 ## Technical Specifications
 
-| Spec                | Details                                   |
-| :------------------ | :---------------------------------------- |
-| **Architecture**    | Kling AI Avatar v2 Pro                    |
-| **Image Formats**   | JPG, JPEG, PNG, WebP, GIF, AVIF           |
-| **Audio Formats**   | MP3, OGG, WAV, M4A, AAC                   |
-| **Output Format**   | MP4 video with synchronized audio         |
+| Spec | Details |
+| :- | :- |
+| **Architecture** | Kling AI Avatar v2 Pro |
+| **Image Formats** | JPG, JPEG, PNG, WebP, GIF, AVIF |
+| **Audio Formats** | MP3, OGG, WAV, M4A, AAC |
+| **Output Format** | MP4 video with synchronized audio |
 | **Generation Type** | Image-to-video with audio synchronization |
-| **License**         | Commercial use permitted (Partner)        |
+| **License** | Commercial use permitted (Partner) |
 
 [API Documentation](https://fal.ai/models/fal-ai/kling-video/ai-avatar/v2/pro/api) | [Quickstart Guide](https://docs.fal.ai/model-apis/quickstart)
 
@@ -286,8 +294,8 @@ Pricing scales linearly with output duration, making cost predictable for batch 
 
 ## Related
 
-* [Kling AI Avatar v2 Standard](/model-api-reference/video-generation-api/kling-ai-avatar-v2-standard) — Video Generation
-* [Kling AI Avatar](/model-api-reference/video-generation-api/kling-ai-avatar) — Video Generation
-* [Kling TTS](/model-api-reference/audio-api/kling-tts) — Audio
-* [Kling AI Avatar Pro](/model-api-reference/video-generation-api/kling-ai-avatar-pro) — Video Generation
-* [Kling AI Avatar v2 Pro](/model-api-reference/video-generation-api/kling-ai-avatar-v2-pro) — Video Generation
+* [Kling AI Avatar v2 Standard](https://fal.ai/docs/model-api-reference/video-generation-api/kling-ai-avatar-v2-standard) — Video Generation
+* [Kling AI Avatar](https://fal.ai/docs/model-api-reference/video-generation-api/kling-ai-avatar) — Video Generation
+* [Kling TTS](https://fal.ai/docs/model-api-reference/audio-api/kling-tts) — Audio
+* [Kling AI Avatar Pro](https://fal.ai/docs/model-api-reference/video-generation-api/kling-ai-avatar-pro) — Video Generation
+* [Kling AI Avatar v2 Pro](https://fal.ai/docs/model-api-reference/video-generation-api/kling-ai-avatar-v2-pro) — Video Generation

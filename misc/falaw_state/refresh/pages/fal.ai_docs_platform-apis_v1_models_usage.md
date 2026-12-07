@@ -2,19 +2,45 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Usage
 
 > 
 Returns paginated usage records for your workspace with filters for endpoint,
 user, date range, and auth method. Each item includes the billed unit
-quantity and unit price used to compute cost.
+quantity, the pre-discount unit price and cost_subtotal, any percentage discount
+applied, and the final cost_total (cost_subtotal − cost_discount).
 
 **Key Features:**
 - Usage data for all endpoints or filtered by specific endpoint(s)
 - Flexible date range filtering
 - User-specific usage tracking
-- Detailed usage line items with unit quantity and price
+- Detailed usage line items with unit quantity, price, and discount breakdown
 - Paginated results for large datasets
+
+**Tagged usage:** pass `source=tagged-estimate` to read the tagged aggregate
+instead of the default estimate. Each row then carries a `tags` object built
+from the `X-Fal-Tags` tags set on your requests, and `tag=key=value` filters
+narrow the results — repeat the parameter to AND several pairs together.
+Requires tagged reporting to be enabled for the account; recent usage is delayed
+relative to the default source.
 
 **Common Use Cases:**
 - Generate usage reports for all endpoints or specific models
@@ -22,8 +48,10 @@ quantity and unit price used to compute cost.
 - Monitor endpoint usage across different auth methods
 - Build usage dashboards and visualizations
 
-See [fal.ai docs](https://docs.fal.ai/model-apis/faq) for more details.
+See [fal.ai docs](https://fal.ai/docs/documentation/model-apis/faq) for more details.
     
+
+**Required permissions:** `billing:usage:read`, `auth:keys:read`, `account:users:read`. Key presets that include them: `BILLING`, `FULL`. See [key permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
 
 
 
@@ -53,7 +81,10 @@ paths:
 
         user, date range, and auth method. Each item includes the billed unit
 
-        quantity and unit price used to compute cost.
+        quantity, the pre-discount unit price and cost_subtotal, any percentage
+        discount
+
+        applied, and the final cost_total (cost_subtotal − cost_discount).
 
 
         **Key Features:**
@@ -64,9 +95,27 @@ paths:
 
         - User-specific usage tracking
 
-        - Detailed usage line items with unit quantity and price
+        - Detailed usage line items with unit quantity, price, and discount
+        breakdown
 
         - Paginated results for large datasets
+
+
+        **Tagged usage:** pass `source=tagged-estimate` to read the tagged
+        aggregate
+
+        instead of the default estimate. Each row then carries a `tags` object
+        built
+
+        from the `X-Fal-Tags` tags set on your requests, and `tag=key=value`
+        filters
+
+        narrow the results — repeat the parameter to AND several pairs together.
+
+        Requires tagged reporting to be enabled for the account; recent usage is
+        delayed
+
+        relative to the default source.
 
 
         **Common Use Cases:**
@@ -80,8 +129,14 @@ paths:
         - Build usage dashboards and visualizations
 
 
-        See [fal.ai docs](https://docs.fal.ai/model-apis/faq) for more details.
+        See [fal.ai docs](https://fal.ai/docs/documentation/model-apis/faq) for
+        more details.
             
+
+        **Required permissions:** `billing:usage:read`, `auth:keys:read`,
+        `account:users:read`. Key presets that include them: `BILLING`, `FULL`.
+        See [key
+        permissions](https://fal.ai/docs/documentation/model-apis/authentication/key-based#permissions).
       operationId: getUsage
       parameters:
         - schema:
@@ -195,6 +250,28 @@ paths:
           name: bound_to_timeframe
           in: query
         - schema:
+            type: string
+            enum:
+              - estimate
+              - tagged-estimate
+            default: estimate
+            description: >-
+              Data source. 'estimate' is the default usage estimate.
+              'tagged-estimate' reads the tagged aggregate instead, populating
+              each row's 'tags' and enabling the 'tag' filter; it requires
+              tagged reporting to be enabled for the account, and recent usage
+              is delayed relative to 'estimate'.
+            example: estimate
+          required: false
+          description: >-
+            Data source. 'estimate' is the default usage estimate.
+            'tagged-estimate' reads the tagged aggregate instead, populating
+            each row's 'tags' and enabling the 'tag' filter; it requires tagged
+            reporting to be enabled for the account, and recent usage is delayed
+            relative to 'estimate'.
+          name: source
+          in: query
+        - schema:
             anyOf:
               - type: string
               - type: array
@@ -221,23 +298,93 @@ paths:
               - type: array
                 items:
                   type: string
+            description: >-
+              Filter by specific API key ID(s). Accepts 1-50 key IDs. Supports
+              comma-separated values: ?api_key_id=key1,key2 or array syntax:
+              ?api_key_id=key1&api_key_id=key2
+            example:
+              - abc123
+          required: false
+          description: >-
+            Filter by specific API key ID(s). Accepts 1-50 key IDs. Supports
+            comma-separated values: ?api_key_id=key1,key2 or array syntax:
+            ?api_key_id=key1&api_key_id=key2
+          name: api_key_id
+          style: form
+          explode: true
+          in: query
+        - schema:
+            anyOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+            description: >-
+              Filter by team member login username(s) (nickname). Accepts 1-50
+              usernames. Supports comma-separated values:
+              ?login_username=alice,bob or array syntax:
+              ?login_username=alice&login_username=bob
+            example:
+              - alice
+          required: false
+          description: >-
+            Filter by team member login username(s) (nickname). Accepts 1-50
+            usernames. Supports comma-separated values:
+            ?login_username=alice,bob or array syntax:
+            ?login_username=alice&login_username=bob
+          name: login_username
+          style: form
+          explode: true
+          in: query
+        - schema:
+            anyOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+            description: >-
+              Filter by X-Fal-Tags 'key=value' pairs. Accepts 1-10 filters:
+              different keys are AND-combined (?tag=env=prod&tag=team=design),
+              and repeating a key matches any of its values. Use the value
+              '(untagged)' to match requests that did not set the key.
+            example:
+              - env=prod
+          required: false
+          description: >-
+            Filter by X-Fal-Tags 'key=value' pairs. Accepts 1-10 filters:
+            different keys are AND-combined (?tag=env=prod&tag=team=design), and
+            repeating a key matches any of its values. Use the value
+            '(untagged)' to match requests that did not set the key.
+          name: tag
+          style: form
+          explode: true
+          in: query
+        - schema:
+            anyOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
             default:
               - time_series
             description: >-
               Data to include in the response. Use 'time_series' for
-              time-bucketed data, 'summary' for aggregate statistics, and
-              'auth_method' to include authentication method information
-              (formatted with user key aliases). At least one of 'time_series'
-              or 'summary' is required.
+              time-bucketed data, 'summary' for aggregate statistics,
+              'auth_method' to include a formatted authentication method label,
+              and 'auth_method_structured' to include a machine-readable auth
+              method object (detail, api_key_id, login_username). At least one
+              of 'time_series' or 'summary' is required.
             example:
               - time_series
               - auth_method
           required: false
           description: >-
             Data to include in the response. Use 'time_series' for time-bucketed
-            data, 'summary' for aggregate statistics, and 'auth_method' to
-            include authentication method information (formatted with user key
-            aliases). At least one of 'time_series' or 'summary' is required.
+            data, 'summary' for aggregate statistics, 'auth_method' to include a
+            formatted authentication method label, and 'auth_method_structured'
+            to include a machine-readable auth method object (detail,
+            api_key_id, login_username). At least one of 'time_series' or
+            'summary' is required.
           name: expand
           style: form
           explode: true
@@ -294,13 +441,42 @@ paths:
                               unit_price:
                                 type: number
                                 minimum: 0
+                                description: Per-unit price before percentage discounts
+                              percent_discount:
+                                type:
+                                  - number
+                                  - 'null'
+                                minimum: 0
+                                maximum: 100
                                 description: >-
-                                  Unit price used to compute charges for this
-                                  line item
+                                  Percentage discount applied to this line item
+                                  (e.g., 20 = 20% discount). Null when no
+                                  percentage discount applies. Usage billed at
+                                  different discount rates appears as separate
+                                  rows, like unit_price.
+                              cost_subtotal:
+                                type: number
+                                minimum: 0
+                                description: Cost before discounts (quantity × unit_price)
+                              cost_discount:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  Discount applied to this line item
+                                  (cost_subtotal − cost_total)
+                              cost_total:
+                                type: number
+                                minimum: 0
+                                description: >-
+                                  Amount charged after discounts (cost_subtotal
+                                  − cost_discount)
                               cost:
                                 type: number
                                 minimum: 0
-                                description: Computed cost (quantity × unit_price)
+                                description: >-
+                                  Deprecated: use cost_total. Same value as
+                                  cost_total.
+                                deprecated: true
                               currency:
                                 type: string
                                 minLength: 3
@@ -314,11 +490,52 @@ paths:
                                   Authentication method label (e.g., 'Key 1',
                                   'Key 2', 'User token'). Only populated when
                                   'auth_method' is included in expand parameter.
+                              tags:
+                                type: object
+                                additionalProperties:
+                                  type: string
+                                description: >-
+                                  Activated X-Fal-Tags key/values represented by
+                                  this row. Only populated when
+                                  source=tagged-estimate; a key the row's
+                                  requests did not set is omitted, so a row that
+                                  set none reports {}.
+                              auth_method_structured:
+                                type: object
+                                properties:
+                                  detail:
+                                    type: string
+                                    description: >-
+                                      Human-readable summary of the
+                                      authentication method (key alias, login
+                                      username, or 'User token'/'None').
+                                  api_key_id:
+                                    type: string
+                                    description: >-
+                                      API key ID, present when the request was
+                                      made with an API key.
+                                  login_username:
+                                    type: string
+                                    description: >-
+                                      Team member login username (nickname),
+                                      present when the request was made with a
+                                      user login token resolvable to a team
+                                      member.
+                                required:
+                                  - detail
+                                description: >-
+                                  Structured authentication method identity.
+                                  Only populated when 'auth_method_structured'
+                                  is included in expand parameter.
                             required:
                               - endpoint_id
                               - unit
                               - quantity
                               - unit_price
+                              - percent_discount
+                              - cost_subtotal
+                              - cost_discount
+                              - cost_total
                               - cost
                               - currency
                             description: Usage line item with billing details
@@ -353,13 +570,41 @@ paths:
                         unit_price:
                           type: number
                           minimum: 0
+                          description: Per-unit price before percentage discounts
+                        percent_discount:
+                          type:
+                            - number
+                            - 'null'
+                          minimum: 0
+                          maximum: 100
                           description: >-
-                            Unit price used to compute charges for this line
-                            item
+                            Percentage discount applied to this line item (e.g.,
+                            20 = 20% discount). Null when no percentage discount
+                            applies. Usage billed at different discount rates
+                            appears as separate rows, like unit_price.
+                        cost_subtotal:
+                          type: number
+                          minimum: 0
+                          description: Cost before discounts (quantity × unit_price)
+                        cost_discount:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            Discount applied to this line item (cost_subtotal −
+                            cost_total)
+                        cost_total:
+                          type: number
+                          minimum: 0
+                          description: >-
+                            Amount charged after discounts (cost_subtotal −
+                            cost_discount)
                         cost:
                           type: number
                           minimum: 0
-                          description: Computed cost (quantity × unit_price)
+                          description: >-
+                            Deprecated: use cost_total. Same value as
+                            cost_total.
+                          deprecated: true
                         currency:
                           type: string
                           minLength: 3
@@ -371,11 +616,50 @@ paths:
                             Authentication method label (e.g., 'Key 1', 'Key 2',
                             'User token'). Only populated when 'auth_method' is
                             included in expand parameter.
+                        tags:
+                          type: object
+                          additionalProperties:
+                            type: string
+                          description: >-
+                            Activated X-Fal-Tags key/values represented by this
+                            row. Only populated when source=tagged-estimate; a
+                            key the row's requests did not set is omitted, so a
+                            row that set none reports {}.
+                        auth_method_structured:
+                          type: object
+                          properties:
+                            detail:
+                              type: string
+                              description: >-
+                                Human-readable summary of the authentication
+                                method (key alias, login username, or 'User
+                                token'/'None').
+                            api_key_id:
+                              type: string
+                              description: >-
+                                API key ID, present when the request was made
+                                with an API key.
+                            login_username:
+                              type: string
+                              description: >-
+                                Team member login username (nickname), present
+                                when the request was made with a user login
+                                token resolvable to a team member.
+                          required:
+                            - detail
+                          description: >-
+                            Structured authentication method identity. Only
+                            populated when 'auth_method_structured' is included
+                            in expand parameter.
                       required:
                         - endpoint_id
                         - unit
                         - quantity
                         - unit_price
+                        - percent_discount
+                        - cost_subtotal
+                        - cost_discount
+                        - cost_total
                         - cost
                         - currency
                       description: Aggregate usage statistics for the entire date range
@@ -392,7 +676,11 @@ paths:
                         unit: image
                         quantity: 4
                         unit_price: 0.1
-                        cost: 0.4
+                        percent_discount: 20
+                        cost_subtotal: 0.4
+                        cost_discount: 0.08
+                        cost_total: 0.32
+                        cost: 0.32
                         currency: USD
                         auth_method: Production Key
                 next_cursor: null
@@ -520,47 +808,6 @@ paths:
                 error:
                   type: authorization_error
                   message: Access denied
-        '404':
-          description: Resource not found
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: object
-                    properties:
-                      type:
-                        type: string
-                        enum:
-                          - authorization_error
-                          - validation_error
-                          - not_found
-                          - rate_limited
-                          - server_error
-                          - not_implemented
-                        description: The category of error that occurred
-                      message:
-                        type: string
-                        description: Human-readable error message
-                      docs_url:
-                        type: string
-                        format: uri
-                        description: Link to relevant documentation
-                      request_id:
-                        type: string
-                        description: Unique request identifier for debugging
-                    required:
-                      - type
-                      - message
-                    description: Error details
-                required:
-                  - error
-                description: Standard error response format
-              example:
-                error:
-                  type: not_found
-                  message: Resource not found
         '429':
           description: Rate limit exceeded
           content:
@@ -603,15 +850,16 @@ paths:
                   type: rate_limited
                   message: Rate limit exceeded
       security:
-        - adminApiKey: []
+        - billingApiKey: []
 components:
   securitySchemes:
-    adminApiKey:
+    billingApiKey:
       type: apiKey
       in: header
       name: Authorization
       description: >-
-        Admin API key must be prefixed with "Key ", e.g. Authorization: Key
-        YOUR_ADMIN_API_KEY
+        Key on the `BILLING` preset, or any key whose permissions include the
+        ones this API lists. Prefix it with "Key ", e.g. Authorization: Key
+        YOUR_API_KEY
 
 ````

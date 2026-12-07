@@ -2,6 +2,24 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Deploy a ComfyUI SDXL Turbo App
 
 > Build a serverless image generation API using ComfyUI and SDXL Turbo on fal.
@@ -118,7 +136,6 @@ WORKFLOW_URL = File.from_path(str(WORKFLOW_PATH), repository="cdn").url
 # PYDANTIC MODELS
 # =============================================================================
 
-
 class ImageRequest(BaseModel):
     prompt: str = Field(
         description="The text prompt describing the image to generate.",
@@ -144,14 +161,16 @@ class ImageResponse(BaseModel):
 # =============================================================================
 
 DOCKERFILE_STR = f"""
-FROM falai/base:3.11-12.1.0
-
-USER root
+FROM python:3.11-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \\
-    git wget libgl1-mesa-glx libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+    git curl wget libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
 
-RUN git clone https://github.com/comfyanonymous/ComfyUI /app/ComfyUI
+# The PyTorch CUDA wheels include the CUDA libraries
+RUN pip install --no-cache-dir torch==2.11.0 torchvision torchaudio \\
+    --extra-index-url https://download.pytorch.org/whl/cu128
+
+RUN git clone --branch v0.42.5 --depth 1 https://github.com/comfyanonymous/ComfyUI /app/ComfyUI
 WORKDIR /app/ComfyUI
 RUN pip install --no-cache-dir -r requirements.txt
 RUN mkdir -p models/checkpoints
@@ -169,7 +188,8 @@ RUN pip install --no-cache-dir boto3==1.35.74 protobuf==4.25.1 pydantic==2.10.6
 # =============================================================================
 
 MODELS = {
-    "checkpoints/sd_xl_turbo_1.0_fp16.safetensors": "https://huggingface.co/stabilityai/sdxl-turbo/resolve/main/sd_xl_turbo_1.0_fp16.safetensors",
+    "checkpoints/sd_xl_turbo_1.0_fp16.safetensors": 
+        "https://huggingface.co/stabilityai/sdxl-turbo/resolve/main/sd_xl_turbo_1.0_fp16.safetensors",
 }
 
 
@@ -177,43 +197,35 @@ MODELS = {
 # FAL APP
 # =============================================================================
 
-
 class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
     machine_type = "GPU-A100"
     image = ContainerImage.from_dockerfile_str(DOCKERFILE_STR)
-
+    
     COMFYUI_HOST = "127.0.0.1"
     COMFYUI_PORT = 8188
     COMFYUI_DIR = Path("/app/ComfyUI")
-
+    
     def setup(self):
         self.process = None
         self.workflow_template = None
-
+        
         # Download models to persistent /data storage
         self._download_models()
         self._link_models()
-
+        
         # Start ComfyUI server in background (non-blocking)
         self.process = subprocess.Popen(
-            [
-                "python",
-                "main.py",
-                "--listen",
-                self.COMFYUI_HOST,
-                "--port",
-                str(self.COMFYUI_PORT),
-            ],
+            ["python", "main.py", "--listen", self.COMFYUI_HOST, "--port", str(self.COMFYUI_PORT)],
             cwd=str(self.COMFYUI_DIR),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )
         self._wait_for_server(timeout=120)
-
+        
         # Load workflow template
         with open("/app/workflow.json", encoding="utf-8") as f:
             self.workflow_template = json.load(f)
-
+    
     def _download_models(self):
         """Download models using fal toolkit (handles atomic writes automatically)."""
         self._downloaded_paths = {}
@@ -221,7 +233,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
             # download_model_weights handles caching and atomic writes
             downloaded_path = download_model_weights(url)
             self._downloaded_paths[model_path] = downloaded_path
-
+    
     def _link_models(self):
         """Symlink models from downloaded paths to ComfyUI's models directory."""
         for model_path in MODELS:
@@ -231,22 +243,19 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
             if comfy_path.exists() or comfy_path.is_symlink():
                 comfy_path.unlink()
             comfy_path.symlink_to(downloaded_path)
-
+    
     def _wait_for_server(self, timeout: int = 120):
         start = time.time()
         while time.time() - start < timeout:
             try:
-                resp = requests.get(
-                    f"http://{self.COMFYUI_HOST}:{self.COMFYUI_PORT}/system_stats",
-                    timeout=5,
-                )
+                resp = requests.get(f"http://{self.COMFYUI_HOST}:{self.COMFYUI_PORT}/system_stats", timeout=5)
                 if resp.status_code == 200:
                     return
             except requests.ConnectionError:
                 pass
             time.sleep(1)
         raise TimeoutError("ComfyUI server did not start")
-
+    
     def _build_workflow(self, request: ImageRequest) -> dict:
         workflow = deepcopy(self.workflow_template)
         workflow["6"]["inputs"]["text"] = request.prompt
@@ -256,7 +265,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
         workflow["13"]["inputs"]["noise_seed"] = request.seed
         workflow["22"]["inputs"]["steps"] = request.num_inference_steps
         return workflow
-
+    
     def _queue_prompt(self, prompt: dict) -> str:
         resp = requests.post(
             f"http://{self.COMFYUI_HOST}:{self.COMFYUI_PORT}/prompt",
@@ -265,7 +274,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
         )
         resp.raise_for_status()
         return resp.json()["prompt_id"]
-
+    
     def _poll_for_completion(self, prompt_id: str, timeout: int = 120) -> dict:
         start = time.time()
         while time.time() - start < timeout:
@@ -281,7 +290,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
                     return prompt_history
             time.sleep(0.5)
         raise TimeoutError("Generation did not complete")
-
+    
     def _get_output_image(self, history: dict) -> str | None:
         for node_output in history.get("outputs", {}).values():
             if "images" in node_output and node_output["images"]:
@@ -292,17 +301,17 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
                         return f"{self.COMFYUI_DIR}/output/{subfolder}/{filename}"
                     return f"{self.COMFYUI_DIR}/output/{filename}"
         return None
-
+    
     @fal.endpoint("/generate")
     def generate_image(self, input: ImageRequest, request: Request) -> ImageResponse:
         workflow = self._build_workflow(input)
         prompt_id = self._queue_prompt(workflow)
         history = self._poll_for_completion(prompt_id)
-
+        
         image_path = self._get_output_image(history)
         if not image_path:
             raise RuntimeError("No image output found")
-
+        
         image = Image.from_path(image_path, request=request)
         return ImageResponse(image=image, seed=input.seed)
 ```
@@ -313,12 +322,12 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
 fal run comfyui_sdxl_turbo.py
 ```
 
-<Tip>
-  **Before you run**, make sure you have:
-
-  * Authenticated with fal: `fal auth login`
-  * Created the `sdxl_turbo_workflow.json` file in the same directory
-</Tip>
+> [!TIP]
+>
+> **Before you run**, make sure you have:
+>
+> * Authenticated with fal: `fal auth login`
+> * Created the `sdxl_turbo_workflow.json` file in the same directory
 
 ## Architecture Overview
 
@@ -348,7 +357,7 @@ sequenceDiagram
 
 ### Including the Workflow File
 
-Container apps don't support `COPY` instructions or `app_files` for including local files. Instead, we upload the workflow to fal's CDN and use `ADD` in the Dockerfile:
+This example uploads the workflow to fal's CDN and uses `ADD` in the Dockerfile to download it during the build. Support for `COPY` and `ADD` of local files is experimental. See [COPY and Build Context](https://fal.ai/docs/documentation/development/use-custom-container-image.md#copy-and-build-context).
 
 ```python theme={null}
 from fal.toolkit import File
@@ -363,7 +372,7 @@ ADD {WORKFLOW_URL} /app/workflow.json
 """
 ```
 
-See [Use Custom Container Images](/serverless/development/use-custom-container-image) for more details.
+See [Use Custom Container Images](https://fal.ai/docs/serverless/development/use-custom-container-image.md) for more details.
 
 ### Runtime Model Loading
 
@@ -371,7 +380,6 @@ Large model weights are downloaded to `/data` (persistent storage) at runtime us
 
 ```python theme={null}
 from fal.toolkit import download_model_weights
-
 
 def _download_models(self):
     self._downloaded_paths = {}
@@ -387,12 +395,12 @@ The `download_model_weights` function:
 * **Automatic caching**: Skips download if the file already exists
 * **Smart storage**: Saves to `/data/.fal/model_weights/{hash}/{filename}`
 
-<Tip>
-  **Why not bake models into Docker?**
-
-  * Docker images must be pulled on cold starts - larger images = slower cold starts
-  * `/data` is a distributed filesystem - once downloaded, models are available to all workers
-</Tip>
+> [!TIP]
+>
+> **Why not bake models into Docker?**
+>
+> * Docker images must be pulled on cold starts - larger images = slower cold starts
+> * `/data` is a distributed filesystem - once downloaded, models are available to all workers
 
 ### Symlinking Models
 
@@ -470,15 +478,13 @@ When you export a workflow, each node has an ID. Update `_build_workflow()` to m
 ```python theme={null}
 def _build_workflow(self, request: ImageRequest) -> dict:
     workflow = deepcopy(self.workflow_template)
-
+    
     # Find the correct node IDs by inspecting your workflow JSON
-    workflow["6"]["inputs"]["text"] = request.prompt  # CLIP Text Encode (Positive)
-    workflow["7"]["inputs"]["text"] = (
-        request.negative_prompt
-    )  # CLIP Text Encode (Negative)
-    workflow["5"]["inputs"]["width"] = request.width  # EmptyLatentImage
+    workflow["6"]["inputs"]["text"] = request.prompt      # CLIP Text Encode (Positive)
+    workflow["7"]["inputs"]["text"] = request.negative_prompt  # CLIP Text Encode (Negative)
+    workflow["5"]["inputs"]["width"] = request.width      # EmptyLatentImage
     # ... etc
-
+    
     return workflow
 ```
 
@@ -502,23 +508,13 @@ Check that:
 2. The symlink points to the correct file
 3. The workflow uses the correct model filename
 
-### Permission Errors in Dockerfile
-
-The `falai/base` image runs as a non-root user. Add `USER root` before `apt-get`:
-
-```dockerfile theme={null}
-FROM falai/base:3.11-12.1.0
-USER root
-RUN apt-get update && apt-get install -y git wget
-```
-
 ## Using an External Registry?
 
-If you have a ComfyUI Docker image hosted on an external registry (Docker Hub, Google Artifact Registry, Amazon ECR), you can pull it directly instead of building from a Dockerfile. See [Using Private Docker Registries](/serverless/development/use-custom-container-image#using-private-docker-registries) for setup instructions.
+If you have a ComfyUI Docker image hosted on an external registry (Docker Hub, Google Artifact Registry, Amazon ECR, Azure Container Registry), you can pull it directly instead of building from a Dockerfile. See [Using Private Docker Registries](https://fal.ai/docs/serverless/development/use-custom-container-image.md#using-private-docker-registries) for setup instructions.
 
 ## Next Steps
 
-* [Migrate External Docker Servers](/serverless/migrations/migrate-external-docker-server) - Direct port exposure vs. proxy pattern
-* [Use Custom Container Images](/serverless/development/use-custom-container-image) - Dockerfile patterns
-* [Use Persistent Storage](/serverless/development/use-persistent-storage) - More about `/data` directory
-* [Scale Your Application](/serverless/deployment-operations/scale-your-application) - Handle more traffic
+* [Migrate External Docker Servers](https://fal.ai/docs/serverless/migrations/migrate-external-docker-server.md) - Direct port exposure vs. proxy pattern
+* [Use Custom Container Images](https://fal.ai/docs/serverless/development/use-custom-container-image.md) - Dockerfile patterns
+* [Use Persistent Storage](https://fal.ai/docs/serverless/development/use-persistent-storage.md) - More about `/data` directory
+* [Scale Your Application](https://fal.ai/docs/serverless/deployment-operations/scale-your-application.md) - Handle more traffic

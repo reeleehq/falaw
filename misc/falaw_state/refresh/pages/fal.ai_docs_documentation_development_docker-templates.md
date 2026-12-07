@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Docker Templates and Best Practices
 
 > Production-ready Dockerfile templates and optimization tips for fal Serverless.
 
-This page provides ready-to-use Dockerfile templates for common deployment patterns and covers best practices for building efficient container images on fal. If you are new to custom containers on fal, start with [Use a Custom Container Image](/docs/documentation/development/use-custom-container-image) for the core setup.
+This page provides ready-to-use Dockerfile templates for common deployment patterns and covers best practices for building efficient container images on fal. If you are new to custom containers on fal, start with [Use a Custom Container Image](https://fal.ai/docs/documentation/development/use-custom-container-image.md) for the core setup.
 
-For optimizing container images specifically for cold start performance (layer ordering, image size reduction, FlashPack), see [Optimize Container Images](/docs/documentation/serverless/optimizations/optimize-container-images).
+For optimizing container images specifically for cold start performance (layer ordering, image size reduction, FlashPack), see [Optimize Container Images](https://fal.ai/docs/documentation/serverless/optimizations/optimize-container-images.md).
 
 ## Templates
 
@@ -17,9 +35,7 @@ For optimizing container images specifically for cold start performance (layer o
 For applications that only need pip packages and basic system tools.
 
 ```dockerfile theme={null}
-FROM falai/base:3.11-12.1.0
-
-USER root
+FROM python:3.11-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git wget curl \
@@ -38,8 +54,13 @@ RUN pip install --no-cache-dir fal
 For deep learning applications using PyTorch and the HuggingFace ecosystem.
 
 ```dockerfile theme={null}
-FROM falai/base:3.11-12.1.0
+FROM python:3.11-slim
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# The PyTorch CUDA wheels include the CUDA libraries
 RUN pip install --no-cache-dir \
     torch==2.6.0 \
     accelerate==1.6.0 \
@@ -53,16 +74,11 @@ RUN pip install --no-cache-dir \
 
 # Install fal last to ensure compatible dependency versions
 RUN pip install --no-cache-dir fal
-
-ENV CUDA_HOME=/usr/local/cuda
-ENV PATH=$CUDA_HOME/bin:$PATH
-ENV LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
-ENV TORCH_CUDA_ARCH_LIST="6.0 6.1 7.0 7.5 8.0 8.6 8.9 9.0 9.0a"
 ```
 
 ### Custom CUDA Version
 
-When you need a specific CUDA runtime that differs from the fal base image.
+When you need a specific CUDA runtime version.
 
 ```dockerfile theme={null}
 FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04
@@ -98,9 +114,9 @@ RUN pip install --no-cache-dir fal
 
 ## Best Practices
 
-### Use the fal base image
+### Use a small base image
 
-`falai/base:3.11-12.1.0` comes with the correct Python version, CUDA libraries, and a small image size that reduces container pull times during cold starts.
+`python:3.11-slim` is small, which reduces container pull times during cold starts. The PyTorch CUDA wheels include the CUDA libraries, so GPU apps do not need a CUDA base image.
 
 ### Pin all package versions
 
@@ -140,7 +156,7 @@ COPY --from=builder /root/.local /root/.local
 
 ### Store model weights on /data, not in the image
 
-Download model weights to [persistent storage](/docs/documentation/development/use-persistent-storage) (`/data`) in your `setup()` method rather than baking them into the Docker image. This keeps your image small, speeds up container pulls, and allows weights to be cached across runner restarts.
+Download model weights to [persistent storage](https://fal.ai/docs/documentation/development/use-persistent-storage.md) (`/data`) in your `setup()` method rather than baking them into the Docker image. This keeps your image small, speeds up container pulls, and allows weights to be cached across runner restarts.
 
 ## Common Issues
 
@@ -159,7 +175,9 @@ RUN ln -sf /usr/bin/python3.11 /usr/bin/python3 && \
 
 **Problem**: `RuntimeError: No CUDA GPUs are available`
 
-**Solution**: Ensure CUDA environment variables are set in your Dockerfile:
+**Solution**: Install the CUDA build of PyTorch. On `python:3.11-slim`, use the PyTorch index URL, for example `--extra-index-url https://download.pytorch.org/whl/cu124`.
+
+If you use an `nvidia/cuda` base image, set the CUDA environment variables in your Dockerfile:
 
 ```dockerfile theme={null}
 ENV CUDA_HOME=/usr/local/cuda

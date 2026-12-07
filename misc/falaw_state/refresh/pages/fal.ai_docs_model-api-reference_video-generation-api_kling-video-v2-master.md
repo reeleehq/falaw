@@ -2,260 +2,268 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Kling Video V2 Master API
 
 > API reference for Kling Video V2 Master. Generate video clips from your images using Kling 2.0 Master
 
-<Tabs>
-  <Tab title="Image To Video">
-    **Endpoint:** `POST https://fal.run/fal-ai/kling-video/v2/master/image-to-video`
-    **Endpoint ID:** `fal-ai/kling-video/v2/master/image-to-video`
+> [tab] Image To Video
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/kling-video/v2/master/image-to-video`
+> **Endpoint ID:** `fal-ai/kling-video/v2/master/image-to-video`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/kling-video/v2/master/image-to-video/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/kling-video/v2/master/image-to-video",
+>     arguments={
+>         "prompt": "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
+>         "image_url": "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp"
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/kling-video/v2/master/image-to-video", {
+>   input: {
+>       prompt: "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
+>       image_url: "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp"
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/kling-video/v2/master/image-to-video \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "prompt": "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
+>   "image_url": "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp"
+> }'
+> ```
+>
+> ## Examples
+>
+> > A close-up reveals a woman's delicate fingers gracefully holding a perfume bottle, its crystal facets catching the light, a slow, deliberate movement emphasizing the product's luxurious quality;  the scene is bathed in soft, warm lighting, creating an intimate and sensual atmosphere. Camera zoom out...
+>
+> <video src="https://v3.fal.media/files/zebra/vvzj5u7wv9wk06GA4zTJX_output.mp4" controls width="100%" />
+>
+> > Under a vast, clear sky, a Shub-Niggurath shepherd in futuristic soldier gear and a shaved-sides haircut smiles and laughs faintly while casually posing near a cybernetics clinic set against a sandy, rocky landscape, a relaxed picnic spread laid out nearby.
+>
+> <video src="https://v3.fal.media/files/kangaroo/IkMxgPpvf3jZ5UKfrlnEY_output.mp4" controls width="100%" />
+>
+> > A warm, golden light bathes a cozy bedroom where a fluffy Persian cat and a scruffy terrier sleep curled together on a plush bed, their gentle breaths creating a peaceful atmosphere; the scene unfolds in a slow, deliberate pace with the camera maintaining a steady position, focusing on the subtle mo...
+>
+> <video src="https://v3.fal.media/files/lion/DDHlO3zS6d9QvQTZqC6L0_output.mp4" controls width="100%" />
+>
+> ### Input Schema
+>
+> **prompt** `string` *required*
+>
+> **image\_url** `string` *required*
+>
+> URL of the image to be used for the video
+>
+> **duration** `DurationEnum` (default: 5)
+>
+> The duration of the generated video in seconds Default value: `"5"`
+>
+> Possible values: `5`, `10`
+>
+> **negative\_prompt** `string` (default: blur, distort, and low quality)
+>
+> Default value: `"blur, distort, and low quality"`
+>
+> **cfg\_scale** `float` (default: 0.5)
+>
+> The CFG (Classifier Free Guidance) scale is a measure of how close you want
+> the model to stick to your prompt. Default value: `0.5`
+>
+> Range: `0` to `1`
+>
+> ### Output Schema
+>
+> **video** `File` *required*
+>
+> The generated video
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "prompt": "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
+>   "image_url": "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp",
+>   "duration": "5",
+>   "negative_prompt": "blur, distort, and low quality",
+>   "cfg_scale": 0.5
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "video": {
+>     "url": "https://v3.fal.media/files/koala/VvGXP5xEhTR9ovGjpulJ7_output.mp4"
+>   }
+> }
+> ```
 
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/kling-video/v2/master/image-to-video/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/kling-video/v2/master/image-to-video",
-          arguments={
-              "prompt": "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
-              "image_url": "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp",
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/kling-video/v2/master/image-to-video", {
-        input: {
-            prompt: "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
-            image_url: "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp"
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/kling-video/v2/master/image-to-video \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "prompt": "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
-        "image_url": "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp"
-      }'
-      ```
-    </CodeGroup>
-
-    ## Examples
-
-    > A close-up reveals a woman's delicate fingers gracefully holding a perfume bottle, its crystal facets catching the light, a slow, deliberate movement emphasizing the product's luxurious quality;  the scene is bathed in soft, warm lighting, creating an intimate and sensual atmosphere. Camera zoom out...
-
-    <video src="https://v3.fal.media/files/zebra/vvzj5u7wv9wk06GA4zTJX_output.mp4" controls width="100%" />
-
-    > Under a vast, clear sky, a Shub-Niggurath shepherd in futuristic soldier gear and a shaved-sides haircut smiles and laughs faintly while casually posing near a cybernetics clinic set against a sandy, rocky landscape, a relaxed picnic spread laid out nearby.
-
-    <video src="https://v3.fal.media/files/kangaroo/IkMxgPpvf3jZ5UKfrlnEY_output.mp4" controls width="100%" />
-
-    > A warm, golden light bathes a cozy bedroom where a fluffy Persian cat and a scruffy terrier sleep curled together on a plush bed, their gentle breaths creating a peaceful atmosphere; the scene unfolds in a slow, deliberate pace with the camera maintaining a steady position, focusing on the subtle mo...
-
-    <video src="https://v3.fal.media/files/lion/DDHlO3zS6d9QvQTZqC6L0_output.mp4" controls width="100%" />
-
-    ### Input Schema
-
-    <ParamField body="prompt" type="string" required />
-
-    <ParamField body="image_url" type="string" required>
-      URL of the image to be used for the video
-    </ParamField>
-
-    <ParamField body="duration" type="DurationEnum" default="5">
-      The duration of the generated video in seconds Default value: `"5"`
-
-      Possible values: `5`, `10`
-    </ParamField>
-
-    <ParamField body="negative_prompt" type="string" default="blur, distort, and low quality">
-      Default value: `"blur, distort, and low quality"`
-    </ParamField>
-
-    <ParamField body="cfg_scale" type="float" default="0.5">
-      The CFG (Classifier Free Guidance) scale is a measure of how close you want
-      the model to stick to your prompt. Default value: `0.5`
-
-      Range: `0` to `1`
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="video" type="File" required>
-      The generated video
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "prompt": "slow-motion sequence captures the catastrophic implosion of a skyscraper, dust and debris billowing outwards in a chaotic ballet of destruction, while a haunting, orchestral score underscores the sheer power and finality of the event.",
-      "image_url": "https://v3.fal.media/files/elephant/rkH-9qoXtXu3rAYTsx9V5_image.webp",
-      "duration": "5",
-      "negative_prompt": "blur, distort, and low quality",
-      "cfg_scale": 0.5
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "video": {
-        "url": "https://v3.fal.media/files/koala/VvGXP5xEhTR9ovGjpulJ7_output.mp4"
-      }
-    }
-    ```
-  </Tab>
-
-  <Tab title="Text To Video">
-    **Endpoint:** `POST https://fal.run/fal-ai/kling-video/v2/master/text-to-video`
-    **Endpoint ID:** `fal-ai/kling-video/v2/master/text-to-video`
-
-    <Card title="Try it in the Playground" icon="play" href="https://fal.ai/models/fal-ai/kling-video/v2/master/text-to-video/playground">
-      Run this model interactively with your own prompts.
-    </Card>
-
-    ### Quick Start
-
-    <CodeGroup>
-      ```python title="Python" theme={null}
-      import fal_client
-
-
-      def on_queue_update(update):
-          if isinstance(update, fal_client.InProgress):
-              for log in update.logs:
-                  print(log["message"])
-
-
-      result = fal_client.subscribe(
-          "fal-ai/kling-video/v2/master/text-to-video",
-          arguments={
-              "prompt": "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city."
-          },
-          with_logs=True,
-          on_queue_update=on_queue_update,
-      )
-      print(result)
-      ```
-
-      ```javascript title="JavaScript" theme={null}
-      import { fal } from "@fal-ai/client";
-
-      const result = await fal.subscribe("fal-ai/kling-video/v2/master/text-to-video", {
-        input: {
-            prompt: "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city."
-          },
-        logs: true,
-        onQueueUpdate: (update) => {
-          if (update.status === "IN_PROGRESS") {
-            update.logs.map((log) => log.message).forEach(console.log);
-          }
-        },
-      });
-      console.log(result.data);
-      console.log(result.requestId);
-      ```
-
-      ```bash title="cURL" theme={null}
-      curl --request POST \
-        --url https://fal.run/fal-ai/kling-video/v2/master/text-to-video \
-        --header "Authorization: Key $FAL_KEY" \
-        --header "Content-Type: application/json" \
-        --data '{
-        "prompt": "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city."
-      }'
-      ```
-    </CodeGroup>
-
-    ### Input Schema
-
-    <ParamField body="prompt" type="string" required />
-
-    <ParamField body="duration" type="DurationEnum" default="5">
-      The duration of the generated video in seconds Default value: `"5"`
-
-      Possible values: `5`, `10`
-    </ParamField>
-
-    <ParamField body="aspect_ratio" type="AspectRatioEnum" default="16:9">
-      The aspect ratio of the generated video frame Default value: `"16:9"`
-
-      Possible values: `16:9`, `9:16`, `1:1`
-    </ParamField>
-
-    <ParamField body="negative_prompt" type="string" default="blur, distort, and low quality">
-      Default value: `"blur, distort, and low quality"`
-    </ParamField>
-
-    <ParamField body="cfg_scale" type="float" default="0.5">
-      The CFG (Classifier Free Guidance) scale is a measure of how close you want
-      the model to stick to your prompt. Default value: `0.5`
-
-      Range: `0` to `1`
-    </ParamField>
-
-    ### Output Schema
-
-    <ParamField body="video" type="File" required>
-      The generated video
-    </ParamField>
-
-    ### Input Example
-
-    ```json theme={null}
-    {
-      "prompt": "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city.",
-      "duration": "5",
-      "aspect_ratio": "16:9",
-      "negative_prompt": "blur, distort, and low quality",
-      "cfg_scale": 0.5
-    }
-    ```
-
-    ### Output Example
-
-    ```json theme={null}
-    {
-      "video": {
-        "url": "https://v3.fal.media/files/rabbit/5fu6OSZdvV825r2s_c0S8_output.mp4"
-      }
-    }
-    ```
-  </Tab>
-</Tabs>
+> [tab] Text To Video
+>
+> **Endpoint:** `POST https://fal.run/fal-ai/kling-video/v2/master/text-to-video`
+> **Endpoint ID:** `fal-ai/kling-video/v2/master/text-to-video`
+>
+> > [card] [Try it in the Playground](https://fal.ai/models/fal-ai/kling-video/v2/master/text-to-video/playground)
+> >
+> > Run this model interactively with your own prompts.
+>
+> ### Quick Start
+>
+> ```python title="Python" theme={null}
+> import fal_client
+>
+> def on_queue_update(update):
+>     if isinstance(update, fal_client.InProgress):
+>         for log in update.logs:
+>            print(log["message"])
+>
+> result = fal_client.subscribe(
+>     "fal-ai/kling-video/v2/master/text-to-video",
+>     arguments={
+>         "prompt": "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city."
+>     },
+>     with_logs=True,
+>     on_queue_update=on_queue_update,
+> )
+> print(result)
+> ```
+>
+> ```javascript title="JavaScript" theme={null}
+> import { fal } from "@fal-ai/client";
+>
+> const result = await fal.subscribe("fal-ai/kling-video/v2/master/text-to-video", {
+>   input: {
+>       prompt: "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city."
+>     },
+>   logs: true,
+>   onQueueUpdate: (update) => {
+>     if (update.status === "IN_PROGRESS") {
+>       update.logs.map((log) => log.message).forEach(console.log);
+>     }
+>   },
+> });
+> console.log(result.data);
+> console.log(result.requestId);
+> ```
+>
+> ```bash title="cURL" theme={null}
+> curl --request POST \
+>   --url https://fal.run/fal-ai/kling-video/v2/master/text-to-video \
+>   --header "Authorization: Key $FAL_KEY" \
+>   --header "Content-Type: application/json" \
+>   --data '{
+>   "prompt": "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city."
+> }'
+> ```
+>
+> ### Input Schema
+>
+> **prompt** `string` *required*
+>
+> **duration** `DurationEnum` (default: 5)
+>
+> The duration of the generated video in seconds Default value: `"5"`
+>
+> Possible values: `5`, `10`
+>
+> **aspect\_ratio** `AspectRatioEnum` (default: 16:9)
+>
+> The aspect ratio of the generated video frame Default value: `"16:9"`
+>
+> Possible values: `16:9`, `9:16`, `1:1`
+>
+> **negative\_prompt** `string` (default: blur, distort, and low quality)
+>
+> Default value: `"blur, distort, and low quality"`
+>
+> **cfg\_scale** `float` (default: 0.5)
+>
+> The CFG (Classifier Free Guidance) scale is a measure of how close you want
+> the model to stick to your prompt. Default value: `0.5`
+>
+> Range: `0` to `1`
+>
+> ### Output Schema
+>
+> **video** `File` *required*
+>
+> The generated video
+>
+> ### Input Example
+>
+> ```json theme={null}
+> {
+>   "prompt": "A slow-motion drone shot descending from above a maze of neon-lit Tokyo alleyways at night during heavy rainfall. The camera gradually focuses on a lone figure in a luminescent white raincoat standing perfectly still amid the bustling crowd, all carrying black umbrellas. As the camera continues its downward journey, we see the raindrops creating rippling patterns on puddles that reflect the kaleidoscope of colors from the surrounding signs, creating a mirror world beneath the city.",
+>   "duration": "5",
+>   "aspect_ratio": "16:9",
+>   "negative_prompt": "blur, distort, and low quality",
+>   "cfg_scale": 0.5
+> }
+> ```
+>
+> ### Output Example
+>
+> ```json theme={null}
+> {
+>   "video": {
+>     "url": "https://v3.fal.media/files/rabbit/5fu6OSZdvV825r2s_c0S8_output.mp4"
+>   }
+> }
+> ```
 
 ## Kling AI v2 Master - Professional Image-to-Video Generation
 
@@ -425,7 +433,7 @@ Get started with Kling AI v2 Master today and experience professional-grade vide
 
 ## Related
 
-* [Kling 2.0 Master](/model-api-reference/video-generation-api/kling-2.0-master) — Video Generation
+* [Kling 2.0 Master](https://fal.ai/docs/model-api-reference/video-generation-api/kling-2.0-master) — Video Generation
 
 ## Limitations
 

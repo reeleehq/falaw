@@ -2,15 +2,33 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Deploy Multi-GPU Inference
 
 > Learn how to build a multi-GPU image generation service using data parallelism with Stable Diffusion XL, including real-time streaming and distributed worker coordination.
 
 This tutorial demonstrates how to leverage multiple GPUs for parallel image generation using the `fal.distributed` module. We'll build a production-ready SDXL service that generates multiple image variations simultaneously and supports real-time streaming.
 
-<Note>
-  For a comprehensive overview of multi-GPU parallelism strategies and when to use them, see the [Multi-GPU Workloads Overview](/serverless/distributed/overview).
-</Note>
+> [!NOTE]
+>
+> For a comprehensive overview of multi-GPU parallelism strategies and when to use them, see the [Multi-GPU Workloads Overview](https://fal.ai/docs/serverless/distributed/overview.md).
 
 ## 🚀 Try this Example
 
@@ -32,288 +50,286 @@ fal auth login
 
 3. Copy the code below into `parallel_sdxl.py`
 
-<CodeGroup>
-  ```python parallel_sdxl.py wrap theme={null}
-  from math import floor, sqrt
-  from typing import TYPE_CHECKING, Any
+```python parallel_sdxl.py wrap theme={null}
+from math import floor, sqrt
+from typing import TYPE_CHECKING, Any
 
-  import fal
-  from fal.distributed import DistributedRunner, DistributedWorker
-  from fal.toolkit import File, Image
-  from fastapi.responses import Response, StreamingResponse
-  from pydantic import BaseModel, Field
+import fal
+from fal.distributed import DistributedRunner, DistributedWorker
+from fal.toolkit import File, Image
+from fastapi.responses import Response, StreamingResponse
+from pydantic import BaseModel, Field
 
-  if TYPE_CHECKING:
-      import torch
-      from PIL import Image as PILImage
+if TYPE_CHECKING:
+    import torch
+    from PIL import Image as PILImage
 
-  # Helper function
-
-
-  def tensors_to_image_grid(
-      tensors: list["torch.Tensor"], blur_radius: int = 0
-  ) -> "PILImage.Image":
-      """
-      Convert a list of tensors to a grid image.
-      """
-      import torchvision  # type: ignore[import-untyped]
-      from PIL import Image as PILImage
-      from PIL import ImageFilter
-
-      # Create a grid of images
-      image = (
-          torchvision.utils.make_grid(
-              tensors,
-              nrow=floor(sqrt(len(tensors))),
-              normalize=True,
-              scale_each=True,
-          )
-          .permute(1, 2, 0)
-          .cpu()
-          .numpy()
-      )
-      image = (image * 255).astype("uint8")
-      pil_image = PILImage.fromarray(image)
-
-      if blur_radius > 0:
-          pil_image = pil_image.filter(ImageFilter.GaussianBlur(radius=blur_radius))
-
-      return pil_image
+# Helper function
 
 
-  # Distributed app code
+def tensors_to_image_grid(
+    tensors: list["torch.Tensor"], blur_radius: int = 0
+) -> "PILImage.Image":
+    """
+    Convert a list of tensors to a grid image.
+    """
+    import torchvision  # type: ignore[import-untyped]
+    from PIL import Image as PILImage
+    from PIL import ImageFilter
+
+    # Create a grid of images
+    image = (
+        torchvision.utils.make_grid(
+            tensors,
+            nrow=floor(sqrt(len(tensors))),
+            normalize=True,
+            scale_each=True,
+        )
+        .permute(1, 2, 0)
+        .cpu()
+        .numpy()
+    )
+    image = (image * 255).astype("uint8")
+    pil_image = PILImage.fromarray(image)
+
+    if blur_radius > 0:
+        pil_image = pil_image.filter(ImageFilter.GaussianBlur(radius=blur_radius))
+
+    return pil_image
 
 
-  class ExampleDistributedWorker(DistributedWorker):
-      """
-      This is a distributed worker that runs on multiple GPUs.
-
-      It will run the Stable Diffusion XL model using random seeds on each GPU,
-      then return the images as a grid to the main process.
-      """
-
-      def setup(self, **kwargs: Any) -> None:
-          """
-          On setup, we need to initialize the model.
-          """
-          import torch
-          from diffusers import AutoencoderTiny, StableDiffusionXLPipeline
-
-          self.pipeline = StableDiffusionXLPipeline.from_pretrained(
-              "stabilityai/stable-diffusion-xl-base-1.0",
-              low_cpu_mem_usage=False,
-          ).to(self.device, dtype=torch.float16)
-          self.tiny_vae = AutoencoderTiny.from_pretrained(
-              "madebyollin/taesdxl",
-              torch_dtype=torch.float16,
-          ).to(self.device, dtype=torch.float16)
-          if self.rank != 0:
-              self.pipeline.set_progress_bar_config(disable=True)
-
-      def pipeline_callback(
-          self,
-          pipeline: "torch.nn.Module",
-          step: int,
-          timestep: int,
-          tensors: dict[str, "torch.Tensor"],
-      ) -> dict[str, "torch.Tensor"]:
-          """
-          This callback is called after each step of the pipeline.
-          """
-          if step > 0 and step % 5 != 0:
-              return tensors
-
-          import torch
-          import torch.distributed as dist
-
-          latents = tensors["latents"]
-          image = self.tiny_vae.decode(
-              latents / self.tiny_vae.config.scaling_factor, return_dict=False
-          )[0]
-          image = self.pipeline.image_processor.postprocess(image, output_type="pt")[0]
-
-          if self.rank == 0:
-              gather_list = [
-                  torch.zeros_like(image, device=self.device)
-                  for _ in range(self.world_size)
-              ]
-          else:
-              gather_list = None
-
-          dist.gather(image, gather_list, dst=0)
-
-          if gather_list:
-              remaining = timestep / 1000
-              image = tensors_to_image_grid(gather_list, blur_radius=int(remaining * 10))
-              self.add_streaming_result({"image": image}, as_text_event=True)
-
-          dist.barrier()
-          return tensors
-
-      def __call__(
-          self,
-          streaming: bool = False,
-          width: int = 1024,
-          height: int = 1024,
-          prompt: str = "A fantasy landscape",
-          negative_prompt: str = "A blurry image",
-          num_inference_steps: int = 20,
-          **kwargs: Any,
-      ) -> dict[str, Any]:
-          """
-          Run the model on the worker and return the image.
-          """
-          import torch
-          import torch.distributed as dist
-
-          image = self.pipeline(
-              prompt=prompt,
-              height=height,
-              width=width,
-              negative_prompt=negative_prompt,
-              num_inference_steps=num_inference_steps,
-              output_type="pt",
-              callback_on_step_end=self.pipeline_callback if streaming else None,
-          ).images[0]
-
-          if self.rank == 0:
-              gather_list = [
-                  torch.zeros_like(image, device=self.device)
-                  for _ in range(self.world_size)
-              ]
-          else:
-              gather_list = None
-
-          # Gather the images from all workers
-          # this will block until all workers are done
-          dist.gather(image, gather_list, dst=0)
-
-          # Clean memory on all workers
-          torch.cuda.empty_cache()
-
-          if not gather_list:
-              # If we are not the main worker, we don't need to do anything
-              return {}
-
-          # The main worker will receive the images from all workers
-          image = tensors_to_image_grid(gather_list)
-          return {"image": image}
+# Distributed app code
 
 
-  # Fal app code
+class ExampleDistributedWorker(DistributedWorker):
+    """
+    This is a distributed worker that runs on multiple GPUs.
+
+    It will run the Stable Diffusion XL model using random seeds on each GPU,
+    then return the images as a grid to the main process.
+    """
+
+    def setup(self, **kwargs: Any) -> None:
+        """
+        On setup, we need to initialize the model.
+        """
+        import torch
+        from diffusers import AutoencoderTiny, StableDiffusionXLPipeline
+
+        self.pipeline = StableDiffusionXLPipeline.from_pretrained(
+            "stabilityai/stable-diffusion-xl-base-1.0",
+            low_cpu_mem_usage=False,
+        ).to(self.device, dtype=torch.float16)
+        self.tiny_vae = AutoencoderTiny.from_pretrained(
+            "madebyollin/taesdxl",
+            torch_dtype=torch.float16,
+        ).to(self.device, dtype=torch.float16)
+        if self.rank != 0:
+            self.pipeline.set_progress_bar_config(disable=True)
+
+    def pipeline_callback(
+        self,
+        pipeline: "torch.nn.Module",
+        step: int,
+        timestep: int,
+        tensors: dict[str, "torch.Tensor"],
+    ) -> dict[str, "torch.Tensor"]:
+        """
+        This callback is called after each step of the pipeline.
+        """
+        if step > 0 and step % 5 != 0:
+            return tensors
+
+        import torch
+        import torch.distributed as dist
+
+        latents = tensors["latents"]
+        image = self.tiny_vae.decode(
+            latents / self.tiny_vae.config.scaling_factor, return_dict=False
+        )[0]
+        image = self.pipeline.image_processor.postprocess(image, output_type="pt")[0]
+
+        if self.rank == 0:
+            gather_list = [
+                torch.zeros_like(image, device=self.device)
+                for _ in range(self.world_size)
+            ]
+        else:
+            gather_list = None
+
+        dist.gather(image, gather_list, dst=0)
+
+        if gather_list:
+            remaining = timestep / 1000
+            image = tensors_to_image_grid(gather_list, blur_radius=int(remaining * 10))
+            self.add_streaming_result({"image": image}, as_text_event=True)
+
+        dist.barrier()
+        return tensors
+
+    def __call__(
+        self,
+        streaming: bool = False,
+        width: int = 1024,
+        height: int = 1024,
+        prompt: str = "A fantasy landscape",
+        negative_prompt: str = "A blurry image",
+        num_inference_steps: int = 20,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """
+        Run the model on the worker and return the image.
+        """
+        import torch
+        import torch.distributed as dist
+
+        image = self.pipeline(
+            prompt=prompt,
+            height=height,
+            width=width,
+            negative_prompt=negative_prompt,
+            num_inference_steps=num_inference_steps,
+            output_type="pt",
+            callback_on_step_end=self.pipeline_callback if streaming else None,
+        ).images[0]
+
+        if self.rank == 0:
+            gather_list = [
+                torch.zeros_like(image, device=self.device)
+                for _ in range(self.world_size)
+            ]
+        else:
+            gather_list = None
+
+        # Gather the images from all workers
+        # this will block until all workers are done
+        dist.gather(image, gather_list, dst=0)
+
+        # Clean memory on all workers
+        torch.cuda.empty_cache()
+
+        if not gather_list:
+            # If we are not the main worker, we don't need to do anything
+            return {}
+
+        # The main worker will receive the images from all workers
+        image = tensors_to_image_grid(gather_list)
+        return {"image": image}
 
 
-  class ExampleRequest(BaseModel):
-      """
-      This is the request model for the example app.
-
-      There is only one required field, the prompt.
-      """
-
-      prompt: str = Field()
-      negative_prompt: str = Field(default="blurry, low quality")
-      num_inference_steps: int = Field(default=20)
-      width: int = Field(default=1024)
-      height: int = Field(default=1024)
+# Fal app code
 
 
-  class ExampleResponse(BaseModel):
-      """
-      This is the response model for the example app.
+class ExampleRequest(BaseModel):
+    """
+    This is the request model for the example app.
 
-      The response contains the image as a file.
-      """
+    There is only one required field, the prompt.
+    """
 
-      image: File = Field()
-
-
-  class ExampleDistributedApp(fal.App):
-      machine_type = "GPU-H100"
-      num_gpus = 2
-      requirements = [
-          "accelerate==1.4.0",
-          "diffusers==0.30.3",
-          "fal",
-          "huggingface_hub==0.26.5",
-          "opencv-python",
-          "torch==2.6.0+cu124",
-          "torchvision==0.21.0+cu124",
-          "transformers==4.47.1",
-          "pyzmq==26.0.0",
-          "--extra-index-url",
-          "https://download.pytorch.org/whl/cu124",
-      ]
-
-      async def setup(self) -> None:
-          """
-          On setup, create a distributed runner to run the model on multiple GPUs.
-          """
-          self.runner = DistributedRunner(
-              worker_cls=ExampleDistributedWorker,
-              world_size=self.num_gpus,
-          )
-          # Start and wait for ready
-          await self.runner.start()
-          # Warm-up
-          warmup_result = await self.runner.invoke(
-              ExampleRequest(prompt="a cat wearing a hat").dict()
-          )
-          assert "image" in warmup_result, (
-              "Warm-up failed, no image returned from the worker"
-          )
-
-      @fal.endpoint("/")
-      async def run(self, request: ExampleRequest, response: Response) -> ExampleResponse:
-          """
-          Run the model on the worker and return the image.
-          """
-          result = await self.runner.invoke(request.dict())
-          assert "image" in result, "No image returned from the worker"
-          return ExampleResponse(image=Image.from_pil(result["image"]))
-
-      @fal.endpoint("/stream")
-      async def stream(
-          self, request: ExampleRequest, response: Response
-      ) -> StreamingResponse:
-          """
-          Run the model on the worker and return the image as a stream.
-          This will return a streaming response that reads the data the worker adds
-          via `add_streaming_result`. Images are automatically encoded as data URIs.
-          """
-          return StreamingResponse(
-              self.runner.stream(
-                  request.dict(),
-                  as_text_events=True,
-              ),
-              media_type="text/event-stream",
-          )
+    prompt: str = Field()
+    negative_prompt: str = Field(default="blurry, low quality")
+    num_inference_steps: int = Field(default=20)
+    width: int = Field(default=1024)
+    height: int = Field(default=1024)
 
 
-  if __name__ == "__main__":
-      app = fal.wrap_app(ExampleDistributedApp)
-      app()
-  ```
+class ExampleResponse(BaseModel):
+    """
+    This is the response model for the example app.
 
-  ```toml pyproject.toml theme={null}
-  [build-system]
-  requires = ["setuptools>=61.0"]
-  build-backend = "setuptools.build_backend"
+    The response contains the image as a file.
+    """
 
-  [project]
-  name = "fal-demos-parallel-sdxl"
-  version = "0.1.0"
-  description = "Multi-GPU parallel SDXL inference with fal.distributed"
-  readme = "README.md"
-  requires-python = ">=3.10"
-  dependencies = [
-      "fal",
-      "pydantic<2.0,>=1.8",
-  ]
+    image: File = Field()
 
-  [tool.fal.apps]
-  parallel-sdxl = { auth = "shared", ref = "parallel_sdxl:ExampleDistributedApp", no_scale=true }
-  ```
-</CodeGroup>
+
+class ExampleDistributedApp(fal.App):
+    machine_type = "GPU-H100"
+    num_gpus = 2
+    requirements = [
+        "accelerate==1.4.0",
+        "diffusers==0.30.3",
+        "fal",
+        "huggingface_hub==0.26.5",
+        "opencv-python",
+        "torch==2.6.0+cu124",
+        "torchvision==0.21.0+cu124",
+        "transformers==4.47.1",
+        "pyzmq==26.0.0",
+        "--extra-index-url",
+        "https://download.pytorch.org/whl/cu124",
+    ]
+
+    async def setup(self) -> None:
+        """
+        On setup, create a distributed runner to run the model on multiple GPUs.
+        """
+        self.runner = DistributedRunner(
+            worker_cls=ExampleDistributedWorker,
+            world_size=self.num_gpus,
+        )
+        # Start and wait for ready
+        await self.runner.start()
+        # Warm-up
+        warmup_result = await self.runner.invoke(
+            ExampleRequest(prompt="a cat wearing a hat").dict()
+        )
+        assert (
+            "image" in warmup_result
+        ), "Warm-up failed, no image returned from the worker"
+
+    @fal.endpoint("/")
+    async def run(self, request: ExampleRequest, response: Response) -> ExampleResponse:
+        """
+        Run the model on the worker and return the image.
+        """
+        result = await self.runner.invoke(request.dict())
+        assert "image" in result, "No image returned from the worker"
+        return ExampleResponse(image=Image.from_pil(result["image"]))
+
+    @fal.endpoint("/stream")
+    async def stream(
+        self, request: ExampleRequest, response: Response
+    ) -> StreamingResponse:
+        """
+        Run the model on the worker and return the image as a stream.
+        This will return a streaming response that reads the data the worker adds
+        via `add_streaming_result`. Images are automatically encoded as data URIs.
+        """
+        return StreamingResponse(
+            self.runner.stream(
+                request.dict(),
+                as_text_events=True,
+            ),
+            media_type="text/event-stream",
+        )
+
+
+if __name__ == "__main__":
+    app = fal.wrap_app(ExampleDistributedApp)
+    app()
+```
+
+```toml pyproject.toml theme={null}
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_backend"
+
+[project]
+name = "fal-demos-parallel-sdxl"
+version = "0.1.0"
+description = "Multi-GPU parallel SDXL inference with fal.distributed"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fal",
+    "pydantic<2.0,>=1.8",
+]
+
+[tool.fal.apps]
+parallel-sdxl = { auth = "shared", ref = "parallel_sdxl:ExampleDistributedApp", no_scale=true }
+```
 
 4. Run the app:
 
@@ -321,26 +337,26 @@ fal auth login
 fal run parallel_sdxl.py
 ```
 
-<Info>
-  **Or clone this repository**:
+> [!NOTE]
+>
+> **Or clone this repository**:
+>
+> ```bash theme={null}
+> git clone https://github.com/fal-ai-community/fal-demos.git
+> cd fal-demos
+> pip install -e .
+> # Use the app name (defined in pyproject.toml)
+> fal run parallel-sdxl
+> # Or use the full file path:
+> # fal run fal_demos/distributed/inference/parallel_sdxl/app.py::ExampleDistributedApp
+> ```
 
-  ```bash theme={null}
-  git clone https://github.com/fal-ai-community/fal-demos.git
-  cd fal-demos
-  pip install -e .
-  # Use the app name (defined in pyproject.toml)
-  fal run parallel-sdxl
-  # Or use the full file path:
-  # fal run fal_demos/distributed/inference/parallel_sdxl/app.py::ExampleDistributedApp
-  ```
-</Info>
-
-<Tip>
-  **Before you run**, make sure you have:
-
-  * Authenticated with fal: `fal auth login`
-  * Activated your virtual environment (recommended): `python -m venv venv && source venv/bin/activate`
-</Tip>
+> [!TIP]
+>
+> **Before you run**, make sure you have:
+>
+> * Authenticated with fal: `fal auth login`
+> * Activated your virtual environment (recommended): `python -m venv venv && source venv/bin/activate`
 
 ## Key Features
 
@@ -411,7 +427,7 @@ class ExampleDistributedWorker(DistributedWorker):
             self.pipeline.set_progress_bar_config(disable=True)
 ```
 
-**Key DistributedWorker Properties:** [API Reference →](/serverless/distributed/api-reference#distributedworker)
+**Key DistributedWorker Properties:** [API Reference →](https://fal.ai/docs/serverless/distributed/api-reference.md#distributedworker)
 
 * **`self.device`**: PyTorch CUDA device for this worker (`cuda:0`, `cuda:1`, etc.). Always use `.to(self.device)` when loading models.
 * **`self.rank`**: Worker ID (0 to N-1). Rank 0 is typically the "main" worker that returns results.
@@ -449,7 +465,8 @@ def __call__(
     # Prepare gather list on rank 0
     if self.rank == 0:
         gather_list = [
-            torch.zeros_like(image, device=self.device) for _ in range(self.world_size)
+            torch.zeros_like(image, device=self.device)
+            for _ in range(self.world_size)
         ]
     else:
         gather_list = None
@@ -502,7 +519,8 @@ def pipeline_callback(
     # Gather previews from all workers
     if self.rank == 0:
         gather_list = [
-            torch.zeros_like(image, device=self.device) for _ in range(self.world_size)
+            torch.zeros_like(image, device=self.device)
+            for _ in range(self.world_size)
         ]
     else:
         gather_list = None
@@ -528,7 +546,7 @@ def pipeline_callback(
 * Updates every 5 steps to balance frequency and overhead
 * Uses TinyVAE for fast latent decoding
 * Automatic base64 encoding for browser display
-* `add_streaming_result()` sends updates to the client. [API Reference →](/serverless/distributed/api-reference#add_streaming_result)
+* `add_streaming_result()` sends updates to the client. [API Reference →](https://fal.ai/docs/serverless/distributed/api-reference.md#add_streaming_result)
 
 ### 4. Create the Main Application
 
@@ -581,14 +599,14 @@ class ExampleDistributedApp(fal.App):
         )
 ```
 
-<Info>
-  **Key Methods Used:**
-
-  * `DistributedRunner(worker_cls, world_size)` - Creates the runner. [API Reference →](/serverless/distributed/api-reference#distributedrunner)
-  * `await runner.start()` - Initializes all workers. [API Reference →](/serverless/distributed/api-reference#start)
-  * `await runner.invoke(payload)` - Executes workers and returns result. [API Reference →](/serverless/distributed/api-reference#invoke)
-  * `runner.stream(payload, as_text_events=True)` - Streams intermediate results. [API Reference →](/serverless/distributed/api-reference#stream)
-</Info>
+> [!NOTE]
+>
+> **Key Methods Used:**
+>
+> * `DistributedRunner(worker_cls, world_size)` - Creates the runner. [API Reference →](https://fal.ai/docs/serverless/distributed/api-reference.md#distributedrunner)
+> * `await runner.start()` - Initializes all workers. [API Reference →](https://fal.ai/docs/serverless/distributed/api-reference.md#start)
+> * `await runner.invoke(payload)` - Executes workers and returns result. [API Reference →](https://fal.ai/docs/serverless/distributed/api-reference.md#invoke)
+> * `runner.stream(payload, as_text_events=True)` - Streams intermediate results. [API Reference →](https://fal.ai/docs/serverless/distributed/api-reference.md#stream)
 
 **Configuration:**
 
@@ -605,7 +623,6 @@ class ExampleRequest(BaseModel):
     num_inference_steps: int = Field(default=20)
     width: int = Field(default=1024)
     height: int = Field(default=1024)
-
 
 class ExampleResponse(BaseModel):
     image: File = Field()
@@ -630,18 +647,15 @@ fal run fal_demos/distributed/inference/parallel_sdxl/app.py::ExampleDistributed
 fal deploy parallel-sdxl
 ```
 
-<Info>
-  After running `fal run` or `fal deploy`, you'll see a URL like `https://fal.ai/dashboard/sdk/username/app-id/`. You can:
-
-  * **Test in the Playground**: Click the URL or visit it in your browser to open the interactive playground
-  * **View on Dashboard**: Visit [fal.ai/dashboard](https://fal.ai/dashboard) to see all your apps, monitor usage, and manage deployments
-</Info>
+> [!NOTE]
+>
+> `fal run` prints a Playground URL for its temporary app. After `fal deploy`, open the persistent app in the [Apps dashboard](https://fal.ai/dashboard/apps). Follow [Testing Your Own Apps](https://fal.ai/docs/documentation/model-apis/playground.md#your-own-apps) to use the app's Playground.
 
 ### Using the Application
 
 **Test in the Playground:**
 
-After deploying, open the URL provided by the CLI (e.g., `https://fal.ai/dashboard/sdk/username/app-id/`) in your browser to access an interactive playground where you can test your app with a UI.
+Select **Playground** under **Testing** in the app sidebar. Choose an endpoint. Click **Run**.
 
 **Call from Code:**
 
@@ -654,8 +668,8 @@ result = fal_client.submit(
     "username/app-name",  # Replace with your deployed app name
     arguments={
         "prompt": "A serene mountain landscape at sunset",
-        "num_inference_steps": 30,
-    },
+        "num_inference_steps": 30
+    }
 )
 
 # Get the result
@@ -672,33 +686,31 @@ for event in fal_client.stream(
     "username/app-name",  # Replace with your deployed app name
     arguments={
         "prompt": "A serene mountain landscape at sunset",
-        "num_inference_steps": 30,
+        "num_inference_steps": 30
     },
-    path="/stream",
+    path="/stream"
 ):
     print(f"Step {event['step']}: {event['progress'] * 100}%")
     if event.get("preview_image"):
         print(f"Preview available: {event['preview_image'].url}")
 ```
 
-<Note>
-  For other languages (JavaScript, TypeScript, etc.) and advanced client usage, see the [Client Libraries documentation](/model-apis/clients/javascript).
-</Note>
+> [!NOTE]
+>
+> For other languages (JavaScript, TypeScript, etc.) and advanced client usage, see the [Client Libraries documentation](https://fal.ai/docs/model-apis/clients/javascript.md).
 
 ## Next Steps
 
-<CardGroup cols={2}>
-  <Card title="Multi-GPU Workloads Overview" icon="diagram-project" href="/serverless/distributed/overview">
-    Learn about other parallelism strategies
-  </Card>
+> [card] [Multi-GPU Workloads Overview](https://fal.ai/docs/serverless/distributed/overview.md)
+>
+> Learn about other parallelism strategies
 
-  <Card title="Deploy Text-to-Image Model" icon="image" href="/serverless/tutorials/deploy-text-to-image-model">
-    Single-GPU image generation
-  </Card>
-</CardGroup>
+> [card] [Deploy Text-to-Image Model](https://fal.ai/docs/serverless/tutorials/deploy-text-to-image-model.md)
+>
+> Single-GPU image generation
 
 ## Additional Resources
 
-* [fal.distributed API Reference](/serverless/distributed/api-reference)
+* [fal.distributed API Reference](https://fal.ai/docs/serverless/distributed/api-reference.md)
 * [PyTorch Distributed Documentation](https://pytorch.org/docs/stable/distributed.html)
 * [Parallel SDXL Source Code](https://github.com/fal-ai-community/fal-demos/tree/main/fal_demos/distributed/inference/parallel_sdxl)

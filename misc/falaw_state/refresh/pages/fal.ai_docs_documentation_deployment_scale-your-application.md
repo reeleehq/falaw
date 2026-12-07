@@ -2,13 +2,31 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # Scaling Parameter Reference
 
 > All scaling parameters for controlling runners, cold starts, and costs.
 
-<Note>
-  **WebSocket apps:** All runner scaling parameters below (`keep_alive`, `min_concurrency`, `max_concurrency`, `concurrency_buffer`, `scaling_delay`, `max_multiplexing`, `request_timeout`) apply to WebSocket-based apps the same as queue-based apps. See [Real-Time Inference](/docs/documentation/model-apis/inference/real-time#differences-from-queue-based-inference) for differences in queue-level parameters like retries and priority.
-</Note>
+> [!NOTE]
+>
+> **WebSocket apps:** All runner scaling parameters below (`keep_alive`, `min_concurrency`, `max_concurrency`, `concurrency_buffer`, `scaling_delay`, `max_multiplexing`, `request_timeout`) apply to WebSocket-based apps the same as queue-based apps. See [Real-Time Inference](https://fal.ai/docs/documentation/model-apis/inference/real-time.md#differences-from-queue-based-inference) for differences in queue-level parameters like retries and priority.
 
 ### min\_concurrency
 
@@ -46,9 +64,9 @@ fal apps scale myapp --concurrency-buffer 2
 
 **When to use:** You expect traffic spikes and want headroom.
 
-<Note>
-  When `concurrency_buffer` is higher than `min_concurrency`, it takes precedence. The system keeps whichever is higher.
-</Note>
+> [!NOTE]
+>
+> When `concurrency_buffer` is higher than `min_concurrency`, it takes precedence. The system keeps whichever is higher.
 
 ### concurrency\_buffer\_perc
 
@@ -65,13 +83,15 @@ class MyApp(fal.App):
 fal apps scale myapp --concurrency-buffer-perc 20
 ```
 
-<Note>
-  The actual buffer is the **maximum** of `concurrency_buffer` and `concurrency_buffer_perc / 100 * request volume`. So `concurrency_buffer` acts as a minimum floor for the buffer.
-</Note>
+> [!NOTE]
+>
+> The actual buffer is the **maximum** of `concurrency_buffer` and `concurrency_buffer_perc / 100 * request volume`. So `concurrency_buffer` acts as a minimum floor for the buffer.
 
 ### max\_concurrency
 
-Upper limit for total runners. Prevents runaway costs.
+**Default:** 2 when you do not set it
+
+Upper limit for total runners. Prevents runaway costs. A rollout can briefly start replacement runners on top of this limit. See [Rolling Out Existing Runners](https://fal.ai/docs/documentation/deployment/machine-types.md#rolling-out-existing-runners).
 
 ```python theme={null}
 class MyApp(fal.App):
@@ -154,7 +174,7 @@ In all cases, the same shutdown sequence occurs:
 3. **`teardown()` runs** -- called after all in-flight requests complete, to clean up resources.
 4. **`SIGKILL` sent** -- when the grace period expires, the process is forcefully killed regardless of whether `teardown()` has finished.
 
-Without a sufficient grace period, long-running requests may consume the entire window, causing `teardown()` to be skipped when `SIGKILL` arrives. See [App Lifecycle](/docs/documentation/development/app-lifecycle) for more details on the shutdown lifecycle.
+Without a sufficient grace period, long-running requests may consume the entire window, causing `teardown()` to be skipped when `SIGKILL` arrives. See [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md) for more details on the shutdown lifecycle.
 
 ```python theme={null}
 class MyApp(fal.App):
@@ -172,13 +192,13 @@ class MyApp(fal.App):
         self.upload_results()
 ```
 
-<Warning>
-  The grace period is a **shared budget** between finishing in-flight requests and running `teardown()`. If your requests take 90 seconds to complete and your grace period is 120 seconds, `teardown()` only has 30 seconds to run. Use `handle_exit()` to stop request processing early and leave enough time for cleanup.
-</Warning>
+> [!WARNING]
+>
+> The grace period is a **shared budget** between finishing in-flight requests and running `teardown()`. If your requests take 90 seconds to complete and your grace period is 120 seconds, `teardown()` only has 30 seconds to run. Use `handle_exit()` to stop request processing early and leave enough time for cleanup.
 
-<Note>
-  During the grace period, the runner is still billed as active compute. Set this to the minimum value needed for your workload to shut down cleanly.
-</Note>
+> [!NOTE]
+>
+> During the grace period, the runner is still billed as active compute. Set this to the minimum value needed for your workload to shut down cleanly.
 
 ### machine\_type
 
@@ -187,7 +207,6 @@ GPU/CPU instance type for your runners.
 ```python theme={null}
 class MyApp(fal.App):
     machine_type = "GPU-A100"
-
 
 # With fallback options (tried in order)
 class MyApp(fal.App):
@@ -202,25 +221,19 @@ class MyApp(fal.App):
 
 App with `min_concurrency=1`, `concurrency_buffer=1`, `max_multiplexing=1`, `max_concurrency=10`:
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/examples/scaling-same-buffer-and-min-concurrency.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=cf1a7cc234b7a0ad44cff1074c6fab6c" width="1200" height="800" data-path="images/examples/scaling-same-buffer-and-min-concurrency.png" />
-</Frame>
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/examples/scaling-same-buffer-and-min-concurrency.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=cf1a7cc234b7a0ad44cff1074c6fab6c)
 
 #### No multiplexing
 
 App with `min_concurrency=3`, `concurrency_buffer=2`, `max_multiplexing=1`, `max_concurrency=10`:
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/examples/scaling-no-multiplexing.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=1fb0e1b18956e253dc14fd1765f25ede" width="1200" height="800" data-path="images/examples/scaling-no-multiplexing.png" />
-</Frame>
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/examples/scaling-no-multiplexing.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=1fb0e1b18956e253dc14fd1765f25ede)
 
 #### With multiplexing
 
 App with `min_concurrency=0`, `concurrency_buffer=2`, `max_multiplexing=4`, `max_concurrency=6`:
 
-<Frame>
-  <img src="https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/examples/scaling-with-multiplexing.png?fit=max&auto=format&n=_1QeqsRe91WUAOCJ&q=85&s=147a42ec4854780366bf4328dd401f9f" width="1200" height="800" data-path="images/examples/scaling-with-multiplexing.png" />
-</Frame>
+![](https://mintcdn.com/fal-d8505a2e/_1QeqsRe91WUAOCJ/images/examples/scaling-with-multiplexing.png?fit=max\&auto=format\&n=_1QeqsRe91WUAOCJ\&q=85\&s=147a42ec4854780366bf4328dd401f9f)
 
 With multiplexing of 4, a single runner handles up to 4 requests simultaneously. Even with `min_concurrency=0`, the system keeps 2 runners alive for the buffer.
 
@@ -234,14 +247,10 @@ With multiplexing of 4, a single runner handles up to 4 requests simultaneously.
 * **Monitor with analytics** and tune parameters based on real usage patterns
 * **Set `max_concurrency`** to prevent runaway costs during unexpected traffic spikes
 
-<Card title="Updating Your Configuration" icon="arrow-right" href="/docs/documentation/deployment/scaling-configuration">
-  Learn how to set parameters via code, CLI, or dashboard -- and how they behave across deploys
-</Card>
+> [card] [Updating Your Configuration](https://fal.ai/docs/documentation/deployment/scaling-configuration.md)
+>
+> Learn how to set parameters via code, CLI, or dashboard -- and how they behave across deploys
 
 ## Video Walkthrough
 
 See concurrency buffer and scaling delay in action:
-
-<Frame>
-  <iframe className="w-full aspect-video rounded-lg" srcdoc="<style>*{padding:0;margin:0;overflow:hidden}html,body{height:100%}img,span{position:absolute;width:100%;top:0;bottom:0;margin:auto}span{height:1.5em;text-align:center;font:48px/1.5 sans-serif;color:white;text-shadow:0 0 0.5em black}</style><a href='https://www.youtube.com/embed/gDJJ9bppyV8?start=75&end=222&autoplay=1'><img src='/docs/docs/images/video-thumbs/scale-your-application.jpg' alt='Scaling Parameters - fal Serverless'><span>▶</span></a>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen />
-</Frame>

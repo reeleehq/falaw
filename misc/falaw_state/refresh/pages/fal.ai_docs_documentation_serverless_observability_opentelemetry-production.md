@@ -2,11 +2,29 @@
 > Fetch the complete documentation index at: https://fal.ai/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
+> ## Agent Instructions
+> fal has two developer products. Model APIs run hosted models through an API key. fal Serverless deploys your own Python apps and models on fal GPUs.
+> To call a hosted model, start with the [Quick Start](https://fal.ai/docs/documentation/quickstart.md) and the [Model APIs overview](https://fal.ai/docs/documentation/model-apis/overview.md).
+> To deploy your own model with fal Serverless, start with these pages:
+> - [Introduction to Serverless](https://fal.ai/docs/documentation/serverless/index.md): What fal Serverless is and the three ways to deploy on it.
+> - [Installation & Setup](https://fal.ai/docs/documentation/development/getting-started/installation.md): Install the fal CLI with `pip install fal` and authenticate.
+> - [Quick Start](https://fal.ai/docs/documentation/development/getting-started/quick-start.md): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`.
+> - [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md): How a `fal.App` goes from code to running runners.
+> - [Define Your Endpoints](https://fal.ai/docs/documentation/development/endpoints-overview.md): Structure the API endpoints that your app exposes.
+> - [Deploy to Production](https://fal.ai/docs/documentation/deployment/deploy-to-production.md): Persistent URLs, authentication modes, and automatic scaling.
+> - [Machine Types](https://fal.ai/docs/documentation/deployment/machine-types.md): Available GPU and CPU machine types and how to choose one.
+> - [Pricing](https://fal.ai/docs/documentation/serverless/pricing.md): Per-second billing and the runner states that are billed.
+> - [Scaling Parameter Reference](https://fal.ai/docs/documentation/deployment/scale-your-application.md): Parameters that control runners, concurrency, and scale to zero.
+> - [Optimizing Cold Starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts.md): Causes of cold starts and ways to make them shorter.
+> - [Examples](https://fal.ai/docs/examples/index.md): Complete Serverless apps for image, video, audio, 3D, realtime, and multi-GPU workloads.
+> - [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal.md): Guides to move an existing Docker server or an app from another platform to fal.
+> fal Serverless deploys need access that the fal team approves for each account. Request access at https://fal.ai/dashboard/serverless-get-started.
+
 # OpenTelemetry in Production
 
 > Configure sampling, batch export tuning, and graceful flush so your traces hold up under production load
 
-Exporting 100% of traces from a high-throughput app generates significant backend ingestion cost, and spans buffered in `BatchSpanProcessor` are silently dropped when a runner shuts down if they are not flushed before `SIGKILL` arrives. For basic tracing setup, start with [Custom Traces](/docs/documentation/serverless/observability/opentelemetry-traces).
+Exporting 100% of traces from a high-throughput app generates significant backend ingestion cost, and spans buffered in `BatchSpanProcessor` are silently dropped when a runner shuts down if they are not flushed before `SIGKILL` arrives. For basic tracing setup, start with [Custom Traces](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-traces.md).
 
 ## Conditional Tracing
 
@@ -77,7 +95,7 @@ Start with `OTEL_SAMPLE_RATE=0.1` under heavy load and increase it if you need m
 processor = BatchSpanProcessor(
     OTLPSpanExporter(),
     # Drop oldest spans when the in-memory queue is full.
-    # Increase this if you see "SpanProcessor queue is full" warnings.
+    # Increase this if you see "Queue full, dropping Span." warnings.
     max_queue_size=2048,
     # Spans per HTTP request to the collector.
     # Larger batches reduce request overhead at the cost of higher memory use.
@@ -89,16 +107,16 @@ processor = BatchSpanProcessor(
 )
 ```
 
-| Parameter               | Default | When to increase                                   |
-| ----------------------- | ------- | -------------------------------------------------- |
-| `max_queue_size`        | 2048    | Seeing dropped spans under burst traffic           |
-| `max_export_batch_size` | 512     | High span volume with low per-request overhead     |
-| `schedule_delay_millis` | 5000    | Backend is overwhelmed by frequent export requests |
-| `export_timeout_millis` | 30000   | Backend is slow or on a high-latency network       |
+| Parameter | Default | When to increase |
+| - | - | - |
+| `max_queue_size` | 2048 | Seeing dropped spans under burst traffic |
+| `max_export_batch_size` | 512 | High span volume with low per-request overhead |
+| `schedule_delay_millis` | 5000 | Backend is overwhelmed by frequent export requests |
+| `export_timeout_millis` | 30000 | Backend is slow or on a high-latency network |
 
 ## Flushing on Shutdown
 
-fal gives runners a 5-second grace period between `SIGTERM` and `SIGKILL`. `teardown()` runs during that window, after all in-flight requests finish. See [App Lifecycle](/docs/documentation/development/app-lifecycle) for the full shutdown sequence.
+By default, fal gives runners a 5-second grace period between `SIGTERM` and `SIGKILL`. You can change it with the `termination_grace_period_seconds` property. `teardown()` runs during that window, after all in-flight requests finish. See [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md) for the full shutdown sequence.
 
 Call `force_flush()` in `teardown()`, not in your endpoint handler. Per-request flushing adds latency on every call; `BatchSpanProcessor` handles periodic exports on its own schedule.
 
@@ -108,7 +126,6 @@ import os
 import fal
 from fal.toolkit import Image
 from pydantic import BaseModel, Field
-
 
 def setup_tracer(service_name: str):
     from opentelemetry import trace
@@ -184,9 +201,7 @@ class ProductionApp(fal.App):
             root.set_attribute("model.name", "stable-diffusion-xl-base-1.0")
 
             with self.tracer.start_as_current_span("inference"):
-                result = self.pipe(
-                    input.prompt, num_inference_steps=input.num_inference_steps
-                )
+                result = self.pipe(input.prompt, num_inference_steps=input.num_inference_steps)
 
             with self.tracer.start_as_current_span("upload"):
                 image = Image.from_pil(result.images[0])
@@ -202,26 +217,24 @@ class ProductionApp(fal.App):
             self.tracer_provider.force_flush(timeout_millis=4000)
 ```
 
-<Warning>
-  The 5-second grace period is a shared budget across `handle_exit()`, remaining in-flight requests, `teardown()`, and `force_flush()`. If your endpoint handles long-running requests, use `handle_exit()` to signal them to stop early so `teardown()` has enough time to flush. See [App Lifecycle](/docs/documentation/development/app-lifecycle) for the full shutdown sequence.
-</Warning>
+> [!WARNING]
+>
+> The 5-second grace period is a shared budget across `handle_exit()`, remaining in-flight requests, `teardown()`, and `force_flush()`. If your endpoint handles long-running requests, use `handle_exit()` to signal them to stop early so `teardown()` has enough time to flush. See [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md) for the full shutdown sequence.
 
 ## What's Next
 
-<CardGroup cols={2}>
-  <Card title="Custom Traces" icon="code-branch" href="/docs/documentation/serverless/observability/opentelemetry-traces">
-    Add spans to trace inference stages end to end
-  </Card>
+> [card] [Custom Traces](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-traces.md)
+>
+> Add spans to trace inference stages end to end
 
-  <Card title="Exporting Metrics" icon="chart-bar" href="/docs/documentation/serverless/observability/exporting-metrics">
-    Scrape fal's Prometheus-compatible metrics endpoint
-  </Card>
+> [card] [Exporting Metrics](https://fal.ai/docs/documentation/serverless/observability/exporting-metrics.md)
+>
+> Scrape fal's Prometheus-compatible metrics endpoint
 
-  <Card title="Cross-Service Tracing" icon="diagram-project" href="/docs/documentation/serverless/observability/opentelemetry-cross-service">
-    Connect traces across multiple fal apps
-  </Card>
+> [card] [Cross-Service Tracing](https://fal.ai/docs/documentation/serverless/observability/opentelemetry-cross-service.md)
+>
+> Connect traces across multiple fal apps
 
-  <Card title="App Lifecycle" icon="rotate" href="/docs/documentation/development/app-lifecycle">
-    Full shutdown sequence and grace period details
-  </Card>
-</CardGroup>
+> [card] [App Lifecycle](https://fal.ai/docs/documentation/development/app-lifecycle.md)
+>
+> Full shutdown sequence and grace period details
