@@ -67,24 +67,48 @@ def reported_inference_time_s(metrics: Optional[dict]) -> Optional[float]:
     return as_seconds((metrics or {}).get("inference_time"))
 
 
+def _run_cost(
+    call: "CallPlan", *, cache_hit: bool, inference_time_s: Optional[float]
+) -> tuple[Optional[float], Optional["CostBasis"]]:
+    """The one rule behind :func:`run_cost_usd` and :func:`run_cost_basis`.
+
+    Returns ``(cost, basis)``; ``basis`` is set only when the cost was priced from
+    run time. Run-time pricing reads fal's catalogue rate, so it applies only to a
+    call fal ran (``call.backend``): another backend's run with no plan estimate is
+    unknown, not fal's price. A plan estimate, when the call has one, stands
+    whatever the backend.
+    """
+    from .canonical import DFLT_BACKEND
+    from .cost import compute_time_cost_usd
+    from .reprice import catalogue_cost_basis
+
+    if cache_hit:
+        return 0.0, None
+    if call.estimated_cost_usd is not None:
+        return call.estimated_cost_usd, None
+    if call.backend != DFLT_BACKEND:
+        return None, None
+    cost = compute_time_cost_usd(call.application, inference_time_s=inference_time_s)
+    if cost is None:
+        return None, None
+    return cost, catalogue_cost_basis(
+        call.application, compute_seconds=inference_time_s
+    )
+
+
 def run_cost_usd(
     call: "CallPlan", *, cache_hit: bool, inference_time_s: Optional[float]
 ) -> Optional[float]:
     """Estimated USD one executed call cost, or ``None`` when unknown.
 
     ``0.0`` on a cache hit (nothing was billed); else the call's plan-time
-    estimate; else, for a model priced per compute second, its rate times the
-    run time fal reported (falaw#144; a reported ``0.0`` is a known ``$0``, so a
-    zero is the run's own claim, not a gap). The one rule the executor stamps on the
-    artifact and :class:`ExecutionReport` sums, so the two cannot disagree.
+    estimate; else, for a model priced per compute second and run by fal, its
+    rate times the run time fal reported (falaw#144; a reported ``0.0`` is a known
+    ``$0``, so a zero is the run's own claim, not a gap). The one rule the executor
+    stamps on the artifact and :class:`ExecutionReport` sums, so the two cannot
+    disagree.
     """
-    from .cost import compute_time_cost_usd
-
-    if cache_hit:
-        return 0.0
-    if call.estimated_cost_usd is not None:
-        return call.estimated_cost_usd
-    return compute_time_cost_usd(call.application, inference_time_s=inference_time_s)
+    return _run_cost(call, cache_hit=cache_hit, inference_time_s=inference_time_s)[0]
 
 
 def run_cost_basis(
@@ -93,21 +117,16 @@ def run_cost_basis(
     """The :class:`~falaw.CostBasis` of a figure :func:`run_cost_usd` priced from run time.
 
     Only the compute-second path (falaw#144) has one: the observed ``compute_seconds``
-    on the catalogue pricer, so :func:`falaw.reprice_plan`'s rule re-quotes the run
-    at today's rate (falaw#174). ``None`` for a cache hit, a plan-time estimate, or
-    an unpriced call.
-    """
-    from .cost import compute_time_cost_usd
-    from .reprice import catalogue_cost_basis
+    on the catalogue pricer, so the pricer re-quotes *that run* at today's rate
+    (falaw#174). ``None`` for a cache hit, a plan-time estimate, a call another
+    backend ran, or an unpriced call.
 
-    if cache_hit or call.estimated_cost_usd is not None:
-        return None
-    if (
-        compute_time_cost_usd(call.application, inference_time_s=inference_time_s)
-        is None
-    ):
-        return None
-    return catalogue_cost_basis(call.application, compute_seconds=inference_time_s)
+    The basis records an observation, not a bound: never stamp it, or the figure
+    it prices, as a future call's ``estimated_cost_usd``. The next run can take
+    longer, and a spend gate would read one past run's time as a quote
+    (falaw#181).
+    """
+    return _run_cost(call, cache_hit=cache_hit, inference_time_s=inference_time_s)[1]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
