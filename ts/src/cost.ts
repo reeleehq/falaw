@@ -46,7 +46,7 @@ export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hin
       // negative is unknown, never free ('' would otherwise coerce to 0)
       const cs: unknown = hints.compute_seconds;
       if (typeof cs !== 'number' || !Number.isFinite(cs) || cs < 0) return null;
-      return ce.amount * cs * count;
+      return ce.amount * (cs + 0) * count; // -0 + 0 === 0, as Python's as_seconds
     }
     default:
       return null;

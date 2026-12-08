@@ -74,8 +74,9 @@ def _run_cost(
 
     Returns ``(cost, basis)``; ``basis`` is set only when the cost was priced from
     run time. Run-time pricing reads fal's catalogue rate, so it applies only to a
-    call fal ran (``call.backend``): another backend's run is unknown, not fal's
-    price.
+    call fal ran (``call.backend``): another backend's run with no plan estimate is
+    unknown, not fal's price. A plan estimate, when the call has one, stands
+    whatever the backend.
     """
     from .canonical import DFLT_BACKEND
     from .cost import compute_time_cost_usd

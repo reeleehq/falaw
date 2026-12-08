@@ -315,24 +315,22 @@ def test_a_bad_compute_seconds_hint_is_unknown_not_a_price(_compute_billed_model
     assert estimate_call_cost(_compute_billed_model, compute_seconds=bad) is None
 
 
-def test_a_bad_saved_quantity_is_one_unknown_row_not_an_aborted_reprice(
-    _compute_billed_model, monkeypatch
+@pytest.mark.parametrize("quote", [-0.0025, float("nan"), float("inf")])
+def test_a_bad_quote_is_one_unknown_row_not_an_aborted_reprice(
+    _compute_billed_model, monkeypatch, quote
 ):
+    from dataclasses import replace
+
     import falaw.reprice as reprice
     from falaw import reprice_plan
     from falaw.reprice import Pricer
 
     monkeypatch.setattr(reprice, "get_model", lambda _id: _compute_billed_model)
     basis = reprice.catalogue_cost_basis(APP, compute_seconds=4.0)
-    bad = Pricer(quote=lambda b: -0.0025, table=basis.table)
-    good_call = replace_cost(_call(), 0.002, basis)
+    bad = Pricer(quote=lambda b: quote, table=basis.table)
+    good_call = replace(_call(), estimated_cost_usd=0.002, cost_basis=basis)
     out = reprice_plan(
         Plan(calls=(good_call,)), pricers={basis.pricer: bad}
     )
     assert out.calls[0].status == "unknown"
 
-
-def replace_cost(call, cost, basis):
-    from dataclasses import replace
-
-    return replace(call, estimated_cost_usd=cost, cost_basis=basis)
