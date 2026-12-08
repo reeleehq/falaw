@@ -334,3 +334,33 @@ def test_a_bad_quote_is_one_unknown_row_not_an_aborted_reprice(
     )
     assert out.calls[0].status == "unknown"
 
+
+def _broken_converter(raw, call):
+    raise OSError("fetching the result's file failed")
+
+
+@pytest.mark.parametrize("metrics", [{"inference_time": 2.0}, None])
+def test_a_priced_call_that_completed_and_then_failed_counts_at_its_estimate(monkeypatch, metrics):
+    """fal finished the run (so it billed), and fetching the result failed: the spend
+    must count it, with or without metrics; it used to read $0 and not unknown."""
+    from dataclasses import replace
+
+    _install_fal(monkeypatch, metrics)
+    priced = replace(_call("billed"), estimated_cost_usd=0.04)
+    report = execute_plan_isolated(Plan(calls=(priced,)), artifact_converter=_broken_converter)
+    (outcome,) = report.outcomes
+    assert outcome.status == "failed" and outcome.completed is True
+    assert report.estimated_spend_usd == pytest.approx(0.04)
+    assert report.has_unknown_costs is False
+
+
+def test_a_priced_call_that_raised_before_completing_is_not_counted(monkeypatch):
+    """An error event's metrics on a priced call are not proof it billed."""
+    from dataclasses import replace
+
+    _install_failing_fal(monkeypatch, {"inference_time": 3.0})
+    priced = replace(_call("raised"), estimated_cost_usd=0.04)
+    report = execute_plan_isolated(Plan(calls=(priced,)))
+    (outcome,) = report.outcomes
+    assert outcome.status == "failed" and outcome.completed is False
+    assert report.estimated_spend_usd == 0.0
