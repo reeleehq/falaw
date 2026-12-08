@@ -5,6 +5,7 @@ under ``tests/fixtures/llm_rates/``; no test may reach fal or OpenRouter."""
 
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import warnings
