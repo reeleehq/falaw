@@ -271,10 +271,7 @@ def test_compute_seconds_hint_prices_through_the_one_estimator(_compute_billed_m
 def test_a_run_priced_from_run_time_carries_a_basis_that_re_quotes(
     _compute_billed_model, monkeypatch
 ):
-    from dataclasses import replace
-
     import falaw.reprice as reprice
-    from falaw import reprice_plan
     from falaw.outcomes import CallOutcome, run_cost_basis
 
     monkeypatch.setattr(reprice, "get_model", lambda _id: _compute_billed_model)
@@ -285,8 +282,9 @@ def test_a_run_priced_from_run_time_carries_a_basis_that_re_quotes(
         index=0, call=call, status="failed", error=RuntimeError("x"), metrics={"inference_time": 4.0}
     )
     assert outcome.run_cost_basis == basis
-    quoted = replace(call, estimated_cost_usd=outcome.run_cost_usd, cost_basis=basis)
-    assert reprice_plan(Plan(calls=(quoted,))).calls[0].status == "unchanged"
+    # the basis re-quotes *that run* at today's rate; it is an observation, never
+    # a future call's estimated_cost_usd (falaw#181)
+    assert reprice.DFLT_PRICERS[basis.pricer].quote(basis) == outcome.run_cost_usd
 
 
 def test_no_run_basis_for_a_hit_an_estimate_or_a_model_not_priced_that_way():
@@ -300,3 +298,41 @@ def test_no_run_basis_for_a_hit_an_estimate_or_a_model_not_priced_that_way():
     assert run_cost_basis(priced, cache_hit=False, inference_time_s=4.0) is None
     other = replace(_call(), application="fal-ai/flux/dev")
     assert run_cost_basis(other, cache_hit=False, inference_time_s=4.0) is None
+
+
+def test_a_run_on_another_backend_is_not_priced_at_fals_rate(_compute_billed_model):
+    from dataclasses import replace
+
+    from falaw.outcomes import run_cost_basis, run_cost_usd
+
+    local = replace(_call(), backend="comfyui")
+    assert run_cost_usd(local, cache_hit=False, inference_time_s=10.0) is None
+    assert run_cost_basis(local, cache_hit=False, inference_time_s=10.0) is None
+
+
+@pytest.mark.parametrize("bad", [-5.0, float("nan"), float("inf"), "40", "", True])
+def test_a_bad_compute_seconds_hint_is_unknown_not_a_price(_compute_billed_model, bad):
+    assert estimate_call_cost(_compute_billed_model, compute_seconds=bad) is None
+
+
+def test_a_bad_saved_quantity_is_one_unknown_row_not_an_aborted_reprice(
+    _compute_billed_model, monkeypatch
+):
+    import falaw.reprice as reprice
+    from falaw import reprice_plan
+    from falaw.reprice import Pricer
+
+    monkeypatch.setattr(reprice, "get_model", lambda _id: _compute_billed_model)
+    basis = reprice.catalogue_cost_basis(APP, compute_seconds=4.0)
+    bad = Pricer(quote=lambda b: -0.0025, table=basis.table)
+    good_call = replace_cost(_call(), 0.002, basis)
+    out = reprice_plan(
+        Plan(calls=(good_call,)), pricers={basis.pricer: bad}
+    )
+    assert out.calls[0].status == "unknown"
+
+
+def replace_cost(call, cost, basis):
+    from dataclasses import replace
+
+    return replace(call, estimated_cost_usd=cost, cost_basis=basis)

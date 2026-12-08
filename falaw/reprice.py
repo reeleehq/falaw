@@ -40,6 +40,7 @@ the quote — the audit answer the frozen number could never give.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from typing import Callable, Iterator, Literal, Mapping, Optional
 
@@ -359,7 +360,9 @@ def _reprice_call(
         # row cost the caller the other 199 re-quotes.
         return unknown(f"{type(exc).__name__}: {exc}", basis_changed=basis_changed)
 
-    if new is None:
+    if new is None or not math.isfinite(new) or new < 0:
+        # a negative or NaN quote (a bad saved quantity) would fail CallPlan's own
+        # validation below and abort the whole re-quote: report it as unknown
         return unknown(
             f"{basis.pricer!r} cannot price {basis.priced!r} today",
             basis_changed=basis_changed,

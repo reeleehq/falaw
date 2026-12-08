@@ -110,6 +110,18 @@ describe('estimateCallCost', () => {
   });
 });
 
+describe('estimateCallCost compute_seconds guard', () => {
+  // Python's as_seconds reads these as unknown; JS coercion would read '' as 0 (free)
+  const record = { cost_estimate: { kind: 'per_compute_second', amount: 0.0005, currency: 'USD', notes: '', source: 'approximate' } };
+  it.each(['', '40', -5, Number.NaN, Number.POSITIVE_INFINITY, true])('%o is unknown, not a price', (bad) => {
+    const got = estimateCallCost(record as Parameters<typeof estimateCallCost>[0], { compute_seconds: bad as unknown as number });
+    expect(got).toBeNull();
+  });
+  it('a finite, non-negative number prices', () => {
+    expect(estimateCallCost(record as Parameters<typeof estimateCallCost>[0], { compute_seconds: 4 })).toBeCloseTo(0.002, 12);
+  });
+});
+
 describe('canonical byte-form', () => {
   const fixture = load<{
     blobs: { payload: unknown; blob: string; sha256: string }[];

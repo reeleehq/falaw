@@ -283,8 +283,11 @@ def estimate_call_cost(
             return None  # unknown token count → unpriceable, NOT free
         return ce.amount * tokens * count
     if ce.kind == "per_compute_second":
+        # machine time unknown until the run, or a measured ceiling; a negative,
+        # NaN or non-number reads as unknown, never as a (negative) price
+        compute_seconds = as_seconds(compute_seconds)
         if compute_seconds is None:
-            return None  # machine time unknown until the run, or a measured ceiling
+            return None
         return ce.amount * compute_seconds * count
     return None
 

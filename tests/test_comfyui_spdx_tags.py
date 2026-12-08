@@ -55,3 +55,32 @@ def test_a_decorated_agpl_tag_past_the_title_is_still_restricted(tmp_path):
     text = "MIT License\n" + "\n".join(f"line {i}" for i in range(20))
     text += "\n * SPDX-License-Identifier: AGPL-3.0-only *\n"
     assert _screen(tmp_path, text).agpl_packs == ("pack",)
+
+
+# The screen's verdict per id, pinned: the vocabulary comes from looks (falaw#173),
+# so a change to looks' data that widens or narrows what passes fails here, as a
+# reviewed edit, rather than silently moving the gate. Non-commercial ids pass
+# today because the screen only refuses the AGPL family and unreadable licences.
+PINNED_VERDICTS = {
+    "MIT": True,
+    "Apache-2.0": True,
+    "BSD-3-Clause": True,
+    "GPL-3.0-only": True,
+    "GPL-2.0-or-later": True,
+    "LGPL-3.0-or-later": True,
+    "CC-BY-NC-4.0": True,
+    "CC-BY-NC-SA-4.0": True,
+    "AGPL-3.0-only": False,
+    "AGPL-3.0-or-later": False,
+    "SSPL-1.0": False,
+    "BSD-4-Clause": False,
+}
+
+
+def test_each_ids_verdict_is_pinned(tmp_path):
+    got = {}
+    for i, spdx in enumerate(PINNED_VERDICTS):
+        root = tmp_path / str(i)
+        root.mkdir()
+        got[spdx] = _screen(root, f"SPDX-License-Identifier: {spdx}\n").passed
+    assert got == PINNED_VERDICTS
