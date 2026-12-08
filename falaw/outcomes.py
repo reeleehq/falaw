@@ -175,6 +175,12 @@ class CallOutcome:
     reason: str = ""
     """Human-readable explanation. Required for ``blocked``; free otherwise."""
 
+    completed: bool = False
+    """The backend finished the run and returned a result, though the call then
+    failed (fetching or converting the result): the run was billed. Only a
+    ``failed`` call sets it; :attr:`ExecutionReport.estimated_spend_usd` counts
+    such a call at its estimate."""
+
     metrics: Optional[dict[str, Any]] = field(default=None, hash=False)
     """fal's own account of the run that produced the artifact (falaw#127).
 
@@ -340,10 +346,12 @@ class ExecutionReport:
 
         - **Cache hits cost nothing**, and this reads the *observed*
           :attr:`CallOutcome.cache_hit`, not the plan-time prediction.
-        - **Failed calls are not counted**, unless fal reported run metrics
-          for them and the model is priced per compute second: that is
-          evidence the runner spent the time (falaw#153), so its estimate is
-          counted. Otherwise the vendor may or may not have billed a call that
+        - **Failed calls are not counted**, unless the run **completed** and
+          the call failed after it (:attr:`CallOutcome.completed`: fetching or
+          converting a paid result, the main billed-but-failed case), or fal
+          reported run metrics for it and the model is priced per compute
+          second: both are evidence the run was billed (falaw#153), so its
+          estimate is counted. Otherwise the vendor may or may not have billed a call that
           raised, and falaw cannot know which; adding an estimate for it would
           be inventing a number. Read :attr:`failed` to see how many calls are
           unaccounted for.
@@ -355,8 +363,10 @@ class ExecutionReport:
                 if (o.status == "succeeded" and not o.cache_hit)
                 or (
                     o.status == "failed"
-                    and o.call.estimated_cost_usd is None
-                    and o.metrics
+                    and (
+                        o.completed
+                        or (o.call.estimated_cost_usd is None and o.metrics)
+                    )
                 )
             ),
             0.0,

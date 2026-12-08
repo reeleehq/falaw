@@ -1354,11 +1354,16 @@ def _outcome_from_future(call: CallPlan, index: int, future) -> CallOutcome:
     if error is not None:
         if not isinstance(error, Exception):
             raise error
-        metrics = None
+        metrics, completed = None, False
         if isinstance(error, RunFailed):
-            error, metrics = error.error, error.metrics
+            error, metrics, completed = error.error, error.metrics, error.completed
         return CallOutcome(
-            index=index, call=call, status="failed", error=error, metrics=metrics
+            index=index,
+            call=call,
+            status="failed",
+            error=error,
+            metrics=metrics,
+            completed=completed,
         )
     artifact, cache_hit, metrics = future.result()
     return CallOutcome(
@@ -1548,9 +1553,9 @@ def _execute_call(
         artifact = converter(raw, call)
         stamped = _stamp_observed_cost(artifact, call, cache_hit=False, metrics=metrics)
     except Exception as error:
-        # The call ran and fal reported its metrics: a failed conversion of a
-        # paid response is the main "billed but failed" case (falaw#141).
-        raise RunFailed(error, metrics) from None
+        # The call ran to completion: a failed conversion of a paid response
+        # is the main "billed but failed" case (falaw#141), metrics or not.
+        raise RunFailed(error, metrics, completed=True) from None
     return stamped, False, metrics
 
 
@@ -1594,10 +1599,13 @@ class RunFailed(Exception):
     for the failed run, when it did: the run may still have been billed.
     """
 
-    def __init__(self, error: Exception, metrics: Optional[dict] = None):
+    def __init__(
+        self, error: Exception, metrics: Optional[dict] = None, *, completed: bool = False
+    ):
         super().__init__(error)
         self.error = error
         self.metrics = metrics
+        self.completed = completed
 
 
 def _stamp_observed_cost(
