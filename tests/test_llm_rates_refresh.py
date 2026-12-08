@@ -448,14 +448,18 @@ def test_llm_ceiling_usd_warns_when_the_committed_table_is_stale(monkeypatch):
 
 
 def test_llm_ceiling_usd_does_not_warn_for_a_fresh_override_table():
+    import datetime
+
     from falaw.llm_rates import LlmRate
 
+    # dated today, so the table is fresh whenever the suite runs (a fixed date
+    # went stale 90 days after it was written)
     fresh = {
         "my/model": LlmRate(
             model="my/model",
             tier="standard",
             per_call_usd=0.5,
-            date="2026-09-07",
+            date=datetime.date.today().isoformat(),
         )
     }
     with warnings.catch_warnings():
