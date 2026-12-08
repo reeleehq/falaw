@@ -1,4 +1,4 @@
-> built 2026-12-06 01:30 UTC from f6d5577 (main) · falaw 0.0.109. Details: build_info.json
+> built 2026-12-08 14:21 UTC from 270b740 (main) · falaw 0.0.111. Details: build_info.json
 
 # index.html.md
 
@@ -3595,7 +3595,7 @@ under-reporting is the one direction a capacity tool cannot afford.
 
 The total size in megabytes (10\*\*6 bytes), rounded to two decimals.
 
-### *class* falaw.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', metrics=None)
+### *class* falaw.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -3627,6 +3627,13 @@ re-executed). Run-level cost accounting reads this one.
 #### call *: [CallPlan](_autosummary/falaw.plan.html.md#falaw.plan.CallPlan)*
 
 The call this outcome is about — enough to retry it verbatim.
+
+#### completed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
+
+The backend finished the run and returned a result, though the call then
+failed (fetching or converting the result): the run was billed. Only a
+`failed` call sets it; [`ExecutionReport.estimated_spend_usd`](_autosummary/falaw.html.md#falaw.ExecutionReport.estimated_spend_usd) counts
+such a call at its estimate.
 
 #### error *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[BaseException](https://docs.python.org/3/builtins/exceptions.html#BaseException)]*
 
@@ -4063,10 +4070,12 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](_autosummary/falaw.html.md#falaw.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted**, unless fal reported run metrics
-  for them and the model is priced per compute second: that is
-  evidence the runner spent the time (falaw#153), so its estimate is
-  counted. Otherwise the vendor may or may not have billed a call that
+- **Failed calls are not counted**, unless the run **completed** and
+  the call failed after it ([`CallOutcome.completed`](_autosummary/falaw.html.md#falaw.CallOutcome.completed): fetching or
+  converting a paid result, the main billed-but-failed case), or fal
+  reported run metrics for it and the model is priced per compute
+  second: both are evidence the run was billed (falaw#153), so its
+  estimate is counted. Otherwise the vendor may or may not have billed a call that
   raised, and falaw cannot know which; adding an estimate for it would
   be inventing a number. Read [`failed`](_autosummary/falaw.html.md#falaw.ExecutionReport.failed) to see how many calls are
   unaccounted for.
@@ -9022,7 +9031,7 @@ False
 |------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | [`ExecutionReport`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport)([outcomes])                   | The result of running a Plan: one [`CallOutcome`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome) per call, in order.            |
 
-### *class* falaw.outcomes.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', metrics=None)
+### *class* falaw.outcomes.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -9054,6 +9063,13 @@ re-executed). Run-level cost accounting reads this one.
 #### call *: [CallPlan](_autosummary/falaw.plan.html.md#falaw.plan.CallPlan)*
 
 The call this outcome is about — enough to retry it verbatim.
+
+#### completed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
+
+The backend finished the run and returned a result, though the call then
+failed (fetching or converting the result): the run was billed. Only a
+`failed` call sets it; [`ExecutionReport.estimated_spend_usd`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport.estimated_spend_usd) counts
+such a call at its estimate.
 
 #### error *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[BaseException](https://docs.python.org/3/builtins/exceptions.html#BaseException)]*
 
@@ -9186,10 +9202,12 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted**, unless fal reported run metrics
-  for them and the model is priced per compute second: that is
-  evidence the runner spent the time (falaw#153), so its estimate is
-  counted. Otherwise the vendor may or may not have billed a call that
+- **Failed calls are not counted**, unless the run **completed** and
+  the call failed after it ([`CallOutcome.completed`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome.completed): fetching or
+  converting a paid result, the main billed-but-failed case), or fal
+  reported run metrics for it and the model is priced per compute
+  second: both are evidence the run was billed (falaw#153), so its
+  estimate is counted. Otherwise the vendor may or may not have billed a call that
   raised, and falaw cannot know which; adding an estimate for it would
   be inventing a number. Read [`failed`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport.failed) to see how many calls are
   unaccounted for.
@@ -9259,9 +9277,14 @@ objects themselves are not serializable.
 The [`CostBasis`](_autosummary/falaw.html.md#falaw.CostBasis) of a figure [`run_cost_usd()`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.run_cost_usd) priced from run time.
 
 Only the compute-second path (falaw#144) has one: the observed `compute_seconds`
-on the catalogue pricer, so [`falaw.reprice_plan()`](_autosummary/falaw.html.md#falaw.reprice_plan)’s rule re-quotes the run
-at today’s rate (falaw#174). `None` for a cache hit, a plan-time estimate, or
-an unpriced call.
+on the catalogue pricer, so the pricer re-quotes *that run* at today’s rate
+(falaw#174). `None` for a cache hit, a plan-time estimate, a call another
+backend ran, or an unpriced call.
+
+The basis records an observation, not a bound: never stamp it, or the figure
+it prices, as a future call’s `estimated_cost_usd`. The next run can take
+longer, and a spend gate would read one past run’s time as a quote
+(falaw#181).
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`CostBasis`](_autosummary/falaw.plan.html.md#falaw.plan.CostBasis)]
@@ -9271,10 +9294,11 @@ an unpriced call.
 Estimated USD one executed call cost, or `None` when unknown.
 
 `0.0` on a cache hit (nothing was billed); else the call’s plan-time
-estimate; else, for a model priced per compute second, its rate times the
-run time fal reported (falaw#144; a reported `0.0` is a known `$0`, so a
-zero is the run’s own claim, not a gap). The one rule the executor stamps on the
-artifact and [`ExecutionReport`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport) sums, so the two cannot disagree.
+estimate; else, for a model priced per compute second and run by fal, its
+rate times the run time fal reported (falaw#144; a reported `0.0` is a known
+`$0`, so a zero is the run’s own claim, not a gap). The one rule the executor
+stamps on the artifact and [`ExecutionReport`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.ExecutionReport) sums, so the two cannot
+disagree.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
@@ -9387,8 +9411,8 @@ append it to a scene-level Plan:
 
 ### Exceptions
 
-| [`RunFailed`](_autosummary/falaw.plan.html.md#falaw.plan.RunFailed)(error[, metrics])   | Worker-to-executor record of a failed call: the error, and fal's run metrics.   |
-|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`RunFailed`](_autosummary/falaw.plan.html.md#falaw.plan.RunFailed)(error[, metrics, completed])   | Worker-to-executor record of a failed call: the error, and fal's run metrics.   |
+|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 
 ### falaw.plan.CONTENT_REF_PREFIX *= 'sha256:'*
 
@@ -9690,7 +9714,7 @@ Return a new Plan with `calls[index]` replaced.
 * **Return type:**
   [`Plan`](_autosummary/falaw.plan.html.md#falaw.plan.Plan)
 
-### *exception* falaw.plan.RunFailed(error, metrics=None)
+### *exception* falaw.plan.RunFailed(error, metrics=None, , completed=False)
 
 Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
@@ -12439,7 +12463,7 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-12-06 01:30 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/f6d5577cba948ab2eae33831a2136c61ff34bea3"><code>f6d5577</code></a> on branch <code>main</code>, for **falaw 0.0.109** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 14:21 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/270b740c52edc3b8f993f8f8900ef823a5ebaa0a"><code>270b740</code></a> on branch <code>main</code>, for **falaw 0.0.111** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12448,7 +12472,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/f6d5577cba948ab2eae33831a2136c61ff34bea3"><code>f6d5577cba948ab2eae33831a2136c61ff34bea3</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/270b740c52edc3b8f993f8f8900ef823a5ebaa0a"><code>270b740c52edc3b8f993f8f8900ef823a5ebaa0a</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12459,9 +12483,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/47593299226">47593299226</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/48079463131">48079463131</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>f6d5577cba948ab2eae33831a2136c61ff34bea3</code> (in the history of the built commit) |
+| Event commit | <code>270b740c52edc3b8f993f8f8900ef823a5ebaa0a</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12486,13 +12510,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.109/">0.0.109</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/falaw/0.0.111/">0.0.111</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout f6d5577cba948ab2eae33831a2136c61ff34bea3
+git checkout 270b740c52edc3b8f993f8f8900ef823a5ebaa0a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -66,7 +66,7 @@ False
 |------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | [`ExecutionReport`](#falaw.outcomes.ExecutionReport)([outcomes])                   | The result of running a Plan: one [`CallOutcome`](#falaw.outcomes.CallOutcome) per call, in order.            |
 
-### *class* falaw.outcomes.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', metrics=None)
+### *class* falaw.outcomes.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -98,6 +98,13 @@ re-executed). Run-level cost accounting reads this one.
 #### call *: [CallPlan](falaw.plan.html.md#falaw.plan.CallPlan)*
 
 The call this outcome is about — enough to retry it verbatim.
+
+#### completed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
+
+The backend finished the run and returned a result, though the call then
+failed (fetching or converting the result): the run was billed. Only a
+`failed` call sets it; [`ExecutionReport.estimated_spend_usd`](#falaw.outcomes.ExecutionReport.estimated_spend_usd) counts
+such a call at its estimate.
 
 #### error *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[BaseException](https://docs.python.org/3/builtins/exceptions.html#BaseException)]*
 
@@ -230,10 +237,12 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](#falaw.outcomes.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted**, unless fal reported run metrics
-  for them and the model is priced per compute second: that is
-  evidence the runner spent the time (falaw#153), so its estimate is
-  counted. Otherwise the vendor may or may not have billed a call that
+- **Failed calls are not counted**, unless the run **completed** and
+  the call failed after it ([`CallOutcome.completed`](#falaw.outcomes.CallOutcome.completed): fetching or
+  converting a paid result, the main billed-but-failed case), or fal
+  reported run metrics for it and the model is priced per compute
+  second: both are evidence the run was billed (falaw#153), so its
+  estimate is counted. Otherwise the vendor may or may not have billed a call that
   raised, and falaw cannot know which; adding an estimate for it would
   be inventing a number. Read [`failed`](#falaw.outcomes.ExecutionReport.failed) to see how many calls are
   unaccounted for.
@@ -303,9 +312,14 @@ objects themselves are not serializable.
 The [`CostBasis`](falaw.html.md#falaw.CostBasis) of a figure [`run_cost_usd()`](#falaw.outcomes.run_cost_usd) priced from run time.
 
 Only the compute-second path (falaw#144) has one: the observed `compute_seconds`
-on the catalogue pricer, so [`falaw.reprice_plan()`](falaw.html.md#falaw.reprice_plan)’s rule re-quotes the run
-at today’s rate (falaw#174). `None` for a cache hit, a plan-time estimate, or
-an unpriced call.
+on the catalogue pricer, so the pricer re-quotes *that run* at today’s rate
+(falaw#174). `None` for a cache hit, a plan-time estimate, a call another
+backend ran, or an unpriced call.
+
+The basis records an observation, not a bound: never stamp it, or the figure
+it prices, as a future call’s `estimated_cost_usd`. The next run can take
+longer, and a spend gate would read one past run’s time as a quote
+(falaw#181).
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`CostBasis`](falaw.plan.html.md#falaw.plan.CostBasis)]
@@ -315,10 +329,11 @@ an unpriced call.
 Estimated USD one executed call cost, or `None` when unknown.
 
 `0.0` on a cache hit (nothing was billed); else the call’s plan-time
-estimate; else, for a model priced per compute second, its rate times the
-run time fal reported (falaw#144; a reported `0.0` is a known `$0`, so a
-zero is the run’s own claim, not a gap). The one rule the executor stamps on the
-artifact and [`ExecutionReport`](#falaw.outcomes.ExecutionReport) sums, so the two cannot disagree.
+estimate; else, for a model priced per compute second and run by fal, its
+rate times the run time fal reported (falaw#144; a reported `0.0` is a known
+`$0`, so a zero is the run’s own claim, not a gap). The one rule the executor
+stamps on the artifact and [`ExecutionReport`](#falaw.outcomes.ExecutionReport) sums, so the two cannot
+disagree.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]

@@ -103,8 +103,8 @@ append it to a scene-level Plan:
 
 ### Exceptions
 
-| [`RunFailed`](#falaw.plan.RunFailed)(error[, metrics])   | Worker-to-executor record of a failed call: the error, and fal's run metrics.   |
-|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| [`RunFailed`](#falaw.plan.RunFailed)(error[, metrics, completed])   | Worker-to-executor record of a failed call: the error, and fal's run metrics.   |
+|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
 
 ### falaw.plan.CONTENT_REF_PREFIX *= 'sha256:'*
 
@@ -406,7 +406,7 @@ Return a new Plan with `calls[index]` replaced.
 * **Return type:**
   [`Plan`](#falaw.plan.Plan)
 
-### *exception* falaw.plan.RunFailed(error, metrics=None)
+### *exception* falaw.plan.RunFailed(error, metrics=None, , completed=False)
 
 Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 

@@ -344,7 +344,7 @@ under-reporting is the one direction a capacity tool cannot afford.
 
 The total size in megabytes (10\*\*6 bytes), rounded to two decimals.
 
-### *class* falaw.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', metrics=None)
+### *class* falaw.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -376,6 +376,13 @@ re-executed). Run-level cost accounting reads this one.
 #### call *: [CallPlan](falaw.plan.html.md#falaw.plan.CallPlan)*
 
 The call this outcome is about — enough to retry it verbatim.
+
+#### completed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
+
+The backend finished the run and returned a result, though the call then
+failed (fetching or converting the result): the run was billed. Only a
+`failed` call sets it; [`ExecutionReport.estimated_spend_usd`](#falaw.ExecutionReport.estimated_spend_usd) counts
+such a call at its estimate.
 
 #### error *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[BaseException](https://docs.python.org/3/builtins/exceptions.html#BaseException)]*
 
@@ -812,10 +819,12 @@ deliberate exclusions:
 
 - **Cache hits cost nothing**, and this reads the *observed*
   [`CallOutcome.cache_hit`](#falaw.CallOutcome.cache_hit), not the plan-time prediction.
-- **Failed calls are not counted**, unless fal reported run metrics
-  for them and the model is priced per compute second: that is
-  evidence the runner spent the time (falaw#153), so its estimate is
-  counted. Otherwise the vendor may or may not have billed a call that
+- **Failed calls are not counted**, unless the run **completed** and
+  the call failed after it ([`CallOutcome.completed`](#falaw.CallOutcome.completed): fetching or
+  converting a paid result, the main billed-but-failed case), or fal
+  reported run metrics for it and the model is priced per compute
+  second: both are evidence the run was billed (falaw#153), so its
+  estimate is counted. Otherwise the vendor may or may not have billed a call that
   raised, and falaw cannot know which; adding an estimate for it would
   be inventing a number. Read [`failed`](#falaw.ExecutionReport.failed) to see how many calls are
   unaccounted for.
