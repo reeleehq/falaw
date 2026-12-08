@@ -364,8 +364,7 @@ class ExecutionReport:
                 or (
                     o.status == "failed"
                     and (
-                        o.completed
-                        or (o.call.estimated_cost_usd is None and o.metrics)
+                        o.completed or (o.call.estimated_cost_usd is None and o.metrics)
                     )
                 )
             ),

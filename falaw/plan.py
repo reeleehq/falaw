@@ -1600,7 +1600,11 @@ class RunFailed(Exception):
     """
 
     def __init__(
-        self, error: Exception, metrics: Optional[dict] = None, *, completed: bool = False
+        self,
+        error: Exception,
+        metrics: Optional[dict] = None,
+        *,
+        completed: bool = False,
     ):
         super().__init__(error)
         self.error = error
