@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=609ae934"></script>
+    <script src="_static/documentation_options.js?v=5762635e"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.111" />
+  <meta name="docsearch:version" content="0.0.112" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -197,7 +197,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
       
@@ -296,7 +296,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
         
@@ -385,15 +385,15 @@ machine-readable copies of this documentation.</p>
 <section id="falaw">
 <h3><code class="docutils literal notranslate"><span class="pre">falaw</span></code><a class="headerlink" href="#falaw" title="Link to this heading">#</a></h3>
 <p>Generate and manage AI media (images, video, audio) via fal.ai. Use this skill whenever the user wants to generate, edit, upscale, or compose media, or asks about fal.ai or fal-client. Also use it for <em>directorial</em> workflows: the user defines a Scene as data (characters, beats, shots) and falaw renders it with caching, so a single edit re-renders only what changed.</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>thorwhalen/falaw<span class="w"> </span>falaw<span class="w"> </span>--agent<span class="w"> </span>claude-code
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>skill<span class="w"> </span>install<span class="w"> </span>reeleehq/falaw<span class="w"> </span>falaw<span class="w"> </span>--agent<span class="w"> </span>claude-code
 </pre></div>
 </div>
-<p>Source: <a class="reference external" href="https://github.com/thorwhalen/falaw/tree/HEAD/falaw/data/skills/falaw"><code class="docutils literal notranslate"><span class="pre">falaw/data/skills/falaw</span></code></a> (bundled with the pip package).</p>
+<p>Source: <a class="reference external" href="https://github.com/reeleehq/falaw/tree/HEAD/falaw/data/skills/falaw"><code class="docutils literal notranslate"><span class="pre">falaw/data/skills/falaw</span></code></a> (bundled with the pip package).</p>
 </section>
 <section id="id1">
 <span id="falaw-1"></span><h3><code class="docutils literal notranslate"><span class="pre">falaw</span></code><a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
 <p>Generate and manage AI media (images, video, audio) via fal.ai. Use this skill whenever the user wants to generate, edit, upscale, or compose media, or asks about fal.ai or fal-client. Also use it for <em>directorial</em> workflows: the user defines a Scene as data (characters, beats, shots) and falaw renders it with caching, so a single edit re-renders only what changed.</p>
-<p>Source: <a class="reference external" href="https://github.com/thorwhalen/falaw/tree/HEAD/.claude/skills/falaw"><code class="docutils literal notranslate"><span class="pre">.claude/skills/falaw</span></code></a>.</p>
+<p>Source: <a class="reference external" href="https://github.com/reeleehq/falaw/tree/HEAD/.claude/skills/falaw"><code class="docutils literal notranslate"><span class="pre">.claude/skills/falaw</span></code></a>.</p>
 <p>The bundled skills are also on disk after <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">falaw</span></code>, under the package’s <code class="docutils literal notranslate"><span class="pre">data/skills/</span></code> directory; link them into an agent without network access with <code class="docutils literal notranslate"><span class="pre">skill</span> <span class="pre">link-skills</span> <span class="pre">&lt;that</span> <span class="pre">directory&gt;</span></code>.</p>
 </section>
 </section>
@@ -401,17 +401,17 @@ machine-readable copies of this documentation.</p>
 <h2>Instruction files<a class="headerlink" href="#instruction-files" title="Link to this heading">#</a></h2>
 <p>Files agents read before working in this repository.</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/thorwhalen/falaw/tree/HEAD/.claude/CLAUDE.md"><code class="docutils literal notranslate"><span class="pre">.claude/CLAUDE.md</span></code></a>: read by Claude Code</p></li>
+<li><p><a class="reference external" href="https://github.com/reeleehq/falaw/tree/HEAD/.claude/CLAUDE.md"><code class="docutils literal notranslate"><span class="pre">.claude/CLAUDE.md</span></code></a>: read by Claude Code</p></li>
 </ul>
 </section>
 <section id="machine-readable-documentation">
 <h2>Machine-readable documentation<a class="headerlink" href="#machine-readable-documentation" title="Link to this heading">#</a></h2>
 <p>This site publishes the same documentation in forms that fit an agent’s context window:</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://thorwhalen.github.io/falaw/llms.txt"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></a>: an index of every page with a one-line description (<a class="reference external" href="https://llmstxt.org">llms.txt</a> format)</p></li>
-<li><p><a class="reference external" href="https://thorwhalen.github.io/falaw/falaw.md"><code class="docutils literal notranslate"><span class="pre">falaw.md</span></code></a>: the whole documentation as one Markdown file</p></li>
+<li><p><a class="reference external" href="https://reeleehq.github.io/falaw/llms.txt"><code class="docutils literal notranslate"><span class="pre">llms.txt</span></code></a>: an index of every page with a one-line description (<a class="reference external" href="https://llmstxt.org">llms.txt</a> format)</p></li>
+<li><p><a class="reference external" href="https://reeleehq.github.io/falaw/falaw.md"><code class="docutils literal notranslate"><span class="pre">falaw.md</span></code></a>: the whole documentation as one Markdown file</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;page&gt;.html.md</span></code>: a rendered Markdown twin of every page, advertised from each page’s <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> with <code class="docutils literal notranslate"><span class="pre">&lt;link</span> <span class="pre">rel=&quot;alternate&quot;</span> <span class="pre">type=&quot;text/markdown&quot;&gt;</span></code></p></li>
-<li><p><a class="reference external" href="https://thorwhalen.github.io/falaw/objects.inv"><code class="docutils literal notranslate"><span class="pre">objects.inv</span></code></a>: the Sphinx inventory: a symbol-to-URL index (<code class="docutils literal notranslate"><span class="pre">sphobjinv</span> <span class="pre">convert</span> <span class="pre">plain</span> <span class="pre">objects.inv</span> <span class="pre">-</span></code>)</p></li>
+<li><p><a class="reference external" href="https://reeleehq.github.io/falaw/objects.inv"><code class="docutils literal notranslate"><span class="pre">objects.inv</span></code></a>: the Sphinx inventory: a symbol-to-URL index (<code class="docutils literal notranslate"><span class="pre">sphobjinv</span> <span class="pre">convert</span> <span class="pre">plain</span> <span class="pre">objects.inv</span> <span class="pre">-</span></code>)</p></li>
 </ul>
 </section>
 </section>

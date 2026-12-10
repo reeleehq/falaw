@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=609ae934"></script>
+    <script src="../_static/documentation_options.js?v=5762635e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.111" />
+  <meta name="docsearch:version" content="0.0.112" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -198,7 +198,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
       
@@ -297,7 +297,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
         
@@ -474,7 +474,7 @@ object store) — rather than growing a second blob store of its own;</p></li>
 on-disk index, so re-executing an already-cached plan does <strong>not</strong> re-download
 anything. The index is a <em>hint</em>, never an identity, and it is only **sound for
 immutable URLs** — so falaw decides, per URL, whether it may be trusted
-(thorwhalen/falaw#23):</p>
+(reeleehq/falaw#23):</p>
 <ul class="simple">
 <li><p>a <strong>fal-served</strong> URL is trusted outright, because fal guarantees a URL is
 minted per upload and therefore never re-points at different bytes;</p></li>
@@ -639,7 +639,7 @@ the origin offered nothing, which is the case falaw must treat as
 <dd><p>Materialize <code class="docutils literal notranslate"><span class="pre">url</span></code>’s bytes into <code class="docutils literal notranslate"><span class="pre">store</span></code> and return their content hash.</p>
 <p>Idempotent and cheap on repeat, but <em>how</em> cheap depends on whether the URL
 can change behind falaw’s back — and falaw decides that rather than asking
-the caller to know (thorwhalen/falaw#23):</p>
+the caller to know (reeleehq/falaw#23):</p>
 <ol class="arabic simple">
 <li><p><strong>Immutable URL</strong> (fal’s own — see <a class="reference internal" href="#falaw.content.is_immutable_url" title="falaw.content.is_immutable_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_immutable_url()</span></code></a>) with a
 remembered hash whose blob is present: returned immediately, **no
@@ -701,7 +701,7 @@ user’s own files and the wrong one here: every blob is derived data, and
 the only thing in falaw that deletes one is <a class="reference internal" href="falaw.prune.html#falaw.prune.prune_content" title="falaw.prune.prune_content"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.prune.prune_content()</span></code></a>,
 whose whole job is to give the volume its space back. A trashed blob frees
 nothing (the trash usually lives on the same volume) while the prune report
-says it did (thorwhalen/falaw#66). The deletion is still an explicit,
+says it did (reeleehq/falaw#66). The deletion is still an explicit,
 <code class="docutils literal notranslate"><span class="pre">dry_run</span></code>-by-default operator act, so the trash was never the safety net.</p>
 </dd></dl>
 
@@ -732,7 +732,7 @@ they were imported.</p>
 a locally-rendered clip re-rendered to the same path is the textbook case of
 one URL serving two different things.</p>
 <p>The default is the safe one on purpose. Guessing “probably immutable” for
-an unknown host is what thorwhalen/falaw#23 was: a changed input producing
+an unknown host is what reeleehq/falaw#23 was: a changed input producing
 an unchanged content address, silently, with the stale hash flowing into
 <code class="docutils literal notranslate"><span class="pre">Artifact.asset_id</span></code> and every downstream cache key.</p>
 <p>Two rules make this a <em>security</em> boundary rather than a string comparison,
@@ -791,7 +791,7 @@ already have this?” without a network round-trip — see
 <p><strong>It says nothing about whether the URL still serves those bytes.</strong> For a
 mutable URL that question needs <a class="reference internal" href="#falaw.content.content_ref_for_url" title="falaw.content.content_ref_for_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">content_ref_for_url()</span></code></a>, which
 revalidates; this is the raw recorded value, and trusting it for a
-non-<a class="reference internal" href="#falaw.content.is_immutable_url" title="falaw.content.is_immutable_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_immutable_url()</span></code></a> URL is thorwhalen/falaw#23.</p>
+non-<a class="reference internal" href="#falaw.content.is_immutable_url" title="falaw.content.is_immutable_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_immutable_url()</span></code></a> URL is reeleehq/falaw#23.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="#falaw.content.ContentRef" title="falaw.content.ContentRef"><code class="xref py py-class docutils literal notranslate"><span class="pre">ContentRef</span></code></a>]</span></p>

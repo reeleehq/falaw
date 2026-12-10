@@ -1,4 +1,4 @@
-> built 2026-12-08 14:21 UTC from 270b740 (main) · falaw 0.0.111. Details: build_info.json
+> built 2026-12-10 18:03 UTC from ba83284 (main) · falaw 0.0.112. Details: build_info.json
 
 # index.html.md
 
@@ -758,7 +758,7 @@ connector can gate spend from one source of truth per package
 (`braidio.mcp.COSTED_TOOLS`, `muvid.mcp.COSTED_TOOLS`). falaw had
 none, so its 24 money-spending tools — the *raw* fal.ai operations,
 including `text_to_video` and `render_scene` — reached an aggregating
-connector completely unmetered (thorwhalen/reelee#265).
+connector completely unmetered (reeleehq/reelee#265).
 
 **Derived from the registry, not hand-listed**, matching this module’s
 existing contract that adding a falaw tool needs no edit here. The
@@ -804,7 +804,7 @@ an aggregating connector’s composed preamble — names tools, and a call-site
 sweep cannot see prose. Nothing derives one from the other, so nothing
 failed when `_INSTRUCTIONS` spent months telling every model to
 “use the `plan_*` tools to inspect cost before spending” while the
-registry held no such tool (thorwhalen/falaw#47). This is the check that
+registry held no such tool (reeleehq/falaw#47). This is the check that
 now fails instead.
 
 * **Parameters:**
@@ -1117,7 +1117,7 @@ can survive as a materialized file after its blob is gone.
 **Circle 1 is taken only when the URL cannot change** — that is,
 [`falaw.content.is_immutable_url()`](_autosummary/falaw.content.html.md#falaw.content.is_immutable_url) — because reaching it requires
 trusting the `url -> hash` index to name the *current* bytes, and for an
-arbitrary caller-supplied URL it does not (thorwhalen/falaw#23). A mutable
+arbitrary caller-supplied URL it does not (reeleehq/falaw#23). A mutable
 URL goes to circle 2, where [`falaw.content.content_ref_for_url()`](_autosummary/falaw.content.html.md#falaw.content.content_ref_for_url)
 revalidates before reusing anything; when the bytes really are unchanged
 that costs one conditional request and still no download, and when they
@@ -1948,7 +1948,7 @@ This module is the single place falaw turns a URL into a content hash. It
   on-disk index, so re-executing an already-cached plan does **not** re-download
   anything. The index is a *hint*, never an identity, and it is only \*\*sound for
   immutable URLs\*\* — so falaw decides, per URL, whether it may be trusted
-  (thorwhalen/falaw#23):
+  (reeleehq/falaw#23):
   - a **fal-served** URL is trusted outright, because fal guarantees a URL is
     minted per upload and therefore never re-points at different bytes;
   - **anything else** — an arbitrary caller-supplied `https://…/reference.png`
@@ -2083,7 +2083,7 @@ Materialize `url`’s bytes into `store` and return their content hash.
 
 Idempotent and cheap on repeat, but *how* cheap depends on whether the URL
 can change behind falaw’s back — and falaw decides that rather than asking
-the caller to know (thorwhalen/falaw#23):
+the caller to know (reeleehq/falaw#23):
 
 1. **Immutable URL** (fal’s own — see [`is_immutable_url()`](_autosummary/falaw.content.html.md#falaw.content.is_immutable_url)) with a
    remembered hash whose blob is present: returned immediately, \*\*no
@@ -2139,7 +2139,7 @@ user’s own files and the wrong one here: every blob is derived data, and
 the only thing in falaw that deletes one is [`falaw.prune.prune_content()`](_autosummary/falaw.prune.html.md#falaw.prune.prune_content),
 whose whole job is to give the volume its space back. A trashed blob frees
 nothing (the trash usually lives on the same volume) while the prune report
-says it did (thorwhalen/falaw#66). The deletion is still an explicit,
+says it did (reeleehq/falaw#66). The deletion is still an explicit,
 `dry_run`-by-default operator act, so the trash was never the safety net.
 
 ### falaw.content.default_url_fetcher()
@@ -2167,7 +2167,7 @@ a locally-rendered clip re-rendered to the same path is the textbook case of
 one URL serving two different things.
 
 The default is the safe one on purpose. Guessing “probably immutable” for
-an unknown host is what thorwhalen/falaw#23 was: a changed input producing
+an unknown host is what reeleehq/falaw#23 was: a changed input producing
 an unchanged content address, silently, with the stale hash flowing into
 `Artifact.asset_id` and every downstream cache key.
 
@@ -2228,7 +2228,7 @@ already have this?” without a network round-trip — see
 **It says nothing about whether the URL still serves those bytes.** For a
 mutable URL that question needs [`content_ref_for_url()`](_autosummary/falaw.content.html.md#falaw.content.content_ref_for_url), which
 revalidates; this is the raw recorded value, and trusting it for a
-non-[`is_immutable_url()`](_autosummary/falaw.content.html.md#falaw.content.is_immutable_url) URL is thorwhalen/falaw#23.
+non-[`is_immutable_url()`](_autosummary/falaw.content.html.md#falaw.content.is_immutable_url) URL is reeleehq/falaw#23.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ContentRef`](_autosummary/falaw.content.html.md#falaw.content.ContentRef)]
@@ -5313,7 +5313,7 @@ Materialize `url`’s bytes into `store` and return their content hash.
 
 Idempotent and cheap on repeat, but *how* cheap depends on whether the URL
 can change behind falaw’s back — and falaw decides that rather than asking
-the caller to know (thorwhalen/falaw#23):
+the caller to know (reeleehq/falaw#23):
 
 1. **Immutable URL** (fal’s own — see `is_immutable_url()`) with a
    remembered hash whose blob is present: returned immediately, \*\*no
@@ -5405,7 +5405,7 @@ user’s own files and the wrong one here: every blob is derived data, and
 the only thing in falaw that deletes one is [`falaw.prune.prune_content()`](_autosummary/falaw.prune.html.md#falaw.prune.prune_content),
 whose whole job is to give the volume its space back. A trashed blob frees
 nothing (the trash usually lives on the same volume) while the prune report
-says it did (thorwhalen/falaw#66). The deletion is still an explicit,
+says it did (reeleehq/falaw#66). The deletion is still an explicit,
 `dry_run`-by-default operator act, so the trash was never the safety net.
 
 ### falaw.default_url_fetcher()
@@ -5600,7 +5600,7 @@ outcome per call instead of raising.
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
-    (thorwhalen/lacing#25), so `concurrency` multiplies the peak.
+    (reeleehq/lacing#25), so `concurrency` multiplies the peak.
 * **Return type:**
   [*list*](https://docs.python.org/3/builtins/stdtypes.html#list)
 
@@ -6165,7 +6165,7 @@ can survive as a materialized file after its blob is gone.
 **Circle 1 is taken only when the URL cannot change** — that is,
 [`falaw.content.is_immutable_url()`](_autosummary/falaw.content.html.md#falaw.content.is_immutable_url) — because reaching it requires
 trusting the `url -> hash` index to name the *current* bytes, and for an
-arbitrary caller-supplied URL it does not (thorwhalen/falaw#23). A mutable
+arbitrary caller-supplied URL it does not (reeleehq/falaw#23). A mutable
 URL goes to circle 2, where [`falaw.content.content_ref_for_url()`](_autosummary/falaw.content.html.md#falaw.content.content_ref_for_url)
 revalidates before reusing anything; when the bytes really are unchanged
 that costs one conditional request and still no download, and when they
@@ -9639,7 +9639,7 @@ actually takes. Install a fake transport instead —
 [`falaw.testing.fake_assets()`](_autosummary/falaw.testing.html.md#falaw.testing.fake_assets) is one line in a `conftest.py` — and the
 suite stays offline *with* content addressing under test, on bytes it controls.
 Both consumers that hit this chose the fake for exactly that reason
-(thorwhalen/falaw#27).
+(reeleehq/falaw#27).
 
 ### falaw.plan.OutputKind
 
@@ -9884,7 +9884,7 @@ outcome per call instead of raising.
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
-    (thorwhalen/lacing#25), so `concurrency` multiplies the peak.
+    (reeleehq/lacing#25), so `concurrency` multiplies the peak.
 * **Return type:**
   [*list*](https://docs.python.org/3/builtins/stdtypes.html#list)
 
@@ -10306,7 +10306,7 @@ for tests (the fetch date lands in each estimate’s `notes`).
 
 Capacity management for the falaw cache: see what is on disk, and reclaim it.
 
-Before thorwhalen/falaw#14 the cache held kilobyte JSON manifests. It now
+Before reeleehq/falaw#14 the cache held kilobyte JSON manifests. It now
 content-addresses every media result, so it also holds the **bytes** of every
 generated image, clip and audio track. On any machine that has rendered a real
 project that is gigabytes, and on the production box (a 40 GB volume) it is a
@@ -12463,7 +12463,7 @@ Raise `FalPromptTooLong` when `prompt` exceeds the model’s cap.
 
 # About this build
 
-This documentation was built on **2026-12-08 14:21 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/270b740c52edc3b8f993f8f8900ef823a5ebaa0a"><code>270b740</code></a> on branch <code>main</code>, for **falaw 0.0.111** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:03 UTC** from commit <a href="https://github.com/reeleehq/falaw/commit/ba832844d94984fadec28776e84b6aaec1e38219"><code>ba83284</code></a> on branch <code>main</code>, for **falaw 0.0.112** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12472,7 +12472,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/falaw/commit/270b740c52edc3b8f993f8f8900ef823a5ebaa0a"><code>270b740c52edc3b8f993f8f8900ef823a5ebaa0a</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/falaw/commit/ba832844d94984fadec28776e84b6aaec1e38219"><code>ba832844d94984fadec28776e84b6aaec1e38219</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
 | Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
@@ -12483,9 +12483,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/falaw</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/48079463131">48079463131</a>       |
+| Run          | <a href="https://github.com/reeleehq/falaw/actions/runs/48610424438">48610424438</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>270b740c52edc3b8f993f8f8900ef823a5ebaa0a</code> (in the history of the built commit) |
+| Event commit | <code>ba832844d94984fadec28776e84b6aaec1e38219</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -12510,13 +12510,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/falaw/0.0.111/">0.0.111</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/falaw/0.0.112/">0.0.112</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 270b740c52edc3b8f993f8f8900ef823a5ebaa0a
+git checkout ba832844d94984fadec28776e84b6aaec1e38219
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
@@ -12543,16 +12543,16 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 Generate and manage AI media (images, video, audio) via fal.ai. Use this skill whenever the user wants to generate, edit, upscale, or compose media, or asks about fal.ai or fal-client. Also use it for *directorial* workflows: the user defines a Scene as data (characters, beats, shots) and falaw renders it with caching, so a single edit re-renders only what changed.
 
 ```bash
-gh skill install thorwhalen/falaw falaw --agent claude-code
+gh skill install reeleehq/falaw falaw --agent claude-code
 ```
 
-Source: [`falaw/data/skills/falaw`](https://github.com/thorwhalen/falaw/tree/HEAD/falaw/data/skills/falaw) (bundled with the pip package).
+Source: [`falaw/data/skills/falaw`](https://github.com/reeleehq/falaw/tree/HEAD/falaw/data/skills/falaw) (bundled with the pip package).
 
 ### `falaw`
 
 Generate and manage AI media (images, video, audio) via fal.ai. Use this skill whenever the user wants to generate, edit, upscale, or compose media, or asks about fal.ai or fal-client. Also use it for *directorial* workflows: the user defines a Scene as data (characters, beats, shots) and falaw renders it with caching, so a single edit re-renders only what changed.
 
-Source: [`.claude/skills/falaw`](https://github.com/thorwhalen/falaw/tree/HEAD/.claude/skills/falaw).
+Source: [`.claude/skills/falaw`](https://github.com/reeleehq/falaw/tree/HEAD/.claude/skills/falaw).
 
 The bundled skills are also on disk after `pip install falaw`, under the package’s `data/skills/` directory; link them into an agent without network access with `skill link-skills <that directory>`.
 
@@ -12560,16 +12560,16 @@ The bundled skills are also on disk after `pip install falaw`, under the package
 
 Files agents read before working in this repository.
 
-- [`.claude/CLAUDE.md`](https://github.com/thorwhalen/falaw/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
+- [`.claude/CLAUDE.md`](https://github.com/reeleehq/falaw/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/falaw/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`falaw.md`](https://thorwhalen.github.io/falaw/falaw.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/falaw/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`falaw.md`](https://reeleehq.github.io/falaw/falaw.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/falaw/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/falaw/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md

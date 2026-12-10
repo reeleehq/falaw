@@ -2,7 +2,7 @@
 
 Capacity management for the falaw cache: see what is on disk, and reclaim it.
 
-Before thorwhalen/falaw#14 the cache held kilobyte JSON manifests. It now
+Before reeleehq/falaw#14 the cache held kilobyte JSON manifests. It now
 content-addresses every media result, so it also holds the **bytes** of every
 generated image, clip and audio track. On any machine that has rendered a real
 project that is gigabytes, and on the production box (a 40 GB volume) it is a

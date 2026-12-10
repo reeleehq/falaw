@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=609ae934"></script>
+    <script src="../_static/documentation_options.js?v=5762635e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.111" />
+  <meta name="docsearch:version" content="0.0.112" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -198,7 +198,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
       
@@ -297,7 +297,7 @@
           
           
           
-          <a href="https://github.com/thorwhalen/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+          <a href="https://github.com/reeleehq/falaw" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
         </li>
 </ul></div>
         
@@ -534,7 +534,7 @@ connector can gate spend from one source of truth per package
 (<code class="docutils literal notranslate"><span class="pre">braidio.mcp.COSTED_TOOLS</span></code>, <code class="docutils literal notranslate"><span class="pre">muvid.mcp.COSTED_TOOLS</span></code>). falaw had
 none, so its 24 money-spending tools — the <em>raw</em> fal.ai operations,
 including <code class="docutils literal notranslate"><span class="pre">text_to_video</span></code> and <code class="docutils literal notranslate"><span class="pre">render_scene</span></code> — reached an aggregating
-connector completely unmetered (thorwhalen/reelee#265).</p>
+connector completely unmetered (reeleehq/reelee#265).</p>
 <p><strong>Derived from the registry, not hand-listed</strong>, matching this module’s
 existing contract that adding a falaw tool needs no edit here. The
 consequence is the safe one: a newly-registered tool is **costed by
@@ -593,7 +593,7 @@ an aggregating connector’s composed preamble — names tools, and a call-site
 sweep cannot see prose. Nothing derives one from the other, so nothing
 failed when <code class="xref py py-data docutils literal notranslate"><span class="pre">_INSTRUCTIONS</span></code> spent months telling every model to
 “use the <code class="docutils literal notranslate"><span class="pre">plan_*</span></code> tools to inspect cost before spending” while the
-registry held no such tool (thorwhalen/falaw#47). This is the check that
+registry held no such tool (reeleehq/falaw#47). This is the check that
 now fails instead.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

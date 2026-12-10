@@ -16,16 +16,16 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 Generate and manage AI media (images, video, audio) via fal.ai. Use this skill whenever the user wants to generate, edit, upscale, or compose media, or asks about fal.ai or fal-client. Also use it for *directorial* workflows: the user defines a Scene as data (characters, beats, shots) and falaw renders it with caching, so a single edit re-renders only what changed.
 
 ```bash
-gh skill install thorwhalen/falaw falaw --agent claude-code
+gh skill install reeleehq/falaw falaw --agent claude-code
 ```
 
-Source: [`falaw/data/skills/falaw`](https://github.com/thorwhalen/falaw/tree/HEAD/falaw/data/skills/falaw) (bundled with the pip package).
+Source: [`falaw/data/skills/falaw`](https://github.com/reeleehq/falaw/tree/HEAD/falaw/data/skills/falaw) (bundled with the pip package).
 
 ### `falaw`
 
 Generate and manage AI media (images, video, audio) via fal.ai. Use this skill whenever the user wants to generate, edit, upscale, or compose media, or asks about fal.ai or fal-client. Also use it for *directorial* workflows: the user defines a Scene as data (characters, beats, shots) and falaw renders it with caching, so a single edit re-renders only what changed.
 
-Source: [`.claude/skills/falaw`](https://github.com/thorwhalen/falaw/tree/HEAD/.claude/skills/falaw).
+Source: [`.claude/skills/falaw`](https://github.com/reeleehq/falaw/tree/HEAD/.claude/skills/falaw).
 
 The bundled skills are also on disk after `pip install falaw`, under the package's `data/skills/` directory; link them into an agent without network access with `skill link-skills <that directory>`.
 
@@ -34,14 +34,14 @@ The bundled skills are also on disk after `pip install falaw`, under the package
 
 Files agents read before working in this repository.
 
-- [`.claude/CLAUDE.md`](https://github.com/thorwhalen/falaw/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
+- [`.claude/CLAUDE.md`](https://github.com/reeleehq/falaw/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
 
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent's context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/falaw/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`falaw.md`](https://thorwhalen.github.io/falaw/falaw.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/falaw/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`falaw.md`](https://reeleehq.github.io/falaw/falaw.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page's `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/falaw/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/falaw/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)

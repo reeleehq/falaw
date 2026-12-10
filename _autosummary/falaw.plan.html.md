@@ -331,7 +331,7 @@ actually takes. Install a fake transport instead —
 [`falaw.testing.fake_assets()`](falaw.testing.html.md#falaw.testing.fake_assets) is one line in a `conftest.py` — and the
 suite stays offline *with* content addressing under test, on bytes it controls.
 Both consumers that hit this chose the fake for exactly that reason
-(thorwhalen/falaw#27).
+(reeleehq/falaw#27).
 
 ### falaw.plan.OutputKind
 
@@ -576,7 +576,7 @@ outcome per call instead of raising.
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
-    (thorwhalen/lacing#25), so `concurrency` multiplies the peak.
+    (reeleehq/lacing#25), so `concurrency` multiplies the peak.
 * **Return type:**
   [*list*](https://docs.python.org/3/builtins/stdtypes.html#list)
 

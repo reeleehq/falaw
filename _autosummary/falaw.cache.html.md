@@ -233,7 +233,7 @@ can survive as a materialized file after its blob is gone.
 **Circle 1 is taken only when the URL cannot change** — that is,
 [`falaw.content.is_immutable_url()`](falaw.content.html.md#falaw.content.is_immutable_url) — because reaching it requires
 trusting the `url -> hash` index to name the *current* bytes, and for an
-arbitrary caller-supplied URL it does not (thorwhalen/falaw#23). A mutable
+arbitrary caller-supplied URL it does not (reeleehq/falaw#23). A mutable
 URL goes to circle 2, where [`falaw.content.content_ref_for_url()`](falaw.content.html.md#falaw.content.content_ref_for_url)
 revalidates before reusing anything; when the bytes really are unchanged
 that costs one conditional request and still no download, and when they

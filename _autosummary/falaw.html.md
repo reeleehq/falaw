@@ -2062,7 +2062,7 @@ Materialize `url`’s bytes into `store` and return their content hash.
 
 Idempotent and cheap on repeat, but *how* cheap depends on whether the URL
 can change behind falaw’s back — and falaw decides that rather than asking
-the caller to know (thorwhalen/falaw#23):
+the caller to know (reeleehq/falaw#23):
 
 1. **Immutable URL** (fal’s own — see `is_immutable_url()`) with a
    remembered hash whose blob is present: returned immediately, \*\*no
@@ -2154,7 +2154,7 @@ user’s own files and the wrong one here: every blob is derived data, and
 the only thing in falaw that deletes one is [`falaw.prune.prune_content()`](falaw.prune.html.md#falaw.prune.prune_content),
 whose whole job is to give the volume its space back. A trashed blob frees
 nothing (the trash usually lives on the same volume) while the prune report
-says it did (thorwhalen/falaw#66). The deletion is still an explicit,
+says it did (reeleehq/falaw#66). The deletion is still an explicit,
 `dry_run`-by-default operator act, so the trash was never the safety net.
 
 ### falaw.default_url_fetcher()
@@ -2349,7 +2349,7 @@ outcome per call instead of raising.
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
-    (thorwhalen/lacing#25), so `concurrency` multiplies the peak.
+    (reeleehq/lacing#25), so `concurrency` multiplies the peak.
 * **Return type:**
   [*list*](https://docs.python.org/3/builtins/stdtypes.html#list)
 
@@ -2914,7 +2914,7 @@ can survive as a materialized file after its blob is gone.
 **Circle 1 is taken only when the URL cannot change** — that is,
 [`falaw.content.is_immutable_url()`](falaw.content.html.md#falaw.content.is_immutable_url) — because reaching it requires
 trusting the `url -> hash` index to name the *current* bytes, and for an
-arbitrary caller-supplied URL it does not (thorwhalen/falaw#23). A mutable
+arbitrary caller-supplied URL it does not (reeleehq/falaw#23). A mutable
 URL goes to circle 2, where [`falaw.content.content_ref_for_url()`](falaw.content.html.md#falaw.content.content_ref_for_url)
 revalidates before reusing anything; when the bytes really are unchanged
 that costs one conditional request and still no download, and when they

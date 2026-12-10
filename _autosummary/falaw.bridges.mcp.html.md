@@ -63,7 +63,7 @@ connector can gate spend from one source of truth per package
 (`braidio.mcp.COSTED_TOOLS`, `muvid.mcp.COSTED_TOOLS`). falaw had
 none, so its 24 money-spending tools — the *raw* fal.ai operations,
 including `text_to_video` and `render_scene` — reached an aggregating
-connector completely unmetered (thorwhalen/reelee#265).
+connector completely unmetered (reeleehq/reelee#265).
 
 **Derived from the registry, not hand-listed**, matching this module’s
 existing contract that adding a falaw tool needs no edit here. The
@@ -109,7 +109,7 @@ an aggregating connector’s composed preamble — names tools, and a call-site
 sweep cannot see prose. Nothing derives one from the other, so nothing
 failed when `_INSTRUCTIONS` spent months telling every model to
 “use the `plan_*` tools to inspect cost before spending” while the
-registry held no such tool (thorwhalen/falaw#47). This is the check that
+registry held no such tool (reeleehq/falaw#47). This is the check that
 now fails instead.
 
 * **Parameters:**
