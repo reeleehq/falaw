@@ -4,7 +4,7 @@ An aggregating MCP connector gates spend per principal by unioning each genre
 package's ``COSTED_TOOLS``. falaw exposed none — so its raw fal.ai operations,
 which are the *most* directly expensive tools on such a connector
 (``text_to_video``, ``render_scene``, ``lipsync``, ``voice_clone``), were
-recorded-but-never-denied against a credit cap (thorwhalen/reelee#265).
+recorded-but-never-denied against a credit cap (reeleehq/reelee#265).
 
 The set is derived from the registry rather than hand-listed, so the failure
 mode is the safe one: a newly-registered tool is costed **by default** and must

@@ -4,7 +4,7 @@
 and is what it reasons from when deciding whether it may spend. For months it
 told every caller to "use the ``plan_*`` tools to inspect cost before
 spending" while no registered tool matched that family — ``plan_*`` is
-falaw's *Python* API, which no MCP caller can reach (thorwhalen/falaw#47).
+falaw's *Python* API, which no MCP caller can reach (reeleehq/falaw#47).
 Nothing failed, because the prose and the tool list are not derived from each
 other. These tests are that derivation.
 

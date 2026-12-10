@@ -1,7 +1,7 @@
 """Shared fixtures for the falaw test suite.
 
 falaw ships its own offline fixtures as :mod:`falaw.testing` — the module that
-three repos' worth of hand-rolled copies became (thorwhalen/falaw#27) — so this
+three repos' worth of hand-rolled copies became (reeleehq/falaw#27) — so this
 file re-exports them rather than defining a fourth. Deliberate dogfooding: if
 the one-line re-export the README promises consumers ever stops working, it
 breaks here first.

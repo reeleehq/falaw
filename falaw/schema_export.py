@@ -556,7 +556,7 @@ def _resolve_out_dir(out_dir: "str | Path | None") -> Path:
     if not (root / "pyproject.toml").exists():
         raise FileNotFoundError(
             "export-schema is repository tooling: no checkout found next to this "
-            f"package ({root}). Run it from a clone of thorwhalen/falaw, or pass "
+            f"package ({root}). Run it from a clone of reeleehq/falaw, or pass "
             "out_dir explicitly."
         )
     return root / "schema"
