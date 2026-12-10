@@ -143,8 +143,8 @@ this made a *failed* run survivable. `execute_plan_isolated` returns one `CallOu
 (succeeded / failed / **blocked**) instead of discarding every already-billed artifact when one
 call raises, and `concurrency=N` runs independent calls under a bound while never starting a
 chained call beside its producer. `execute_plan` is unchanged for its callers: same
-`list[Artifact]`, same unwrapped exception. It unblocks thorwhalen/nw#25 (per-branch failure
-isolation) and thorwhalen/nw#26 (PDG-shaped fan-out work items), both of which named it as their
+`list[Artifact]`, same unwrapped exception. It unblocks reeleehq/nw#25 (per-branch failure
+isolation) and reeleehq/nw#26 (PDG-shaped fan-out work items), both of which named it as their
 prerequisite.
 
 **Rule of thumb from the research:** on a 150-shot short film (total $114–$123 depending on

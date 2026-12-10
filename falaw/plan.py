@@ -774,7 +774,7 @@ actually takes. Install a fake transport instead —
 :func:`falaw.testing.fake_assets` is one line in a ``conftest.py`` — and the
 suite stays offline *with* content addressing under test, on bytes it controls.
 Both consumers that hit this chose the fake for exactly that reason
-(thorwhalen/falaw#27).
+(reeleehq/falaw#27).
 """
 
 
@@ -983,7 +983,7 @@ def execute(
             a ``"<from N>"`` placeholder waits for call ``N``. Two things to
             weigh before raising it: the vendor's rate limit, and memory —
             materializing a media result peaks at roughly twice the asset's size
-            (thorwhalen/lacing#25), so ``concurrency`` multiplies the peak.
+            (reeleehq/lacing#25), so ``concurrency`` multiplies the peak.
 
     Failure handling — a paid result is never discarded
     ---------------------------------------------------

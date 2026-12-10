@@ -1,6 +1,6 @@
 """Tests for the third cache mode — ``refresh=True``: skip the read, keep the write.
 
-The defect these pin down (falaw#49, observed downstream as thorwhalen/reelee#384):
+The defect these pin down (falaw#49, observed downstream as reeleehq/reelee#384):
 ``use_cache`` was one flag doing two jobs, so a caller who reached for
 ``use_cache=False`` to mean *"ignore any cached answer"* also got *"and discard
 the fresh one"*. That turns "re-verify this plan" into a guaranteed double

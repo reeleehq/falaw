@@ -27,7 +27,7 @@ This module is the single place falaw turns a URL into a content hash. It
   on-disk index, so re-executing an already-cached plan does **not** re-download
   anything. The index is a *hint*, never an identity, and it is only **sound for
   immutable URLs** — so falaw decides, per URL, whether it may be trusted
-  (thorwhalen/falaw#23):
+  (reeleehq/falaw#23):
 
   - a **fal-served** URL is trusted outright, because fal guarantees a URL is
     minted per upload and therefore never re-points at different bytes;
@@ -133,7 +133,7 @@ A **mutable** set, deliberately: a deployment that serves generated media from
 its own immutable-by-construction store (content-addressed object storage, a
 CDN with digest-named keys) adds its host here rather than paying a
 revalidation round-trip per asset. Adding a host that is *not* immutable
-re-introduces thorwhalen/falaw#23, so add only what you mint yourself.
+re-introduces reeleehq/falaw#23, so add only what you mint yourself.
 """
 
 _FETCH_FAILED = (
@@ -331,7 +331,7 @@ def default_content_store():
     the only thing in falaw that deletes one is :func:`falaw.prune.prune_content`,
     whose whole job is to give the volume its space back. A trashed blob frees
     nothing (the trash usually lives on the same volume) while the prune report
-    says it did (thorwhalen/falaw#66). The deletion is still an explicit,
+    says it did (reeleehq/falaw#66). The deletion is still an explicit,
     ``dry_run``-by-default operator act, so the trash was never the safety net.
     """
     from dataclasses import replace
@@ -355,7 +355,7 @@ def is_immutable_url(url: str) -> bool:
     one URL serving two different things.
 
     The default is the safe one on purpose. Guessing "probably immutable" for
-    an unknown host is what thorwhalen/falaw#23 was: a changed input producing
+    an unknown host is what reeleehq/falaw#23 was: a changed input producing
     an unchanged content address, silently, with the stale hash flowing into
     ``Artifact.asset_id`` and every downstream cache key.
 
@@ -425,7 +425,7 @@ def content_ref_for_url(
 
     Idempotent and cheap on repeat, but *how* cheap depends on whether the URL
     can change behind falaw's back — and falaw decides that rather than asking
-    the caller to know (thorwhalen/falaw#23):
+    the caller to know (reeleehq/falaw#23):
 
     1. **Immutable URL** (fal's own — see :func:`is_immutable_url`) with a
        remembered hash whose blob is present: returned immediately, **no
@@ -582,7 +582,7 @@ def _read(url: str, fetcher: UrlFetcher, validators: Validators) -> ConditionalO
     empty validators, which no origin can match) is what records an ``ETag`` in
     the first place. The plain :data:`UrlFetcher` seam yields bytes and not a
     response, so a transport reached only through it can never earn validators —
-    and would then re-download forever, which is option 1 of thorwhalen/falaw#23
+    and would then re-download forever, which is option 1 of reeleehq/falaw#23
     rather than the fix.
 
     A transport without the capability still works; it simply never gets a cheap
@@ -629,7 +629,7 @@ def remembered_ref(url: str) -> Optional[ContentRef]:
     **It says nothing about whether the URL still serves those bytes.** For a
     mutable URL that question needs :func:`content_ref_for_url`, which
     revalidates; this is the raw recorded value, and trusting it for a
-    non-:func:`is_immutable_url` URL is thorwhalen/falaw#23.
+    non-:func:`is_immutable_url` URL is reeleehq/falaw#23.
     """
     record = _remembered_record(url)
     return None if record is None else record.ref
@@ -843,7 +843,7 @@ def _store_chunks(url: str, chunks: Iterable[bytes], store) -> ContentRef:
     holds the payload. Note that **peak process memory is still ~2x the asset**
     today: ``lacing.ArtifactStore.put_blob_stream`` accumulates into a
     ``bytearray`` and then copies it to ``bytes`` before writing (its own
-    docstring says so, and thorwhalen/lacing#25 tracks replacing it with
+    docstring says so, and reeleehq/lacing#25 tracks replacing it with
     write-to-tempfile + atomic rename). Measured: a 64 MB asset peaks at
     ~129 MB. That is a lacing-side fix; nothing here needs to change when it
     lands.
@@ -893,7 +893,7 @@ class _IndexRecord:
 def _remembered_record(url: str) -> Optional[_IndexRecord]:
     """The full index entry for ``url`` — hash *and* validators.
 
-    Records written before thorwhalen/falaw#23 have no validator fields and
+    Records written before reeleehq/falaw#23 have no validator fields and
     read back with empty :class:`Validators`. That needs no migration and is
     not a compatibility shim: an entry with no validators is exactly an entry
     falaw cannot revalidate, which already means "re-fetch". The old records

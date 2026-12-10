@@ -40,9 +40,9 @@ dependencies = [
 packages = ["falaw"]
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/falaw"
-Repository = "https://github.com/thorwhalen/falaw"
-Documentation = "https://thorwhalen.github.io/falaw"
+Homepage = "https://github.com/reeleehq/falaw"
+Repository = "https://github.com/reeleehq/falaw"
+Documentation = "https://reeleehq.github.io/falaw"
 
 [project.optional-dependencies]
 # The fal.ai network client. Building, pricing, hashing and caching plans needs

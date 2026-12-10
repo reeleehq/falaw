@@ -1,7 +1,7 @@
 """``falaw.testing`` — the fake asset transport falaw owns so consumers don't.
 
 Every test here is a guard on a property that was *measured* downstream and
-that a naive shared helper would quietly lose (thorwhalen/falaw#27):
+that a naive shared helper would quietly lose (reeleehq/falaw#27):
 
 * the fake must reach every entry point, including a consumer module that
   bound ``falaw.execute_plan`` at import time;
