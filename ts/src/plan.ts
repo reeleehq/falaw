@@ -122,6 +122,21 @@ function imageSizeArgs(
   return { prompt, [sizeParam]: ratio };
 }
 
+/** The images and megapixels a call's final arguments ask for, so the quote prices what is sent
+ *  (`falaw.operations._image_args.image_quote_quantities`, falaw#183): `num_images` (whole, >= 1)
+ *  and an explicit `{width, height}` size. A named preset keeps `null`: the estimator's house canvas. */
+export function imageQuoteQuantities(args: Readonly<Record<string, unknown>>): { count: number; megapixels: number | null } {
+  const count = 'num_images' in args ? args.num_images : 1;
+  if (typeof count !== 'number' || !Number.isInteger(count) || count < 1) {
+    throw new FalError(`num_images must be a whole number >= 1, got ${JSON.stringify(count)}`);
+  }
+  const size = args.image_size;
+  if (typeof size !== 'object' || size === null || Array.isArray(size)) return { count, megapixels: null };
+  const { width, height } = size as { width?: unknown; height?: unknown };
+  const ok = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  return { count, megapixels: ok(width) && ok(height) ? (width * height) / 1_000_000 : null };
+}
+
 /** Plan a text-to-image call (`falaw.plan_generate_image`). */
 export function planGenerateImage(input: GenerateImageInput): CallPlan {
   const record = resolveModel(input.modelId, 'image', input.quality ?? 'balanced');
@@ -129,6 +144,7 @@ export function planGenerateImage(input: GenerateImageInput): CallPlan {
   const accepted = negative && record.accepts_negative_prompt ? { negative_prompt: negative } : {};
   const args = { ...imageSizeArgs(record, input.prompt, input.imageSize ?? 'landscape_4_3', input.extra), ...accepted, ...(input.extra ?? {}) };
   checkCallArguments(record, args);
+  const { count, megapixels } = imageQuoteQuantities(args);
   // A constraint that never reached the picture is named, outside the plan hash.
   const dropped = negative && !('negative_prompt' in args) ? ['negative_prompt'] : [];
   return makeCallPlan({
@@ -136,9 +152,9 @@ export function planGenerateImage(input: GenerateImageInput): CallPlan {
     application: record.id,
     arguments: args,
     outputKind: 'image',
-    estimatedCostUsd: estimateCallCost(record),
+    estimatedCostUsd: estimateCallCost(record, { count, megapixels }),
     metadata: dropped.length ? { ...(input.metadata ?? {}), dropped_inputs: dropped } : input.metadata,
-    costBasis: catalogueCostBasis(record.id),
+    costBasis: catalogueCostBasis(record.id, { count, megapixels }),
   });
 }
 

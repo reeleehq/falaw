@@ -131,6 +131,15 @@ PLAN_CASES: tuple[dict, ...] = (
         "tool": "generate_image",
         "input": {"prompt": "a tiger eye", "metadata": {"panel": "p3", "n": 2}},
     },
+    # the quote prices what is sent: image count and an explicit size (falaw#183)
+    {
+        "tool": "generate_image",
+        "input": {
+            "prompt": "a tiger eye",
+            "model_id": "fal-ai/flux/dev",
+            "extra": {"num_images": 4, "image_size": {"width": 4096, "height": 4096}},
+        },
+    },
     {"tool": "image_to_video", "input": {"image_url": "https://x.example/tiger.png"}},
     {
         "tool": "image_to_video",

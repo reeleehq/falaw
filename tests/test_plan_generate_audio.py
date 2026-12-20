@@ -419,7 +419,7 @@ def test_image_quote_follows_num_images_and_an_explicit_size():
         model_id="fal-ai/flux/dev",
         extra={"image_size": {"width": 4096, "height": 4096}},
     )
-    assert big.estimated_cost_usd > 10 * base.estimated_cost_usd
+    assert big.estimated_cost_usd == pytest.approx(16.777216 * 0.025)
     with pytest.raises(ValueError, match="num_images"):
         plan_generate_image("a cat", model_id="fal-ai/flux/dev", extra={"num_images": 0})
 

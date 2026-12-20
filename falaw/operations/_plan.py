@@ -102,6 +102,13 @@ def _catalogue_price(
     )
 
 
+def _image_price(record, arguments: dict) -> tuple[Optional[float], CostBasis]:
+    """:func:`_catalogue_price` of an image call at what its final ``arguments`` ask
+    for (image count, an explicit size): the quote is the price of what is sent."""
+    count, megapixels = image_quote_quantities(arguments)
+    return _catalogue_price(record, megapixels=megapixels, count=count)
+
+
 # ---------------------------------------------------------------------------
 # generate_image
 # ---------------------------------------------------------------------------
@@ -129,8 +136,7 @@ def plan_generate_image(
     arguments = image_arguments(
         record, prompt, image_size, extra, negative_prompt=negative_prompt
     )
-    count, megapixels = image_quote_quantities(arguments)
-    cost, basis = _catalogue_price(record, megapixels=megapixels, count=count)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="generate_image",
         application=application,
@@ -174,7 +180,7 @@ def plan_generate_image_with_control(
     arguments = controlled_image_arguments(
         record, prompt, image_size, control, extra, negative_prompt=negative_prompt
     )
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="generate_image_with_control",
         application=application,
@@ -209,7 +215,7 @@ def plan_edit_image(
         model_id=model_id, category="image_edit", quality_tier=quality
     )
     arguments = {"image_url": image_url, "prompt": prompt, **(extra or {})}
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="edit_image",
         application=application,
@@ -262,7 +268,7 @@ def plan_generate_image_with_refs(
     arguments = refs_arguments(
         prompt, refs, extra, record=record, negative_prompt=negative_prompt
     )
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="generate_image_with_refs",
         application=application,
@@ -315,7 +321,7 @@ def plan_composite_character_in_environment(
         "prompt": prompt or _DEFAULT_COMPOSITE_PROMPT,
         **(extra or {}),
     }
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="composite_character_in_environment",
         application=application,
@@ -824,14 +830,15 @@ def resolve_generate_audio(
         sent = arguments.get(spec.duration)
         if isinstance(sent, (int, float)) and not isinstance(sent, bool):
             billed = float(sent)
-    if billed is not None and spec.samples:
+    if spec.samples:
         samples = arguments.get(spec.samples, 1)
         if isinstance(samples, bool) or not isinstance(samples, int) or samples < 1:
             raise ValueError(
                 f"{spec.samples} must be a whole number >= 1 for {application!r}, "
                 f"got {samples!r}"
             )
-        billed = billed * samples
+        if billed is not None:
+            billed = billed * samples
     return application, arguments, billed
 
 
@@ -860,7 +867,8 @@ def plan_generate_audio(
     for why these are explicit ids). ``duration_s`` reaches the model as its
     duration argument where the model takes one (see
     :func:`resolve_generate_audio`) AND feeds the cost estimate; for models
-    with no duration argument it is estimator-only.
+    with no duration argument it is estimator-only (Lyria 2, which bills per
+    30-second unit, is always quoted as one unit).
 
     ``lyrics`` (falaw#62): a song's words. With ``kind="music"`` they route the
     call to DiffRhythm (priced, in the catalogue), the prompt becoming its

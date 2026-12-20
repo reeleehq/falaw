@@ -70,9 +70,10 @@ export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hin
 /** The basis for a call priced from the catalogue: which record, which quantities,
  *  which table and which version of it — enough to re-quote later. `null` hints are
  *  dropped, as on the Python side (absent is what the estimator saw). */
-export function catalogueCostBasis(modelId: string, quantities: Omit<CostHints, 'count'> = {}): CostBasis {
+export function catalogueCostBasis(modelId: string, quantities: CostHints = {}): CostBasis {
   const supplied: Record<string, number> = {};
-  for (const [k, v] of Object.entries(quantities)) if (v != null) supplied[k] = v;
+  // `count` 1 is the absent default, as on the Python side
+  for (const [k, v] of Object.entries(quantities)) if (v != null && !(k === 'count' && v === 1)) supplied[k] = v;
   return {
     pricer: CONSTANTS.catalogue_pricer,
     priced: modelId,
