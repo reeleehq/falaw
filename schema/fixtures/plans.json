@@ -184,50 +184,6 @@
     },
     {
       "expected": {
-        "application": "fal-ai/flux/dev",
-        "arguments": {
-          "image_size": {
-            "height": 4096,
-            "width": 4096
-          },
-          "num_images": 4,
-          "prompt": "a tiger eye"
-        },
-        "backend": "fal",
-        "cache_status": "unknown",
-        "cost_basis": {
-          "priced": "fal-ai/flux/dev",
-          "pricer": "model_catalogue",
-          "quantities": {
-            "count": 4,
-            "megapixels": 16.777216
-          },
-          "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
-        },
-        "estimated_cost_usd": 1.6777216,
-        "expected_duration_s": null,
-        "key_extra": {},
-        "metadata": {},
-        "output_kind": "image",
-        "tool": "generate_image"
-      },
-      "input": {
-        "extra": {
-          "image_size": {
-            "height": 4096,
-            "width": 4096
-          },
-          "num_images": 4
-        },
-        "model_id": "fal-ai/flux/dev",
-        "prompt": "a tiger eye"
-      },
-      "plan_hash": "d5ba0d42c15289131b85fceda52ef498526eac6c4a6a68f658bb888cd4873620",
-      "tool": "generate_image"
-    },
-    {
-      "expected": {
         "application": "fal-ai/bytedance/seedance/v1/pro/image-to-video",
         "arguments": {
           "image_url": "https://x.example/tiger.png"
@@ -770,6 +726,50 @@
       },
       "plan_hash": "345b0cf66a70ce9f57012aac3d297171c781fdabf32fd2c27a2588625b3a0860",
       "tool": "generate_image"
+    },
+    {
+      "expected": {
+        "application": "fal-ai/flux/dev",
+        "arguments": {
+          "image_size": {
+            "height": 4096,
+            "width": 4096
+          },
+          "num_images": 4,
+          "prompt": "a tiger eye"
+        },
+        "backend": "fal",
+        "cache_status": "unknown",
+        "cost_basis": {
+          "priced": "fal-ai/flux/dev",
+          "pricer": "model_catalogue",
+          "quantities": {
+            "count": 4,
+            "megapixels": 16.777216
+          },
+          "table": "falaw/data/models.json",
+          "table_version": "af702f290a88"
+        },
+        "estimated_cost_usd": 1.6777216,
+        "expected_duration_s": null,
+        "key_extra": {},
+        "metadata": {},
+        "output_kind": "image",
+        "tool": "generate_image"
+      },
+      "input": {
+        "extra": {
+          "image_size": {
+            "height": 4096,
+            "width": 4096
+          },
+          "num_images": 4
+        },
+        "model_id": "fal-ai/flux/dev",
+        "prompt": "a tiger eye"
+      },
+      "plan_hash": "d5ba0d42c15289131b85fceda52ef498526eac6c4a6a68f658bb888cd4873620",
+      "tool": "generate_image"
     }
   ],
   "errors": [
@@ -868,40 +868,34 @@
             "tool": "generate_image"
           },
           {
-            "application": "fal-ai/flux/dev",
+            "application": "fal-ai/bytedance/seedance/v1/pro/image-to-video",
             "arguments": {
-              "image_size": {
-                "height": 4096,
-                "width": 4096
-              },
-              "num_images": 4,
-              "prompt": "a tiger eye"
+              "image_url": "https://x.example/tiger.png"
             },
             "backend": "fal",
             "cache_status": "unknown",
             "cost_basis": {
-              "priced": "fal-ai/flux/dev",
+              "priced": "fal-ai/bytedance/seedance/v1/pro/image-to-video",
               "pricer": "model_catalogue",
               "quantities": {
-                "count": 4,
-                "megapixels": 16.777216
+                "tokens": 318938
               },
               "table": "falaw/data/models.json",
               "table_version": "af702f290a88"
             },
-            "estimated_cost_usd": 1.6777216,
+            "estimated_cost_usd": 0.7973450000000001,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
-            "output_kind": "image",
-            "tool": "generate_image"
+            "output_kind": "video",
+            "tool": "image_to_video"
           }
         ],
         "schema": "falaw.plan/v1"
       },
       "has_unknown_costs": false,
-      "plan_hash": "08e2c74ea8e222bbb495500e4f25c10b8b906acac97f8949b1034a9dd5af4d21",
-      "total_cost_usd": 1.6927215999999998
+      "plan_hash": "c0c83f604efd6666600e1783de94e3e46a1fa532c620eaa874d96d38199c1544",
+      "total_cost_usd": 0.8123450000000001
     },
     {
       "calls": [
@@ -945,22 +939,22 @@
             "tool": "generate_image"
           },
           {
-            "application": "fal-ai/kling-video/v2.1/master/image-to-video",
+            "application": "fal-ai/minimax/hailuo-02/pro/image-to-video",
             "arguments": {
-              "image_url": "https://x.example/tiger.png"
+              "image_url": "<from 0>"
             },
             "backend": "fal",
             "cache_status": "unknown",
             "cost_basis": {
-              "priced": "fal-ai/kling-video/v2.1/master/image-to-video",
+              "priced": "fal-ai/minimax/hailuo-02/pro/image-to-video",
               "pricer": "model_catalogue",
               "quantities": {
-                "seconds": 5.5
+                "seconds": 6
               },
               "table": "falaw/data/models.json",
               "table_version": "af702f290a88"
             },
-            "estimated_cost_usd": 1.54,
+            "estimated_cost_usd": 0.48,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -971,8 +965,8 @@
         "schema": "falaw.plan/v1"
       },
       "has_unknown_costs": false,
-      "plan_hash": "a471a9509955825cb5a0710d2ce0c2a30e59426fd3ca897bf9473d4e78626b52",
-      "total_cost_usd": 1.555
+      "plan_hash": "dfad244fc17dbe4c91e34225f07806e247f8d6a27aca9527c76885c4c97f9f7a",
+      "total_cost_usd": 0.495
     },
     {
       "calls": [
@@ -1039,24 +1033,25 @@
       "expected": {
         "calls": [
           {
-            "application": "fal-ai/bytedance/seedance/v1/pro/text-to-video",
+            "application": "bytedance/seedance-2.0/text-to-video",
             "arguments": {
-              "duration": "5",
               "prompt": "a tiger walks"
             },
             "backend": "fal",
             "cache_status": "unknown",
             "cost_basis": {
-              "priced": "fal-ai/bytedance/seedance/v1/pro/text-to-video",
+              "priced": "bytedance/seedance-2.0/text-to-video",
               "pricer": "model_catalogue",
-              "quantities": {
-                "tokens": 318938
-              },
+              "quantities": {},
               "table": "falaw/data/models.json",
               "table_version": "af702f290a88"
             },
-            "estimated_cost_usd": 0.7973450000000001,
+            "estimated_cost_usd": null,
             "expected_duration_s": null,
+            "expected_wall_time_s": [
+              240,
+              420
+            ],
             "key_extra": {},
             "metadata": {},
             "output_kind": "video",
@@ -1065,9 +1060,9 @@
         ],
         "schema": "falaw.plan/v1"
       },
-      "has_unknown_costs": false,
-      "plan_hash": "83ed2eff53811a2851f724bf99418b31d7d784dc2bc2f883060c4c1e2371c562",
-      "total_cost_usd": 0.7973450000000001
+      "has_unknown_costs": true,
+      "plan_hash": "3807e9bdc21331bb7d5eff1d766833295ada2f8232a6f079c0b7894acda30c76",
+      "total_cost_usd": 0.0
     }
   ]
 }

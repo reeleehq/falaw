@@ -437,3 +437,15 @@ def test_estimator_reads_a_bad_quantity_as_unknown_not_a_price(kind, field, bad)
     )
     assert estimate_call_cost(record, **{field: bad}) is None
     assert estimate_call_cost(record, **{field: 2}) == pytest.approx(0.2)
+
+
+def test_the_sibling_image_planners_price_num_images_too():
+    from falaw import plan_edit_image
+
+    one = plan_edit_image("https://x.example/a.png", "brighter")
+    four = plan_edit_image(
+        "https://x.example/a.png", "brighter", extra={"num_images": 4}
+    )
+    assert four.estimated_cost_usd == pytest.approx(4 * one.estimated_cost_usd)
+    with pytest.raises(ValueError, match="num_images"):
+        plan_edit_image("https://x.example/a.png", "x", extra={"num_images": 0})

@@ -128,7 +128,7 @@ function imageSizeArgs(
 export function imageQuoteQuantities(args: Readonly<Record<string, unknown>>): { count: number; megapixels: number | null } {
   const count = 'num_images' in args ? args.num_images : 1;
   if (typeof count !== 'number' || !Number.isInteger(count) || count < 1) {
-    throw new FalError(`num_images must be a whole number >= 1, got ${JSON.stringify(count)}`);
+    throw new FalError(`num_images must be a whole number >= 1, got ${String(count)}`);
   }
   const size = args.image_size;
   if (typeof size !== 'object' || size === null || Array.isArray(size)) return { count, megapixels: null };
