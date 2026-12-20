@@ -69,13 +69,13 @@ priced as its family, because older snapshots can cost more.
 
 Digits the returned USD is rounded to, which only removes float noise.
 
-### *class* falaw.llm_prices.LlmPrice(, provider, model, rates, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
+### *class* falaw.llm_prices.LlmPrice(`*`, provider, model, rates, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One row of the first-party table: a model’s rates and where they came from.
 
-### *class* falaw.llm_prices.LlmTokenCounts(, fresh_input=0, cache_read=0, cache_write=0, cache_write_1h=0, output=0, reasoning=0)
+### *class* falaw.llm_prices.LlmTokenCounts(`*`, fresh_input=0, cache_read=0, cache_write=0, cache_write_1h=0, output=0, reasoning=0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -104,21 +104,21 @@ First-party providers the table prices.
 
 Token count the table’s `*_usd_per_mtok` columns are quoted per.
 
-### falaw.llm_prices.get_llm_price(provider, model, , prices=None)
+### falaw.llm_prices.get_llm_price(provider, model, `*`, prices=None)
 
 The row for `model` (exact id), or `None` when the table does not list it.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`LlmPrice`](#falaw.llm_prices.LlmPrice)]
 
-### falaw.llm_prices.list_llm_prices(provider=None, , prices=None)
+### falaw.llm_prices.list_llm_prices(provider=None, `*`, prices=None)
 
 Every row, or the rows of one `provider`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LlmPrice`](#falaw.llm_prices.LlmPrice)]
 
-### falaw.llm_prices.llm_call_cost_usd(provider, model, usage, , prices=None)
+### falaw.llm_prices.llm_call_cost_usd(provider, model, usage, `*`, prices=None)
 
 `(USD, known)` for one first-party call from the vendor’s reported `usage`.
 

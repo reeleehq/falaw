@@ -68,7 +68,7 @@ notes.
 | [`ProgressEvent`](#falaw.events.ProgressEvent)(\*, kind, application, call_id)   | One step in the lifecycle of a fal call.   |
 |--------------------------------------------------------------------------------------------------|--------------------------------------------|
 
-### *class* falaw.events.ProgressEvent(, kind, application, call_id, message='', pct=None, elapsed_s=0.0, provider_phase=None, queue_position=None, metrics=None)
+### *class* falaw.events.ProgressEvent(`*`, kind, application, call_id, message='', pct=None, elapsed_s=0.0, provider_phase=None, queue_position=None, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -153,7 +153,7 @@ Drop all registered subscribers. Mostly for tests.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### falaw.events.emit(event, , also=())
+### falaw.events.emit(event, `*`, also=())
 
 Send `event` to every registered subscriber, the callbacks bound with
 [`listening()`](#falaw.events.listening), and the `also` list.

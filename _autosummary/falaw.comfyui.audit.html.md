@@ -25,7 +25,7 @@ A graph that fails the path screen ([`falaw.comfyui.graph`](falaw.comfyui.graph.
 |---------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
 | [`GraphAuditSink`](#falaw.comfyui.audit.GraphAuditSink)(\*args, \*\*kwargs)         | Where audit records go.                                                  |
 
-### *class* falaw.comfyui.audit.FileAuditSink(directory, , filename='graphs.jsonl')
+### *class* falaw.comfyui.audit.FileAuditSink(directory, `*`, filename='graphs.jsonl')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

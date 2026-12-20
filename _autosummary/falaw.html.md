@@ -283,7 +283,7 @@ A single piece of generated media.
 
 Holds the URL plus minimal typed metadata. `download` materializes it.
 
-#### download(, to=None, fix_suffix=False)
+#### download(`*`, to=None, fix_suffix=False)
 
 Download the asset to a file. Returns the local path.
 
@@ -296,7 +296,7 @@ corrected instead (so the returned path may differ from `to`).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### *class* falaw.Beat(, id, speaker='', line='', action='', emotion='', shot_id='', duration_s=None, notes='')
+### *class* falaw.Beat(`*`, id, speaker='', line='', action='', emotion='', shot_id='', duration_s=None, notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -344,7 +344,7 @@ under-reporting is the one direction a capacity tool cannot afford.
 
 The total size in megabytes (10\*\*6 bytes), rounded to two decimals.
 
-### *class* falaw.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
+### *class* falaw.CallOutcome(`*`, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -457,7 +457,7 @@ a failed one answers from its plan-time estimate or reported run time
 
 `"succeeded"` / `"failed"` / `"blocked"`. See the module docstring.
 
-### *class* falaw.CallPlan(, tool, application, backend='fal', arguments, output_kind, estimated_cost_usd=None, cache_status='unknown', expected_duration_s=None, expected_wall_time_s=None, metadata=dict(), key_extra=dict(), local_files=(), cost_basis=None)
+### *class* falaw.CallPlan(`*`, tool, application, backend='fal', arguments, output_kind, estimated_cost_usd=None, cache_status='unknown', expected_duration_s=None, expected_wall_time_s=None, metadata=dict(), key_extra=dict(), local_files=(), cost_basis=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -569,7 +569,7 @@ High-level tool name — `"generate_image"`, `"image_to_video"`, etc.
 Distinct from `application` because one tool may dispatch to several
 fal models depending on quality tier.
 
-### *class* falaw.CallRepricing(, index, call, old_cost_usd, new_cost_usd, status, reason='', basis_changed=False)
+### *class* falaw.CallRepricing(`*`, index, call, old_cost_usd, new_cost_usd, status, reason='', basis_changed=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -615,7 +615,7 @@ Why, when the status is `"unknown"` or `"no_basis"`. Empty otherwise.
 
 Which of the four cases this call fell into — see `RepriceStatus`.
 
-### *class* falaw.Character(, name, description='', reference_image_url='', voice=None, style_notes='')
+### *class* falaw.Character(`*`, name, description='', reference_image_url='', voice=None, style_notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -631,7 +631,7 @@ A content-addressed handle on some bytes falaw has materialized.
 `lacing.Artifact.asset_id` is contractually required to hold, and the
 value that goes into a downstream cache key in place of a URL.
 
-### *class* falaw.CostBasis(, pricer, priced, quantities=dict(), table='', table_version='')
+### *class* falaw.CostBasis(`*`, pricer, priced, quantities=dict(), table='', table_version='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -689,7 +689,7 @@ The version of that table at plan time — falaw stamps a short content
 digest, so a table whose numbers moved gets a different value even when
 its declared version did not. Empty means unversioned/unknown.
 
-### *class* falaw.CostEstimate(, kind, amount, currency='USD', notes='', source='approximate')
+### *class* falaw.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -742,13 +742,13 @@ unverified entries in audits.
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### *class* falaw.CostLine(, kind, item_id, model_id, amount, currency, note='')
+### *class* falaw.CostLine(`*`, kind, item_id, model_id, amount, currency, note='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One line item in a scene rollup.
 
-### *class* falaw.CostRollup(, total_amount, currency='USD', lines=(), skipped=())
+### *class* falaw.CostRollup(`*`, total_amount, currency='USD', lines=(), skipped=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -761,7 +761,7 @@ Sum per `kind` for quick inspection.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### *class* falaw.Environment(, name, description='', reference_image_url='', time_of_day='', lighting='')
+### *class* falaw.Environment(`*`, name, description='', reference_image_url='', time_of_day='', lighting='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -882,7 +882,7 @@ objects themselves are not serializable.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *exception* falaw.FalAccountLocked(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.FalAccountLocked(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](falaw.errors.html.md#falaw.errors.FalHTTPError)
 
@@ -892,7 +892,7 @@ Typical 403 with a body indicating the account is not in good standing.
 No amount of retrying or model-switching will fix this — the user has
 to act (verify email, top up billing, contact support).
 
-### *exception* falaw.FalAssetFetchError(message, , url, cause=None)
+### *exception* falaw.FalAssetFetchError(message, `*`, url, cause=None)
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError)
 
@@ -905,13 +905,13 @@ Artifact whose `asset_id` is not the SHA-256 of any bytes would break
 `lacing.Artifact`’s content-hash contract and poison every downstream
 cache key derived from it.
 
-### *exception* falaw.FalBadRequest(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.FalBadRequest(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](falaw.errors.html.md#falaw.errors.FalHTTPError)
 
 Server rejected the request payload — typical 400 / 422.
 
-### *exception* falaw.FalClientNotInstalled(what='calling fal.ai', , missing='fal_client')
+### *exception* falaw.FalClientNotInstalled(what='calling fal.ai', `*`, missing='fal_client')
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError), [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError)
 
@@ -922,7 +922,7 @@ build, price, hash and cache plans install none. Anything that actually
 reaches fal.ai needs the `fal` extra: `pip install 'falaw[fal]'`.
 It is an [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError), so `except ImportError` still matches.
 
-### *exception* falaw.FalDurationOutOfRange(message, , model_id, requested, valid_range)
+### *exception* falaw.FalDurationOutOfRange(message, `*`, model_id, requested, valid_range)
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError)
 
@@ -938,7 +938,7 @@ Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exceptio
 
 Base for all falaw-raised exceptions.
 
-### *exception* falaw.FalHTTPError(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.FalHTTPError(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError)
 
@@ -947,13 +947,13 @@ Wraps an HTTP error from fal.ai with the original status, body, and headers.
 Subclasses pick out specific status codes / patterns. Use this base when
 you want to catch any HTTP failure (e.g. for retry).
 
-### *exception* falaw.FalInsufficientFunds(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.FalInsufficientFunds(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](falaw.errors.html.md#falaw.errors.FalHTTPError)
 
 Account balance is insufficient — typical 402.
 
-### *exception* falaw.FalModelHung(message, , model_id, elapsed_s)
+### *exception* falaw.FalModelHung(message, `*`, model_id, elapsed_s)
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError)
 
@@ -962,7 +962,7 @@ A model was queued but never returned — distinct from a network timeout.
 Raised by higher-level orchestration that sets a per-call wall-clock
 budget (e.g. “give up on this lipsync after 5 minutes and pick another model”).
 
-### *exception* falaw.FalNonCanonicalArgument(message, , path)
+### *exception* falaw.FalNonCanonicalArgument(message, `*`, path)
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError)
 
@@ -978,7 +978,7 @@ a supposed saving (falaw#17).
 
 `path` names the offending node, e.g. `arguments.extra.ref`.
 
-### *exception* falaw.FalPromptTooLong(message, , model, limit, length)
+### *exception* falaw.FalPromptTooLong(message, `*`, model, limit, length)
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError), [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
 
@@ -988,7 +988,7 @@ Raised before any call is queued: fal answers an over-long prompt with an
 HTTP 422 only after the request round-trips. `limit`/`length` are in
 characters.
 
-### *exception* falaw.FalRateLimited(message, , retry_after_s=None, \*\*kwargs)
+### *exception* falaw.FalRateLimited(message, `*`, retry_after_s=None, \*\*kwargs)
 
 Bases: [`FalHTTPError`](falaw.errors.html.md#falaw.errors.FalHTTPError)
 
@@ -997,13 +997,13 @@ fal is throttling requests — typical 429.
 `retry_after_s` is parsed from the `Retry-After` header if present,
 else `None` (caller decides backoff).
 
-### *exception* falaw.FalServerError(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.FalServerError(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](falaw.errors.html.md#falaw.errors.FalHTTPError)
 
 fal-side server error — typical 5xx. Generally retryable.
 
-### *exception* falaw.FalTermsViolation(message, , model_id, backend, clause, source_url='')
+### *exception* falaw.FalTermsViolation(message, `*`, model_id, backend, clause, source_url='')
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError)
 
@@ -1015,25 +1015,25 @@ not audited after. `unknown` refuses, like `has_unknown_costs` does
 for money. The message names the model, the backend, the clause and the
 ledger row’s `source_url`; the same fields are attributes.
 
-### *exception* falaw.FalTimeout(message, , elapsed_s, application=None)
+### *exception* falaw.FalTimeout(message, `*`, elapsed_s, application=None)
 
 Bases: [`FalError`](falaw.errors.html.md#falaw.errors.FalError)
 
 The fal call timed out before producing a result.
 
-### *exception* falaw.FalUnauthorized(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.FalUnauthorized(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](falaw.errors.html.md#falaw.errors.FalHTTPError)
 
 Missing or invalid API credentials — typical 401.
 
-### *class* falaw.LlmPrice(, provider, model, rates, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
+### *class* falaw.LlmPrice(`*`, provider, model, rates, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One row of the first-party table: a model’s rates and where they came from.
 
-### *class* falaw.LlmRate(, model, tier, per_call_usd, input_usd_per_mtok=None, output_usd_per_mtok=None, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
+### *class* falaw.LlmRate(`*`, model, tier, per_call_usd, input_usd_per_mtok=None, output_usd_per_mtok=None, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1191,7 +1191,7 @@ Field semantics, honest by construction:
   > is. Both are set exactly when `cost_source` starts with
   > `"rate_table:"`, and `""` otherwise.
 
-### *class* falaw.LlmTokenCounts(, fresh_input=0, cache_read=0, cache_write=0, cache_write_1h=0, output=0, reasoning=0)
+### *class* falaw.LlmTokenCounts(`*`, fresh_input=0, cache_read=0, cache_write=0, cache_write_1h=0, output=0, reasoning=0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1208,7 +1208,7 @@ already inside `output`.
 
 Every prompt token, cached or not.
 
-### *class* falaw.ModelRecord(, id, category, description='', aliases=(), quality_tier='', cost_hint='', cost_estimate=None, docs_url='', max_clip_seconds=None, single_character_recommended=False, supported_resolutions=(), default_negative_prompt='', default_pick=True, tokens_per_pixel_second=None, typical_wall_time_s=None, resolution_rate_factors=dict(), max_prompt_chars=None, size_param='image_size', accepts_negative_prompt=False, accepted_inputs=None, param_specs=dict())
+### *class* falaw.ModelRecord(`*`, id, category, description='', aliases=(), quality_tier='', cost_hint='', cost_estimate=None, docs_url='', max_clip_seconds=None, single_character_recommended=False, supported_resolutions=(), default_negative_prompt='', default_pick=True, tokens_per_pixel_second=None, typical_wall_time_s=None, resolution_rate_factors=dict(), max_prompt_chars=None, size_param='image_size', accepts_negative_prompt=False, accepted_inputs=None, param_specs=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1332,7 +1332,7 @@ model whose latency is worth telling the caller about (Seedance 2.0: minutes,
 barely proportional to clip length). A video plan copies it to
 `CallPlan.expected_wall_time_s`. `None` when not measured.
 
-### *class* falaw.ModelTerms(, model_id, backend, license='unknown', license_binds_us='unknown', commercial_use='unknown', third_party_tenancy='unknown', c2pa_compatible='unknown', provenance_constraint='', notes='', source_url='', observed_on='')
+### *class* falaw.ModelTerms(`*`, model_id, backend, license='unknown', license_binds_us='unknown', commercial_use='unknown', third_party_tenancy='unknown', c2pa_compatible='unknown', provenance_constraint='', notes='', source_url='', observed_on='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1432,7 +1432,7 @@ Identity of the table this pricer reads, for the refreshed basis.
 
 Today’s version of that table, for the refreshed basis.
 
-### *class* falaw.ProgressEvent(, kind, application, call_id, message='', pct=None, elapsed_s=0.0, provider_phase=None, queue_position=None, metrics=None)
+### *class* falaw.ProgressEvent(`*`, kind, application, call_id, message='', pct=None, elapsed_s=0.0, provider_phase=None, queue_position=None, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1575,7 +1575,7 @@ A human-readable line, phrased in the tense the run actually was.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### *class* falaw.RepricedPlan(, plan, calls=())
+### *class* falaw.RepricedPlan(`*`, plan, calls=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1627,7 +1627,7 @@ A fal call result with parsed assets and the original raw response.
 The raw response is kept so callers can inspect provider-specific fields
 (timings, seed, has_nsfw_concepts, …) that we do not normalize.
 
-#### download_all(, to_dir=None)
+#### download_all(`*`, to_dir=None)
 
 Download every asset into `to_dir` (default: the current directory); return the paths.
 
@@ -1638,7 +1638,7 @@ Download every asset into `to_dir` (default: the current directory); return the 
 
 The first asset, or `None` if the result has none.
 
-### *class* falaw.Scene(, title, style='', characters=(), environments=(), shots=(), beats=(), notes='')
+### *class* falaw.Scene(`*`, title, style='', characters=(), environments=(), shots=(), beats=(), notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1713,7 +1713,7 @@ A working session for a sequence of falaw operations.
 []
 ```
 
-#### latest(, kind=None)
+#### latest(`*`, kind=None)
 
 The most recent result (of the given asset `kind`, if given), or `None`.
 
@@ -1727,7 +1727,7 @@ Append `result` to the history and return it.
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### *class* falaw.Shot(, id, description='', framing='medium', environment='', characters=(), camera='', notes='')
+### *class* falaw.Shot(`*`, id, description='', framing='medium', environment='', characters=(), camera='', notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1737,7 +1737,7 @@ Beats anchor to a Shot via `shot_id`. The Shot itself has its own
 rendered output (still or short clip used as the anchor for beat
 lipsync renders).
 
-### *class* falaw.TermsContext(, commercial=True, third_party=False, c2pa=False)
+### *class* falaw.TermsContext(`*`, commercial=True, third_party=False, c2pa=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1748,7 +1748,7 @@ The defaults describe the strictest ordinary use (commercial) without
 claiming anything extra; `third_party` and `c2pa` are opt-in because
 they are the facts only the deployment knows.
 
-### *class* falaw.ToolSpec(, name, description, func, input_schema=dict(), output_schema=dict(), tags=(), examples=(), version='0.0.1')
+### *class* falaw.ToolSpec(`*`, name, description, func, input_schema=dict(), output_schema=dict(), tags=(), examples=(), version='0.0.1')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1757,7 +1757,7 @@ Single source of truth for a tool exposed by falaw.
 A ToolSpec is what the registry stores. Bridges read it to produce
 Claude-skill instructions, MCP tool descriptors, HTTP endpoints, etc.
 
-### *class* falaw.Voice(, name, voice_id='', reference_audio_url='', model_id='', style_notes='')
+### *class* falaw.Voice(`*`, name, voice_id='', reference_audio_url='', model_id='', style_notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1771,28 +1771,28 @@ Three modes, choose any:
 
 Always provide `name` for stable, human-readable referencing.
 
-### falaw.animate_face(image_url, audio_url, , prompt='', quality='balanced', model_id=None, extra=None)
+### falaw.animate_face(image_url, audio_url, `*`, prompt='', quality='balanced', model_id=None, extra=None)
 
 Animate a still face from audio. Image + audio → talking video.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.apply_note_to_beat(beat, note, , model='anthropic/claude-sonnet-4.5')
+### falaw.apply_note_to_beat(beat, note, `*`, model='anthropic/claude-sonnet-4.5')
 
 Use the LLM to apply a directorial note to a Beat.
 
 * **Return type:**
   [`Beat`](falaw.scene.html.md#falaw.scene.Beat)
 
-### falaw.apply_note_to_scene(scene, note, , model='anthropic/claude-sonnet-4.5')
+### falaw.apply_note_to_scene(scene, note, `*`, model='anthropic/claude-sonnet-4.5')
 
 Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.
 
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)
 
-### falaw.beat_content_hash(beat, , character=None)
+### falaw.beat_content_hash(beat, `*`, character=None)
 
 Hash everything that affects how the beat *renders*.
 
@@ -1803,14 +1803,14 @@ cache; pure id renames do not.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.cache_get(application, arguments, , backend='fal', key_extra=None)
+### falaw.cache_get(application, arguments, `*`, backend='fal', key_extra=None)
 
 Return the raw fal response if cached, else None.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
+### falaw.cache_put(application, arguments, raw, `*`, note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
 
 Persist a fal response. Returns the entry directory path.
 
@@ -1878,7 +1878,7 @@ docstring for what each area costs to reclaim.
 * **Return type:**
   [`CacheUsage`](falaw.prune.html.md#falaw.prune.CacheUsage)
 
-### falaw.cached_call_fal(application, arguments, , key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
+### falaw.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
 
 Call a fal model, but reuse the cached response when present.
 
@@ -1907,7 +1907,7 @@ Call a fal model, but reuse the cached response when present.
 * **Returns:**
   Raw response (whether from cache or network).
 
-### falaw.call_fal(application, arguments, , on_log=None, on_event=None, with_logs=True, journal_errors=True, api_key=None)
+### falaw.call_fal(application, arguments, `*`, on_log=None, on_event=None, with_logs=True, journal_errors=True, api_key=None)
 
 Call a fal model via fal_client.subscribe.
 
@@ -1976,7 +1976,7 @@ field existed, and every stored plan, fixture and cassette is unmoved.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.cast_character(name, description, , image_url='', style='', quality='high', voice_id='', reference_audio_url='', voice_style='')
+### falaw.cast_character(name, description, `*`, image_url='', style='', quality='high', voice_id='', reference_audio_url='', voice_style='')
 
 Create a Character with a canonical face (and optional voice).
 
@@ -1987,7 +1987,7 @@ image directly. Otherwise we run text-to-image with the description
 * **Return type:**
   [`Character`](falaw.scene.html.md#falaw.scene.Character)
 
-### falaw.cast_voice(character, , voice_id='', reference_audio_url='', style_notes='', model_id='')
+### falaw.cast_voice(character, `*`, voice_id='', reference_audio_url='', style_notes='', model_id='')
 
 Attach or update the Voice on a Character.
 
@@ -2011,7 +2011,7 @@ hint that was never supplied is recorded as absent rather than as `null`
 * **Return type:**
   [`CostBasis`](falaw.plan.html.md#falaw.plan.CostBasis)
 
-### falaw.check_model_liveness(ids=None, , status_of=None)
+### falaw.check_model_liveness(ids=None, `*`, status_of=None)
 
 `{endpoint_id: is_live}` for `ids` (default: every catalogued model).
 
@@ -2021,7 +2021,7 @@ raises rather than report a live model as dead, which would get it deleted.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
-### falaw.check_terms(model_id, backend, context, , ledger=None, arguments=None)
+### falaw.check_terms(model_id, backend, context, `*`, ledger=None, arguments=None)
 
 Raise [`FalTermsViolation`](#falaw.FalTermsViolation) unless `(model_id, backend)` is
 usable for *context*. `context=None` (the default everywhere) checks
@@ -2039,7 +2039,7 @@ Drop all registered subscribers. Mostly for tests.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### falaw.composite_character_in_environment(character_image_url, environment_image_url, , prompt='', quality='balanced', model_id=None, extra=None)
+### falaw.composite_character_in_environment(character_image_url, environment_image_url, `*`, prompt='', quality='balanced', model_id=None, extra=None)
 
 Place a character into an environment as one composited still.
 
@@ -2056,7 +2056,7 @@ balanced/high tier). Pass `model_id` to override
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.content_ref_for_url(url, , store=None, fetcher=None, refresh=False, assume_immutable=None)
+### falaw.content_ref_for_url(url, `*`, store=None, fetcher=None, refresh=False, assume_immutable=None)
 
 Materialize `url`’s bytes into `store` and return their content hash.
 
@@ -2131,7 +2131,7 @@ the fal SDK’s own `FAL_KEY` env-var lookup.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### falaw.dead_models(ids=None, , status_of=None)
+### falaw.dead_models(ids=None, `*`, status_of=None)
 
 The ids from [`check_model_liveness()`](#falaw.check_model_liveness) that are no longer deployed.
 
@@ -2171,7 +2171,7 @@ they were imported.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]]
 
-### falaw.drop_cache_entry(application, arguments, , backend='fal', key_extra=None)
+### falaw.drop_cache_entry(application, arguments, `*`, backend='fal', key_extra=None)
 
 Delete the cache entry for `(application, arguments)`. Returns whether one existed.
 
@@ -2195,21 +2195,21 @@ content hash across entries and are never dropped from here.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### falaw.edit_image(image_url, prompt, , quality='balanced', model_id=None, extra=None)
+### falaw.edit_image(image_url, prompt, `*`, quality='balanced', model_id=None, extra=None)
 
 Edit an image with a natural-language instruction.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.establish_environment(name, description, , time_of_day='', lighting='', image_url='', quality='high')
+### falaw.establish_environment(name, description, `*`, time_of_day='', lighting='', image_url='', quality='high')
 
 Create an Environment with a canonical establishing image.
 
 * **Return type:**
   [`Environment`](falaw.scene.html.md#falaw.scene.Environment)
 
-### falaw.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
+### falaw.estimate_call_cost(record, `*`, count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
 
 Cost of one fal call against `record`.
 
@@ -2238,7 +2238,7 @@ has a sane house default (below), so it stays priceable.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.estimate_scene_cost(scene, , tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, shot_seconds=None)
+### falaw.estimate_scene_cost(scene, `*`, tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, shot_seconds=None)
 
 Estimate the USD cost of a full [`render_scene()`](#falaw.render_scene) invocation.
 
@@ -2260,7 +2260,7 @@ Pass the length you expect (the beat path has the same knob as
 * **Return type:**
   [`CostRollup`](falaw.cost.html.md#falaw.cost.CostRollup)
 
-### falaw.execute_plan(plan, , on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, terms_context=None)
+### falaw.execute_plan(plan, `*`, on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, terms_context=None)
 
 Execute a Plan, returning a list of materialized :class:
 
@@ -2404,7 +2404,7 @@ key ref falls back to the URL — a guaranteed miss, never a wrong hit.
   One `lacing.Artifact` per [`CallPlan`](#falaw.CallPlan) in `plan.calls`,
   in the same order.
 
-### falaw.execute_plan_isolated(plan, , on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, halt_on_failure=False, terms_context=None)
+### falaw.execute_plan_isolated(plan, `*`, on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, halt_on_failure=False, terms_context=None)
 
 Execute a Plan with **per-call failure isolation**, returning a report.
 
@@ -2464,7 +2464,7 @@ Yield ModelRecord-shaped dicts parsed from llms-full.txt.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.fetch_model_prices(endpoint_ids, , api_key=None, http_get=None, batch_size=50)
+### falaw.fetch_model_prices(endpoint_ids, `*`, api_key=None, http_get=None, batch_size=50)
 
 `{endpoint_id: {"unit_price", "unit", "currency"}}` from fal’s API.
 
@@ -2478,7 +2478,7 @@ the ids that actually price (O(unknown x log batch) extra requests).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.generate_audio(prompt, , kind='ambient', duration_s=None, model_id=None, extra=None, lyrics=None)
+### falaw.generate_audio(prompt, `*`, kind='ambient', duration_s=None, model_id=None, extra=None, lyrics=None)
 
 Generate ambient/SFX/music from a prompt. Argument shape mirrors
 [`falaw.plan_generate_audio()`](#falaw.plan_generate_audio) exactly, so planned and eager calls
@@ -2487,7 +2487,7 @@ with identical inputs collapse to the same cache entry.
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.generate_image(prompt, , quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
+### falaw.generate_image(prompt, `*`, quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
 
 Generate an image from a text prompt.
 
@@ -2506,7 +2506,7 @@ want (Recraft `style` defaults to photoreal).
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.generate_image_with_control(prompt, control, , quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
+### falaw.generate_image_with_control(prompt, control, `*`, quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
 
 Generate an image conditioned on a guide image’s structure (falaw#140).
 
@@ -2522,7 +2522,7 @@ upload only on a cache miss and key the cache on the file’s bytes.
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.generate_image_with_refs(prompt, reference_image_urls, , quality='balanced', model_id=None, extra=None, negative_prompt=None)
+### falaw.generate_image_with_refs(prompt, reference_image_urls, `*`, quality='balanced', model_id=None, extra=None, negative_prompt=None)
 
 Generate a new image conditioned on one or more reference images.
 
@@ -2540,14 +2540,14 @@ Pass `model_id` to override the picked model. `negative_prompt` as for
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.get_llm_price(provider, model, , prices=None)
+### falaw.get_llm_price(provider, model, `*`, prices=None)
 
 The row for `model` (exact id), or `None` when the table does not list it.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`LlmPrice`](falaw.llm_prices.html.md#falaw.llm_prices.LlmPrice)]
 
-### falaw.get_llm_rate(model, , rates=None)
+### falaw.get_llm_rate(model, `*`, rates=None)
 
 The row for `model`, or `None` when the table does not price it.
 
@@ -2572,14 +2572,14 @@ The registered tool called `name`; `KeyError` listing the known names if absent.
 * **Return type:**
   [`ToolSpec`](falaw.base.html.md#falaw.base.ToolSpec)
 
-### falaw.image_to_video(image_url, prompt='', , quality='high', duration_s=None, model_id=None, extra=None)
+### falaw.image_to_video(image_url, prompt='', `*`, quality='high', duration_s=None, model_id=None, extra=None)
 
 Animate a still image into a video.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.iter_render_scene(scene, , tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
+### falaw.iter_render_scene(scene, `*`, tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
 
 Yield `(kind, result)` pairs as each shot/beat finishes.
 
@@ -2591,35 +2591,35 @@ arrive in submission order (shots before beats). With
 Cache hits are immediate: a fully-cached scene yields all results
 in close succession even at `concurrency=1`.
 
-### falaw.lipsync(video_url, audio_url, , quality='high', model_id=None, extra=None)
+### falaw.lipsync(video_url, audio_url, `*`, quality='high', model_id=None, extra=None)
 
 Re-sync mouth motion in an existing video to a new audio track.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.list_llm_prices(provider=None, , prices=None)
+### falaw.list_llm_prices(provider=None, `*`, prices=None)
 
 Every row, or the rows of one `provider`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LlmPrice`](falaw.llm_prices.html.md#falaw.llm_prices.LlmPrice)]
 
-### falaw.list_llm_rates(, rates=None)
+### falaw.list_llm_rates(`*`, rates=None)
 
 Every row in the table, in file order — the catalogue view.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LlmRate`](falaw.llm_rates.html.md#falaw.llm_rates.LlmRate)]
 
-### falaw.list_models(, category=None, quality_tier=None)
+### falaw.list_models(`*`, category=None, quality_tier=None)
 
 The known models, optionally filtered by `category` and `quality_tier`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ModelRecord`](falaw.base.html.md#falaw.base.ModelRecord)]
 
-### falaw.list_tools(, tag=None)
+### falaw.list_tools(`*`, tag=None)
 
 The registered tools, optionally only those carrying `tag`.
 
@@ -2640,7 +2640,7 @@ that unit’s events without threading `on_event=` through every layer between.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-### falaw.llm_call_cost_usd(provider, model, usage, , prices=None)
+### falaw.llm_call_cost_usd(provider, model, usage, `*`, prices=None)
 
 `(USD, known)` for one first-party call from the vendor’s reported `usage`.
 
@@ -2662,7 +2662,7 @@ own table, e.g. one reconciled against an invoice.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
-### falaw.llm_ceiling_usd(model, , input_tokens=None, max_output_tokens=None, count=1, rates=None)
+### falaw.llm_ceiling_usd(model, `*`, input_tokens=None, max_output_tokens=None, count=1, rates=None)
 
 Ceiling cost in USD of `count` calls routing `model`, or `None`.
 
@@ -2760,7 +2760,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.llm_complete(prompt, , system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
+### falaw.llm_complete(prompt, `*`, system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
 
 Single-shot LLM completion. Returns the assistant text.
 
@@ -2771,7 +2771,7 @@ receipt. A caller that accounts for spend wants the receipt variant.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.llm_complete_with_receipt(prompt, , system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
+### falaw.llm_complete_with_receipt(prompt, `*`, system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
 
 Single-shot LLM completion that also reports what it cost.
 
@@ -2785,7 +2785,7 @@ keeps the one string-returning `llm_complete`.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`LlmReceipt`](falaw.operations.llm.html.md#falaw.operations.llm.LlmReceipt)]
 
-### falaw.llm_cost_basis(routed_model, , input_tokens=None, max_output_tokens=None, custom_rates=False)
+### falaw.llm_cost_basis(routed_model, `*`, input_tokens=None, max_output_tokens=None, custom_rates=False)
 
 A [`falaw.CostBasis`](#falaw.CostBasis) for a routed LLM call priced from the rate table.
 
@@ -2834,14 +2834,14 @@ Read a scene from the JSON file at `path`.
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)
 
-### falaw.make_beat(speaker, line='', , action='', emotion='', shot_id='', index=None, notes='', duration_s=None)
+### falaw.make_beat(speaker, line='', `*`, action='', emotion='', shot_id='', index=None, notes='', duration_s=None)
 
 Build a [`Beat`](#falaw.Beat) for `speaker` saying `line`.
 
 * **Return type:**
   [`Beat`](falaw.scene.html.md#falaw.scene.Beat)
 
-### falaw.make_call_plan(, tool, application, arguments, output_kind, backend='fal', estimated_cost_usd=None, expected_duration_s=None, expected_wall_time_s=None, metadata=None, consult_cache=True, cost_basis=None, terms_context=None)
+### falaw.make_call_plan(`*`, tool, application, arguments, output_kind, backend='fal', estimated_cost_usd=None, expected_duration_s=None, expected_wall_time_s=None, metadata=None, consult_cache=True, cost_basis=None, terms_context=None)
 
 Build a [`CallPlan`](#falaw.CallPlan) and (optionally) check the cache.
 
@@ -2884,14 +2884,14 @@ called. `None` (the default) checks nothing.
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.make_shot(description, , framing='medium', environment='', characters=(), camera='', notes='', index=None)
+### falaw.make_shot(description, `*`, framing='medium', environment='', characters=(), camera='', notes='', index=None)
 
 Build a [`Shot`](#falaw.Shot) from a description and framing.
 
 * **Return type:**
   [`Shot`](falaw.scene.html.md#falaw.scene.Shot)
 
-### falaw.materialize_asset(url, , key_hint='', store=None, fetcher=None, refresh=False)
+### falaw.materialize_asset(url, `*`, key_hint='', store=None, fetcher=None, refresh=False)
 
 Download a remote asset to the cache and return the local path.
 
@@ -2965,7 +2965,7 @@ catalogue records none (fal’s OpenAPI schema is the full source).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.parse_response(raw, , application, arguments)
+### falaw.parse_response(raw, `*`, application, arguments)
 
 Best-effort parser over the common fal response shapes.
 
@@ -2976,14 +2976,14 @@ as `raw` only — callers can read `result.raw` for anything we miss.
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.parse_screenplay(text, , title='', style='', model='anthropic/claude-sonnet-4.5')
+### falaw.parse_screenplay(text, `*`, title='', style='', model='anthropic/claude-sonnet-4.5')
 
 Convert prose screenplay text into a Scene IR via an LLM call.
 
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)
 
-### falaw.pick_model(, category, quality_tier='balanced')
+### falaw.pick_model(`*`, category, quality_tier='balanced')
 
 Pick a sensible fal model for a (category, quality) request.
 
@@ -2998,7 +2998,7 @@ tier must not silently bill whichever model the catalogue lists first).
 * **Return type:**
   [`ModelRecord`](falaw.base.html.md#falaw.base.ModelRecord)
 
-### falaw.plan_animate_face(image_url, audio_url, , prompt='', quality='balanced', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_animate_face(image_url, audio_url, `*`, prompt='', quality='balanced', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.animate_face()`](#falaw.animate_face) call (image + audio → talking video).
 
@@ -3010,7 +3010,7 @@ or set `quality="high"` (which picks omnihuman).
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_composite_character_in_environment(character_image_url, environment_image_url, , prompt='', quality='balanced', model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_composite_character_in_environment(character_image_url, environment_image_url, `*`, prompt='', quality='balanced', model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.composite_character_in_environment()`](#falaw.composite_character_in_environment) call.
 
@@ -3054,7 +3054,7 @@ Traceback (most recent call last):
 ValueError: Placeholder '<from 0>' in call 0 references call 0, which does not run before it. ...
 ```
 
-### falaw.plan_edit_image(image_url, prompt, , quality='balanced', model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_edit_image(image_url, prompt, `*`, quality='balanced', model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.edit_image()`](#falaw.edit_image) call (Flux Kontext / SeedEdit / OmniGen).
 
@@ -3073,7 +3073,7 @@ hand-written plans stay easy.
 * **Return type:**
   [`Plan`](falaw.plan.html.md#falaw.plan.Plan)
 
-### falaw.plan_generate_audio(prompt, , kind='ambient', duration_s=None, model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None, lyrics=None)
+### falaw.plan_generate_audio(prompt, `*`, kind='ambient', duration_s=None, model_id=None, extra=None, metadata=None, consult_cache=True, terms_context=None, lyrics=None)
 
 Plan a [`falaw.generate_audio()`](#falaw.generate_audio) call (prompt → ambient/SFX/music).
 
@@ -3088,7 +3088,8 @@ same cache entry. Pure data; no network at plan time.
 for why these are explicit ids). `duration_s` reaches the model as its
 duration argument where the model takes one (see
 `resolve_generate_audio()`) AND feeds the cost estimate; for models
-with no duration argument it is estimator-only.
+with no duration argument it is estimator-only (Lyria 2, which bills per
+30-second unit, is always quoted as one unit).
 
 `lyrics` (falaw#62): a song’s words. With `kind="music"` they route the
 call to DiffRhythm (priced, in the catalogue), the prompt becoming its
@@ -3098,7 +3099,7 @@ what is quoted. Without `lyrics`, nothing changes.
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_generate_image(prompt, , quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_generate_image(prompt, `*`, quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.generate_image()`](#falaw.generate_image) call without executing it.
 
@@ -3108,7 +3109,7 @@ A `negative_prompt` the picked model cannot take is dropped and named in
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_generate_image_with_control(prompt, control, , quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_generate_image_with_control(prompt, control, `*`, quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.generate_image_with_control()`](#falaw.generate_image_with_control) call.
 
@@ -3119,7 +3120,7 @@ on its bytes.
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_generate_image_with_refs(prompt, reference_image_urls, , quality='balanced', model_id=None, extra=None, negative_prompt=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_generate_image_with_refs(prompt, reference_image_urls, `*`, quality='balanced', model_id=None, extra=None, negative_prompt=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.generate_image_with_refs()`](#falaw.generate_image_with_refs) call.
 
@@ -3187,7 +3188,7 @@ False
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.plan_image_to_video(image_url, prompt='', , quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_image_to_video(image_url, prompt='', `*`, quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.image_to_video()`](#falaw.image_to_video) call.
 
@@ -3199,14 +3200,14 @@ if the caller puts it in `extra`.
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_lipsync(video_url, audio_url, , quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_lipsync(video_url, audio_url, `*`, quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.lipsync()`](#falaw.lipsync) call (existing video + new audio → re-synced video).
 
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_llm_complete(prompt, , system='', model=None, temperature=0.7, output_kind='text', input_tokens=None, max_output_tokens=None, llm_rates=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_llm_complete(prompt, `*`, system='', model=None, temperature=0.7, output_kind='text', input_tokens=None, max_output_tokens=None, llm_rates=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.llm_complete()`](#falaw.llm_complete) call without executing it.
 
@@ -3254,7 +3255,7 @@ has reconciled real numbers against their fal invoice.
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_reference_to_video(prompt, , image_urls=(), video_urls=(), audio_urls=(), quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_reference_to_video(prompt, `*`, image_urls=(), video_urls=(), audio_urls=(), quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a reference-to-video call (Seedance 2.0): a prompt steered by
 reference images, videos and audio.
@@ -3268,7 +3269,7 @@ reference videos differently (falaw#99, unverified), so none is discounted.
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_text_to_speech(text, , quality='balanced', voice=None, model_id=None, duration_s=None, tokens=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_text_to_speech(text, `*`, quality='balanced', voice=None, model_id=None, duration_s=None, tokens=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.text_to_speech()`](#falaw.text_to_speech) call (text → audio Artifact).
 
@@ -3289,7 +3290,7 @@ never free, which forces approval downstream.
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
 
-### falaw.plan_text_to_video(prompt, , quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
+### falaw.plan_text_to_video(prompt, `*`, quality='high', model_id=None, duration_s=None, extra=None, metadata=None, consult_cache=True, terms_context=None)
 
 Plan a [`falaw.text_to_video()`](#falaw.text_to_video) call — the sibling of
 [`plan_image_to_video()`](#falaw.plan_image_to_video) (same duration and cost rules).
@@ -3310,7 +3311,7 @@ so a future breaking change is detectable.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.priced_as_run(plan, , use_cache=True, refresh=False)
+### falaw.priced_as_run(plan, `*`, use_cache=True, refresh=False)
 
 `plan` as `execute()` with these cache keywords would bill it.
 
@@ -3335,7 +3336,7 @@ pay for as free. `use_cache=False, refresh=True` raises, as it does in
 * **Return type:**
   [`Plan`](falaw.plan.html.md#falaw.plan.Plan)
 
-### falaw.prune_assets(, older_than=None, max_bytes=None, dry_run=True, store=None)
+### falaw.prune_assets(`*`, older_than=None, max_bytes=None, dry_run=True, store=None)
 
 Reclaim materialized asset copies — the cheapest disk in the cache (falaw#22).
 
@@ -3362,7 +3363,7 @@ nothing, so `rebillable_entries` counts only the copies whose blob is
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – neither bound was given.
 
-### falaw.prune_content(, older_than=None, max_bytes=None, dry_run=True, store=None)
+### falaw.prune_content(`*`, older_than=None, max_bytes=None, dry_run=True, store=None)
 
 Reclaim content-addressed blobs — the gigabytes (falaw#22).
 
@@ -3405,7 +3406,7 @@ Both bounds may be combined; a blob selected by either is dropped.
 True
 ```
 
-### falaw.prune_manifests(, older_than=None, max_bytes=None, dry_run=True)
+### falaw.prune_manifests(`*`, older_than=None, max_bytes=None, dry_run=True)
 
 Reclaim cache entries — the fal responses themselves (falaw#22).
 
@@ -3434,7 +3435,7 @@ Only the manifest is removed; blobs are shared by content hash across
 entries and are never dropped from here — the same rule
 [`falaw.drop_cache_entry()`](#falaw.drop_cache_entry) follows.
 
-### falaw.prune_uploads(, older_than=None, max_bytes=None, dry_run=True)
+### falaw.prune_uploads(`*`, older_than=None, max_bytes=None, dry_run=True)
 
 Drop upload-index entries (falaw#92): digest -> fal URL hints.
 
@@ -3455,14 +3456,14 @@ free, so `rebillable_entries` is always 0.
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – neither bound was given.
 
-### falaw.refresh_full_docs(, docs_dir=None, max_workers=16, force=False, journal=True)
+### falaw.refresh_full_docs(`*`, docs_dir=None, max_workers=16, force=False, journal=True)
 
 Re-crawl per-page docs and rebuild `fal_ai_docs_full.md`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.refresh_llm_rates(, write=False, http_get_any_llm_doc=None, http_get_openrouter_models=None, rates_path=None, proposed_path=None, diff_path=None, today=None)
+### falaw.refresh_llm_rates(`*`, write=False, http_get_any_llm_doc=None, http_get_openrouter_models=None, rates_path=None, proposed_path=None, diff_path=None, today=None)
 
 Fetch both sources, propose a fresh table, diff it — never overwrite.
 
@@ -3481,14 +3482,14 @@ two path keys are `None` when `write=False`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.refresh_llms(, docs_dir=None, journal=True)
+### falaw.refresh_llms(`*`, docs_dir=None, journal=True)
 
 Refresh `llms.txt` and `llms-full.txt`; return a summary dict.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.refresh_model_prices(, write=False, api_key=None, http_get=None, models_path=None, today=None)
+### falaw.refresh_model_prices(`*`, write=False, api_key=None, http_get=None, models_path=None, today=None)
 
 Refresh `models.json` cost estimates from fal’s pricing API.
 
@@ -3499,7 +3500,7 @@ for tests (the fetch date lands in each estimate’s `notes`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.refresh_models_from_corpus(, path=None, write=False)
+### falaw.refresh_models_from_corpus(`*`, path=None, write=False)
 
 Merge corpus-discovered models into models.json (additive).
 
@@ -3531,14 +3532,14 @@ Decorator: register the wrapped function as a falaw tool.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)
 
-### falaw.remove_background(image_url, , quality='high', model_id=None, extra=None)
+### falaw.remove_background(image_url, `*`, quality='high', model_id=None, extra=None)
 
 Remove the background from an image.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.render_beat(beat, character, , tts_quality='balanced', lipsync_quality='high', tts_model_id=None, avatar_model_id=None, force=False)
+### falaw.render_beat(beat, character, `*`, tts_quality='balanced', lipsync_quality='high', tts_model_id=None, avatar_model_id=None, force=False)
 
 Render one Beat to a lipsynced video. Returns a small manifest dict.
 
@@ -3554,7 +3555,7 @@ Render one Beat to a lipsynced video. Returns a small manifest dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.render_scene(scene, , tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
+### falaw.render_scene(scene, `*`, tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
 
 Render every shot and beat. Returns a manifest dict.
 
@@ -3567,7 +3568,7 @@ each unit completes (for live UI updates).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.render_shot(shot, , environment=None, characters=(), style='', as_video=False, quality='balanced', image_model_id=None, image_to_video_model_id=None, force=False)
+### falaw.render_shot(shot, `*`, environment=None, characters=(), style='', as_video=False, quality='balanced', image_model_id=None, image_to_video_model_id=None, force=False)
 
 Render a Shot as a still (default) or a short clip.
 
@@ -3651,14 +3652,14 @@ The scene as a plain dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.shot_content_hash(shot, , environment=None)
+### falaw.shot_content_hash(shot, `*`, environment=None)
 
 A content hash of everything that determines a shot’s render.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.storyboard_shot(shot, , environment=None, characters=(), style='', quality='balanced')
+### falaw.storyboard_shot(shot, `*`, environment=None, characters=(), style='', quality='balanced')
 
 Render a storyboard still for a Shot.
 
@@ -3680,28 +3681,28 @@ def log_to_file(ev: ProgressEvent) -> None:
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ProgressEvent`](falaw.events.html.md#falaw.events.ProgressEvent)], [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-### falaw.talking_avatar_from_text(text, image_url, , voice=None, prompt='', tts_quality='balanced', avatar_quality='balanced')
+### falaw.talking_avatar_from_text(text, image_url, `*`, voice=None, prompt='', tts_quality='balanced', avatar_quality='balanced')
 
 text + face image → talking video. Two fal calls, one Result.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.text_to_speech(text, , quality='balanced', voice=None, model_id=None, extra=None)
+### falaw.text_to_speech(text, `*`, quality='balanced', voice=None, model_id=None, extra=None)
 
 Synthesize speech. `voice` semantics are model-specific.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.text_to_video(prompt, , quality='high', duration_s=None, model_id=None, extra=None)
+### falaw.text_to_video(prompt, `*`, quality='high', duration_s=None, model_id=None, extra=None)
 
 Generate a video from a text prompt.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.third_party_tenancy_ok(model_id, backend, , ledger=None)
+### falaw.third_party_tenancy_ok(model_id, backend, `*`, ledger=None)
 
 The routing-visible projection: may a router send third-party work to
 `(model_id, backend)` without consulting the full ledger? `False` when
@@ -3761,7 +3762,7 @@ records when it dies, so a remembered URL is never trusted past that.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.upscale_image(image_url, , scale=2.0, model_id=None, extra=None)
+### falaw.upscale_image(image_url, `*`, scale=2.0, model_id=None, extra=None)
 
 Upscale an image.
 
@@ -3803,7 +3804,7 @@ never process-global: the deployment decides, per job.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-### falaw.using_uploader(uploader, , namespace=None)
+### falaw.using_uploader(uploader, `*`, namespace=None)
 
 Make `uploader` the transfer for every [`upload()`](#falaw.upload) (and every local
 file in an executed Plan) for the duration: an S3 uploader, or a fake in a
@@ -3857,7 +3858,7 @@ shot-list builder shows as its model-limits reference.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.voice_clone(reference_audio_url, text, , model_id=None, extra=None)
+### falaw.voice_clone(reference_audio_url, text, `*`, model_id=None, extra=None)
 
 Generate speech in a cloned voice.
 

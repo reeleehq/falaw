@@ -34,27 +34,27 @@ committed back to the repo on each run.
 | [`DocSource`](#falaw.refresh.DocSource)(\*, name, url, local_path)   | A single document mirrored locally.   |
 |-----------------------------------------------------------------------------------------|---------------------------------------|
 
-### *class* falaw.refresh.DocSource(, name, url, local_path)
+### *class* falaw.refresh.DocSource(`*`, name, url, local_path)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A single document mirrored locally.
 
-### falaw.refresh.default_sources(, docs_dir=None)
+### falaw.refresh.default_sources(`*`, docs_dir=None)
 
 The default documentation sources to refresh, rooted at `docs_dir`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`DocSource`](#falaw.refresh.DocSource)]
 
-### falaw.refresh.diff_against_previous(source, , n_context=3)
+### falaw.refresh.diff_against_previous(source, `*`, n_context=3)
 
 Unified diff: previous snapshot vs current local file.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.refresh.fetch_if_changed(source, , save_snapshot=True)
+### falaw.refresh.fetch_if_changed(source, `*`, save_snapshot=True)
 
 Conditional GET. Updates the local file and saved state on a real change.
 
@@ -64,21 +64,21 @@ Returns `(changed, body)`: `changed` is False on 304 (or any non-200);
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### falaw.refresh.is_stale(source, , state=None)
+### falaw.refresh.is_stale(source, `*`, state=None)
 
 Cheap HEAD: True iff the upstream ETag differs from saved state.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### falaw.refresh.refresh_full_docs(, docs_dir=None, max_workers=16, force=False, journal=True)
+### falaw.refresh.refresh_full_docs(`*`, docs_dir=None, max_workers=16, force=False, journal=True)
 
 Re-crawl per-page docs and rebuild `fal_ai_docs_full.md`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.refresh.refresh_llms(, docs_dir=None, journal=True)
+### falaw.refresh.refresh_llms(`*`, docs_dir=None, journal=True)
 
 Refresh `llms.txt` and `llms-full.txt`; return a summary dict.
 

@@ -42,7 +42,7 @@ The renderer (`falaw.operations.render`) consumes Scene; LLM tools
 | [`Shot`](#falaw.scene.Shot)(\*, id[, description, framing, ...])    | A visual frame: framing + environment + characters in view.     |
 | [`Voice`](#falaw.scene.Voice)(\*, name[, voice_id, ...])             | A character's voice spec.                                       |
 
-### *class* falaw.scene.Beat(, id, speaker='', line='', action='', emotion='', shot_id='', duration_s=None, notes='')
+### *class* falaw.scene.Beat(`*`, id, speaker='', line='', action='', emotion='', shot_id='', duration_s=None, notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -50,19 +50,19 @@ The atomic unit of a scene: who, says what, with what intent.
 
 A Beat that has only `action` (no `line`) is a non-verbal beat.
 
-### *class* falaw.scene.Character(, name, description='', reference_image_url='', voice=None, style_notes='')
+### *class* falaw.scene.Character(`*`, name, description='', reference_image_url='', voice=None, style_notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A reusable character: stable face, stable voice, stable style.
 
-### *class* falaw.scene.Environment(, name, description='', reference_image_url='', time_of_day='', lighting='')
+### *class* falaw.scene.Environment(`*`, name, description='', reference_image_url='', time_of_day='', lighting='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A reusable location/setting.
 
-### *class* falaw.scene.Scene(, title, style='', characters=(), environments=(), shots=(), beats=(), notes='')
+### *class* falaw.scene.Scene(`*`, title, style='', characters=(), environments=(), shots=(), beats=(), notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -124,7 +124,7 @@ A copy of the scene with `shot` added, or replacing the one with that id.
 * **Return type:**
   [`Scene`](#falaw.scene.Scene)
 
-### *class* falaw.scene.Shot(, id, description='', framing='medium', environment='', characters=(), camera='', notes='')
+### *class* falaw.scene.Shot(`*`, id, description='', framing='medium', environment='', characters=(), camera='', notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -134,7 +134,7 @@ Beats anchor to a Shot via `shot_id`. The Shot itself has its own
 rendered output (still or short clip used as the anchor for beat
 lipsync renders).
 
-### *class* falaw.scene.Voice(, name, voice_id='', reference_audio_url='', model_id='', style_notes='')
+### *class* falaw.scene.Voice(`*`, name, voice_id='', reference_audio_url='', model_id='', style_notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -148,7 +148,7 @@ Three modes, choose any:
 
 Always provide `name` for stable, human-readable referencing.
 
-### falaw.scene.beat_content_hash(beat, , character=None)
+### falaw.scene.beat_content_hash(beat, `*`, character=None)
 
 Hash everything that affects how the beat *renders*.
 
@@ -159,7 +159,7 @@ cache; pure id renames do not.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.scene.beat_id(, speaker, line, action='', index=None)
+### falaw.scene.beat_id(`*`, speaker, line, action='', index=None)
 
 Deterministic, human-readable-ish beat id.
 
@@ -177,14 +177,14 @@ Read a scene from the JSON file at `path`.
 * **Return type:**
   [`Scene`](#falaw.scene.Scene)
 
-### falaw.scene.make_beat(speaker, line='', , action='', emotion='', shot_id='', index=None, notes='', duration_s=None)
+### falaw.scene.make_beat(speaker, line='', `*`, action='', emotion='', shot_id='', index=None, notes='', duration_s=None)
 
 Build a [`Beat`](#falaw.scene.Beat) for `speaker` saying `line`.
 
 * **Return type:**
   [`Beat`](#falaw.scene.Beat)
 
-### falaw.scene.make_shot(description, , framing='medium', environment='', characters=(), camera='', notes='', index=None)
+### falaw.scene.make_shot(description, `*`, framing='medium', environment='', characters=(), camera='', notes='', index=None)
 
 Build a [`Shot`](#falaw.scene.Shot) from a description and framing.
 
@@ -212,14 +212,14 @@ The scene as a plain dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.scene.shot_content_hash(shot, , environment=None)
+### falaw.scene.shot_content_hash(shot, `*`, environment=None)
 
 A content hash of everything that determines a shot’s render.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.scene.shot_id(, description, framing='', index=None)
+### falaw.scene.shot_id(`*`, description, framing='', index=None)
 
 A stable shot id derived from the description and framing (and `index` when given).
 

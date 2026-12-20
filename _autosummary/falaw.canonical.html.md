@@ -84,7 +84,7 @@ The only execution backend falaw ships until a second one lands
 `CallPlan.backend`’s field default, and the value [`cache_key_payload()`](#falaw.canonical.cache_key_payload)
 / [`plan_identity_payload()`](#falaw.canonical.plan_identity_payload) omit from the hashed payload.
 
-### falaw.canonical.cache_key_payload(application, arguments, , backend='fal', key_extra=None)
+### falaw.canonical.cache_key_payload(application, arguments, `*`, backend='fal', key_extra=None)
 
 `{app, args}` — what the per-call content-addressed cache keys on.
 
@@ -115,7 +115,7 @@ hashing function that guesses is a hashing function that collides.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### falaw.canonical.ensure_canonical(payload, , context='arguments')
+### falaw.canonical.ensure_canonical(payload, `*`, context='arguments')
 
 Raise `FalNonCanonicalArgument` unless `payload` is canonical JSON.
 
@@ -128,7 +128,7 @@ before any network call, not on the way to one.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### falaw.canonical.plan_identity_payload(application, arguments, , tool, backend='fal', key_extra=None)
+### falaw.canonical.plan_identity_payload(application, arguments, `*`, tool, backend='fal', key_extra=None)
 
 `{app, args, tool}` — the structural form behind `plan_hash` and
 the dry-run artifact id.

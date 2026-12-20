@@ -17,7 +17,7 @@ can feed back into the Scene via `scene.with_character(...)` etc.
 | [`establish_environment`](#falaw.operations.preproduction.establish_environment)(name, description, \*)   | Create an Environment with a canonical establishing image.       |
 | [`storyboard_shot`](#falaw.operations.preproduction.storyboard_shot)(shot, \*[, environment, ...])  | Render a storyboard still for a Shot.                            |
 
-### falaw.operations.preproduction.cast_character(name, description, , image_url='', style='', quality='high', voice_id='', reference_audio_url='', voice_style='')
+### falaw.operations.preproduction.cast_character(name, description, `*`, image_url='', style='', quality='high', voice_id='', reference_audio_url='', voice_style='')
 
 Create a Character with a canonical face (and optional voice).
 
@@ -28,21 +28,21 @@ image directly. Otherwise we run text-to-image with the description
 * **Return type:**
   [`Character`](falaw.scene.html.md#falaw.scene.Character)
 
-### falaw.operations.preproduction.cast_voice(character, , voice_id='', reference_audio_url='', style_notes='', model_id='')
+### falaw.operations.preproduction.cast_voice(character, `*`, voice_id='', reference_audio_url='', style_notes='', model_id='')
 
 Attach or update the Voice on a Character.
 
 * **Return type:**
   [`Character`](falaw.scene.html.md#falaw.scene.Character)
 
-### falaw.operations.preproduction.establish_environment(name, description, , time_of_day='', lighting='', image_url='', quality='high')
+### falaw.operations.preproduction.establish_environment(name, description, `*`, time_of_day='', lighting='', image_url='', quality='high')
 
 Create an Environment with a canonical establishing image.
 
 * **Return type:**
   [`Environment`](falaw.scene.html.md#falaw.scene.Environment)
 
-### falaw.operations.preproduction.storyboard_shot(shot, , environment=None, characters=(), style='', quality='balanced')
+### falaw.operations.preproduction.storyboard_shot(shot, `*`, environment=None, characters=(), style='', quality='balanced')
 
 Render a storyboard still for a Shot.
 

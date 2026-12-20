@@ -31,7 +31,7 @@ Yield ModelRecord-shaped dicts parsed from llms-full.txt.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.corpus.refresh_models_from_corpus(, path=None, write=False)
+### falaw.corpus.refresh_models_from_corpus(`*`, path=None, write=False)
 
 Merge corpus-discovered models into models.json (additive).
 

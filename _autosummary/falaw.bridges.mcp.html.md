@@ -48,7 +48,7 @@ the function when tools may be registered after import.
 Tag marking a tool that makes **no** vendor call — docs/registry upkeep only.
 Everything else reaches fal.ai or an LLM and therefore spends money.
 
-### falaw.bridges.mcp.build_mcp_server(, name='falaw', tools=None)
+### falaw.bridges.mcp.build_mcp_server(`*`, name='falaw', tools=None)
 
 Build a standalone `FastMCP` server exposing every falaw tool.
 
@@ -75,7 +75,7 @@ let a new money-spender through a credit cap (a billing hole).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### falaw.bridges.mcp.register_tools(server, , tools=None, prefix='')
+### falaw.bridges.mcp.register_tools(server, `*`, tools=None, prefix='')
 
 Register every falaw `ToolSpec` on `server` (a `FastMCP`).
 
@@ -90,7 +90,7 @@ Register every falaw `ToolSpec` on `server` (a `FastMCP`).
 * **Returns:**
   The MCP tool names registered (in registry order).
 
-### falaw.bridges.mcp.serve(, transport='stdio', \*\*kwargs)
+### falaw.bridges.mcp.serve(`*`, transport='stdio', \*\*kwargs)
 
 Run the standalone falaw MCP server.
 
@@ -100,7 +100,7 @@ expect when launching an MCP server as a subprocess.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### falaw.bridges.mcp.unresolved_tool_references(text, , tool_names=None)
+### falaw.bridges.mcp.unresolved_tool_references(text, `*`, tool_names=None)
 
 Tool names and `name_*` families named in `text` that do not exist.
 

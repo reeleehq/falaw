@@ -57,7 +57,7 @@ The endpoint’s documented per-request cap on `endpoint_id` values.
 
 fal’s unit-pricing endpoint. Accepts 1-50 `endpoint_id` values per call.
 
-### falaw.pricing.fetch_model_prices(endpoint_ids, , api_key=None, http_get=None, batch_size=50)
+### falaw.pricing.fetch_model_prices(endpoint_ids, `*`, api_key=None, http_get=None, batch_size=50)
 
 `{endpoint_id: {"unit_price", "unit", "currency"}}` from fal’s API.
 
@@ -71,7 +71,7 @@ the ids that actually price (O(unknown x log batch) extra requests).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.pricing.refresh_model_prices(, write=False, api_key=None, http_get=None, models_path=None, today=None)
+### falaw.pricing.refresh_model_prices(`*`, write=False, api_key=None, http_get=None, models_path=None, today=None)
 
 Refresh `models.json` cost estimates from fal’s pricing API.
 

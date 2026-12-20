@@ -50,14 +50,14 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 A graph failed the path screen; `.problems` lists why.
 
-### falaw.comfyui.graph.assert_safe_graph(graph, object_info, , free_text=frozenset({}))
+### falaw.comfyui.graph.assert_safe_graph(graph, object_info, `*`, free_text=frozenset({}))
 
 Raise [`UnsafeGraphError`](#falaw.comfyui.graph.UnsafeGraphError) unless [`check_graph_paths()`](#falaw.comfyui.graph.check_graph_paths) is empty.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### falaw.comfyui.graph.check_graph_paths(graph, object_info, , free_text=frozenset({}))
+### falaw.comfyui.graph.check_graph_paths(graph, object_info, `*`, free_text=frozenset({}))
 
 Problems that make `graph` unsafe to submit; empty means it may go.
 

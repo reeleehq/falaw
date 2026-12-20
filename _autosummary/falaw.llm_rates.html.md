@@ -119,7 +119,7 @@ row’s `date` against before returning a quote.
 
 Identity a [`falaw.CostBasis`](falaw.html.md#falaw.CostBasis) records for an LLM-priced call.
 
-### *class* falaw.llm_rates.LlmCostBases(, per_call_usd, token_usd=None, table_version='', rate_date='')
+### *class* falaw.llm_rates.LlmCostBases(`*`, per_call_usd, token_usd=None, table_version='', rate_date='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -179,7 +179,7 @@ reads as the request price fal actually publishes.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### *class* falaw.llm_rates.LlmRate(, model, tier, per_call_usd, input_usd_per_mtok=None, output_usd_per_mtok=None, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
+### *class* falaw.llm_rates.LlmRate(`*`, model, tier, per_call_usd, input_usd_per_mtok=None, output_usd_per_mtok=None, long_prompt_over_tokens=None, long_prompt_rates=None, source='', date='', notes='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -304,7 +304,7 @@ fal publishes no per-token price for any-llm, so a cost on this basis is an
 * **Type:**
   Basis name
 
-### falaw.llm_rates.get_llm_rate(model, , rates=None)
+### falaw.llm_rates.get_llm_rate(model, `*`, rates=None)
 
 The row for `model`, or `None` when the table does not price it.
 
@@ -315,14 +315,14 @@ price for a model nobody has priced.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`LlmRate`](#falaw.llm_rates.LlmRate)]
 
-### falaw.llm_rates.list_llm_rates(, rates=None)
+### falaw.llm_rates.list_llm_rates(`*`, rates=None)
 
 Every row in the table, in file order — the catalogue view.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`LlmRate`](#falaw.llm_rates.LlmRate)]
 
-### falaw.llm_rates.llm_ceiling_usd(model, , input_tokens=None, max_output_tokens=None, count=1, rates=None)
+### falaw.llm_rates.llm_ceiling_usd(model, `*`, input_tokens=None, max_output_tokens=None, count=1, rates=None)
 
 Ceiling cost in USD of `count` calls routing `model`, or `None`.
 
@@ -420,7 +420,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.llm_rates.llm_cost_bases(model, , input_tokens=None, output_tokens=None, count=1, rates=None)
+### falaw.llm_rates.llm_cost_bases(model, `*`, input_tokens=None, output_tokens=None, count=1, rates=None)
 
 Every basis `count` calls routing `model` can be priced on, or `None`.
 
@@ -468,7 +468,7 @@ this one.
 * **Return type:**
   [`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`LlmRate`](#falaw.llm_rates.LlmRate)]
 
-### falaw.llm_rates.warn_if_stale(rate, , threshold_days=90, today=None)
+### falaw.llm_rates.warn_if_stale(rate, `*`, threshold_days=90, today=None)
 
 Warn (never raise) when `rate` is older than `threshold_days`.
 

@@ -30,7 +30,7 @@ True
 | [`LlmPriceRates`](#falaw.llm_regimes.LlmPriceRates)(\*, input_usd_per_mtok, ...[, ...])   | USD per million tokens for one prompt-length regime of one model.   |
 |------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
 
-### *class* falaw.llm_regimes.LlmPriceRates(, input_usd_per_mtok, output_usd_per_mtok, cache_read_usd_per_mtok=None, cache_write_usd_per_mtok=None, cache_write_1h_usd_per_mtok=None)
+### *class* falaw.llm_regimes.LlmPriceRates(`*`, input_usd_per_mtok, output_usd_per_mtok, cache_read_usd_per_mtok=None, cache_write_usd_per_mtok=None, cache_write_1h_usd_per_mtok=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -45,7 +45,7 @@ The rates replace the row’s own once a prompt exceeds `over_input_tokens`.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`int`](https://docs.python.org/3/builtins/functions.html#int)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`LlmPriceRates`](#falaw.llm_regimes.LlmPriceRates)]]
 
-### falaw.llm_regimes.rates_for_prompt(rates, input_tokens, , long_prompt_over_tokens, long_prompt_rates)
+### falaw.llm_regimes.rates_for_prompt(rates, input_tokens, `*`, long_prompt_over_tokens, long_prompt_rates)
 
 The rates a prompt of `input_tokens` is billed at: the long-prompt tier
 past its threshold, else `rates`.

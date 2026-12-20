@@ -47,14 +47,14 @@ The registered tool called `name`; `KeyError` listing the known names if absent.
 * **Return type:**
   [`ToolSpec`](falaw.base.html.md#falaw.base.ToolSpec)
 
-### falaw.registry.list_models(, category=None, quality_tier=None)
+### falaw.registry.list_models(`*`, category=None, quality_tier=None)
 
 The known models, optionally filtered by `category` and `quality_tier`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ModelRecord`](falaw.base.html.md#falaw.base.ModelRecord)]
 
-### falaw.registry.list_tools(, tag=None)
+### falaw.registry.list_tools(`*`, tag=None)
 
 The registered tools, optionally only those carrying `tag`.
 
@@ -95,7 +95,7 @@ Cached per process, like the catalogue itself.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.registry.pick_model(, category, quality_tier='balanced')
+### falaw.registry.pick_model(`*`, category, quality_tier='balanced')
 
 Pick a sensible fal model for a (category, quality) request.
 

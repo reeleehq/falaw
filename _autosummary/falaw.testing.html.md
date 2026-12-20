@@ -139,7 +139,7 @@ Only ever seen while debugging — which is exactly why it is worth setting per
 suite (`FakeAssets(synthetic_prefix="nw-test-asset")`): a hexdump in a
 failing assertion then names the suite that invented the bytes.
 
-### *class* falaw.testing.FakeAssets(, synthetic_prefix='falaw-test-asset', fake_non_network_urls=False)
+### *class* falaw.testing.FakeAssets(`*`, synthetic_prefix='falaw-test-asset', fake_non_network_urls=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -181,7 +181,7 @@ True
 ['https://fal.media/one.png', 'https://fal.media/two.png']
 ```
 
-#### chunks(url, , chunk_size=65536)
+#### chunks(url, `*`, chunk_size=65536)
 
 Yield `url`’s bytes — the [`falaw.content.UrlFetcher`](falaw.content.html.md#falaw.content.UrlFetcher) to install.
 
@@ -190,7 +190,7 @@ Yield `url`’s bytes — the [`falaw.content.UrlFetcher`](falaw.content.html.md
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]
 
-#### conditional_fetch(url, validators, , chunk_size=65536)
+#### conditional_fetch(url, validators, `*`, chunk_size=65536)
 
 Answer a revalidation — the capability falaw#23 asks a transport for.
 
@@ -365,7 +365,7 @@ the throwaway directory.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### falaw.testing.make_fake_assets_fixture(, live_markers=('live_api',), synthetic_prefix='falaw-test-asset', fake_non_network_urls=False, autouse=True)
+### falaw.testing.make_fake_assets_fixture(`*`, live_markers=('live_api',), synthetic_prefix='falaw-test-asset', fake_non_network_urls=False, autouse=True)
 
 Build a `fake_assets` fixture with non-default settings.
 
@@ -380,11 +380,11 @@ suite’s own name:
 ... )
 ```
 
-### falaw.testing.make_isolated_falaw_cache_fixture(, autouse=True)
+### falaw.testing.make_isolated_falaw_cache_fixture(`*`, autouse=True)
 
 Build an `isolated_falaw_cache` fixture. See [`isolated_falaw_cache()`](#falaw.testing.isolated_falaw_cache).
 
-### falaw.testing.make_no_outbound_network_fixture(, live_markers=('live_api',), autouse=True)
+### falaw.testing.make_no_outbound_network_fixture(`*`, live_markers=('live_api',), autouse=True)
 
 Build a `no_outbound_network` fixture. See [`no_outbound_network()`](#falaw.testing.no_outbound_network).
 
@@ -420,7 +420,7 @@ b'pinned'
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`FakeAssets`](#falaw.testing.FakeAssets)]
 
-### falaw.testing.synthetic_asset_bytes(url, , prefix='falaw-test-asset')
+### falaw.testing.synthetic_asset_bytes(url, `*`, prefix='falaw-test-asset')
 
 Deterministic stand-in bytes for a URL nothing has pinned.
 

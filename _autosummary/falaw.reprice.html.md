@@ -67,7 +67,7 @@ the quote — the audit answer the frozen number could never give.
 
 `CostBasis.pricer` for a call priced from a `models.json` record.
 
-### *class* falaw.reprice.CallRepricing(, index, call, old_cost_usd, new_cost_usd, status, reason='', basis_changed=False)
+### *class* falaw.reprice.CallRepricing(`*`, index, call, old_cost_usd, new_cost_usd, status, reason='', basis_changed=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -176,7 +176,7 @@ What re-pricing was able to say about one call.
 
 alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘unchanged’, ‘changed’, ‘unknown’, ‘no_basis’]
 
-### *class* falaw.reprice.RepricedPlan(, plan, calls=())
+### *class* falaw.reprice.RepricedPlan(`*`, plan, calls=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -236,7 +236,7 @@ hint that was never supplied is recorded as absent rather than as `null`
 * **Return type:**
   [`CostBasis`](falaw.plan.html.md#falaw.plan.CostBasis)
 
-### falaw.reprice.llm_cost_basis(routed_model, , input_tokens=None, max_output_tokens=None, custom_rates=False)
+### falaw.reprice.llm_cost_basis(routed_model, `*`, input_tokens=None, max_output_tokens=None, custom_rates=False)
 
 A [`falaw.CostBasis`](falaw.html.md#falaw.CostBasis) for a routed LLM call priced from the rate table.
 

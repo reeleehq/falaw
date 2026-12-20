@@ -59,7 +59,7 @@ True
 | [`FalTimeout`](#falaw.errors.FalTimeout)(message, \*, elapsed_s[, application])   | The fal call timed out before producing a result.                            |
 | [`FalUnauthorized`](#falaw.errors.FalUnauthorized)(message, \*, status_code[, ...])    | Missing or invalid API credentials — typical 401.                            |
 
-### *exception* falaw.errors.FalAccountLocked(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.errors.FalAccountLocked(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](#falaw.errors.FalHTTPError)
 
@@ -69,7 +69,7 @@ Typical 403 with a body indicating the account is not in good standing.
 No amount of retrying or model-switching will fix this — the user has
 to act (verify email, top up billing, contact support).
 
-### *exception* falaw.errors.FalAssetFetchError(message, , url, cause=None)
+### *exception* falaw.errors.FalAssetFetchError(message, `*`, url, cause=None)
 
 Bases: [`FalError`](#falaw.errors.FalError)
 
@@ -82,13 +82,13 @@ Artifact whose `asset_id` is not the SHA-256 of any bytes would break
 `lacing.Artifact`’s content-hash contract and poison every downstream
 cache key derived from it.
 
-### *exception* falaw.errors.FalBadRequest(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.errors.FalBadRequest(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](#falaw.errors.FalHTTPError)
 
 Server rejected the request payload — typical 400 / 422.
 
-### *exception* falaw.errors.FalClientNotInstalled(what='calling fal.ai', , missing='fal_client')
+### *exception* falaw.errors.FalClientNotInstalled(what='calling fal.ai', `*`, missing='fal_client')
 
 Bases: [`FalError`](#falaw.errors.FalError), [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError)
 
@@ -99,7 +99,7 @@ build, price, hash and cache plans install none. Anything that actually
 reaches fal.ai needs the `fal` extra: `pip install 'falaw[fal]'`.
 It is an [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError), so `except ImportError` still matches.
 
-### *exception* falaw.errors.FalDurationOutOfRange(message, , model_id, requested, valid_range)
+### *exception* falaw.errors.FalDurationOutOfRange(message, `*`, model_id, requested, valid_range)
 
 Bases: [`FalError`](#falaw.errors.FalError)
 
@@ -115,7 +115,7 @@ Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exceptio
 
 Base for all falaw-raised exceptions.
 
-### *exception* falaw.errors.FalHTTPError(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.errors.FalHTTPError(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalError`](#falaw.errors.FalError)
 
@@ -124,13 +124,13 @@ Wraps an HTTP error from fal.ai with the original status, body, and headers.
 Subclasses pick out specific status codes / patterns. Use this base when
 you want to catch any HTTP failure (e.g. for retry).
 
-### *exception* falaw.errors.FalInsufficientFunds(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.errors.FalInsufficientFunds(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](#falaw.errors.FalHTTPError)
 
 Account balance is insufficient — typical 402.
 
-### *exception* falaw.errors.FalModelHung(message, , model_id, elapsed_s)
+### *exception* falaw.errors.FalModelHung(message, `*`, model_id, elapsed_s)
 
 Bases: [`FalError`](#falaw.errors.FalError)
 
@@ -139,7 +139,7 @@ A model was queued but never returned — distinct from a network timeout.
 Raised by higher-level orchestration that sets a per-call wall-clock
 budget (e.g. “give up on this lipsync after 5 minutes and pick another model”).
 
-### *exception* falaw.errors.FalNonCanonicalArgument(message, , path)
+### *exception* falaw.errors.FalNonCanonicalArgument(message, `*`, path)
 
 Bases: [`FalError`](#falaw.errors.FalError)
 
@@ -155,7 +155,7 @@ a supposed saving (falaw#17).
 
 `path` names the offending node, e.g. `arguments.extra.ref`.
 
-### *exception* falaw.errors.FalPromptTooLong(message, , model, limit, length)
+### *exception* falaw.errors.FalPromptTooLong(message, `*`, model, limit, length)
 
 Bases: [`FalError`](#falaw.errors.FalError), [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
 
@@ -165,7 +165,7 @@ Raised before any call is queued: fal answers an over-long prompt with an
 HTTP 422 only after the request round-trips. `limit`/`length` are in
 characters.
 
-### *exception* falaw.errors.FalRateLimited(message, , retry_after_s=None, \*\*kwargs)
+### *exception* falaw.errors.FalRateLimited(message, `*`, retry_after_s=None, \*\*kwargs)
 
 Bases: [`FalHTTPError`](#falaw.errors.FalHTTPError)
 
@@ -174,13 +174,13 @@ fal is throttling requests — typical 429.
 `retry_after_s` is parsed from the `Retry-After` header if present,
 else `None` (caller decides backoff).
 
-### *exception* falaw.errors.FalServerError(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.errors.FalServerError(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](#falaw.errors.FalHTTPError)
 
 fal-side server error — typical 5xx. Generally retryable.
 
-### *exception* falaw.errors.FalTermsViolation(message, , model_id, backend, clause, source_url='')
+### *exception* falaw.errors.FalTermsViolation(message, `*`, model_id, backend, clause, source_url='')
 
 Bases: [`FalError`](#falaw.errors.FalError)
 
@@ -192,13 +192,13 @@ not audited after. `unknown` refuses, like `has_unknown_costs` does
 for money. The message names the model, the backend, the clause and the
 ledger row’s `source_url`; the same fields are attributes.
 
-### *exception* falaw.errors.FalTimeout(message, , elapsed_s, application=None)
+### *exception* falaw.errors.FalTimeout(message, `*`, elapsed_s, application=None)
 
 Bases: [`FalError`](#falaw.errors.FalError)
 
 The fal call timed out before producing a result.
 
-### *exception* falaw.errors.FalUnauthorized(message, , status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
+### *exception* falaw.errors.FalUnauthorized(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](#falaw.errors.FalHTTPError)
 
@@ -213,7 +213,7 @@ Import and return `fal_client`, or raise [`FalClientNotInstalled`](#falaw.errors
 Import and return `httpx` (part of the `fal` extra), or raise
 [`FalClientNotInstalled`](#falaw.errors.FalClientNotInstalled).
 
-### falaw.errors.translate(exc, , application=None)
+### falaw.errors.translate(exc, `*`, application=None)
 
 Convert an underlying fal_client / network exception to a typed falaw exception.
 

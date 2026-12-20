@@ -65,7 +65,7 @@ falaw.errors.FalTermsViolation: ...
 |------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`TermsContext`](#falaw.terms.TermsContext)(\*[, commercial, third_party, c2pa])   | What the job needs from the terms — supplied by the caller, never process-global (an explicit argument, or scoped to a block by [`using_terms_context()`](#falaw.terms.using_terms_context)). |
 
-### *class* falaw.terms.ModelTerms(, model_id, backend, license='unknown', license_binds_us='unknown', commercial_use='unknown', third_party_tenancy='unknown', c2pa_compatible='unknown', provenance_constraint='', notes='', source_url='', observed_on='')
+### *class* falaw.terms.ModelTerms(`*`, model_id, backend, license='unknown', license_binds_us='unknown', commercial_use='unknown', third_party_tenancy='unknown', c2pa_compatible='unknown', provenance_constraint='', notes='', source_url='', observed_on='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -76,7 +76,7 @@ One ledger row. A field left `unknown` is a refusal when it matters.
 The ledger — separate from `models.json` so it refreshes on its own
 cadence and is reviewed as a legal artifact.
 
-### *class* falaw.terms.TermsContext(, commercial=True, third_party=False, c2pa=False)
+### *class* falaw.terms.TermsContext(`*`, commercial=True, third_party=False, c2pa=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -87,7 +87,7 @@ The defaults describe the strictest ordinary use (commercial) without
 claiming anything extra; `third_party` and `c2pa` are opt-in because
 they are the facts only the deployment knows.
 
-### falaw.terms.check_terms(model_id, backend, context, , ledger=None, arguments=None)
+### falaw.terms.check_terms(model_id, backend, context, `*`, ledger=None, arguments=None)
 
 Raise `FalTermsViolation` unless `(model_id, backend)` is
 usable for *context*. `context=None` (the default everywhere) checks
@@ -98,7 +98,7 @@ nothing: the strict path is opt-in per deployment. Pass the call’s
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### falaw.terms.clearance(application, backend, context, arguments=None, , ledger=None)
+### falaw.terms.clearance(application, backend, context, arguments=None, `*`, ledger=None)
 
 The descriptive record a plan carries once [`check_terms()`](#falaw.terms.check_terms) passed:
 what was cleared, where, for which job, under which version of the row.
@@ -125,14 +125,14 @@ chokepoints, so the strictest applicable check always runs.)
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`TermsContext`](#falaw.terms.TermsContext)]
 
-### falaw.terms.get_terms(model_id, backend, , ledger=None)
+### falaw.terms.get_terms(model_id, backend, `*`, ledger=None)
 
 The row for `(model_id, backend)`, or `None` when nobody reviewed it.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ModelTerms`](#falaw.terms.ModelTerms)]
 
-### falaw.terms.is_cleared(call, context, , ledger=None)
+### falaw.terms.is_cleared(call, context, `*`, ledger=None)
 
 Whether *call* (a `CallPlan`) carries a clearance that still describes
 it: same model and backend as now, for exactly *context*, under the ledger
@@ -172,7 +172,7 @@ router such as `fal-ai/any-llm` ([`falaw.routing.routed_model()`](falaw.routing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.terms.third_party_tenancy_ok(model_id, backend, , ledger=None)
+### falaw.terms.third_party_tenancy_ok(model_id, backend, `*`, ledger=None)
 
 The routing-visible projection: may a router send third-party work to
 `(model_id, backend)` without consulting the full ledger? `False` when
@@ -181,7 +181,7 @@ unsure — the cheap 80%, so a router can drop an incompatible backend.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### falaw.terms.unreviewed_models(, ledger=None, backend='fal')
+### falaw.terms.unreviewed_models(`*`, ledger=None, backend='fal')
 
 Catalogue models with no ledger row on *backend* — what still needs a
 human read of the terms (each is refused under a strict context).

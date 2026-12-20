@@ -18,7 +18,7 @@ error if it’s missing.
 | [`has_ffmpeg`](#falaw.local.has_ffmpeg)()                                    | Whether both `ffmpeg` and `ffprobe` are on `PATH`.    |
 | [`overlay_audio`](#falaw.local.overlay_audio)(video_url, audio_url, \*, ...)    | Mix an audio track onto a video clip.                 |
 
-### falaw.local.concatenate_clips(clip_urls, , output_path, transition_s=0.0, audio=True)
+### falaw.local.concatenate_clips(clip_urls, `*`, output_path, transition_s=0.0, audio=True)
 
 Materialize each clip and concatenate into one mp4.
 
@@ -32,7 +32,7 @@ Materialize each clip and concatenate into one mp4.
 * **Returns:**
   The output path.
 
-### falaw.local.extract_thumbnail(clip_url, , output_path, at_seconds=1.0)
+### falaw.local.extract_thumbnail(clip_url, `*`, output_path, at_seconds=1.0)
 
 Save a single frame from a clip as a PNG.
 
@@ -46,7 +46,7 @@ Whether both `ffmpeg` and `ffprobe` are on `PATH`.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### falaw.local.overlay_audio(video_url, audio_url, , output_path, replace_audio=True)
+### falaw.local.overlay_audio(video_url, audio_url, `*`, output_path, replace_audio=True)
 
 Mix an audio track onto a video clip.
 

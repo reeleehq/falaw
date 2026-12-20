@@ -24,7 +24,7 @@ A working session for a sequence of falaw operations.
 []
 ```
 
-#### latest(, kind=None)
+#### latest(`*`, kind=None)
 
 The most recent result (of the given asset `kind`, if given), or `None`.
 

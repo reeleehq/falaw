@@ -29,7 +29,7 @@ Outputs:
 | [`render_scene`](#falaw.operations.render.render_scene)(scene, \*[, tts_quality, ...])        | Render every shot and beat.                                       |
 | [`render_shot`](#falaw.operations.render.render_shot)(shot, \*[, environment, ...])          | Render a Shot as a still (default) or a short clip.               |
 
-### falaw.operations.render.iter_render_scene(scene, , tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
+### falaw.operations.render.iter_render_scene(scene, `*`, tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
 
 Yield `(kind, result)` pairs as each shot/beat finishes.
 
@@ -41,14 +41,14 @@ arrive in submission order (shots before beats). With
 Cache hits are immediate: a fully-cached scene yields all results
 in close succession even at `concurrency=1`.
 
-### falaw.operations.render.manifest_path_for(scene, , dir=None)
+### falaw.operations.render.manifest_path_for(scene, `*`, dir=None)
 
 Return where `render_scene`’s manifest would be saved by default.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.operations.render.render_beat(beat, character, , tts_quality='balanced', lipsync_quality='high', tts_model_id=None, avatar_model_id=None, force=False)
+### falaw.operations.render.render_beat(beat, character, `*`, tts_quality='balanced', lipsync_quality='high', tts_model_id=None, avatar_model_id=None, force=False)
 
 Render one Beat to a lipsynced video. Returns a small manifest dict.
 
@@ -64,7 +64,7 @@ Render one Beat to a lipsynced video. Returns a small manifest dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.operations.render.render_scene(scene, , tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
+### falaw.operations.render.render_scene(scene, `*`, tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, force=False, concurrency=1)
 
 Render every shot and beat. Returns a manifest dict.
 
@@ -77,7 +77,7 @@ each unit completes (for live UI updates).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.operations.render.render_shot(shot, , environment=None, characters=(), style='', as_video=False, quality='balanced', image_model_id=None, image_to_video_model_id=None, force=False)
+### falaw.operations.render.render_shot(shot, `*`, environment=None, characters=(), style='', as_video=False, quality='balanced', image_model_id=None, image_to_video_model_id=None, force=False)
 
 Render a Shot as a still (default) or a short clip.
 

@@ -40,7 +40,7 @@ Collect degradation messages into a list instead of warning.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]
 
-### falaw.degrade.emit_degradation(message, , stacklevel=3)
+### falaw.degrade.emit_degradation(message, `*`, stacklevel=3)
 
 Report that falaw degraded rather than failed.
 

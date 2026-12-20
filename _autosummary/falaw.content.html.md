@@ -158,7 +158,7 @@ the file’s `(mtime_ns, size)` — see `_file_validators()`. Falsy when
 the origin offered nothing, which is the case falaw must treat as
 “cannot revalidate”, never as “unchanged”.
 
-### falaw.content.content_ref_for_url(url, , store=None, fetcher=None, refresh=False, assume_immutable=None)
+### falaw.content.content_ref_for_url(url, `*`, store=None, fetcher=None, refresh=False, assume_immutable=None)
 
 Materialize `url`’s bytes into `store` and return their content hash.
 
@@ -349,7 +349,7 @@ For a ready-made fake with pinned bytes and 404s, see [`falaw.testing`](falaw.te
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]]]
 
-### falaw.content.write_blob_to_file(content_hash, path, , store=None)
+### falaw.content.write_blob_to_file(content_hash, path, `*`, store=None)
 
 Materialize the blob for `content_hash` as a **copy** at `path`.
 

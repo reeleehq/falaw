@@ -22,7 +22,7 @@ surface (Claude skill, MCP server, HTTP service, UI) is derived.
 | [`ModelRecord`](#falaw.base.ModelRecord)(\*, id, category[, description, ...]) | One entry in the fal model catalog.                     |
 | [`ToolSpec`](#falaw.base.ToolSpec)(\*, name, description, func[, ...])      | Single source of truth for a tool exposed by falaw.     |
 
-### *class* falaw.base.CostEstimate(, kind, amount, currency='USD', notes='', source='approximate')
+### *class* falaw.base.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -75,7 +75,7 @@ unverified entries in audits.
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### *class* falaw.base.ModelRecord(, id, category, description='', aliases=(), quality_tier='', cost_hint='', cost_estimate=None, docs_url='', max_clip_seconds=None, single_character_recommended=False, supported_resolutions=(), default_negative_prompt='', default_pick=True, tokens_per_pixel_second=None, typical_wall_time_s=None, resolution_rate_factors=dict(), max_prompt_chars=None, size_param='image_size', accepts_negative_prompt=False, accepted_inputs=None, param_specs=dict())
+### *class* falaw.base.ModelRecord(`*`, id, category, description='', aliases=(), quality_tier='', cost_hint='', cost_estimate=None, docs_url='', max_clip_seconds=None, single_character_recommended=False, supported_resolutions=(), default_negative_prompt='', default_pick=True, tokens_per_pixel_second=None, typical_wall_time_s=None, resolution_rate_factors=dict(), max_prompt_chars=None, size_param='image_size', accepts_negative_prompt=False, accepted_inputs=None, param_specs=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -203,7 +203,7 @@ barely proportional to clip length). A video plan copies it to
 
 Hex characters of the digest [`data_table_version()`](#falaw.base.data_table_version) returns.
 
-### *class* falaw.base.ToolSpec(, name, description, func, input_schema=dict(), output_schema=dict(), tags=(), examples=(), version='0.0.1')
+### *class* falaw.base.ToolSpec(`*`, name, description, func, input_schema=dict(), output_schema=dict(), tags=(), examples=(), version='0.0.1')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

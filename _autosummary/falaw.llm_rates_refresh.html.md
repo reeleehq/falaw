@@ -72,7 +72,7 @@ model enum, flat price, premium list.
 * **Type:**
   fal’s any-llm endpoint doc
 
-### *class* falaw.llm_rates_refresh.AnyLlmDoc(, base_per_call_usd, premium_multiple, premium_models, model_enum, input_params=frozenset({}))
+### *class* falaw.llm_rates_refresh.AnyLlmDoc(`*`, base_per_call_usd, premium_multiple, premium_models, model_enum, input_params=frozenset({}))
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -145,7 +145,7 @@ assumes none of them lets a call write a prompt cache (falaw#129, see the
 
 Decimal places kept for a converted `*_usd_per_mtok` rate.
 
-### falaw.llm_rates_refresh.build_proposed_rows(any_llm, openrouter_rates, , date, long_prompts)
+### falaw.llm_rates_refresh.build_proposed_rows(any_llm, openrouter_rates, `*`, date, long_prompts)
 
 One rate-table row per id in `any_llm.model_enum`, freshly derived.
 
@@ -229,7 +229,7 @@ missing, non-numeric, or non-positive prompt/completion price is left out
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### falaw.llm_rates_refresh.refresh_llm_rates(, write=False, http_get_any_llm_doc=None, http_get_openrouter_models=None, rates_path=None, proposed_path=None, diff_path=None, today=None)
+### falaw.llm_rates_refresh.refresh_llm_rates(`*`, write=False, http_get_any_llm_doc=None, http_get_openrouter_models=None, rates_path=None, proposed_path=None, diff_path=None, today=None)
 
 Fetch both sources, propose a fresh table, diff it — never overwrite.
 

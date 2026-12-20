@@ -88,21 +88,21 @@ Field semantics, honest by construction:
   > is. Both are set exactly when `cost_source` starts with
   > `"rate_table:"`, and `""` otherwise.
 
-### falaw.operations.llm.apply_note_to_beat(beat, note, , model='anthropic/claude-sonnet-4.5')
+### falaw.operations.llm.apply_note_to_beat(beat, note, `*`, model='anthropic/claude-sonnet-4.5')
 
 Use the LLM to apply a directorial note to a Beat.
 
 * **Return type:**
   [`Beat`](falaw.scene.html.md#falaw.scene.Beat)
 
-### falaw.operations.llm.apply_note_to_scene(scene, note, , model='anthropic/claude-sonnet-4.5')
+### falaw.operations.llm.apply_note_to_scene(scene, note, `*`, model='anthropic/claude-sonnet-4.5')
 
 Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.
 
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)
 
-### falaw.operations.llm.llm_complete(prompt, , system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
+### falaw.operations.llm.llm_complete(prompt, `*`, system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
 
 Single-shot LLM completion. Returns the assistant text.
 
@@ -113,7 +113,7 @@ receipt. A caller that accounts for spend wants the receipt variant.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.operations.llm.llm_complete_with_receipt(prompt, , system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
+### falaw.operations.llm.llm_complete_with_receipt(prompt, `*`, system='', model='anthropic/claude-sonnet-4.5', temperature=0.7, extra=None)
 
 Single-shot LLM completion that also reports what it cost.
 
@@ -127,7 +127,7 @@ keeps the one string-returning `llm_complete`.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`LlmReceipt`](#falaw.operations.llm.LlmReceipt)]
 
-### falaw.operations.llm.parse_screenplay(text, , title='', style='', model='anthropic/claude-sonnet-4.5')
+### falaw.operations.llm.parse_screenplay(text, `*`, title='', style='', model='anthropic/claude-sonnet-4.5')
 
 Convert prose screenplay text into a Scene IR via an LLM call.
 

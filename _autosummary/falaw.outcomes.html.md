@@ -66,7 +66,7 @@ False
 |------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
 | [`ExecutionReport`](#falaw.outcomes.ExecutionReport)([outcomes])                   | The result of running a Plan: one [`CallOutcome`](#falaw.outcomes.CallOutcome) per call, in order.            |
 
-### *class* falaw.outcomes.CallOutcome(, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
+### *class* falaw.outcomes.CallOutcome(`*`, index, call, status, artifact=None, error=None, cache_hit=False, blocked_by=(), reason='', completed=False, metrics=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -307,7 +307,7 @@ objects themselves are not serializable.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.outcomes.run_cost_basis(call, , cache_hit, inference_time_s)
+### falaw.outcomes.run_cost_basis(call, `*`, cache_hit, inference_time_s)
 
 The [`CostBasis`](falaw.html.md#falaw.CostBasis) of a figure [`run_cost_usd()`](#falaw.outcomes.run_cost_usd) priced from run time.
 
@@ -324,7 +324,7 @@ longer, and a spend gate would read one past run’s time as a quote
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`CostBasis`](falaw.plan.html.md#falaw.plan.CostBasis)]
 
-### falaw.outcomes.run_cost_usd(call, , cache_hit, inference_time_s)
+### falaw.outcomes.run_cost_usd(call, `*`, cache_hit, inference_time_s)
 
 Estimated USD one executed call cost, or `None` when unknown.
 

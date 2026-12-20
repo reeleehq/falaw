@@ -49,7 +49,7 @@ intermediate signature (plan → execute → cached_call_fal → call_fal).
 Where `ocracy` is not installed, `falaw._credentials` falls back to a local
 binding with the same semantics (not shared with other facades) and warns once.
 
-### falaw.core.call_fal(application, arguments, , on_log=None, on_event=None, with_logs=True, journal_errors=True, api_key=None)
+### falaw.core.call_fal(application, arguments, `*`, on_log=None, on_event=None, with_logs=True, journal_errors=True, api_key=None)
 
 Call a fal model via fal_client.subscribe.
 

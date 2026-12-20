@@ -2,19 +2,18 @@
 
 > Agent-friendly Python facade over fal.ai for generating and managing AI media (images, video, audio).
 
-
 ## Pages
 
 - [falaw](index.html.md): Agent-friendly Python facade over fal.ai for generating and managing AI media (images, video, audio)...
-- [API reference](api.html.md): | &#96;falaw&#96;   | falaw: agent-friendly Python facade over fal.ai for AI media generation.   |
+- [API reference](api.html.md): | falaw | falaw: agent-friendly Python facade over fal.ai for AI media generation. |
 - [falaw](_autosummary/falaw.html.md): falaw: agent-friendly Python facade over fal.ai for AI media generation.
 - [falaw.journal](_autosummary/falaw.journal.html.md): Agent journal: append-only log of notes, issues and improvements.
 - [falaw.account](_autosummary/falaw.account.html.md): Account health probe.
-- [falaw.backends](_autosummary/falaw.backends.html.md): Execution backend registry — where &#96;CallPlan.backend&#96; dispatches (falaw#15).
+- [falaw.backends](_autosummary/falaw.backends.html.md): Execution backend registry — where CallPlan.backend dispatches (falaw#15).
 - [falaw.base](_autosummary/falaw.base.html.md): Core types: ToolSpec and ModelRecord.
 - [falaw.bridges](_autosummary/falaw.bridges.html.md): Bridges: derive auxiliary surfaces (skill, MCP, HTTP service) from the tool registry.
 - [falaw.bridges.mcp](_autosummary/falaw.bridges.mcp.html.md): MCP bridge: expose every falaw tool as an MCP tool.
-- [falaw.bridges.service](_autosummary/falaw.bridges.service.html.md): HTTP service bridge (planned): expose falaw tools as a &#96;qh&#96; app.
+- [falaw.bridges.service](_autosummary/falaw.bridges.service.html.md): HTTP service bridge (planned): expose falaw tools as a qh app.
 - [falaw.bridges.skill](_autosummary/falaw.bridges.skill.html.md): Render a Claude SKILL.md (and references) from the falaw tool registry.
 - [falaw.cache](_autosummary/falaw.cache.html.md): Content-addressed cache for fal calls.
 - [falaw.canonical](_autosummary/falaw.canonical.html.md): One canonical byte-form for everything falaw hashes (falaw#17).
@@ -24,9 +23,9 @@
 - [falaw.comfyui.licences](_autosummary/falaw.comfyui.licences.html.md): Licence screen for ComfyUI node packs (checklist row L).
 - [falaw.comfyui.manifest](_autosummary/falaw.comfyui.manifest.html.md): The deployment-manifest checker (checklist rows 1-4, 6-9, L).
 - [falaw.comfyui.problems](_autosummary/falaw.comfyui.problems.html.md): The one result type every gate check returns.
-- [falaw.content](_autosummary/falaw.content.html.md): Content addressing for fal-produced media — identify a file by &#42;what it is&#42;.
-- [falaw.core](_autosummary/falaw.core.html.md): Wrapper over &#96;fal_client.subscribe&#96; with progress events and auto-journaling.
-- [falaw.corpus](_autosummary/falaw.corpus.html.md): Extract model records from &#96;misc/docs/falaw.md&#96;.
+- [falaw.content](_autosummary/falaw.content.html.md): Content addressing for fal-produced media — identify a file by what it is.
+- [falaw.core](_autosummary/falaw.core.html.md): Wrapper over fal_client.subscribe with progress events and auto-journaling.
+- [falaw.corpus](_autosummary/falaw.corpus.html.md): Extract model records from misc/docs/falaw.md.
 - [falaw.cost](_autosummary/falaw.cost.html.md): Cost estimation: ModelRecord.cost_estimate + Scene rollups.
 - [falaw.degrade](_autosummary/falaw.degrade.html.md): Where falaw sends “I carried on, but you should know” — one collection point.
 - [falaw.errors](_autosummary/falaw.errors.html.md): Typed exceptions for falaw operations.
@@ -34,7 +33,7 @@
 - [falaw.licences](_autosummary/falaw.licences.html.md): One licence vocabulary for every falaw ledger (falaw#110).
 - [falaw.liveness](_autosummary/falaw.liveness.html.md): Is a catalogued endpoint still deployed? (falaw#76)
 - [falaw.llm_prices](_autosummary/falaw.llm_prices.html.md): One first-party LLM price table: what a direct Anthropic / OpenAI call costs (falaw#81).
-- [falaw.llm_rates](_autosummary/falaw.llm_rates.html.md): Per-routed-model LLM rates: the data behind a &#42;ceiling&#42; quote (falaw#50, option A).
+- [falaw.llm_rates](_autosummary/falaw.llm_rates.html.md): Per-routed-model LLM rates: the data behind a ceiling quote (falaw#50, option A).
 - [falaw.llm_rates_refresh](_autosummary/falaw.llm_rates_refresh.html.md): Refresh proposals for the LLM rate table, never a silent overwrite (falaw#56).
 - [falaw.llm_regimes](_autosummary/falaw.llm_regimes.html.md): Token-rate regimes: the one vocabulary both falaw LLM rate tables price in (falaw#128).
 - [falaw.local](_autosummary/falaw.local.html.md): Local utilities: ffmpeg + PIL glue for stitching fal outputs.
@@ -46,24 +45,24 @@
 - [falaw.operations.preproduction](_autosummary/falaw.operations.preproduction.html.md): Pre-production: produce reusable identity anchors for a Scene.
 - [falaw.operations.render](_autosummary/falaw.operations.render.html.md): Beat / shot / scene rendering with caching.
 - [falaw.operations.video](_autosummary/falaw.operations.video.html.md): Video-generation operations: text-to-video and image-to-video.
-- [falaw.outcomes](_autosummary/falaw.outcomes.html.md): Per-call outcomes of running a &#96;falaw.Plan&#96; — the partial-result type.
+- [falaw.outcomes](_autosummary/falaw.outcomes.html.md): Per-call outcomes of running a falaw.Plan — the partial-result type.
 - [falaw.plan](_autosummary/falaw.plan.html.md): Plan / Execute primitives — separate planning (data) from execution (effects).
-- [falaw.pricing](_autosummary/falaw.pricing.html.md): Read fal’s pricing API into &#96;models.json&#96; cost estimates (falaw#18).
+- [falaw.pricing](_autosummary/falaw.pricing.html.md): Read fal’s pricing API into models.json cost estimates (falaw#18).
 - [falaw.prune](_autosummary/falaw.prune.html.md): Capacity management for the falaw cache: see what is on disk, and reclaim it.
 - [falaw.refresh](_autosummary/falaw.refresh.html.md): Refresh fal.ai docs locally with conditional GETs.
 - [falaw.registry](_autosummary/falaw.registry.html.md): Tool and model registries.
-- [falaw.reprice](_autosummary/falaw.reprice.html.md): Re-quote a persisted &#96;falaw.Plan&#96; at today’s rates (falaw#60).
+- [falaw.reprice](_autosummary/falaw.reprice.html.md): Re-quote a persisted falaw.Plan at today’s rates (falaw#60).
 - [falaw.request_shape](_autosummary/falaw.request_shape.html.md): What a model’s request accepts, read from fal’s published OpenAPI schema (falaw#159).
 - [falaw.results](_autosummary/falaw.results.html.md): Result wrapper: parse fal responses into typed assets, lazy download.
 - [falaw.routing](_autosummary/falaw.routing.html.md): Which model a router call really goes to (falaw#115).
 - [falaw.scene](_autosummary/falaw.scene.html.md): Scene IR: the editable structure that survives all the way to the pixels.
-- [falaw.schema_export](_autosummary/falaw.schema_export.html.md): Export the Python SSOT as committed JSON for the TypeScript twin (&#96;ts/&#96;).
+- [falaw.schema_export](_autosummary/falaw.schema_export.html.md): Export the Python SSOT as committed JSON for the TypeScript twin (ts/).
 - [falaw.session](_autosummary/falaw.session.html.md): Session: optional stateful controller over a sequence of falaw operations.
-- [falaw.terms](_autosummary/falaw.terms.html.md): The terms ledger: may this &#96;(model, backend)&#96; be used for &#42;this&#42; job? (falaw#16)
+- [falaw.terms](_autosummary/falaw.terms.html.md): The terms ledger: may this (model, backend) be used for this job? (falaw#16)
 - [falaw.testing](_autosummary/falaw.testing.html.md): Make a suite that uses falaw genuinely offline — the fake asset transport.
 - [falaw.validation](_autosummary/falaw.validation.html.md): Check a call’s arguments against the limits its catalogue record states.
-- [For AI agents](ai-agents.html.md): &#96;falaw&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-10 18:03 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [For AI agents](ai-agents.html.md): falaw ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-20 16:13 UTC from commit 4f99785 on branch main, for falaw 0...
 
 ## Optional
 

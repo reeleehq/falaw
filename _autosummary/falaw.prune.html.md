@@ -227,7 +227,7 @@ docstring for what each area costs to reclaim.
 * **Return type:**
   [`CacheUsage`](#falaw.prune.CacheUsage)
 
-### falaw.prune.prune_assets(, older_than=None, max_bytes=None, dry_run=True, store=None)
+### falaw.prune.prune_assets(`*`, older_than=None, max_bytes=None, dry_run=True, store=None)
 
 Reclaim materialized asset copies — the cheapest disk in the cache (falaw#22).
 
@@ -254,7 +254,7 @@ nothing, so `rebillable_entries` counts only the copies whose blob is
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – neither bound was given.
 
-### falaw.prune.prune_content(, older_than=None, max_bytes=None, dry_run=True, store=None)
+### falaw.prune.prune_content(`*`, older_than=None, max_bytes=None, dry_run=True, store=None)
 
 Reclaim content-addressed blobs — the gigabytes (falaw#22).
 
@@ -297,7 +297,7 @@ Both bounds may be combined; a blob selected by either is dropped.
 True
 ```
 
-### falaw.prune.prune_manifests(, older_than=None, max_bytes=None, dry_run=True)
+### falaw.prune.prune_manifests(`*`, older_than=None, max_bytes=None, dry_run=True)
 
 Reclaim cache entries — the fal responses themselves (falaw#22).
 
@@ -326,7 +326,7 @@ Only the manifest is removed; blobs are shared by content hash across
 entries and are never dropped from here — the same rule
 [`falaw.drop_cache_entry()`](falaw.html.md#falaw.drop_cache_entry) follows.
 
-### falaw.prune.prune_uploads(, older_than=None, max_bytes=None, dry_run=True)
+### falaw.prune.prune_uploads(`*`, older_than=None, max_bytes=None, dry_run=True)
 
 Drop upload-index entries (falaw#92): digest -> fal URL hints.
 

@@ -60,7 +60,7 @@ alias of `Callable`[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#st
 
 The record fields a refresh writes.
 
-### falaw.request_shape.fetch_request_shape(endpoint_id, , get_json=None)
+### falaw.request_shape.fetch_request_shape(endpoint_id, `*`, get_json=None)
 
 [`request_shape()`](#falaw.request_shape.request_shape) of one endpoint, from fal’s OpenAPI document;
 `None` for an endpoint fal no longer serves (a 404, [`falaw.liveness`](falaw.liveness.html.md#module-falaw.liveness)).
@@ -79,7 +79,7 @@ read as “accepts nothing”.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.request_shape.refresh_request_shapes(ids=None, , get_json=None, write=False, path=None)
+### falaw.request_shape.refresh_request_shapes(ids=None, `*`, get_json=None, write=False, path=None)
 
 `{endpoint_id: shape}` for `ids` (default: every catalogued model),
 each fetched from fal. With `write`, each record of the catalogue

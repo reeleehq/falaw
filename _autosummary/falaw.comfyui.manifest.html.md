@@ -87,7 +87,7 @@ no other host path).
 * **Type:**
   The only paths a deployment may mount (row 6
 
-### falaw.comfyui.manifest.check_manifest(manifest, , base_dir=None, commit_floor=None, allowed_args={'--cpu': (0, 0), '--disable-all-custom-nodes': (0, 0), '--disable-auto-launch': (0, 0), '--disable-metadata': (0, 0), '--dont-print-server': (0, 0), '--input-directory': (1, 1), '--listen': (1, 1), '--max-upload-size': (1, 1), '--output-directory': (1, 1), '--port': (1, 1), '--temp-directory': (1, 1), '--whitelist-custom-nodes': (1, 1000)}, blocked_endpoints=('/internal', '/userdata', '/v2/userdata', '/users', '/settings', '/system_stats', '/experiment'), allow_shared=False, licence_screen=None)
+### falaw.comfyui.manifest.check_manifest(manifest, `*`, base_dir=None, commit_floor=None, allowed_args={'--cpu': (0, 0), '--disable-all-custom-nodes': (0, 0), '--disable-auto-launch': (0, 0), '--disable-metadata': (0, 0), '--dont-print-server': (0, 0), '--input-directory': (1, 1), '--listen': (1, 1), '--max-upload-size': (1, 1), '--output-directory': (1, 1), '--port': (1, 1), '--temp-directory': (1, 1), '--whitelist-custom-nodes': (1, 1000)}, blocked_endpoints=('/internal', '/userdata', '/v2/userdata', '/users', '/settings', '/system_stats', '/experiment'), allow_shared=False, licence_screen=None)
 
 Problems with a deployment manifest; an empty list means it passes.
 
@@ -102,7 +102,7 @@ them those claims cannot be verified, which is a problem, not a pass.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Problem`](falaw.comfyui.problems.html.md#falaw.comfyui.problems.Problem)]
 
-### falaw.comfyui.manifest.git_commit_floor(repo, , tag='v0.28.0')
+### falaw.comfyui.manifest.git_commit_floor(repo, `*`, tag='v0.28.0')
 
 A `commit_floor` that asks a local ComfyUI checkout whether the tag is
 an ancestor of (or equal to) the commit: `git merge-base --is-ancestor`.

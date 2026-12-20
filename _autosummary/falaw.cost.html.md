@@ -45,13 +45,13 @@ enough to gate on (e.g. `--budget=1.00`) and to surface in
 |-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
 | [`CostRollup`](#falaw.cost.CostRollup)(\*, total_amount[, currency, ...])        | Result of [`estimate_scene_cost()`](#falaw.cost.estimate_scene_cost). |
 
-### *class* falaw.cost.CostLine(, kind, item_id, model_id, amount, currency, note='')
+### *class* falaw.cost.CostLine(`*`, kind, item_id, model_id, amount, currency, note='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One line item in a scene rollup.
 
-### *class* falaw.cost.CostRollup(, total_amount, currency='USD', lines=(), skipped=())
+### *class* falaw.cost.CostRollup(`*`, total_amount, currency='USD', lines=(), skipped=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -84,7 +84,7 @@ Resolution assumed for a token-billed video model that records no default.
 The short side, in pixels, of fal’s named video resolutions. The frame is
 that squared times the aspect ratio’s long/short ratio ([`frame_pixels()`](#falaw.cost.frame_pixels)).
 
-### falaw.cost.as_seconds(value, , allow_str=False)
+### falaw.cost.as_seconds(value, `*`, allow_str=False)
 
 `value` as a duration in seconds: a finite, non-negative float, or `None`.
 
@@ -105,7 +105,7 @@ run’s reported `inference_time` (observed, falaw#127).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.cost.compute_time_cost_usd(application, , inference_time_s)
+### falaw.cost.compute_time_cost_usd(application, `*`, inference_time_s)
 
 What a run of `application` cost at its catalogued compute-second rate.
 
@@ -125,7 +125,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.cost.estimate_call_cost(record, , count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
+### falaw.cost.estimate_call_cost(record, `*`, count=1, seconds=None, megapixels=None, tokens=None, compute_seconds=None)
 
 Cost of one fal call against `record`.
 
@@ -154,7 +154,7 @@ has a sane house default (below), so it stays priceable.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### falaw.cost.estimate_scene_cost(scene, , tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, shot_seconds=None)
+### falaw.cost.estimate_scene_cost(scene, `*`, tts_quality='balanced', lipsync_quality='high', shot_quality='balanced', shots_as_video=False, shot_seconds=None)
 
 Estimate the USD cost of a full `render_scene()` invocation.
 
@@ -198,7 +198,7 @@ widest ratio listed, which has the most pixels; without an enum,
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.cost.video_call_arguments(record, arguments, , duration_s, extra)
+### falaw.cost.video_call_arguments(record, arguments, `*`, duration_s, extra)
 
 `(wire arguments, seconds the call bills)` for a video call.
 
@@ -226,7 +226,7 @@ even), and within the record’s `duration` enum when it lists numbers
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### falaw.cost.video_price_quantities(record, , seconds=None, resolution=None, aspect_ratio=None)
+### falaw.cost.video_price_quantities(record, `*`, seconds=None, resolution=None, aspect_ratio=None)
 
 The quantity hints that price one video call against `record`.
 

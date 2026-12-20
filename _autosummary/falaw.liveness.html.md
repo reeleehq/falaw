@@ -30,7 +30,7 @@ liveness probe.
 
 alias of `Callable`[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`int`](https://docs.python.org/3/builtins/functions.html#int)]
 
-### falaw.liveness.check_model_liveness(ids=None, , status_of=None)
+### falaw.liveness.check_model_liveness(ids=None, `*`, status_of=None)
 
 `{endpoint_id: is_live}` for `ids` (default: every catalogued model).
 
@@ -40,7 +40,7 @@ raises rather than report a live model as dead, which would get it deleted.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bool`](https://docs.python.org/3/builtins/functions.html#bool)]
 
-### falaw.liveness.dead_models(ids=None, , status_of=None)
+### falaw.liveness.dead_models(ids=None, `*`, status_of=None)
 
 The ids from [`check_model_liveness()`](#falaw.liveness.check_model_liveness) that are no longer deployed.
 

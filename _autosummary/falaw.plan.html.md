@@ -128,7 +128,7 @@ Whether the cache will short-circuit this call.
 
 alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘hit’, ‘miss’, ‘stale’, ‘unknown’]
 
-### *class* falaw.plan.CallPlan(, tool, application, backend='fal', arguments, output_kind, estimated_cost_usd=None, cache_status='unknown', expected_duration_s=None, expected_wall_time_s=None, metadata=dict(), key_extra=dict(), local_files=(), cost_basis=None)
+### *class* falaw.plan.CallPlan(`*`, tool, application, backend='fal', arguments, output_kind, estimated_cost_usd=None, cache_status='unknown', expected_duration_s=None, expected_wall_time_s=None, metadata=dict(), key_extra=dict(), local_files=(), cost_basis=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -240,7 +240,7 @@ High-level tool name — `"generate_image"`, `"image_to_video"`, etc.
 Distinct from `application` because one tool may dispatch to several
 fal models depending on quality tier.
 
-### *class* falaw.plan.CostBasis(, pricer, priced, quantities=dict(), table='', table_version='')
+### *class* falaw.plan.CostBasis(`*`, pricer, priced, quantities=dict(), table='', table_version='')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -406,7 +406,7 @@ Return a new Plan with `calls[index]` replaced.
 * **Return type:**
   [`Plan`](#falaw.plan.Plan)
 
-### *exception* falaw.plan.RunFailed(error, metrics=None, , completed=False)
+### *exception* falaw.plan.RunFailed(error, metrics=None, `*`, completed=False)
 
 Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
@@ -487,7 +487,7 @@ as one name (not as its characters).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### falaw.plan.execute(plan, , on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, terms_context=None)
+### falaw.plan.execute(plan, `*`, on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, terms_context=None)
 
 Execute a Plan, returning a list of materialized :class:
 
@@ -631,7 +631,7 @@ key ref falls back to the URL — a guaranteed miss, never a wrong hit.
   One `lacing.Artifact` per [`CallPlan`](#falaw.plan.CallPlan) in `plan.calls`,
   in the same order.
 
-### falaw.plan.execute_isolated(plan, , on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, halt_on_failure=False, terms_context=None)
+### falaw.plan.execute_isolated(plan, `*`, on_event=None, dry_run=False, use_cache=True, refresh=False, artifact_converter=None, content_store=None, fetch_bytes=None, asset_fetcher=None, concurrency=1, halt_on_failure=False, terms_context=None)
 
 Execute a Plan with **per-call failure isolation**, returning a report.
 
@@ -696,7 +696,7 @@ drift into two opinions about what a response’s asset is.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### falaw.plan.make_call_plan(, tool, application, arguments, output_kind, backend='fal', estimated_cost_usd=None, expected_duration_s=None, expected_wall_time_s=None, metadata=None, consult_cache=True, cost_basis=None, terms_context=None)
+### falaw.plan.make_call_plan(`*`, tool, application, arguments, output_kind, backend='fal', estimated_cost_usd=None, expected_duration_s=None, expected_wall_time_s=None, metadata=None, consult_cache=True, cost_basis=None, terms_context=None)
 
 Build a [`CallPlan`](#falaw.plan.CallPlan) and (optionally) check the cache.
 
@@ -851,7 +851,7 @@ so a future breaking change is detectable.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.plan.priced_as_run(plan, , use_cache=True, refresh=False)
+### falaw.plan.priced_as_run(plan, `*`, use_cache=True, refresh=False)
 
 `plan` as [`execute()`](#falaw.plan.execute) with these cache keywords would bill it.
 

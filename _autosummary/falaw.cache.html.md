@@ -60,14 +60,14 @@ Sub-directory of the falaw cache holding [`materialize_asset()`](#falaw.cache.ma
 Named here rather than in [`falaw.prune`](falaw.prune.html.md#module-falaw.prune) because `_asset_path()` is
 what decides the layout; the prune side reads this so the two cannot drift.
 
-### falaw.cache.cache_get(application, arguments, , backend='fal', key_extra=None)
+### falaw.cache.cache_get(application, arguments, `*`, backend='fal', key_extra=None)
 
 Return the raw fal response if cached, else None.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.cache.cache_get_metrics(application, arguments, , backend='fal', key_extra=None)
+### falaw.cache.cache_get_metrics(application, arguments, `*`, backend='fal', key_extra=None)
 
 fal’s run metrics recorded with a cache entry, or None.
 
@@ -77,7 +77,7 @@ The reader a re-quote of a past compute-second run joins through (falaw#153).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### falaw.cache.cache_put(application, arguments, raw, , note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
+### falaw.cache.cache_put(application, arguments, raw, `*`, note='', wire_arguments=None, backend='fal', key_extra=None, metrics=None)
 
 Persist a fal response. Returns the entry directory path.
 
@@ -135,7 +135,7 @@ cache instead.)
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.cache.cached_call_fal(application, arguments, , key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
+### falaw.cache.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
 
 Call a fal model, but reuse the cached response when present.
 
@@ -164,7 +164,7 @@ Call a fal model, but reuse the cached response when present.
 * **Returns:**
   Raw response (whether from cache or network).
 
-### falaw.cache.drop_cache_entry(application, arguments, , backend='fal', key_extra=None)
+### falaw.cache.drop_cache_entry(application, arguments, `*`, backend='fal', key_extra=None)
 
 Delete the cache entry for `(application, arguments)`. Returns whether one existed.
 
@@ -210,7 +210,7 @@ field `_manifest_text()` embedded is never mistaken for an absent one.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.cache.materialize_asset(url, , key_hint='', store=None, fetcher=None, refresh=False)
+### falaw.cache.materialize_asset(url, `*`, key_hint='', store=None, fetcher=None, refresh=False)
 
 Download a remote asset to the cache and return the local path.
 

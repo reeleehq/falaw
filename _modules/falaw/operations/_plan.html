@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=5762635e"></script>
+    <script src="../../../_static/documentation_options.js?v=f31ae747"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.112" />
+  <meta name="docsearch:version" content="0.0.113" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -745,6 +745,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">controlled_image_arguments</span><span class="p">,</span>
     <span class="n">dropped_inputs</span><span class="p">,</span>
     <span class="n">image_arguments</span><span class="p">,</span>
+    <span class="n">image_quote_quantities</span><span class="p">,</span>
     <span class="n">refs_arguments</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..terms</span><span class="w"> </span><span class="kn">import</span> <span class="n">TermsContext</span>
@@ -788,6 +789,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">seconds</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">megapixels</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">tokens</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">CostBasis</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""``(estimated_cost_usd, cost_basis)`` for a catalogue-priced call.</span>
 
@@ -804,13 +806,21 @@ window.runMermaid = runMermaid;</script>
             <span class="p">(</span><span class="s2">"seconds"</span><span class="p">,</span> <span class="n">seconds</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"megapixels"</span><span class="p">,</span> <span class="n">megapixels</span><span class="p">),</span>
             <span class="p">(</span><span class="s2">"tokens"</span><span class="p">,</span> <span class="n">tokens</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"count"</span><span class="p">,</span> <span class="n">count</span> <span class="k">if</span> <span class="n">count</span> <span class="o">!=</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>  <span class="c1"># 1 is the absent default</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
     <span class="p">}</span>
     <span class="k">return</span> <span class="p">(</span>
-        <span class="n">estimate_call_cost</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">supplied</span><span class="p">),</span>
+        <span class="n">estimate_call_cost</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="o">**</span><span class="n">supplied</span><span class="p">),</span>
         <span class="n">catalogue_cost_basis</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="o">**</span><span class="n">supplied</span><span class="p">),</span>
     <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_image_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">arguments</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">CostBasis</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">""":func:`_catalogue_price` of an image call at what its final ``arguments`` ask</span>
+<span class="sd">    for (image count, an explicit size): the quote is the price of what is sent."""</span>
+    <span class="n">count</span><span class="p">,</span> <span class="n">megapixels</span> <span class="o">=</span> <span class="n">image_quote_quantities</span><span class="p">(</span><span class="n">arguments</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_catalogue_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">megapixels</span><span class="o">=</span><span class="n">megapixels</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">count</span><span class="p">)</span>
 
 
 <span class="c1"># ---------------------------------------------------------------------------</span>
@@ -842,7 +852,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">arguments</span> <span class="o">=</span> <span class="n">image_arguments</span><span class="p">(</span>
         <span class="n">record</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">image_size</span><span class="p">,</span> <span class="n">extra</span><span class="p">,</span> <span class="n">negative_prompt</span><span class="o">=</span><span class="n">negative_prompt</span>
     <span class="p">)</span>
-    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_catalogue_price</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_image_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">make_call_plan</span><span class="p">(</span>
         <span class="n">tool</span><span class="o">=</span><span class="s2">"generate_image"</span><span class="p">,</span>
         <span class="n">application</span><span class="o">=</span><span class="n">application</span><span class="p">,</span>
@@ -889,7 +899,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">arguments</span> <span class="o">=</span> <span class="n">controlled_image_arguments</span><span class="p">(</span>
         <span class="n">record</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">image_size</span><span class="p">,</span> <span class="n">control</span><span class="p">,</span> <span class="n">extra</span><span class="p">,</span> <span class="n">negative_prompt</span><span class="o">=</span><span class="n">negative_prompt</span>
     <span class="p">)</span>
-    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_catalogue_price</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_image_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">make_call_plan</span><span class="p">(</span>
         <span class="n">tool</span><span class="o">=</span><span class="s2">"generate_image_with_control"</span><span class="p">,</span>
         <span class="n">application</span><span class="o">=</span><span class="n">application</span><span class="p">,</span>
@@ -927,7 +937,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">model_id</span><span class="o">=</span><span class="n">model_id</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="s2">"image_edit"</span><span class="p">,</span> <span class="n">quality_tier</span><span class="o">=</span><span class="n">quality</span>
     <span class="p">)</span>
     <span class="n">arguments</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"image_url"</span><span class="p">:</span> <span class="n">image_url</span><span class="p">,</span> <span class="s2">"prompt"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">extra</span> <span class="ow">or</span> <span class="p">{})}</span>
-    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_catalogue_price</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_image_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">make_call_plan</span><span class="p">(</span>
         <span class="n">tool</span><span class="o">=</span><span class="s2">"edit_image"</span><span class="p">,</span>
         <span class="n">application</span><span class="o">=</span><span class="n">application</span><span class="p">,</span>
@@ -983,7 +993,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">arguments</span> <span class="o">=</span> <span class="n">refs_arguments</span><span class="p">(</span>
         <span class="n">prompt</span><span class="p">,</span> <span class="n">refs</span><span class="p">,</span> <span class="n">extra</span><span class="p">,</span> <span class="n">record</span><span class="o">=</span><span class="n">record</span><span class="p">,</span> <span class="n">negative_prompt</span><span class="o">=</span><span class="n">negative_prompt</span>
     <span class="p">)</span>
-    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_catalogue_price</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_image_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">make_call_plan</span><span class="p">(</span>
         <span class="n">tool</span><span class="o">=</span><span class="s2">"generate_image_with_refs"</span><span class="p">,</span>
         <span class="n">application</span><span class="o">=</span><span class="n">application</span><span class="p">,</span>
@@ -1039,7 +1049,7 @@ window.runMermaid = runMermaid;</script>
         <span class="s2">"prompt"</span><span class="p">:</span> <span class="n">prompt</span> <span class="ow">or</span> <span class="n">_DEFAULT_COMPOSITE_PROMPT</span><span class="p">,</span>
         <span class="o">**</span><span class="p">(</span><span class="n">extra</span> <span class="ow">or</span> <span class="p">{}),</span>
     <span class="p">}</span>
-    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_catalogue_price</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">cost</span><span class="p">,</span> <span class="n">basis</span> <span class="o">=</span> <span class="n">_image_price</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">arguments</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">make_call_plan</span><span class="p">(</span>
         <span class="n">tool</span><span class="o">=</span><span class="s2">"composite_character_in_environment"</span><span class="p">,</span>
         <span class="n">application</span><span class="o">=</span><span class="n">application</span><span class="p">,</span>
@@ -1407,6 +1417,9 @@ window.runMermaid = runMermaid;</script>
     <span class="n">quantize</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="w">    </span><span class="sd">"""Snaps a requested duration to the length the endpoint really makes (and</span>
 <span class="sd">    bills), or raises ``ValueError`` when it cannot make one that long."""</span>
+    <span class="n">billed_length_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="w">    </span><span class="sd">"""A fixed length every call is billed for, whatever ``duration_s`` says: the</span>
+<span class="sd">    endpoint takes no duration and bills per unit of this length (Lyria 2: 30 s)."""</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_whole_seconds</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -1447,6 +1460,9 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"fal-ai/mmaudio-v2/text-to-audio"</span><span class="p">:</span> <span class="n">_AudioArgs</span><span class="p">(</span>
         <span class="n">duration</span><span class="o">=</span><span class="s2">"duration"</span><span class="p">,</span> <span class="n">cast</span><span class="o">=</span><span class="n">_whole_seconds</span><span class="p">,</span> <span class="n">default_duration_s</span><span class="o">=</span><span class="mi">8</span>
     <span class="p">),</span>
+    <span class="c1"># no duration argument: the catalogue prices it per 30-second unit, so every</span>
+    <span class="c1"># call is quoted as one (falaw#183)</span>
+    <span class="s2">"fal-ai/lyria2"</span><span class="p">:</span> <span class="n">_AudioArgs</span><span class="p">(</span><span class="n">billed_length_s</span><span class="o">=</span><span class="mi">30</span><span class="p">),</span>
     <span class="s2">"fal-ai/stable-audio-3/small/sfx/text-to-audio"</span><span class="p">:</span> <span class="n">_AudioArgs</span><span class="p">(</span><span class="o">**</span><span class="n">_SA3</span><span class="p">),</span>
     <span class="s2">"fal-ai/stable-audio-3/medium/text-to-audio"</span><span class="p">:</span> <span class="n">_AudioArgs</span><span class="p">(</span><span class="o">**</span><span class="n">_SA3</span><span class="p">),</span>
     <span class="s2">"mirelo-ai/sfx2.0/text-to-audio"</span><span class="p">:</span> <span class="n">_AudioArgs</span><span class="p">(</span>
@@ -1513,7 +1529,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">spec</span> <span class="o">=</span> <span class="n">_AUDIO_ARGS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">_AudioArgs</span><span class="p">())</span>
     <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">duration_s</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">default_duration_s</span>
-    <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">quantize</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">duration_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="p">(</span>
             <span class="nb">isinstance</span><span class="p">(</span><span class="n">duration_s</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
             <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">duration_s</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
@@ -1522,7 +1538,8 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"duration_s must be a positive number, got </span><span class="si">{</span><span class="n">duration_s</span><span class="si">!r}</span><span class="s2">"</span>
             <span class="p">)</span>
-        <span class="n">duration_s</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">duration_s</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">quantize</span><span class="p">:</span>
+            <span class="n">duration_s</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">duration_s</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">duration</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">duration</span> <span class="ow">in</span> <span class="p">(</span><span class="n">extra</span> <span class="ow">or</span> <span class="p">{})</span> <span class="ow">and</span> <span class="n">application</span> <span class="o">!=</span> <span class="n">DIFFRHYTHM</span><span class="p">:</span>
         <span class="c1"># The quote is computed on duration_s, so extra= may not move the</span>
         <span class="c1"># argument the endpoint bills on (falaw#177): it would change what is</span>
@@ -1553,8 +1570,22 @@ window.runMermaid = runMermaid;</script>
         <span class="n">arguments</span><span class="p">[</span><span class="n">spec</span><span class="o">.</span><span class="n">duration</span><span class="p">]</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">duration_s</span><span class="p">)</span>
     <span class="n">arguments</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">extra</span> <span class="ow">or</span> <span class="p">{})</span>
     <span class="n">billed</span> <span class="o">=</span> <span class="n">duration_s</span>
-    <span class="k">if</span> <span class="n">billed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">samples</span><span class="p">:</span>
-        <span class="n">billed</span> <span class="o">=</span> <span class="n">billed</span> <span class="o">*</span> <span class="n">arguments</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">samples</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">billed_length_s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">billed</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">billed_length_s</span>
+    <span class="k">elif</span> <span class="n">billed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spec</span><span class="o">.</span><span class="n">duration</span><span class="p">:</span>
+        <span class="c1"># what is quoted is what is sent (MMAudio rounds 0.4 s up to 1 s)</span>
+        <span class="n">sent</span> <span class="o">=</span> <span class="n">arguments</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">duration</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sent</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sent</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+            <span class="n">billed</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">sent</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">spec</span><span class="o">.</span><span class="n">samples</span><span class="p">:</span>
+        <span class="n">samples</span> <span class="o">=</span> <span class="n">arguments</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">samples</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">samples</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">spec</span><span class="o">.</span><span class="n">samples</span><span class="si">}</span><span class="s2"> must be a whole number &gt;= 1 for </span><span class="si">{</span><span class="n">application</span><span class="si">!r}</span><span class="s2">, "</span>
+                <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="n">samples</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">billed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">billed</span> <span class="o">=</span> <span class="n">billed</span> <span class="o">*</span> <span class="n">samples</span>
     <span class="k">return</span> <span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">billed</span>
 
 
@@ -1585,7 +1616,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    for why these are explicit ids). ``duration_s`` reaches the model as its</span>
 <span class="sd">    duration argument where the model takes one (see</span>
 <span class="sd">    :func:`resolve_generate_audio`) AND feeds the cost estimate; for models</span>
-<span class="sd">    with no duration argument it is estimator-only.</span>
+<span class="sd">    with no duration argument it is estimator-only (Lyria 2, which bills per</span>
+<span class="sd">    30-second unit, is always quoted as one unit).</span>
 
 <span class="sd">    ``lyrics`` (falaw#62): a song's words. With ``kind="music"`` they route the</span>
 <span class="sd">    call to DiffRhythm (priced, in the catalogue), the prompt becoming its</span>

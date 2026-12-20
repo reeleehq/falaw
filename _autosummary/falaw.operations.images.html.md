@@ -13,7 +13,7 @@ Image-generation and image-manipulation operations.
 | [`remove_background`](#falaw.operations.images.remove_background)(image_url, \*[, quality, ...])  | Remove the background from an image.                                    |
 | [`upscale_image`](#falaw.operations.images.upscale_image)(image_url, \*[, scale, ...])        | Upscale an image.                                                       |
 
-### falaw.operations.images.composite_character_in_environment(character_image_url, environment_image_url, , prompt='', quality='balanced', model_id=None, extra=None)
+### falaw.operations.images.composite_character_in_environment(character_image_url, environment_image_url, `*`, prompt='', quality='balanced', model_id=None, extra=None)
 
 Place a character into an environment as one composited still.
 
@@ -30,14 +30,14 @@ balanced/high tier). Pass `model_id` to override
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.operations.images.edit_image(image_url, prompt, , quality='balanced', model_id=None, extra=None)
+### falaw.operations.images.edit_image(image_url, prompt, `*`, quality='balanced', model_id=None, extra=None)
 
 Edit an image with a natural-language instruction.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.operations.images.generate_image(prompt, , quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
+### falaw.operations.images.generate_image(prompt, `*`, quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
 
 Generate an image from a text prompt.
 
@@ -56,7 +56,7 @@ want (Recraft `style` defaults to photoreal).
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.operations.images.generate_image_with_control(prompt, control, , quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
+### falaw.operations.images.generate_image_with_control(prompt, control, `*`, quality='balanced', image_size='landscape_4_3', model_id=None, extra=None, negative_prompt=None)
 
 Generate an image conditioned on a guide image’s structure (falaw#140).
 
@@ -72,7 +72,7 @@ upload only on a cache miss and key the cache on the file’s bytes.
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.operations.images.generate_image_with_refs(prompt, reference_image_urls, , quality='balanced', model_id=None, extra=None, negative_prompt=None)
+### falaw.operations.images.generate_image_with_refs(prompt, reference_image_urls, `*`, quality='balanced', model_id=None, extra=None, negative_prompt=None)
 
 Generate a new image conditioned on one or more reference images.
 
@@ -90,14 +90,14 @@ Pass `model_id` to override the picked model. `negative_prompt` as for
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.operations.images.remove_background(image_url, , quality='high', model_id=None, extra=None)
+### falaw.operations.images.remove_background(image_url, `*`, quality='high', model_id=None, extra=None)
 
 Remove the background from an image.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
 
-### falaw.operations.images.upscale_image(image_url, , scale=2.0, model_id=None, extra=None)
+### falaw.operations.images.upscale_image(image_url, `*`, scale=2.0, model_id=None, extra=None)
 
 Upscale an image.
 

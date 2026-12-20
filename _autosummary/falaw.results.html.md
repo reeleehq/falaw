@@ -22,7 +22,7 @@ A single piece of generated media.
 
 Holds the URL plus minimal typed metadata. `download` materializes it.
 
-#### download(, to=None, fix_suffix=False)
+#### download(`*`, to=None, fix_suffix=False)
 
 Download the asset to a file. Returns the local path.
 
@@ -44,7 +44,7 @@ A fal call result with parsed assets and the original raw response.
 The raw response is kept so callers can inspect provider-specific fields
 (timings, seed, has_nsfw_concepts, …) that we do not normalize.
 
-#### download_all(, to_dir=None)
+#### download_all(`*`, to_dir=None)
 
 Download every asset into `to_dir` (default: the current directory); return the paths.
 
@@ -55,7 +55,7 @@ Download every asset into `to_dir` (default: the current directory); return the 
 
 The first asset, or `None` if the result has none.
 
-### falaw.results.parse_response(raw, , application, arguments)
+### falaw.results.parse_response(raw, `*`, application, arguments)
 
 Best-effort parser over the common fal response shapes.
 

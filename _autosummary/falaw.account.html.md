@@ -73,7 +73,7 @@ True iff credentials are missing or invalid.
 
 If actionable (e.g. billing dashboard), URL the user should visit.
 
-### falaw.account.health_check(, probe_url='https://rest.fal.ai/storage/auth/token?storage_type=fal-cdn-v3', timeout_s=10.0, api_key=None)
+### falaw.account.health_check(`*`, probe_url='https://rest.fal.ai/storage/auth/token?storage_type=fal-cdn-v3', timeout_s=10.0, api_key=None)
 
 Probe the fal storage endpoint and return a typed [`AccountStatus`](#falaw.account.AccountStatus).
 

@@ -46,7 +46,7 @@ the transport) is a keyword argument, so none of this touches a network.
 | [`UnsafeGraphError`](#falaw.comfyui.UnsafeGraphError)(problems)   | A graph failed the path screen; `.problems` lists why.   |
 |-------------------------------------------------------------------------------|----------------------------------------------------------|
 
-### *class* falaw.comfyui.FileAuditSink(directory, , filename='graphs.jsonl')
+### *class* falaw.comfyui.FileAuditSink(directory, `*`, filename='graphs.jsonl')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -112,14 +112,14 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 A graph failed the path screen; `.problems` lists why.
 
-### falaw.comfyui.assert_safe_graph(graph, object_info, , free_text=frozenset({}))
+### falaw.comfyui.assert_safe_graph(graph, object_info, `*`, free_text=frozenset({}))
 
 Raise [`UnsafeGraphError`](#falaw.comfyui.UnsafeGraphError) unless [`check_graph_paths()`](#falaw.comfyui.check_graph_paths) is empty.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### falaw.comfyui.check_graph_paths(graph, object_info, , free_text=frozenset({}))
+### falaw.comfyui.check_graph_paths(graph, object_info, `*`, free_text=frozenset({}))
 
 Problems that make `graph` unsafe to submit; empty means it may go.
 
@@ -130,7 +130,7 @@ identity allowed to read it).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Problem`](falaw.comfyui.problems.html.md#falaw.comfyui.problems.Problem)]
 
-### falaw.comfyui.check_manifest(manifest, , base_dir=None, commit_floor=None, allowed_args={'--cpu': (0, 0), '--disable-all-custom-nodes': (0, 0), '--disable-auto-launch': (0, 0), '--disable-metadata': (0, 0), '--dont-print-server': (0, 0), '--input-directory': (1, 1), '--listen': (1, 1), '--max-upload-size': (1, 1), '--output-directory': (1, 1), '--port': (1, 1), '--temp-directory': (1, 1), '--whitelist-custom-nodes': (1, 1000)}, blocked_endpoints=('/internal', '/userdata', '/v2/userdata', '/users', '/settings', '/system_stats', '/experiment'), allow_shared=False, licence_screen=None)
+### falaw.comfyui.check_manifest(manifest, `*`, base_dir=None, commit_floor=None, allowed_args={'--cpu': (0, 0), '--disable-all-custom-nodes': (0, 0), '--disable-auto-launch': (0, 0), '--disable-metadata': (0, 0), '--dont-print-server': (0, 0), '--input-directory': (1, 1), '--listen': (1, 1), '--max-upload-size': (1, 1), '--output-directory': (1, 1), '--port': (1, 1), '--temp-directory': (1, 1), '--whitelist-custom-nodes': (1, 1000)}, blocked_endpoints=('/internal', '/userdata', '/v2/userdata', '/users', '/settings', '/system_stats', '/experiment'), allow_shared=False, licence_screen=None)
 
 Problems with a deployment manifest; an empty list means it passes.
 
@@ -145,7 +145,7 @@ them those claims cannot be verified, which is a problem, not a pass.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Problem`](falaw.comfyui.problems.html.md#falaw.comfyui.problems.Problem)]
 
-### falaw.comfyui.git_commit_floor(repo, , tag='v0.28.0')
+### falaw.comfyui.git_commit_floor(repo, `*`, tag='v0.28.0')
 
 A `commit_floor` that asks a local ComfyUI checkout whether the tag is
 an ancestor of (or equal to) the commit: `git merge-base --is-ancestor`.
