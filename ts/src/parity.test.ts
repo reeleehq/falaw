@@ -122,6 +122,20 @@ describe('estimateCallCost compute_seconds guard', () => {
   });
 });
 
+describe('estimateCallCost quantity guard (falaw#183)', () => {
+  const rec = (kind: string) => ({ cost_estimate: { kind, amount: 0.1, currency: 'USD', notes: '', source: 'approximate' } }) as unknown as Parameters<typeof estimateCallCost>[0];
+  it.each([
+    ['per_second', 'seconds'],
+    ['per_megapixel', 'megapixels'],
+    ['per_token', 'tokens'],
+  ])('%s: a bad %s is unknown, not a price', (kind, field) => {
+    for (const bad of ['', '3', -5, Number.NaN, Number.POSITIVE_INFINITY, true]) {
+      expect(estimateCallCost(rec(kind), { [field]: bad as unknown as number })).toBeNull();
+    }
+    expect(estimateCallCost(rec(kind), { [field]: 2 })).toBeCloseTo(0.2, 12);
+  });
+});
+
 describe('canonical byte-form', () => {
   const fixture = load<{
     blobs: { payload: unknown; blob: string; sha256: string }[];

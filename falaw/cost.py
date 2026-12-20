@@ -270,15 +270,22 @@ def estimate_call_cost(
     if ce.kind == "per_image":
         return ce.amount * count
     if ce.kind == "per_second":
+        # absent, negative, NaN, a bool or text is unknown, never a (negative or
+        # free) price: the same rule as compute_seconds (falaw#183)
+        seconds = as_seconds(seconds)
         if seconds is None:
             return None  # unknown duration → unpriceable, NOT free
         return ce.amount * seconds * count
     if ce.kind == "per_megapixel":
         # Default to a 16:9 1024-wide canvas if the caller didn't say
-        # (≈0.59 MP); enough to give a useful upper-bound estimate.
-        mp = megapixels if megapixels is not None else DFLT_MEGAPIXELS
+        # (≈0.59 MP); enough to give a useful upper-bound estimate. A value that
+        # was given but is not a size is unknown, not the default.
+        mp = DFLT_MEGAPIXELS if megapixels is None else as_seconds(megapixels)
+        if mp is None:
+            return None
         return ce.amount * mp * count
     if ce.kind == "per_token":
+        tokens = as_seconds(tokens)
         if tokens is None:
             return None  # unknown token count → unpriceable, NOT free
         return ce.amount * tokens * count
