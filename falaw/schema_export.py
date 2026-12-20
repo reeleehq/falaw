@@ -240,6 +240,15 @@ PLAN_CASES: tuple[dict, ...] = (
             "metadata": {"panel": "p3"},
         },
     },
+    # the quote prices what is sent: image count and an explicit size (falaw#183)
+    {
+        "tool": "generate_image",
+        "input": {
+            "prompt": "a tiger eye",
+            "model_id": "fal-ai/flux/dev",
+            "extra": {"num_images": 4, "image_size": {"width": 4096, "height": 4096}},
+        },
+    },
 )
 
 #: Planner inputs that must raise (the fixtures cannot express a raise in

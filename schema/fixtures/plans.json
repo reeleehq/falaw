@@ -726,6 +726,50 @@
       },
       "plan_hash": "345b0cf66a70ce9f57012aac3d297171c781fdabf32fd2c27a2588625b3a0860",
       "tool": "generate_image"
+    },
+    {
+      "expected": {
+        "application": "fal-ai/flux/dev",
+        "arguments": {
+          "image_size": {
+            "height": 4096,
+            "width": 4096
+          },
+          "num_images": 4,
+          "prompt": "a tiger eye"
+        },
+        "backend": "fal",
+        "cache_status": "unknown",
+        "cost_basis": {
+          "priced": "fal-ai/flux/dev",
+          "pricer": "model_catalogue",
+          "quantities": {
+            "count": 4,
+            "megapixels": 16.777216
+          },
+          "table": "falaw/data/models.json",
+          "table_version": "af702f290a88"
+        },
+        "estimated_cost_usd": 1.6777216,
+        "expected_duration_s": null,
+        "key_extra": {},
+        "metadata": {},
+        "output_kind": "image",
+        "tool": "generate_image"
+      },
+      "input": {
+        "extra": {
+          "image_size": {
+            "height": 4096,
+            "width": 4096
+          },
+          "num_images": 4
+        },
+        "model_id": "fal-ai/flux/dev",
+        "prompt": "a tiger eye"
+      },
+      "plan_hash": "d5ba0d42c15289131b85fceda52ef498526eac6c4a6a68f658bb888cd4873620",
+      "tool": "generate_image"
     }
   ],
   "errors": [

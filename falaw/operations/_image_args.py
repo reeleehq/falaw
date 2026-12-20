@@ -93,6 +93,32 @@ def image_arguments(
     return {"prompt": prompt, record.size_param: ratio, **extra}
 
 
+def image_quote_quantities(arguments: dict) -> tuple[int, Optional[float]]:
+    """``(images, megapixels)`` a call's final ``arguments`` ask for, so the quote
+    prices what is sent (falaw#183): ``num_images`` (whole, >= 1) and, when
+    ``image_size`` is an explicit ``{"width", "height"}``, its pixel count. A
+    named preset keeps ``None``: the estimator's house canvas.
+
+    >>> image_quote_quantities({"num_images": 4, "image_size": {"width": 4096, "height": 4096}})
+    (4, 16.777216)
+    >>> image_quote_quantities({"image_size": "square_hd"})
+    (1, None)
+    """
+    count = arguments.get("num_images", 1)
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        raise ValueError(f"num_images must be a whole number >= 1, got {count!r}")
+    size = arguments.get("image_size")
+    if not isinstance(size, dict):
+        return count, None
+    sides = [size.get("width"), size.get("height")]
+    if any(
+        isinstance(s, bool) or not isinstance(s, (int, float)) or not 0 < s < math.inf
+        for s in sides
+    ):
+        return count, None  # not a size: the model's own validation says so
+    return count, sides[0] * sides[1] / 1_000_000
+
+
 CONTROL_CATEGORY = "image_control"
 """Catalogue category of the models that take structural conditioning."""
 

@@ -351,3 +351,101 @@ def test_existing_kinds_are_pinned_to_what_they_always_planned():
         "enable_prompt_expansion": False,
         "duration": 4.0,
     }
+
+
+# --- falaw#183: the quote equals the price of the arguments sent -----------------------
+
+
+def test_lyria_is_quoted_per_30_second_unit_whatever_duration_is_asked():
+    short = plan_generate_audio("guitar", kind="music", duration_s=5)
+    default = plan_generate_audio("guitar", kind="music")
+    assert short.estimated_cost_usd == pytest.approx(default.estimated_cost_usd)
+    assert short.estimated_cost_usd == pytest.approx(0.10)
+
+
+@pytest.mark.parametrize("bad", [0, -1, float("nan"), "4", True])
+@pytest.mark.parametrize(
+    "model",
+    ["sonilo/v1.1/text-to-sound-effects", "fal-ai/mmaudio-v2/text-to-audio"],
+)
+def test_every_duration_is_positive_not_only_the_snapped_ones(model, bad):
+    with pytest.raises(ValueError, match="duration_s"):
+        plan_generate_audio("rain", kind="sfx", model_id=model, duration_s=bad)
+
+
+def test_mmaudio_is_quoted_on_the_whole_seconds_it_sends():
+    plan = plan_generate_audio(
+        "rain", kind="sfx", model_id="fal-ai/mmaudio-v2/text-to-audio", duration_s=0.4
+    )
+    assert plan.arguments["duration"] == 1
+    one_second = plan_generate_audio(
+        "rain", kind="sfx", model_id="fal-ai/mmaudio-v2/text-to-audio", duration_s=1
+    )
+    assert plan.estimated_cost_usd == pytest.approx(one_second.estimated_cost_usd)
+
+
+@pytest.mark.parametrize("bad", [0, -1, "4", None, 1.5, True])
+def test_mirelo_num_samples_is_a_whole_number_of_at_least_one(bad):
+    with pytest.raises(ValueError, match="num_samples"):
+        plan_generate_audio(
+            "rain",
+            kind="sfx",
+            model_id="mirelo-ai/sfx2.0/text-to-audio",
+            extra={"num_samples": bad},
+        )
+
+
+def test_mirelo_multiplies_the_quote_by_a_good_num_samples():
+    one = plan_generate_audio("r", kind="sfx", model_id="mirelo-ai/sfx2.0/text-to-audio")
+    four = plan_generate_audio(
+        "r",
+        kind="sfx",
+        model_id="mirelo-ai/sfx2.0/text-to-audio",
+        extra={"num_samples": 4},
+    )
+    assert four.estimated_cost_usd == pytest.approx(4 * one.estimated_cost_usd)
+
+
+def test_image_quote_follows_num_images_and_an_explicit_size():
+    from falaw import plan_generate_image
+
+    base = plan_generate_image("a cat", model_id="fal-ai/flux/dev")
+    four = plan_generate_image(
+        "a cat", model_id="fal-ai/flux/dev", extra={"num_images": 4}
+    )
+    assert four.estimated_cost_usd == pytest.approx(4 * base.estimated_cost_usd)
+    big = plan_generate_image(
+        "a cat",
+        model_id="fal-ai/flux/dev",
+        extra={"image_size": {"width": 4096, "height": 4096}},
+    )
+    assert big.estimated_cost_usd == pytest.approx(16.777216 * 0.025)
+    with pytest.raises(ValueError, match="num_images"):
+        plan_generate_image("a cat", model_id="fal-ai/flux/dev", extra={"num_images": 0})
+
+
+@pytest.mark.parametrize(
+    "kind, field", [("per_second", "seconds"), ("per_megapixel", "megapixels"), ("per_token", "tokens")]
+)
+@pytest.mark.parametrize("bad", [-5, float("nan"), float("inf"), "3", True])
+def test_estimator_reads_a_bad_quantity_as_unknown_not_a_price(kind, field, bad):
+    from falaw.base import CostEstimate, ModelRecord
+    from falaw.cost import estimate_call_cost
+
+    record = ModelRecord(
+        id="synthetic", category="image", cost_estimate=CostEstimate(kind=kind, amount=0.1)
+    )
+    assert estimate_call_cost(record, **{field: bad}) is None
+    assert estimate_call_cost(record, **{field: 2}) == pytest.approx(0.2)
+
+
+def test_the_sibling_image_planners_price_num_images_too():
+    from falaw import plan_edit_image
+
+    one = plan_edit_image("https://x.example/a.png", "brighter")
+    four = plan_edit_image(
+        "https://x.example/a.png", "brighter", extra={"num_images": 4}
+    )
+    assert four.estimated_cost_usd == pytest.approx(4 * one.estimated_cost_usd)
+    with pytest.raises(ValueError, match="num_images"):
+        plan_edit_image("https://x.example/a.png", "x", extra={"num_images": 0})

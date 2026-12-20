@@ -31,6 +31,7 @@ from ._image_args import (
     controlled_image_arguments,
     dropped_inputs,
     image_arguments,
+    image_quote_quantities,
     refs_arguments,
 )
 from ..terms import TermsContext
@@ -74,6 +75,7 @@ def _catalogue_price(
     seconds: Optional[float] = None,
     megapixels: Optional[float] = None,
     tokens: Optional[int] = None,
+    count: int = 1,
 ) -> tuple[Optional[float], CostBasis]:
     """``(estimated_cost_usd, cost_basis)`` for a catalogue-priced call.
 
@@ -90,13 +92,21 @@ def _catalogue_price(
             ("seconds", seconds),
             ("megapixels", megapixels),
             ("tokens", tokens),
+            ("count", count if count != 1 else None),  # 1 is the absent default
         )
         if v is not None
     }
     return (
-        estimate_call_cost(record, count=1, **supplied),
+        estimate_call_cost(record, **supplied),
         catalogue_cost_basis(record.id, **supplied),
     )
+
+
+def _image_price(record, arguments: dict) -> tuple[Optional[float], CostBasis]:
+    """:func:`_catalogue_price` of an image call at what its final ``arguments`` ask
+    for (image count, an explicit size): the quote is the price of what is sent."""
+    count, megapixels = image_quote_quantities(arguments)
+    return _catalogue_price(record, megapixels=megapixels, count=count)
 
 
 # ---------------------------------------------------------------------------
@@ -126,7 +136,7 @@ def plan_generate_image(
     arguments = image_arguments(
         record, prompt, image_size, extra, negative_prompt=negative_prompt
     )
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="generate_image",
         application=application,
@@ -170,7 +180,7 @@ def plan_generate_image_with_control(
     arguments = controlled_image_arguments(
         record, prompt, image_size, control, extra, negative_prompt=negative_prompt
     )
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="generate_image_with_control",
         application=application,
@@ -205,7 +215,7 @@ def plan_edit_image(
         model_id=model_id, category="image_edit", quality_tier=quality
     )
     arguments = {"image_url": image_url, "prompt": prompt, **(extra or {})}
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="edit_image",
         application=application,
@@ -258,7 +268,7 @@ def plan_generate_image_with_refs(
     arguments = refs_arguments(
         prompt, refs, extra, record=record, negative_prompt=negative_prompt
     )
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="generate_image_with_refs",
         application=application,
@@ -311,7 +321,7 @@ def plan_composite_character_in_environment(
         "prompt": prompt or _DEFAULT_COMPOSITE_PROMPT,
         **(extra or {}),
     }
-    cost, basis = _catalogue_price(record)
+    cost, basis = _image_price(record, arguments)
     return make_call_plan(
         tool="composite_character_in_environment",
         application=application,
@@ -660,6 +670,9 @@ class _AudioArgs:
     quantize: Optional[Callable[[float], float]] = None
     """Snaps a requested duration to the length the endpoint really makes (and
     bills), or raises ``ValueError`` when it cannot make one that long."""
+    billed_length_s: Optional[float] = None
+    """A fixed length every call is billed for, whatever ``duration_s`` says: the
+    endpoint takes no duration and bills per unit of this length (Lyria 2: 30 s)."""
 
 
 def _whole_seconds(seconds: float) -> int:
@@ -700,6 +713,9 @@ _AUDIO_ARGS = {
     "fal-ai/mmaudio-v2/text-to-audio": _AudioArgs(
         duration="duration", cast=_whole_seconds, default_duration_s=8
     ),
+    # no duration argument: the catalogue prices it per 30-second unit, so every
+    # call is quoted as one (falaw#183)
+    "fal-ai/lyria2": _AudioArgs(billed_length_s=30),
     "fal-ai/stable-audio-3/small/sfx/text-to-audio": _AudioArgs(**_SA3),
     "fal-ai/stable-audio-3/medium/text-to-audio": _AudioArgs(**_SA3),
     "mirelo-ai/sfx2.0/text-to-audio": _AudioArgs(
@@ -766,7 +782,7 @@ def resolve_generate_audio(
     spec = _AUDIO_ARGS.get(application, _AudioArgs())
     if duration_s is None:
         duration_s = spec.default_duration_s
-    if duration_s is not None and spec.quantize:
+    if duration_s is not None:
         if (
             isinstance(duration_s, bool)
             or not isinstance(duration_s, (int, float))
@@ -775,7 +791,8 @@ def resolve_generate_audio(
             raise ValueError(
                 f"duration_s must be a positive number, got {duration_s!r}"
             )
-        duration_s = spec.quantize(duration_s)
+        if spec.quantize:
+            duration_s = spec.quantize(duration_s)
     if spec.duration and spec.duration in (extra or {}) and application != DIFFRHYTHM:
         # The quote is computed on duration_s, so extra= may not move the
         # argument the endpoint bills on (falaw#177): it would change what is
@@ -806,8 +823,22 @@ def resolve_generate_audio(
         arguments[spec.duration] = spec.cast(duration_s)
     arguments.update(extra or {})
     billed = duration_s
-    if billed is not None and spec.samples:
-        billed = billed * arguments.get(spec.samples, 1)
+    if spec.billed_length_s is not None:
+        billed = spec.billed_length_s
+    elif billed is not None and spec.duration:
+        # what is quoted is what is sent (MMAudio rounds 0.4 s up to 1 s)
+        sent = arguments.get(spec.duration)
+        if isinstance(sent, (int, float)) and not isinstance(sent, bool):
+            billed = float(sent)
+    if spec.samples:
+        samples = arguments.get(spec.samples, 1)
+        if isinstance(samples, bool) or not isinstance(samples, int) or samples < 1:
+            raise ValueError(
+                f"{spec.samples} must be a whole number >= 1 for {application!r}, "
+                f"got {samples!r}"
+            )
+        if billed is not None:
+            billed = billed * samples
     return application, arguments, billed
 
 
@@ -836,7 +867,8 @@ def plan_generate_audio(
     for why these are explicit ids). ``duration_s`` reaches the model as its
     duration argument where the model takes one (see
     :func:`resolve_generate_audio`) AND feeds the cost estimate; for models
-    with no duration argument it is estimator-only.
+    with no duration argument it is estimator-only (Lyria 2, which bills per
+    30-second unit, is always quoted as one unit).
 
     ``lyrics`` (falaw#62): a song's words. With ``kind="music"`` they route the
     call to DiffRhythm (priced, in the catalogue), the prompt becoming its

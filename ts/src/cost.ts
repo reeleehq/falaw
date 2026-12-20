@@ -22,6 +22,13 @@ export interface CostHints {
   readonly compute_seconds?: number | null;
 }
 
+/** A quantity as Python's `as_seconds` reads it: a finite, non-negative number, else `null`
+ *  (unknown): `''` would coerce to 0 (free) and `-5` to a negative price (falaw#183). */
+function quantity(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null;
+  return value + 0; // -0 + 0 === 0
+}
+
 export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hints: CostHints = {}): number | null {
   const ce = record.cost_estimate;
   if (!ce) return null;
@@ -31,15 +38,22 @@ export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hin
     case 'per_image':
       return ce.amount * count;
     case 'per_second':
-      if (hints.seconds == null) return null; // unknown duration → unpriceable, NOT free
-      return ce.amount * hints.seconds * count;
+    {
+      const seconds = quantity(hints.seconds);
+      if (seconds === null) return null; // unknown duration → unpriceable, NOT free
+      return ce.amount * seconds * count;
+    }
     case 'per_megapixel': {
-      const mp = hints.megapixels ?? CONSTANTS.default_megapixels;
+      // absent: the house canvas; given but not a size: unknown, not the default
+      const mp = hints.megapixels == null ? CONSTANTS.default_megapixels : quantity(hints.megapixels);
+      if (mp === null) return null;
       return ce.amount * mp * count;
     }
-    case 'per_token':
-      if (hints.tokens == null) return null;
-      return ce.amount * hints.tokens * count;
+    case 'per_token': {
+      const tokens = quantity(hints.tokens);
+      if (tokens === null) return null;
+      return ce.amount * tokens * count;
+    }
     case 'per_compute_second':
     {
       // machine time unknown until the run; like Python's as_seconds, a string, NaN or a
@@ -56,9 +70,10 @@ export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hin
 /** The basis for a call priced from the catalogue: which record, which quantities,
  *  which table and which version of it — enough to re-quote later. `null` hints are
  *  dropped, as on the Python side (absent is what the estimator saw). */
-export function catalogueCostBasis(modelId: string, quantities: Omit<CostHints, 'count'> = {}): CostBasis {
+export function catalogueCostBasis(modelId: string, quantities: CostHints = {}): CostBasis {
   const supplied: Record<string, number> = {};
-  for (const [k, v] of Object.entries(quantities)) if (v != null) supplied[k] = v;
+  // `count` 1 is the absent default, as on the Python side
+  for (const [k, v] of Object.entries(quantities)) if (v != null && !(k === 'count' && v === 1)) supplied[k] = v;
   return {
     pricer: CONSTANTS.catalogue_pricer,
     priced: modelId,
