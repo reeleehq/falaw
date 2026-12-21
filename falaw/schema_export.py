@@ -652,7 +652,11 @@ _NESTED_DATACLASSES = _nested_dataclasses()
 
 # --- constants ------------------------------------------------------------------
 
-from .operations._image_args import IMAGE_SIZE_ASPECT_RATIOS, IMAGE_SIZE_PIXELS, UNKNOWN_MEGAPIXELS  # noqa: E402 (the size table the TS planner mirrors)
+from .operations._image_args import (
+    IMAGE_SIZE_ASPECT_RATIOS,
+    IMAGE_SIZE_PIXELS,
+    UNKNOWN_MEGAPIXELS,
+)  # noqa: E402 (the size table the TS planner mirrors)
 
 
 def _constants() -> dict:
