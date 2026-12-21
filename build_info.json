@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-20T16:13:31Z",
+  "built_at": "2026-12-21T02:18:59Z",
   "package": {
     "name": "falaw",
-    "version": "0.0.113",
+    "version": "0.0.114",
     "display_name": "falaw",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4f99785be3523790d62086dd139f0f8b63994de3",
-    "short_commit": "4f99785",
+    "commit": "7f5fa061276bb99792d2fe303e72407e2d99b100",
+    "short_commit": "7f5fa06",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/falaw",
-    "commit_url": "https://github.com/reeleehq/falaw/commit/4f99785be3523790d62086dd139f0f8b63994de3",
+    "commit_url": "https://github.com/reeleehq/falaw/commit/7f5fa061276bb99792d2fe303e72407e2d99b100",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/falaw",
-    "sha": "4f99785be3523790d62086dd139f0f8b63994de3",
+    "sha": "7f5fa061276bb99792d2fe303e72407e2d99b100",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50648556319",
-    "run_url": "https://github.com/reeleehq/falaw/actions/runs/50648556319",
+    "run_id": "50713176941",
+    "run_url": "https://github.com/reeleehq/falaw/actions/runs/50713176941",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.114",
+    "latest": "0.0.115",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 4f99785be3523790d62086dd139f0f8b63994de3\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/falaw && cd falaw\ngit checkout 7f5fa061276bb99792d2fe303e72407e2d99b100\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.113) is behind the latest release on PyPI (0.0.114): `pip install falaw` gives newer code than these docs describe."
+      "The documented version (0.0.114) is behind the latest release on PyPI (0.0.115): `pip install falaw` gives newer code than these docs describe."
     ]
   }
 }
