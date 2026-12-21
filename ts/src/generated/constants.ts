@@ -32,6 +32,32 @@ export const CONSTANTS = {
     "square": "1:1",
     "square_hd": "1:1"
   },
+  "image_size_pixels": {
+    "landscape_16_9": [
+      1024,
+      576
+    ],
+    "landscape_4_3": [
+      1024,
+      768
+    ],
+    "portrait_16_9": [
+      576,
+      1024
+    ],
+    "portrait_4_3": [
+      768,
+      1024
+    ],
+    "square": [
+      512,
+      512
+    ],
+    "square_hd": [
+      1024,
+      1024
+    ]
+  },
   "kind_keys": [
     [
       "images",
@@ -84,6 +110,7 @@ export const CONSTANTS = {
     "high",
     "ultra"
   ],
+  "unknown_megapixels": -1,
   "video_resolution_short_side": {
     "1080p": 1080,
     "480p": 480,

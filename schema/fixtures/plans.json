@@ -12,11 +12,13 @@
         "cost_basis": {
           "priced": "fal-ai/flux/dev",
           "pricer": "model_catalogue",
-          "quantities": {},
+          "quantities": {
+            "megapixels": 0.786432
+          },
           "table": "falaw/data/models.json",
           "table_version": "af702f290a88"
         },
-        "estimated_cost_usd": 0.015,
+        "estimated_cost_usd": 0.019660800000000003,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -41,11 +43,13 @@
         "cost_basis": {
           "priced": "fal-ai/flux/schnell",
           "pricer": "model_catalogue",
-          "quantities": {},
+          "quantities": {
+            "megapixels": 0.786432
+          },
           "table": "falaw/data/models.json",
           "table_version": "af702f290a88"
         },
-        "estimated_cost_usd": 0.0018,
+        "estimated_cost_usd": 0.0023592960000000003,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -114,11 +118,13 @@
         "cost_basis": {
           "priced": "fal-ai/flux/dev",
           "pricer": "model_catalogue",
-          "quantities": {},
+          "quantities": {
+            "megapixels": 0.786432
+          },
           "table": "falaw/data/models.json",
           "table_version": "af702f290a88"
         },
-        "estimated_cost_usd": 0.015,
+        "estimated_cost_usd": 0.019660800000000003,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -158,11 +164,13 @@
         "cost_basis": {
           "priced": "fal-ai/flux/dev",
           "pricer": "model_catalogue",
-          "quantities": {},
+          "quantities": {
+            "megapixels": 0.786432
+          },
           "table": "falaw/data/models.json",
           "table_version": "af702f290a88"
         },
-        "estimated_cost_usd": 0.015,
+        "estimated_cost_usd": 0.019660800000000003,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {
@@ -669,11 +677,13 @@
         "cost_basis": {
           "priced": "fal-ai/sana/sprint",
           "pricer": "model_catalogue",
-          "quantities": {},
+          "quantities": {
+            "megapixels": 0.786432
+          },
           "table": "falaw/data/models.json",
           "table_version": "af702f290a88"
         },
-        "estimated_cost_usd": 0.0015,
+        "estimated_cost_usd": 0.0019660800000000003,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -700,11 +710,13 @@
         "cost_basis": {
           "priced": "fal-ai/flux/dev",
           "pricer": "model_catalogue",
-          "quantities": {},
+          "quantities": {
+            "megapixels": 0.786432
+          },
           "table": "falaw/data/models.json",
           "table_version": "af702f290a88"
         },
-        "estimated_cost_usd": 0.015,
+        "estimated_cost_usd": 0.019660800000000003,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {
@@ -856,11 +868,13 @@
             "cost_basis": {
               "priced": "fal-ai/flux/dev",
               "pricer": "model_catalogue",
-              "quantities": {},
+              "quantities": {
+                "megapixels": 0.786432
+              },
               "table": "falaw/data/models.json",
               "table_version": "af702f290a88"
             },
-            "estimated_cost_usd": 0.015,
+            "estimated_cost_usd": 0.019660800000000003,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -895,7 +909,7 @@
       },
       "has_unknown_costs": false,
       "plan_hash": "c0c83f604efd6666600e1783de94e3e46a1fa532c620eaa874d96d38199c1544",
-      "total_cost_usd": 0.8123450000000001
+      "total_cost_usd": 0.8170058000000001
     },
     {
       "calls": [
@@ -927,11 +941,13 @@
             "cost_basis": {
               "priced": "fal-ai/flux/dev",
               "pricer": "model_catalogue",
-              "quantities": {},
+              "quantities": {
+                "megapixels": 0.786432
+              },
               "table": "falaw/data/models.json",
               "table_version": "af702f290a88"
             },
-            "estimated_cost_usd": 0.015,
+            "estimated_cost_usd": 0.019660800000000003,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -966,7 +982,7 @@
       },
       "has_unknown_costs": false,
       "plan_hash": "dfad244fc17dbe4c91e34225f07806e247f8d6a27aca9527c76885c4c97f9f7a",
-      "total_cost_usd": 0.495
+      "total_cost_usd": 0.49966079999999996
     },
     {
       "calls": [
@@ -986,11 +1002,13 @@
             "cost_basis": {
               "priced": "fal-ai/flux/schnell",
               "pricer": "model_catalogue",
-              "quantities": {},
+              "quantities": {
+                "megapixels": 0.786432
+              },
               "table": "falaw/data/models.json",
               "table_version": "af702f290a88"
             },
-            "estimated_cost_usd": 0.0018,
+            "estimated_cost_usd": 0.0023592960000000003,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -1008,11 +1026,13 @@
             "cost_basis": {
               "priced": "fal-ai/flux/schnell",
               "pricer": "model_catalogue",
-              "quantities": {},
+              "quantities": {
+                "megapixels": 0.786432
+              },
               "table": "falaw/data/models.json",
               "table_version": "af702f290a88"
             },
-            "estimated_cost_usd": 0.0018,
+            "estimated_cost_usd": 0.0023592960000000003,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -1024,7 +1044,7 @@
       },
       "has_unknown_costs": false,
       "plan_hash": "a5ac9060ff83af35fe616d393e25a4773848f9fc8e708356fb23db3582351f42",
-      "total_cost_usd": 0.0036
+      "total_cost_usd": 0.004718592000000001
     },
     {
       "calls": [

@@ -20,7 +20,6 @@ from falaw import (
     plan_generate_image_with_control,
     using_uploader,
 )
-from falaw.cost import DFLT_MEGAPIXELS
 from falaw.operations._image_args import CONTROL_CATEGORY
 from falaw.terms import get_terms, is_cleared
 
@@ -96,7 +95,7 @@ def test_a_plan_sends_easycontrols_and_prices_per_megapixel():
     ]
     assert call.arguments["prompt"] == "hands on a steering wheel"
     assert call.arguments["image_size"] == "landscape_4_3"
-    assert call.estimated_cost_usd == pytest.approx(0.075 * DFLT_MEGAPIXELS)
+    assert call.estimated_cost_usd == pytest.approx(0.075 * 0.786432)  # landscape_4_3, 1024x768
 
 
 def test_extra_wins_over_everything():

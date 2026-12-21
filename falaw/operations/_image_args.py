@@ -25,6 +25,22 @@ IMAGE_SIZE_ASPECT_RATIOS = {
 }
 """fal's named ``image_size`` presets, as the aspect ratio they denote."""
 
+IMAGE_SIZE_PIXELS = {
+    "square_hd": (1024, 1024),
+    "square": (512, 512),
+    "portrait_4_3": (768, 1024),
+    "portrait_16_9": (576, 1024),
+    "landscape_4_3": (1024, 768),
+    "landscape_16_9": (1024, 576),
+}
+"""fal's named ``image_size`` presets, as the ``(width, height)`` they denote (fal's
+image-size documentation), so a quote prices the canvas the preset sends (falaw#188)."""
+
+UNKNOWN_MEGAPIXELS = -1.0
+"""The megapixel hint for a size that was given but is not one: a negative quantity is
+*unknown* to the estimator (never free, never the house canvas), and, unlike NaN, it is
+valid JSON in a plan's cost basis, so a re-quote reproduces the unknown (falaw#188)."""
+
 
 def known_record(model: str) -> Optional[ModelRecord]:
     """The catalogue record for ``model``, or ``None`` for an unlisted id."""
@@ -95,19 +111,26 @@ def image_arguments(
 
 def image_quote_quantities(arguments: dict) -> tuple[int, Optional[float]]:
     """``(images, megapixels)`` a call's final ``arguments`` ask for, so the quote
-    prices what is sent (falaw#183): ``num_images`` (whole, >= 1) and, when
-    ``image_size`` is an explicit ``{"width", "height"}``, its pixel count. A
-    named preset keeps ``None``: the estimator's house canvas.
+    prices what is sent (falaw#183): ``num_images`` (whole, >= 1) and the pixel
+    count of ``image_size``: an explicit ``{"width", "height"}``, or a named preset
+    (:data:`IMAGE_SIZE_PIXELS`). No size, or a string that is no preset, keeps ``None``
+    (the estimator's house canvas); a ``{"width", "height"}`` that is not a size is
+    :data:`UNKNOWN_MEGAPIXELS`, so the quote is unknown rather than the default.
 
     >>> image_quote_quantities({"num_images": 4, "image_size": {"width": 4096, "height": 4096}})
     (4, 16.777216)
     >>> image_quote_quantities({"image_size": "square_hd"})
-    (1, None)
+    (1, 1.048576)
+    >>> image_quote_quantities({"image_size": {"width": "wide", "height": 512}})
+    (1, -1.0)
     """
     count = arguments.get("num_images", 1)
     if isinstance(count, bool) or not isinstance(count, int) or count < 1:
         raise ValueError(f"num_images must be a whole number >= 1, got {count!r}")
     size = arguments.get("image_size")
+    if isinstance(size, str):
+        pixels = IMAGE_SIZE_PIXELS.get(size)
+        return count, (pixels[0] * pixels[1] / 1_000_000 if pixels else None)
     if not isinstance(size, dict):
         return count, None
     sides = [size.get("width"), size.get("height")]
@@ -115,7 +138,7 @@ def image_quote_quantities(arguments: dict) -> tuple[int, Optional[float]]:
         isinstance(s, bool) or not isinstance(s, (int, float)) or not 0 < s < math.inf
         for s in sides
     ):
-        return count, None  # not a size: the model's own validation says so
+        return count, UNKNOWN_MEGAPIXELS  # not a size: unknown, not the default canvas
     return count, sides[0] * sides[1] / 1_000_000
 
 

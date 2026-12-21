@@ -449,3 +449,59 @@ def test_the_sibling_image_planners_price_num_images_too():
     assert four.estimated_cost_usd == pytest.approx(4 * one.estimated_cost_usd)
     with pytest.raises(ValueError, match="num_images"):
         plan_edit_image("https://x.example/a.png", "x", extra={"num_images": 0})
+
+
+def test_image_quote_prices_a_named_presets_real_canvas():
+    from falaw import plan_generate_image
+
+    def quote(size):
+        return plan_generate_image(
+            "a cat", model_id="fal-ai/flux/dev", image_size=size
+        ).estimated_cost_usd
+
+    assert quote("square_hd") == pytest.approx(1.048576 * 0.025)
+    assert quote("landscape_4_3") == pytest.approx(0.786432 * 0.025)
+    assert quote("landscape_16_9") == pytest.approx(0.589824 * 0.025)
+
+
+def test_a_malformed_explicit_size_is_an_unknown_quote_not_the_default_canvas():
+    from falaw import plan_generate_image
+
+    plan = plan_generate_image(
+        "a cat",
+        model_id="fal-ai/flux/dev",
+        extra={"image_size": {"width": "wide", "height": 512}},
+    )
+    assert plan.estimated_cost_usd is None
+
+
+def test_eager_generate_image_rejects_num_images_as_the_plan_does(monkeypatch):
+    import falaw.operations.images as images
+
+    monkeypatch.setattr(images, "call_fal", lambda *a, **k: pytest.fail("sent"))
+    with pytest.raises(ValueError, match="num_images"):
+        images.generate_image(
+            "a cat", model_id="fal-ai/flux/dev", extra={"num_images": 0}
+        )
+
+
+def test_a_malformed_size_is_recorded_as_the_unknown_marker_in_the_cost_basis():
+    from falaw import plan_generate_image
+    from falaw.operations._image_args import UNKNOWN_MEGAPIXELS
+
+    plan = plan_generate_image(
+        "a cat",
+        model_id="fal-ai/flux/dev",
+        extra={"image_size": {"width": "wide", "height": 512}},
+    )
+    assert plan.cost_basis.quantities["megapixels"] == UNKNOWN_MEGAPIXELS
+
+
+def test_eager_edit_image_rejects_num_images_as_its_plan_does(monkeypatch):
+    import falaw.operations.images as images
+
+    monkeypatch.setattr(images, "call_fal", lambda *a, **k: pytest.fail("sent"))
+    with pytest.raises(ValueError, match="num_images"):
+        images.edit_image(
+            "https://x.example/a.png", "x", model_id="fal-ai/flux-pro/kontext", extra={"num_images": 0}
+        )
