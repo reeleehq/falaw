@@ -652,7 +652,7 @@ _NESTED_DATACLASSES = _nested_dataclasses()
 
 # --- constants ------------------------------------------------------------------
 
-from .operations._image_args import IMAGE_SIZE_ASPECT_RATIOS  # noqa: E402 (the size table the TS planner mirrors)
+from .operations._image_args import IMAGE_SIZE_ASPECT_RATIOS, IMAGE_SIZE_PIXELS, UNKNOWN_MEGAPIXELS  # noqa: E402 (the size table the TS planner mirrors)
 
 
 def _constants() -> dict:
@@ -672,6 +672,8 @@ def _constants() -> dict:
         "video_resolution_short_side": dict(RESOLUTION_SHORT_SIDE),
         "default_video_aspect": DFLT_VIDEO_ASPECT,
         "image_size_aspect_ratios": dict(IMAGE_SIZE_ASPECT_RATIOS),
+        "image_size_pixels": {k: list(v) for k, v in IMAGE_SIZE_PIXELS.items()},
+        "unknown_megapixels": UNKNOWN_MEGAPIXELS,
         "output_kinds": list(get_args(OutputKind)),
         "cache_statuses": list(get_args(CacheStatus)),
         "event_kinds": list(get_args(EventKind)),

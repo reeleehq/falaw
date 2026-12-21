@@ -13,6 +13,7 @@ from ._image_args import (
     EASYCONTROL_SPATIAL_MODES,
     controlled_image_arguments,
     image_arguments,
+    image_quote_quantities,
     refs_arguments,
     known_record,
 )
@@ -79,6 +80,7 @@ def generate_image(
     arguments = image_arguments(
         known_record(model), prompt, image_size, extra, negative_prompt=negative_prompt
     )
+    image_quote_quantities(arguments)  # a bad num_images raises here, as the plan does
     raw = call_fal(model, arguments)
     return parse_response(raw, application=model, arguments=arguments)
 

@@ -123,18 +123,24 @@ function imageSizeArgs(
 }
 
 /** The images and megapixels a call's final arguments ask for, so the quote prices what is sent
- *  (`falaw.operations._image_args.image_quote_quantities`, falaw#183): `num_images` (whole, >= 1)
- *  and an explicit `{width, height}` size. A named preset keeps `null`: the estimator's house canvas. */
+ *  (`falaw.operations._image_args.image_quote_quantities`, falaw#183, #188): `num_images` (whole, >= 1)
+ *  and the size: an explicit `{width, height}` or a named preset's pixels. No size, or a string that is
+ *  no preset, keeps `null` (the estimator's house canvas); a `{width, height}` that is not a size is
+ *  `CONSTANTS.unknown_megapixels`, so the quote is unknown, not the default. */
 export function imageQuoteQuantities(args: Readonly<Record<string, unknown>>): { count: number; megapixels: number | null } {
   const count = 'num_images' in args ? args.num_images : 1;
   if (typeof count !== 'number' || !Number.isInteger(count) || count < 1) {
     throw new FalError(`num_images must be a whole number >= 1, got ${String(count)}`);
   }
   const size = args.image_size;
+  if (typeof size === 'string') {
+    const pixels = (CONSTANTS.image_size_pixels as Record<string, readonly number[]>)[size];
+    return { count, megapixels: pixels ? (pixels[0] * pixels[1]) / 1_000_000 : null };
+  }
   if (typeof size !== 'object' || size === null || Array.isArray(size)) return { count, megapixels: null };
   const { width, height } = size as { width?: unknown; height?: unknown };
   const ok = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
-  return { count, megapixels: ok(width) && ok(height) ? (width * height) / 1_000_000 : null };
+  return { count, megapixels: ok(width) && ok(height) ? (width * height) / 1_000_000 : CONSTANTS.unknown_megapixels };
 }
 
 /** Plan a text-to-image call (`falaw.plan_generate_image`). */
