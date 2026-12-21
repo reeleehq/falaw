@@ -129,6 +129,7 @@ def edit_image(
     """Edit an image with a natural-language instruction."""
     model = model_id or pick_model(category="image_edit", quality_tier=quality).id
     arguments = {"image_url": image_url, "prompt": prompt, **(extra or {})}
+    image_quote_quantities(arguments)  # a bad num_images raises here, as the plan does
     raw = call_fal(model, arguments)
     return parse_response(raw, application=model, arguments=arguments)
 
@@ -213,6 +214,7 @@ def generate_image_with_refs(
     arguments = refs_arguments(
         prompt, refs, extra, record=known_record(model), negative_prompt=negative_prompt
     )
+    image_quote_quantities(arguments)  # a bad num_images raises here, as the plan does
     raw = call_fal(model, arguments)
     return parse_response(raw, application=model, arguments=arguments)
 
@@ -309,6 +311,7 @@ def generate_image_with_control(
         )
     )
     arguments = resolve_local_files(arguments, local_files, mode="wire")
+    image_quote_quantities(arguments)  # a bad num_images raises here, as the plan does
     raw = call_fal(model, arguments)
     return parse_response(raw, application=model, arguments=arguments)
 
@@ -398,6 +401,7 @@ def composite_character_in_environment(
         "prompt": prompt,
         **(extra or {}),
     }
+    image_quote_quantities(arguments)  # a bad num_images raises here, as the plan does
     raw = call_fal(model, arguments)
     return parse_response(raw, application=model, arguments=arguments)
 

@@ -483,3 +483,25 @@ def test_eager_generate_image_rejects_num_images_as_the_plan_does(monkeypatch):
         images.generate_image(
             "a cat", model_id="fal-ai/flux/dev", extra={"num_images": 0}
         )
+
+
+def test_a_malformed_size_is_recorded_as_the_unknown_marker_in_the_cost_basis():
+    from falaw import plan_generate_image
+    from falaw.operations._image_args import UNKNOWN_MEGAPIXELS
+
+    plan = plan_generate_image(
+        "a cat",
+        model_id="fal-ai/flux/dev",
+        extra={"image_size": {"width": "wide", "height": 512}},
+    )
+    assert plan.cost_basis.quantities["megapixels"] == UNKNOWN_MEGAPIXELS
+
+
+def test_eager_edit_image_rejects_num_images_as_its_plan_does(monkeypatch):
+    import falaw.operations.images as images
+
+    monkeypatch.setattr(images, "call_fal", lambda *a, **k: pytest.fail("sent"))
+    with pytest.raises(ValueError, match="num_images"):
+        images.edit_image(
+            "https://x.example/a.png", "x", model_id="fal-ai/flux-pro/kontext", extra={"num_images": 0}
+        )
