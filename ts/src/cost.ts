@@ -47,7 +47,10 @@ export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hin
       // absent: the house canvas; given but not a size: unknown, not the default
       const mp = hints.megapixels == null ? CONSTANTS.default_megapixels : quantity(hints.megapixels);
       if (mp === null) return null;
-      return ce.amount * mp * count;
+      // billed per image in whole steps; the tolerance keeps an exact multiple in its own step
+      const step = ce.round_up_to;
+      const billed = step ? Math.ceil(mp / step - 1e-9) * step : mp;
+      return ce.amount * billed * count;
     }
     case 'per_token': {
       const tokens = quantity(hints.tokens);

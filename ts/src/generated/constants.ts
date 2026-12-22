@@ -89,7 +89,7 @@ export const CONSTANTS = {
     ]
   ],
   "model_catalogue_table": "falaw/data/models.json",
-  "models_table_version": "af702f290a88",
+  "models_table_version": "bd1fe46d1766",
   "output_kinds": [
     "image",
     "video",

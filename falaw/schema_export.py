@@ -410,6 +410,24 @@ COST_CASES: tuple[dict, ...] = (
         "count": 1,
         "megapixels": 1.5,
     },
+    # a whole-megapixel billing step: the house canvas, just over, exactly on, two images
+    *(
+        {
+            "cost_estimate": {
+                "kind": "per_megapixel",
+                "amount": 0.025,
+                "round_up_to": 1,
+            },
+            "count": count,
+            **hint,
+        }
+        for count, hint in (
+            (1, {}),
+            (1, {"megapixels": 1.048576}),
+            (1, {"megapixels": 2.0}),
+            (2, {"megapixels": 1.5}),
+        )
+    ),
     {"cost_estimate": {"kind": "per_token", "amount": 0.000002}, "count": 1},
     {"cost_estimate": {"kind": "per_compute_second", "amount": 0.0005}, "count": 1},
     {

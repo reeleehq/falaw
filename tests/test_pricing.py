@@ -456,3 +456,19 @@ class TestPlanSplit:
 
         assert plan.known_cost_usd == plan.total_cost_usd
         assert plan.unknown_call_count == 0
+
+
+def test_a_refresh_keeps_the_hand_read_billing_step(tmp_path):
+    path = tmp_path / "models.json"
+    ce = {"kind": "per_megapixel", "amount": 0.025, "source": "api", "round_up_to": 1}
+    path.write_text(json.dumps([{"id": "fal-ai/x", "category": "image", "cost_estimate": ce}]))
+    row = {"endpoint_id": "fal-ai/x", "unit_price": 0.03, "unit": "megapixels", "currency": "USD"}
+
+    def http_get(url, headers, params):
+        return {"prices": [row]}
+
+    refresh_model_prices(
+        write=True, api_key="k", http_get=http_get, models_path=str(path)
+    )
+    new = json.loads(path.read_text())[0]["cost_estimate"]
+    assert new["amount"] == 0.03 and new["round_up_to"] == 1

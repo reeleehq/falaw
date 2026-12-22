@@ -310,6 +310,9 @@ def refresh_model_prices(
             "notes": _stamp_notes(stamp, converted=converted, old=old),
             "source": "api",
         }
+        # the billing step is hand-read from the model page; the rate card has no such field
+        if old is not None and old.get("kind") == kind and old.get("round_up_to"):
+            new_estimate["round_up_to"] = old["round_up_to"]
         if old is not None and old.get("source") == "empirical":
             # A measured real bill outranks the rate card (which may cover
             # a different resolution/config tier). The issue's rule: API

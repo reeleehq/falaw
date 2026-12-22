@@ -64,6 +64,10 @@ class CostEstimate:
         source: How the estimate was obtained — ``"docs"``,
             ``"empirical"``, ``"approximate"``. Lets us flag stale or
             unverified entries in audits.
+        round_up_to: The billing step of a ``per_megapixel`` rate: each image's
+            megapixels are rounded up to a multiple of it before pricing (``1``
+            for "rounding up to the nearest megapixel"). ``None`` prices the
+            fraction. Set it only where fal states the rule (falaw#191).
     """
 
     kind: CostKind
@@ -71,6 +75,7 @@ class CostEstimate:
     currency: str = "USD"
     notes: str = ""
     source: str = "approximate"
+    round_up_to: Optional[float] = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

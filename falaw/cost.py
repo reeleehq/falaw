@@ -58,6 +58,8 @@ class CostRollup:
         return out
 
 
+_ROUNDING_TOLERANCE = 1e-9
+
 DFLT_MEGAPIXELS = 0.6
 """Pixel budget assumed for a ``per_megapixel`` call when the caller gives none:
 a 16:9 canvas 1024 wide (≈0.59 MP), enough for a useful upper-bound estimate.
@@ -283,6 +285,10 @@ def estimate_call_cost(
         mp = DFLT_MEGAPIXELS if megapixels is None else as_seconds(megapixels)
         if mp is None:
             return None
+        if ce.round_up_to:
+            # billed per image in whole steps; the tolerance keeps an exact
+            # multiple from moving up a step through float error
+            mp = math.ceil(mp / ce.round_up_to - _ROUNDING_TOLERANCE) * ce.round_up_to
         return ce.amount * mp * count
     if ce.kind == "per_token":
         tokens = as_seconds(tokens)
