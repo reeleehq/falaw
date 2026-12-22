@@ -89,7 +89,7 @@ def test_a_refused_call_does_not_repeat_its_input_links(monkeypatch):
     """fal echoes the input it refuses; the message drops the link, ``detail`` keeps it."""
     # Other tests leave a stub in sys.modules["fal_client"]: reach the real one.
     monkeypatch.delitem(sys.modules, "fal_client", raising=False)
-    fal_client = pytest.importorskip("fal_client")
+    real = pytest.importorskip("fal_client.client")
     import httpx
 
     from falaw.errors import translate
@@ -98,7 +98,7 @@ def test_a_refused_call_does_not_repeat_its_input_links(monkeypatch):
     response = httpx.Response(
         422, text=answer, request=httpx.Request("POST", "https://queue.fal.run/x")
     )
-    raw = fal_client.client.FalClientHTTPError(
+    raw = real.FalClientHTTPError(
         message=answer, status_code=422, response_headers={}, response=response
     )
     error = translate(raw, application="fal-ai/x")
