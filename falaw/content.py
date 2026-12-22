@@ -154,6 +154,15 @@ calls `urlopen` before returning chunks — was the terse one, losing exactly th
 guidance `falaw.testing` exists to give.
 """
 
+
+def _fetch_failed(url: str, exc: BaseException) -> FalAssetFetchError:
+    return FalAssetFetchError(
+        _FETCH_FAILED.format(host=url_host(url), error=failure_kind(exc)),
+        url=url,
+        cause=exc,
+    )
+
+
 GONE_HTTP_STATUSES = frozenset({404, 410})
 """Statuses that mean the asset is gone, rather than momentarily unreachable.
 
@@ -603,16 +612,18 @@ def _read(url: str, fetcher: UrlFetcher, validators: Validators) -> ConditionalO
         except TypeError:
             outcome = None  # not the capability we meant; fall through
         except Exception as e:  # noqa: BLE001 — normalized to falaw's typed error
-            raise FalAssetFetchError(
-                _FETCH_FAILED.format(host=url_host(url), error=failure_kind(e)),
-                url=url,
-                cause=e,
-            ) from e
+            raise _fetch_failed(url, e) from e
         if isinstance(outcome, ConditionalOutcome):
             return outcome
+    try:
+        chunks = fetcher(url)
+    except FalAssetFetchError:
+        raise
+    except Exception as e:  # noqa: BLE001 — a transport may fail before it streams
+        raise _fetch_failed(url, e) from e
     return ConditionalOutcome(
         not_modified=False,
-        chunks=fetcher(url),
+        chunks=chunks,
         validators=_validators_for(url, fetcher),
     )
 
@@ -861,11 +872,7 @@ def _store_chunks(url: str, chunks: Iterable[bytes], store) -> ContentRef:
     try:
         content_hash = store.put_blob_stream(counted())
     except Exception as e:  # noqa: BLE001 — re-raised as a typed falaw error
-        raise FalAssetFetchError(
-            _FETCH_FAILED.format(host=url_host(url), error=failure_kind(e)),
-            url=url,
-            cause=e,
-        ) from e
+        raise _fetch_failed(url, e) from e
     if counter[0] == 0:
         raise FalAssetFetchError(
             f"An asset on {url_host(url)} returned zero bytes — refusing to record an "

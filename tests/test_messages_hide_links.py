@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import socket
+import ssl
+import time
+import types
 import urllib.error
 import warnings
 
@@ -35,11 +39,17 @@ def _lies(url):
 _lies.conditional_fetch = lambda url, validators: ConditionalOutcome(not_modified=True)
 
 
-@pytest.mark.parametrize("transport", [_refuses, _dies_half_way, _is_empty, _lies])
+def _refuses_a_question(url):
+    raise AssertionError("not reached")
+
+
+_refuses_a_question.conditional_fetch = lambda url, validators: _refuses(url)
+
+
+@pytest.mark.parametrize(
+    "transport", [_refuses, _refuses_a_question, _dies_half_way, _is_empty, _lies]
+)
 def test_a_failed_fetch_names_the_host_and_keeps_the_url_on_the_error(transport):
-    if transport is _refuses:  # the eager path: it fails before there is a stream
-        transport = lambda url: iter(())  # noqa: E731
-        transport.conditional_fetch = lambda url, validators: _refuses(url)
     with pytest.raises(FalAssetFetchError) as caught:
         content_ref_for_url(URL, fetcher=transport)
     assert "SECRET" not in str(caught.value) + repr(caught.value)
@@ -113,6 +123,92 @@ def test_url_host(url, shown):
 def test_failure_kind_and_hide_links_keep_what_helps():
     assert failure_kind(urllib.error.URLError(TimeoutError(URL))) == "TimeoutError"
     assert failure_kind(urllib.error.URLError(URL)) == "URLError"
+    assert (
+        failure_kind(ssl.SSLCertVerificationError(1, URL)) == "SSLCertVerificationError"
+    )
+    assert failure_kind(socket.gaierror(8, URL)) == "gaierror"
     assert failure_kind(urllib.error.HTTPError(URL, 599, URL, {}, None)) == "HTTP 599"
-    assert hide_links(f"see {URL}, or not") == "see (a link to cdn.example) or not"
+    assert hide_links(f"see {URL}, or not") == "see (a link to cdn.example), or not"
     assert hide_links("no link here") == "no link here"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        r"https://cdn.example/a.png?X-Date=1\u0026token=SECRET",
+        r"https:\/\/cdn.example\/a?token=SECRET",
+        "https://cdn.example/a?name=it's&sig=SECRET",
+        "https://cdn.example/a?<b>=SECRET",
+        "HTTPS%3A%2F%2Fcdn.example%2Fa%3Ftoken%3DSECRET",
+        "x" * 40 + "https://cdn.example/a?token=SECRET",
+    ],
+)
+def test_the_whole_link_goes_however_it_is_written(text):
+    assert hide_links(f'{{"input": "{text}"}}').endswith('(a link to cdn.example)"}')
+
+
+def test_a_long_answer_with_no_link_takes_no_time():
+    started = time.perf_counter()
+    assert hide_links("A" * 500_000) == "A" * 500_000
+    assert time.perf_counter() - started < 5
+
+
+def test_url_host_of_what_is_no_host():
+    assert url_host("https://cdn.example\\SECRET/a") == "an unreadable link"
+    assert url_host("https://cdn.example%2FSECRET") == "an unreadable link"
+    assert url_host(3) == "an unreadable link"
+
+
+def test_a_download_that_fails_names_the_host():
+    from falaw.content import using_url_fetcher
+    from falaw.results import Asset
+
+    with using_url_fetcher(_refuses), pytest.raises(FalAssetFetchError) as caught:
+        Asset(url=URL, kind="image").download()
+    assert "SECRET" not in str(caught.value) and "cdn.example" in str(caught.value)
+
+
+KEY = "SECRET-0123456789abcdef"
+
+
+@pytest.mark.parametrize(
+    "failure", [f"could not download {URL}", f"Illegal header value b'Key {KEY}\\n'"]
+)
+def test_a_failed_call_records_neither_link_nor_key(monkeypatch, failure):
+    """The error event and the journal, for an error falaw has no type for."""
+    import falaw.core as core
+
+    noted = []
+    journal = types.SimpleNamespace(append=lambda **entry: noted.append(entry["text"]))
+    monkeypatch.setattr(core, "_default_journal", lambda: journal)
+
+    def subscribe(application, **_kwargs):
+        raise RuntimeError(failure)
+
+    monkeypatch.setattr(
+        core, "fal_client_for", lambda key: types.SimpleNamespace(subscribe=subscribe)
+    )
+    events = []
+    with pytest.raises(RuntimeError):
+        core.call_fal("fal-ai/x", {}, on_event=events.append)
+    said = [e.message for e in events if e.kind == "error"] + noted
+    assert len(said) == 2 and "SECRET" not in "".join(said)
+
+
+def test_fals_own_error_does_not_repeat_a_link():
+    from falaw.core import _describe_provider_error, _error_message
+
+    fals = {"error_type": "download", "error": f"Failed to fetch {URL}"}
+    assert "SECRET" not in _describe_provider_error(fals)
+    said = _error_message(RuntimeError("no"), fals)
+    assert "cdn.example" in said and "SECRET" not in said
+
+
+def test_a_key_pasted_with_its_newline_is_cleaned(monkeypatch):
+    import falaw.core as core
+
+    made = []
+    fake = types.SimpleNamespace(SyncClient=lambda key: made.append(key))
+    monkeypatch.setattr(core, "_import_fal_client", lambda: fake)
+    core.fal_client_for(f"{KEY}\n")
+    assert made == [KEY]

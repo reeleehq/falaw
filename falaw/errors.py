@@ -35,10 +35,12 @@ from __future__ import annotations
 import errno
 import os
 import re
+import socket
+import ssl
 import urllib.error
 from http import HTTPStatus
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 # --- What a message may say about a URL --------------------------------------
 #
@@ -56,25 +58,43 @@ def url_host(url: str) -> str:
     ('a local file', 'an unreadable link')
     """
     try:
-        parts = urlsplit(url)
+        parts = urlsplit(str(url))
         host = parts.hostname
     except ValueError:
         return "an unreadable link"
-    if host:
-        return host
+    if host:  # what is no host name may be the rest of the link
+        return host if _HOST.fullmatch(host) else "an unreadable link"
     return "a local file" if parts.scheme == "file" else "an unreadable link"
 
 
-_LINK = re.compile(r"""[A-Za-z][A-Za-z0-9+.-]*://[^\s"'<>\\]+""")
+_HOST = re.compile(r"[\w.:-]+")
+# Up to a space or a double quote: a link may hold any other character, and JSON may
+# write its "/" as "\/" and its "&" as "\u0026". The scheme is bounded, or a long run of
+# letters (an encoded file) would take a time that grows with its square.
+_LINK = re.compile(
+    r"""[a-z][a-z0-9+.-]{0,20}(?::(?:\\*/){2}|%3A(?:%2F){2})[^\s"]+""", re.IGNORECASE
+)
+_AFTER_A_LINK = re.compile(r"""[\\'`<>()\[\]{},.;:!?*]+$""")
+_KEY_IN_A_HEADER = re.compile(r"""\b(Key|Bearer)\s+[^\s'"\\]{16,}""")
 
 
 def hide_links(text: str) -> str:
-    """``text`` with each URL in it replaced by its host.
+    """``text`` with each URL in it replaced by its host, and a key sent in a header left out.
+
+    Only a link with its scheme is seen, not ``cdn.example/a.png?token=...``.
 
     >>> hide_links('{"loc": "image_url", "input": "https://cdn.example/a.png?token=SECRET"}')
     '{"loc": "image_url", "input": "(a link to cdn.example)"}'
     """
-    return _LINK.sub(lambda m: f"(a link to {url_host(m[0])})", text)
+
+    def host_only(found: re.Match) -> str:
+        link = found[0]
+        after = _AFTER_A_LINK.search(link)
+        plain = link.replace("\\", "") if ":" in link.split("/")[0] else unquote(link)
+        return f"(a link to {url_host(plain)})" + (after[0] if after else "")
+
+    text = _KEY_IN_A_HEADER.sub(lambda m: f"{m[1]} (hidden)", text)
+    return _LINK.sub(host_only, text)
 
 
 def failure_kind(exc: BaseException) -> str:
@@ -85,13 +105,23 @@ def failure_kind(exc: BaseException) -> str:
     >>> failure_kind(OSError(errno.ENOSPC, "/srv/SECRET"))
     'OSError (No space left on device)'
     """
-    if isinstance(exc, urllib.error.HTTPError):
-        known = exc.code in HTTPStatus._value2member_map_
-        return f"HTTP {exc.code}" + (f" {HTTPStatus(exc.code).phrase}" if known else "")
-    if isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, BaseException):
-        return failure_kind(exc.reason)
+    if isinstance(exc, FalError):  # its text is ours
+        return hide_links(f"{type(exc).__name__}: {exc}")
+    reason = getattr(exc, "reason", None)
+    if type(exc) is urllib.error.URLError and isinstance(reason, BaseException):
+        return failure_kind(reason) if reason is not exc else type(exc).__name__
+    status = getattr(exc, "code", None)
+    if not isinstance(exc, urllib.error.HTTPError):
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+    if isinstance(status, int):
+        known = status in HTTPStatus._value2member_map_
+        return f"HTTP {status}" + (f" {HTTPStatus(status).phrase}" if known else "")
     code = getattr(exc, "errno", None)
-    known = isinstance(exc, OSError) and code in errno.errorcode
+    # These two number their errors their own way.
+    known = isinstance(exc, OSError) and not isinstance(
+        exc, (ssl.SSLError, socket.gaierror)
+    )
+    known = known and isinstance(code, int) and code in errno.errorcode
     return type(exc).__name__ + (f" ({os.strerror(code)})" if known else "")
 
 
@@ -362,7 +392,8 @@ def translate(exc: BaseException, *, application: str | None = None) -> BaseExce
     - ``FalClientHTTPError`` with 4xx → :class:`FalBadRequest`
     - ``FalClientHTTPError`` with 5xx → :class:`FalServerError`
     - ``FalClientTimeoutError`` → :class:`FalTimeout`
-    - anything else → returned unchanged
+    - anything else → returned unchanged, with whatever its own text says: a
+      transport's may repeat a URL (:func:`hide_links` before showing it)
     """
     try:
         import fal_client  # type: ignore[import-untyped]

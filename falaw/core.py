@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator, Mapping, Optional
 
 from ._credentials import current_credentials, resolve_credential, using_credentials
+from .errors import hide_links
 from .errors import import_fal_client as _import_fal_client
 from .errors import translate as _translate_error
 from .degrade import emit_degradation
@@ -96,7 +97,10 @@ def fal_client_for(api_key: Optional[str] = None) -> Any:
     """
     # Lazy: `fal_client` is the optional `falaw[fal]` extra.
     fal_client = _import_fal_client()
-    key = resolve_credential(FAL_PROVIDER, api_key=api_key, required=False)
+    # A key pasted with its newline is refused as a header, by an error that quotes it.
+    key = (
+        resolve_credential(FAL_PROVIDER, api_key=api_key, required=False) or ""
+    ).strip()
     client_cls = getattr(fal_client, "SyncClient", None)
     return client_cls(key=key) if key and client_cls is not None else fal_client
 
@@ -229,15 +233,16 @@ def new_log_lines(logs: Any, seen: set) -> list:
 
 def _describe_provider_error(provider_error: Mapping[str, str]) -> str:
     """fal's own ``Completed.error`` as ``"<error_type>: <error>"``."""
-    return f"{provider_error.get('error_type') or 'error'}: {provider_error['error']}"
+    said = f"{provider_error.get('error_type') or 'error'}: {provider_error['error']}"
+    return hide_links(said)
 
 
 def _error_message(exc: BaseException, provider_error: Mapping[str, str]) -> str:
     """The ``error`` event's message: falaw's exception, plus fal's own error when
     it reported one the exception does not already say."""
-    message = repr(exc)
+    message = hide_links(repr(exc))
     error = provider_error.get("error")
-    if error and error not in message:
+    if error and hide_links(error) not in message:
         message += f" (fal: {_describe_provider_error(provider_error)})"
     return message
 
@@ -349,7 +354,7 @@ def call_fal(
         if journal_errors:
             _default_journal().append(
                 kind="issue",
-                text=f"call_fal({application!r}) failed: {exc!r}",
+                text=f"call_fal({application!r}) failed: {hide_links(repr(exc))}",
                 tags=("call_fal", "error", type(exc).__name__),
                 context={
                     "application": application,
