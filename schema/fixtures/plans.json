@@ -16,9 +16,9 @@
             "megapixels": 0.786432
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
-        "estimated_cost_usd": 0.019660800000000003,
+        "estimated_cost_usd": 0.025,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -47,9 +47,9 @@
             "megapixels": 0.786432
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
-        "estimated_cost_usd": 0.0023592960000000003,
+        "estimated_cost_usd": 0.003,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -77,7 +77,7 @@
           "pricer": "model_catalogue",
           "quantities": {},
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 0.06,
         "expected_duration_s": null,
@@ -122,9 +122,9 @@
             "megapixels": 0.786432
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
-        "estimated_cost_usd": 0.019660800000000003,
+        "estimated_cost_usd": 0.025,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -168,9 +168,9 @@
             "megapixels": 0.786432
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
-        "estimated_cost_usd": 0.019660800000000003,
+        "estimated_cost_usd": 0.025,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {
@@ -205,7 +205,7 @@
             "tokens": 318938
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 0.7973450000000001,
         "expected_duration_s": null,
@@ -237,7 +237,7 @@
             "tokens": 382725
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 0.9568125000000001,
         "expected_duration_s": null,
@@ -269,7 +269,7 @@
             "seconds": 5.5
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 1.54,
         "expected_duration_s": null,
@@ -301,7 +301,7 @@
             "seconds": 6
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 0.48,
         "expected_duration_s": null,
@@ -334,7 +334,7 @@
             "tokens": 141750
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 1.9845,
         "expected_duration_s": null,
@@ -372,7 +372,7 @@
             "tokens": 50400
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 0.56448,
         "expected_duration_s": null,
@@ -408,7 +408,7 @@
             "tokens": 318938
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 0.7973450000000001,
         "expected_duration_s": null,
@@ -437,7 +437,7 @@
           "pricer": "model_catalogue",
           "quantities": {},
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": null,
         "expected_duration_s": null,
@@ -475,7 +475,7 @@
             "tokens": 382725
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 5.35815,
         "expected_duration_s": null,
@@ -514,7 +514,7 @@
           "pricer": "model_catalogue",
           "quantities": {},
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": null,
         "expected_duration_s": null,
@@ -556,7 +556,7 @@
             "tokens": 141750
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 1.9845,
         "expected_duration_s": null,
@@ -599,7 +599,7 @@
             "tokens": 141750
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 1.9845,
         "expected_duration_s": null,
@@ -640,7 +640,7 @@
             "tokens": 729729
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 10.216206,
         "expected_duration_s": null,
@@ -681,7 +681,7 @@
             "megapixels": 0.786432
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
         "estimated_cost_usd": 0.0019660800000000003,
         "expected_duration_s": null,
@@ -714,9 +714,9 @@
             "megapixels": 0.786432
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
-        "estimated_cost_usd": 0.019660800000000003,
+        "estimated_cost_usd": 0.025,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {
@@ -760,9 +760,9 @@
             "megapixels": 16.777216
           },
           "table": "falaw/data/models.json",
-          "table_version": "af702f290a88"
+          "table_version": "71c9f07113fe"
         },
-        "estimated_cost_usd": 1.6777216,
+        "estimated_cost_usd": 1.7000000000000002,
         "expected_duration_s": null,
         "key_extra": {},
         "metadata": {},
@@ -872,9 +872,9 @@
                 "megapixels": 0.786432
               },
               "table": "falaw/data/models.json",
-              "table_version": "af702f290a88"
+              "table_version": "71c9f07113fe"
             },
-            "estimated_cost_usd": 0.019660800000000003,
+            "estimated_cost_usd": 0.025,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -895,7 +895,7 @@
                 "tokens": 318938
               },
               "table": "falaw/data/models.json",
-              "table_version": "af702f290a88"
+              "table_version": "71c9f07113fe"
             },
             "estimated_cost_usd": 0.7973450000000001,
             "expected_duration_s": null,
@@ -909,7 +909,7 @@
       },
       "has_unknown_costs": false,
       "plan_hash": "c0c83f604efd6666600e1783de94e3e46a1fa532c620eaa874d96d38199c1544",
-      "total_cost_usd": 0.8170058000000001
+      "total_cost_usd": 0.8223450000000001
     },
     {
       "calls": [
@@ -945,9 +945,9 @@
                 "megapixels": 0.786432
               },
               "table": "falaw/data/models.json",
-              "table_version": "af702f290a88"
+              "table_version": "71c9f07113fe"
             },
-            "estimated_cost_usd": 0.019660800000000003,
+            "estimated_cost_usd": 0.025,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -968,7 +968,7 @@
                 "seconds": 6
               },
               "table": "falaw/data/models.json",
-              "table_version": "af702f290a88"
+              "table_version": "71c9f07113fe"
             },
             "estimated_cost_usd": 0.48,
             "expected_duration_s": null,
@@ -982,7 +982,7 @@
       },
       "has_unknown_costs": false,
       "plan_hash": "dfad244fc17dbe4c91e34225f07806e247f8d6a27aca9527c76885c4c97f9f7a",
-      "total_cost_usd": 0.49966079999999996
+      "total_cost_usd": 0.505
     },
     {
       "calls": [
@@ -1006,9 +1006,9 @@
                 "megapixels": 0.786432
               },
               "table": "falaw/data/models.json",
-              "table_version": "af702f290a88"
+              "table_version": "71c9f07113fe"
             },
-            "estimated_cost_usd": 0.0023592960000000003,
+            "estimated_cost_usd": 0.003,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -1030,9 +1030,9 @@
                 "megapixels": 0.786432
               },
               "table": "falaw/data/models.json",
-              "table_version": "af702f290a88"
+              "table_version": "71c9f07113fe"
             },
-            "estimated_cost_usd": 0.0023592960000000003,
+            "estimated_cost_usd": 0.003,
             "expected_duration_s": null,
             "key_extra": {},
             "metadata": {},
@@ -1044,7 +1044,7 @@
       },
       "has_unknown_costs": false,
       "plan_hash": "a5ac9060ff83af35fe616d393e25a4773848f9fc8e708356fb23db3582351f42",
-      "total_cost_usd": 0.004718592000000001
+      "total_cost_usd": 0.006
     },
     {
       "calls": [
@@ -1064,7 +1064,7 @@
               "pricer": "model_catalogue",
               "quantities": {},
               "table": "falaw/data/models.json",
-              "table_version": "af702f290a88"
+              "table_version": "71c9f07113fe"
             },
             "estimated_cost_usd": null,
             "expected_duration_s": null,

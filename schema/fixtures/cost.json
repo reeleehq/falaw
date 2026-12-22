@@ -73,6 +73,55 @@
   },
   {
     "cost_estimate": {
+      "amount": 0.025,
+      "kind": "per_megapixel",
+      "round_up_to": 1
+    },
+    "count": 1,
+    "expected": 0.025
+  },
+  {
+    "cost_estimate": {
+      "amount": 0.025,
+      "kind": "per_megapixel",
+      "round_up_to": 1
+    },
+    "count": 1,
+    "expected": 0.05,
+    "megapixels": 1.048576
+  },
+  {
+    "cost_estimate": {
+      "amount": 0.025,
+      "kind": "per_megapixel",
+      "round_up_to": 1
+    },
+    "count": 1,
+    "expected": 0.05,
+    "megapixels": 2.0
+  },
+  {
+    "cost_estimate": {
+      "amount": 0.025,
+      "kind": "per_megapixel",
+      "round_up_to": 1
+    },
+    "count": 2,
+    "expected": 0.1,
+    "megapixels": 1.5
+  },
+  {
+    "cost_estimate": {
+      "amount": 0.025,
+      "kind": "per_megapixel",
+      "round_up_to": 0.1
+    },
+    "count": 1,
+    "expected": 0.0075000000000000015,
+    "megapixels": 0.3
+  },
+  {
+    "cost_estimate": {
       "amount": 2e-06,
       "kind": "per_token"
     },

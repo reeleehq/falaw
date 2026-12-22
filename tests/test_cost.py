@@ -459,3 +459,38 @@ def test_a_huge_duration_argument_is_unpriced_not_a_crash():
         record, {}, duration_s=None, extra={"duration": 10**400}
     )
     assert seconds is None
+
+
+@pytest.mark.parametrize(
+    "megapixels, billed",
+    [(None, 1), (0.786432, 1), (1.0, 1), (1.048576, 2), (2.0, 2), (16.777216, 17)],
+)
+def test_round_up_to_prices_each_image_in_whole_billing_steps(megapixels, billed):
+    record = ModelRecord(
+        id="synthetic",
+        category="image",
+        cost_estimate=CostEstimate(kind="per_megapixel", amount=0.10, round_up_to=1),
+    )
+    quoted = estimate_call_cost(record, megapixels=megapixels, count=2)
+    assert quoted == pytest.approx(0.10 * billed * 2)
+
+
+def test_square_hd_is_quoted_as_two_megapixels():
+    from falaw import plan_generate_image
+
+    plan = plan_generate_image(
+        "x", model_id="fal-ai/flux-pro/v1.1", image_size="square_hd"
+    )
+    assert plan.estimated_cost_usd == pytest.approx(0.08)
+
+
+def test_every_catalogued_billing_step_is_a_positive_per_megapixel_step():
+    from falaw.registry import list_models
+
+    stepped = [
+        r.cost_estimate
+        for r in list_models()
+        if r.cost_estimate and r.cost_estimate.round_up_to is not None
+    ]
+    assert stepped
+    assert all(c.kind == "per_megapixel" and 0 < c.round_up_to < 10 for c in stepped)

@@ -58,6 +58,7 @@ from .canonical import (
 )
 from .cost import (
     DFLT_MEGAPIXELS,
+    ROUNDING_TOLERANCE,
     DFLT_VIDEO_RESOLUTION,
     DFLT_VIDEO_ASPECT,
     RESOLUTION_SHORT_SIDE,
@@ -410,6 +411,34 @@ COST_CASES: tuple[dict, ...] = (
         "count": 1,
         "megapixels": 1.5,
     },
+    # a whole-megapixel billing step: the house canvas, just over, exactly on, two images
+    *(
+        {
+            "cost_estimate": {
+                "kind": "per_megapixel",
+                "amount": 0.025,
+                "round_up_to": 1,
+            },
+            "count": count,
+            **hint,
+        }
+        for count, hint in (
+            (1, {}),
+            (1, {"megapixels": 1.048576}),
+            (1, {"megapixels": 2.0}),
+            (2, {"megapixels": 1.5}),
+        )
+    ),
+    # a fractional step, where float error alone would add one (0.3 / 0.1 > 3)
+    {
+        "cost_estimate": {
+            "kind": "per_megapixel",
+            "amount": 0.025,
+            "round_up_to": 0.1,
+        },
+        "count": 1,
+        "megapixels": 0.3,
+    },
     {"cost_estimate": {"kind": "per_token", "amount": 0.000002}, "count": 1},
     {"cost_estimate": {"kind": "per_compute_second", "amount": 0.0005}, "count": 1},
     {
@@ -678,6 +707,7 @@ def _constants() -> dict:
         "image_size_aspect_ratios": dict(IMAGE_SIZE_ASPECT_RATIOS),
         "image_size_pixels": {k: list(v) for k, v in IMAGE_SIZE_PIXELS.items()},
         "unknown_megapixels": UNKNOWN_MEGAPIXELS,
+        "rounding_tolerance": ROUNDING_TOLERANCE,
         "output_kinds": list(get_args(OutputKind)),
         "cache_statuses": list(get_args(CacheStatus)),
         "event_kinds": list(get_args(EventKind)),

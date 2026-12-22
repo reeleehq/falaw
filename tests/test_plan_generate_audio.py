@@ -419,7 +419,7 @@ def test_image_quote_follows_num_images_and_an_explicit_size():
         model_id="fal-ai/flux/dev",
         extra={"image_size": {"width": 4096, "height": 4096}},
     )
-    assert big.estimated_cost_usd == pytest.approx(16.777216 * 0.025)
+    assert big.estimated_cost_usd == pytest.approx(17 * 0.025)  # billed whole megapixels
     with pytest.raises(ValueError, match="num_images"):
         plan_generate_image("a cat", model_id="fal-ai/flux/dev", extra={"num_images": 0})
 
@@ -459,9 +459,9 @@ def test_image_quote_prices_a_named_presets_real_canvas():
             "a cat", model_id="fal-ai/flux/dev", image_size=size
         ).estimated_cost_usd
 
-    assert quote("square_hd") == pytest.approx(1.048576 * 0.025)
-    assert quote("landscape_4_3") == pytest.approx(0.786432 * 0.025)
-    assert quote("landscape_16_9") == pytest.approx(0.589824 * 0.025)
+    assert quote("square_hd") == pytest.approx(2 * 0.025)
+    assert quote("landscape_4_3") == pytest.approx(1 * 0.025)
+    assert quote("landscape_16_9") == pytest.approx(1 * 0.025)
 
 
 def test_a_malformed_explicit_size_is_an_unknown_quote_not_the_default_canvas():

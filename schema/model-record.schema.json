@@ -28,6 +28,18 @@
           "title": "Notes",
           "type": "string"
         },
+        "round_up_to": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Round Up To"
+        },
         "source": {
           "default": "approximate",
           "title": "Source",

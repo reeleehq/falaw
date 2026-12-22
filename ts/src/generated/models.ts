@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { type ModelRecord, modelRecordSchema } from './model-record';
 
 /** Digest of the committed catalogue bytes — what a CostBasis records as `table_version`. */
-export const MODELS_TABLE_VERSION = "af702f290a88";
+export const MODELS_TABLE_VERSION = "71c9f07113fe";
 
 /** The fal model catalogue, in catalogue order (curated entries first). Parsed through the
  *  schema at import so every record carries its defaults, as the Python dataclass does. */
@@ -162,8 +162,9 @@ export const MODELS: readonly ModelRecord[] = z.array(modelRecordSchema).parse([
       "kind": "per_megapixel",
       "amount": 0.025,
       "currency": "USD",
-      "notes": "fal pricing API, fetched 2026-08-15; was: Flux dev: ~$0.025/MP. Default 1024x1024 ≈ $0.026/image.",
-      "source": "api"
+      "notes": "fal pricing API, fetched 2026-08-15; was: Flux dev: ~$0.025/MP. Rounded up to the next megapixel (model page, read 2026-12-22).",
+      "source": "api",
+      "round_up_to": 1
     },
     "accepted_inputs": [
       "acceleration",
@@ -192,8 +193,9 @@ export const MODELS: readonly ModelRecord[] = z.array(modelRecordSchema).parse([
       "kind": "per_megapixel",
       "amount": 0.075,
       "currency": "USD",
-      "notes": "fal model page (llms.txt), fetched 2026-11-02: '$0.075 per megapixels'.",
-      "source": "docs"
+      "notes": "fal model page (llms.txt), fetched 2026-11-02: '$0.075 per megapixels'. Rounded up to the next megapixel (model page, read 2026-12-22).",
+      "source": "docs",
+      "round_up_to": 1
     },
     "accepts_negative_prompt": true,
     "accepted_inputs": [
@@ -396,8 +398,9 @@ export const MODELS: readonly ModelRecord[] = z.array(modelRecordSchema).parse([
       "kind": "per_megapixel",
       "amount": 0.003,
       "currency": "USD",
-      "notes": "fal pricing API, fetched 2026-08-15; was: Flux schnell: cheapest tier; ~$0.003/MP.",
-      "source": "api"
+      "notes": "fal pricing API, fetched 2026-08-15; was: Flux schnell: cheapest tier; ~$0.003/MP. Rounded up to the next megapixel (model page, read 2026-12-22).",
+      "source": "api",
+      "round_up_to": 1
     },
     "accepted_inputs": [
       "acceleration",
@@ -484,8 +487,9 @@ export const MODELS: readonly ModelRecord[] = z.array(modelRecordSchema).parse([
       "kind": "per_megapixel",
       "amount": 0.04,
       "currency": "USD",
-      "notes": "fal pricing API, fetched 2026-08-15; was: Flux Pro v1.1: ~$0.04/MP. Used by muvid environment-render quality=high.",
-      "source": "api"
+      "notes": "fal pricing API, fetched 2026-08-15; was: Flux Pro v1.1: ~$0.04/MP. Used by muvid environment-render quality=high. Rounded up to the next megapixel (model page, read 2026-12-22).",
+      "source": "api",
+      "round_up_to": 1
     },
     "accepted_inputs": [
       "enhance_prompt",
@@ -1612,7 +1616,8 @@ export const MODELS: readonly ModelRecord[] = z.array(modelRecordSchema).parse([
       "amount": 0.05,
       "currency": "USD",
       "notes": "fal model page: '$0.05 per megapixel', rounded up to the next megapixel, read 2026-10-13; endpoint marked deprecated.",
-      "source": "docs"
+      "source": "docs",
+      "round_up_to": 1
     },
     "accepted_inputs": [
       "enhance_prompt",

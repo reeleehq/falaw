@@ -95,7 +95,7 @@ def test_a_plan_sends_easycontrols_and_prices_per_megapixel():
     ]
     assert call.arguments["prompt"] == "hands on a steering wheel"
     assert call.arguments["image_size"] == "landscape_4_3"
-    assert call.estimated_cost_usd == pytest.approx(0.075 * 0.786432)  # landscape_4_3, 1024x768
+    assert call.estimated_cost_usd == pytest.approx(0.075)  # landscape_4_3, billed as 1 megapixel
 
 
 def test_extra_wins_over_everything():
