@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { type ModelRecord, modelRecordSchema } from './model-record';
 
 /** Digest of the committed catalogue bytes — what a CostBasis records as `table_version`. */
-export const MODELS_TABLE_VERSION = "c412aadc01db";
+export const MODELS_TABLE_VERSION = "08acd130acd2";
 
 /** The fal model catalogue, in catalogue order (curated entries first). Parsed through the
  *  schema at import so every record carries its defaults, as the Python dataclass does. */
@@ -1089,9 +1089,9 @@ export const MODELS: readonly ModelRecord[] = z.array(modelRecordSchema).parse([
     "docs_url": "https://fal.ai/models/mirelo-ai/sfx2.0/text-to-audio",
     "cost_estimate": {
       "kind": "per_second",
-      "amount": 0.01,
+      "amount": 0.015,
       "currency": "USD",
-      "notes": "falaw#88; per second per sample (plan_generate_audio defaults num_samples to 1 and quotes the number asked for); $0.015 after 2026-12-13",
+      "notes": "falaw#88; per second per sample (plan_generate_audio defaults num_samples to 1 and quotes the number asked for); $0.015 on the fal model page, read 2026-12-22",
       "source": "manual"
     },
     "accepted_inputs": [

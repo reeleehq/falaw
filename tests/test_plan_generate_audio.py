@@ -125,7 +125,7 @@ def test_default_sfx_is_not_non_commercial():
     "model_id, prompt_key, duration_key, price",
     [
         ("fal-ai/stable-audio-3/medium/text-to-audio", "prompt", "duration", 0.0376),
-        ("mirelo-ai/sfx2.0/text-to-audio", "prompt", "duration", 0.010 * 4),
+        ("mirelo-ai/sfx2.0/text-to-audio", "prompt", "duration", 0.015 * 4),
         ("fal-ai/elevenlabs/sound-effects/v2", "text", "duration_seconds", 0.002 * 4),
         ("sonilo/v1.1/text-to-sound-effects", "prompt", "duration", 0.0018 * 4),
     ],
@@ -157,7 +157,7 @@ def test_extract_first_url_reads_list_shaped_audio():
 def test_no_duration_still_quotes_per_second_models_at_the_duration_sent():
     p = plan_generate_audio("x", kind="sfx", model_id="mirelo-ai/sfx2.0/text-to-audio")
     assert p.arguments["duration"] == 10.0  # not fal's 30 s default
-    assert p.estimated_cost_usd == pytest.approx(0.10)
+    assert p.estimated_cost_usd == pytest.approx(0.15)
 
 
 def test_extra_sample_count_is_billed():
@@ -168,7 +168,7 @@ def test_extra_sample_count_is_billed():
         model_id="mirelo-ai/sfx2.0/text-to-audio",
         extra={"num_samples": 3},
     )
-    assert p.estimated_cost_usd == pytest.approx(0.010 * 2 * 3)
+    assert p.estimated_cost_usd == pytest.approx(0.015 * 2 * 3)
 
 
 def test_every_audio_spec_names_a_catalogued_model():
