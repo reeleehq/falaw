@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { type ModelRecord, modelRecordSchema } from './model-record';
 
 /** Digest of the committed catalogue bytes — what a CostBasis records as `table_version`. */
-export const MODELS_TABLE_VERSION = "71c9f07113fe";
+export const MODELS_TABLE_VERSION = "c412aadc01db";
 
 /** The fal model catalogue, in catalogue order (curated entries first). Parsed through the
  *  schema at import so every record carries its defaults, as the Python dataclass does. */
@@ -1091,7 +1091,7 @@ export const MODELS: readonly ModelRecord[] = z.array(modelRecordSchema).parse([
       "kind": "per_second",
       "amount": 0.01,
       "currency": "USD",
-      "notes": "falaw#88; per second per sample (num_samples pinned to 1 by plan_generate_audio); $0.015 after 2026-12-13",
+      "notes": "falaw#88; per second per sample (plan_generate_audio defaults num_samples to 1 and quotes the number asked for); $0.015 after 2026-12-13",
       "source": "manual"
     },
     "accepted_inputs": [
