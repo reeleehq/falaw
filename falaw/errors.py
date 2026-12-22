@@ -322,7 +322,8 @@ class FalAssetFetchError(FalError):
     cache key derived from it.
 
     The message names the host at most. ``url`` is the whole URL, and ``cause`` the
-    transport's own error, whose text may repeat it: neither is safe to log or show.
+    transport's own error, whose text may repeat it: neither is safe to log or show, nor
+    is a traceback, which prints the ``cause``.
     """
 
     def __init__(self, message: str, *, url: str, cause: BaseException | None = None):

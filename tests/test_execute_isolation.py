@@ -784,13 +784,13 @@ def test_deferred_degrade_warnings_collects_instead_of_emitting(fal):
     with using_url_fetcher(dead), warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always")
         with _deferred_degrade_warnings() as sink:
-            ref, _ = _content_ref_or_none("http://x/dead.png", None, None)
+            ref, _ = _content_ref_or_none("http://dead/x.png", None, None)
         assert ref is None
-        assert len(sink) == 1 and "dead.png" in sink[0]
+        assert len(sink) == 1 and "from dead:" in sink[0]
         assert recorded == [], "a deferred warning must not also be emitted"
 
         # ...and outside the sink it is emitted normally.
-        _content_ref_or_none("http://x/dead.png", None, None)
+        _content_ref_or_none("http://dead/x.png", None, None)
         assert len(recorded) == 1
 
 
@@ -808,7 +808,7 @@ def test_a_speculative_cache_probe_does_not_swallow_a_concurrent_warning(fal):
     from falaw.cache import cache_put
     from falaw.content import using_url_fetcher
 
-    dead_a, dead_b = "http://x/dead-a.png", "http://x/dead-b.png"
+    dead_a, dead_b = "http://dead-a/x.png", "http://dead-b/x.png"
     probe_started = threading.Event()
     recorded: list = []
 

@@ -174,8 +174,9 @@ KEY = "SECRET-0123456789abcdef"
 @pytest.mark.parametrize(
     "failure", [f"could not download {URL}", f"Illegal header value b'Key {KEY}\\n'"]
 )
-def test_a_failed_call_records_neither_link_nor_key(monkeypatch, failure):
-    """The error event and the journal, for an error falaw has no type for."""
+def test_what_is_said_of_a_failed_call_holds_neither_link_nor_key(monkeypatch, failure):
+    """The error event and the journal's text, for an error falaw has no type for. The
+    journal's context keeps the arguments, to run the call again."""
     import falaw.core as core
 
     noted = []
