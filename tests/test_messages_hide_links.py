@@ -1,0 +1,118 @@
+"""No message of falaw repeats a URL whole: a signed link is a working key (falaw#195)."""
+
+from __future__ import annotations
+
+import urllib.error
+import warnings
+
+import pytest
+
+from falaw.cache import materialize_asset
+from falaw.content import ConditionalOutcome, content_ref_for_url
+from falaw.errors import FalAssetFetchError, failure_kind, hide_links, url_host
+
+URL = "https://user:SECRET@cdn.example/k/SECRET/clip.mp4?token=SECRET"
+PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 20
+
+
+def _refuses(url):
+    raise ConnectionError(f"Max retries exceeded with url: {url}")
+
+
+def _dies_half_way(url):
+    yield PNG
+    raise ConnectionError(f"{url} closed the connection")
+
+
+def _is_empty(url):
+    return iter(())
+
+
+def _lies(url):
+    raise AssertionError("not reached")
+
+
+_lies.conditional_fetch = lambda url, validators: ConditionalOutcome(not_modified=True)
+
+
+@pytest.mark.parametrize("transport", [_refuses, _dies_half_way, _is_empty, _lies])
+def test_a_failed_fetch_names_the_host_and_keeps_the_url_on_the_error(transport):
+    if transport is _refuses:  # the eager path: it fails before there is a stream
+        transport = lambda url: iter(())  # noqa: E731
+        transport.conditional_fetch = lambda url, validators: _refuses(url)
+    with pytest.raises(FalAssetFetchError) as caught:
+        content_ref_for_url(URL, fetcher=transport)
+    assert "SECRET" not in str(caught.value) + repr(caught.value)
+    assert "cdn.example" in str(caught.value)
+    assert caught.value.url == URL
+
+
+def test_serving_a_stored_copy_does_not_repeat_the_url():
+    """Both fallbacks: the stored bytes, and the file made from them."""
+    from falaw.content import default_content_store
+
+    ref = content_ref_for_url(URL, fetcher=lambda url: iter([PNG]))
+    path = materialize_asset(URL, fetcher=lambda url: iter([PNG]))
+
+    def gone(url):
+        yield from ()
+        raise AssertionError("not reached")
+
+    def not_found(url, validators):
+        raise urllib.error.HTTPError(url, 404, f"no {url}", {}, None)
+
+    gone.conditional_fetch = not_found
+    with warnings.catch_warnings(record=True) as said:
+        warnings.simplefilter("always")
+        assert content_ref_for_url(URL, fetcher=gone) == ref
+        default_content_store().delete_blob(ref.content_hash)
+        assert materialize_asset(URL, fetcher=gone) == path
+    texts = [str(w.message) for w in said]
+    assert len(texts) == 2 and all(
+        "cdn.example" in t and "HTTP 404" in t for t in texts
+    )
+    assert "SECRET" not in "".join(texts)
+
+
+def test_a_refused_call_does_not_repeat_its_input_links():
+    """fal echoes the input it refuses; the message drops the link, ``detail`` keeps it."""
+    fal_client = pytest.importorskip("fal_client")
+    import httpx
+
+    from falaw.errors import translate
+
+    answer = f'{{"detail": [{{"loc": ["body", "image_url"], "input": "{URL}"}}]}}'
+    response = httpx.Response(
+        422, text=answer, request=httpx.Request("POST", "https://queue.fal.run/x")
+    )
+    raw = fal_client.client.FalClientHTTPError(
+        message=answer, status_code=422, response_headers={}, response=response
+    )
+    error = translate(raw, application="fal-ai/x")
+    assert type(error).__name__ == "FalBadRequest"
+    assert "SECRET" not in str(error)
+    assert "image_url" in str(error) and "cdn.example" in str(error)
+    assert "SECRET" in error.detail
+
+
+@pytest.mark.parametrize(
+    "url, shown",
+    [
+        ("http://[::1]:8000/SECRET", "::1"),
+        ("https://cdn.example:8443/SECRET", "cdn.example"),
+        ("http://[::1/SECRET", "an unreadable link"),
+        ("data:image/png;base64,SECRET", "an unreadable link"),
+        ("file:///srv/SECRET.png", "a local file"),
+        ("", "an unreadable link"),
+    ],
+)
+def test_url_host(url, shown):
+    assert url_host(url) == shown
+
+
+def test_failure_kind_and_hide_links_keep_what_helps():
+    assert failure_kind(urllib.error.URLError(TimeoutError(URL))) == "TimeoutError"
+    assert failure_kind(urllib.error.URLError(URL)) == "URLError"
+    assert failure_kind(urllib.error.HTTPError(URL, 599, URL, {}, None)) == "HTTP 599"
+    assert hide_links(f"see {URL}, or not") == "see (a link to cdn.example) or not"
+    assert hide_links("no link here") == "no link here"

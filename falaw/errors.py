@@ -32,7 +32,67 @@ True
 
 from __future__ import annotations
 
+import errno
+import os
+import re
+import urllib.error
+from http import HTTPStatus
 from typing import Any
+from urllib.parse import urlsplit
+
+# --- What a message may say about a URL --------------------------------------
+#
+# A signed or shared link is itself the permission to read what it points at, in its
+# path or in its query, and messages end up in logs, job records and replies. So a
+# message names a host at most; the URL itself is an attribute of the error.
+
+
+def url_host(url: str) -> str:
+    """The host of ``url``, or what kind of thing it is when it has none.
+
+    >>> url_host("https://cdn.example/k/SECRET/a.png?token=SECRET")
+    'cdn.example'
+    >>> url_host("file:///home/x/a.png"), url_host("not a url")
+    ('a local file', 'an unreadable link')
+    """
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname
+    except ValueError:
+        return "an unreadable link"
+    if host:
+        return host
+    return "a local file" if parts.scheme == "file" else "an unreadable link"
+
+
+_LINK = re.compile(r"""[A-Za-z][A-Za-z0-9+.-]*://[^\s"'<>\\]+""")
+
+
+def hide_links(text: str) -> str:
+    """``text`` with each URL in it replaced by its host.
+
+    >>> hide_links('{"loc": "image_url", "input": "https://cdn.example/a.png?token=SECRET"}')
+    '{"loc": "image_url", "input": "(a link to cdn.example)"}'
+    """
+    return _LINK.sub(lambda m: f"(a link to {url_host(m[0])})", text)
+
+
+def failure_kind(exc: BaseException) -> str:
+    """What went wrong, without ``exc``'s own text, which may repeat a URL whole.
+
+    >>> failure_kind(TimeoutError("GET https://cdn.example/a.png?token=SECRET timed out"))
+    'TimeoutError'
+    >>> failure_kind(OSError(errno.ENOSPC, "/srv/SECRET"))
+    'OSError (No space left on device)'
+    """
+    if isinstance(exc, urllib.error.HTTPError):
+        known = exc.code in HTTPStatus._value2member_map_
+        return f"HTTP {exc.code}" + (f" {HTTPStatus(exc.code).phrase}" if known else "")
+    if isinstance(exc, urllib.error.URLError) and isinstance(exc.reason, BaseException):
+        return failure_kind(exc.reason)
+    code = getattr(exc, "errno", None)
+    known = isinstance(exc, OSError) and code in errno.errorcode
+    return type(exc).__name__ + (f" ({os.strerror(code)})" if known else "")
 
 
 class FalError(Exception):
@@ -230,6 +290,9 @@ class FalAssetFetchError(FalError):
     Artifact whose ``asset_id`` is not the SHA-256 of any bytes would break
     ``lacing.Artifact``'s content-hash contract and poison every downstream
     cache key derived from it.
+
+    The message names the host at most. ``url`` is the whole URL, and ``cause`` the
+    transport's own error, whose text may repeat it: neither is safe to log or show.
     """
 
     def __init__(self, message: str, *, url: str, cause: BaseException | None = None):
@@ -326,6 +389,8 @@ def translate(exc: BaseException, *, application: str | None = None) -> BaseExce
     headers = dict(exc.response_headers) if exc.response_headers else {}
     body_text, body_obj = _read_body(exc)
     body_lower = body_text.lower() if body_text else ""
+    # fal repeats the inputs it refuses, links included; `detail` keeps its whole answer
+    said = hide_links(str(body_text or exc.message))
 
     common = dict(
         status_code=status,
@@ -338,42 +403,42 @@ def translate(exc: BaseException, *, application: str | None = None) -> BaseExce
 
     if status == 403 and any(p in body_lower for p in _LOCK_PATTERNS):
         return FalAccountLocked(
-            f"fal account locked / unverified (HTTP 403): {body_text or exc.message}",
+            f"fal account locked / unverified (HTTP 403): {said}",
             url="https://fal.ai/dashboard/billing",
             **common,
         )
     if status == 401:
         return FalUnauthorized(
-            f"unauthorized (HTTP 401) — check FAL_KEY: {body_text or exc.message}",
+            f"unauthorized (HTTP 401) — check FAL_KEY: {said}",
             **common,
         )
     if status == 402:
         return FalInsufficientFunds(
-            f"insufficient funds (HTTP 402): {body_text or exc.message}",
+            f"insufficient funds (HTTP 402): {said}",
             url="https://fal.ai/dashboard/billing",
             **common,
         )
     if status == 429:
         retry_after = _parse_retry_after(headers.get("retry-after"))
         return FalRateLimited(
-            f"rate limited (HTTP 429): {body_text or exc.message}",
+            f"rate limited (HTTP 429): {said}",
             retry_after_s=retry_after,
             **common,
         )
     if 400 <= status < 500:
         return FalBadRequest(
-            f"bad request (HTTP {status}): {body_text or exc.message}",
+            f"bad request (HTTP {status}): {said}",
             **common,
         )
     if 500 <= status < 600:
         return FalServerError(
-            f"fal server error (HTTP {status}): {body_text or exc.message}",
+            f"fal server error (HTTP {status}): {said}",
             **common,
         )
 
     # Unknown status — wrap conservatively but still surface specifics.
     return FalHTTPError(
-        f"HTTP {status}: {body_text or exc.message}",
+        f"HTTP {status}: {said}",
         **common,
     )
 
