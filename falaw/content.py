@@ -616,7 +616,7 @@ def _read(url: str, fetcher: UrlFetcher, validators: Validators) -> ConditionalO
         if isinstance(outcome, ConditionalOutcome):
             return outcome
     try:
-        chunks = fetcher(url)
+        chunks, validators = fetcher(url), _validators_for(url, fetcher)
     except FalAssetFetchError:
         raise
     except Exception as e:  # noqa: BLE001 — a transport may fail before it streams
@@ -624,7 +624,7 @@ def _read(url: str, fetcher: UrlFetcher, validators: Validators) -> ConditionalO
     return ConditionalOutcome(
         not_modified=False,
         chunks=chunks,
-        validators=_validators_for(url, fetcher),
+        validators=validators,
     )
 
 

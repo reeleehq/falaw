@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import socket
 import ssl
+import sys
 import time
 import types
 import urllib.error
@@ -84,8 +85,10 @@ def test_serving_a_stored_copy_does_not_repeat_the_url():
     assert "SECRET" not in "".join(texts)
 
 
-def test_a_refused_call_does_not_repeat_its_input_links():
+def test_a_refused_call_does_not_repeat_its_input_links(monkeypatch):
     """fal echoes the input it refuses; the message drops the link, ``detail`` keeps it."""
+    # Other tests leave a stub in sys.modules["fal_client"]: reach the real one.
+    monkeypatch.delitem(sys.modules, "fal_client", raising=False)
     fal_client = pytest.importorskip("fal_client")
     import httpx
 
@@ -147,10 +150,47 @@ def test_the_whole_link_goes_however_it_is_written(text):
     assert hide_links(f'{{"input": "{text}"}}').endswith('(a link to cdn.example)"}')
 
 
-def test_a_long_answer_with_no_link_takes_no_time():
+@pytest.mark.parametrize(
+    "text",
+    [
+        "A" * 500_000,
+        "https://x/" + "." * 500_000 + "a",
+        "https:" + "\\" * 500_000 + "a",
+        "https://x/" + "\\" * 500_000 + "a",
+        "https://x/" + "a://b" * 100_000,
+        "Key " + "a" * 500_000 + "/",
+        "key " * 125_000,
+    ],
+    ids=["letters", "dots", "slashes", "slashes in a link", "links", "a key", "keys"],
+)
+def test_a_long_answer_takes_no_time(text):
     started = time.perf_counter()
-    assert hide_links("A" * 500_000) == "A" * 500_000
+    hide_links(text)
     assert time.perf_counter() - started < 5
+
+
+@pytest.mark.parametrize(
+    "text, shown",
+    [
+        (
+            f"<Url>{URL}</Url><Code>7</Code>",
+            "<Url>(a link to cdn.example)</Url><Code>7</Code>",
+        ),
+        (
+            f"'GET {URL}\\nReason: quota'",
+            "'GET (a link to cdn.example)\\nReason: quota'",
+        ),
+        (r"https://cdn.example\SECRET/a", "(a link to an unreadable link)"),
+        (
+            "Key fal-ai/flux-pro/v1.1-ultra is not a known model",
+            "Key fal-ai/flux-pro/v1.1-ultra is not a known model",
+        ),
+        ("bearer SECRET-0123456789abcdef!", "bearer (hidden)"),
+        ("Key 0123abcd-SECRET:4567", "Key (hidden)"),
+    ],
+)
+def test_what_is_around_a_link_or_a_key_is_kept(text, shown):
+    assert hide_links(text) == shown
 
 
 def test_url_host_of_what_is_no_host():
@@ -213,3 +253,51 @@ def test_a_key_pasted_with_its_newline_is_cleaned(monkeypatch):
     monkeypatch.setattr(core, "_import_fal_client", lambda: fake)
     core.fal_client_for(f"{KEY}\n")
     assert made == [KEY]
+
+
+def test_the_price_list_is_asked_with_the_key_cleaned():
+    from falaw.pricing import fetch_model_prices
+
+    sent = []
+    fetch_model_prices(
+        ["fal-ai/x"],
+        api_key=f"{KEY}\n",
+        http_get=lambda url, params, headers: sent.append(headers) or {"prices": []},
+    )
+    assert sent[0] == {"Authorization": f"Key {KEY}"}
+
+
+def test_the_account_check_repeats_neither_link_nor_key(monkeypatch):
+    httpx = pytest.importorskip("httpx")
+    from falaw.account import health_check
+
+    sent = []
+
+    def post(self, url, headers=None, **_kwargs):
+        sent.append(headers)
+        raise httpx.ConnectError(f"no route to {URL}")
+
+    monkeypatch.setattr(httpx.Client, "post", post)
+    status = health_check(api_key=f"{KEY}\n")
+    assert sent == [{"Authorization": f"Key {KEY}"}]
+    assert "SECRET" not in status.error and "cdn.example" in status.error
+
+
+def test_an_avatar_with_no_voice_does_not_repeat_what_came_back(monkeypatch):
+    from falaw.operations import avatar
+
+    silent = types.SimpleNamespace(first=None, raw={"input": URL})
+    monkeypatch.setattr(avatar, "text_to_speech", lambda *a, **k: silent)
+    with pytest.raises(RuntimeError) as caught:
+        avatar.talking_avatar_from_text("Hello.", "http://x/face.jpg")
+    assert "SECRET" not in str(caught.value) and "cdn.example" in str(caught.value)
+
+
+def test_a_link_without_its_scheme_is_named_without_its_query():
+    from falaw.local import _to_local
+
+    with pytest.raises(FileNotFoundError) as caught:
+        _to_local("cdn.example/a.mp4?token=SECRET")
+    assert "SECRET" not in str(caught.value) and "cdn.example/a.mp4" in str(
+        caught.value
+    )

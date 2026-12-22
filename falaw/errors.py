@@ -68,20 +68,28 @@ def url_host(url: str) -> str:
 
 
 _HOST = re.compile(r"[\w.:-]+")
-# Up to a space or a double quote: a link may hold any other character, and JSON may
-# write its "/" as "\/" and its "&" as "\u0026". The scheme is bounded, or a long run of
-# letters (an encoded file) would take a time that grows with its square.
+# Up to a space, a double quote, a closing tag or a line break written "\n": a link may
+# hold any other character, and JSON may write its "/" as "\/" and its "&" as "\u0026".
+# Every pattern here takes a time that grows with the text, not with its square (a caller's
+# own long prompt can come back in an error): hence the bounded scheme.
 _LINK = re.compile(
-    r"""[a-z][a-z0-9+.-]{0,20}(?::(?:\\*/){2}|%3A(?:%2F){2})[^\s"]+""", re.IGNORECASE
+    r"""[a-z][a-z0-9+.-]{0,20}(?::(?:\\*/){2}|%3A(?:%2F){2})(?:(?!</|\\[nr])[^\s"])+""",
+    re.IGNORECASE,
 )
-_AFTER_A_LINK = re.compile(r"""[\\'`<>()\[\]{},.;:!?*]+$""")
-_KEY_IN_A_HEADER = re.compile(r"""\b(Key|Bearer)\s+[^\s'"\\]{16,}""")
+_AFTER_A_LINK = "\\'`<>()[]{},.;:!?*"
+_ESCAPED_SLASH = re.compile(r"(?<!\\)\\+/")
+# A key holds a digit or a ":", and no "/" as a model's name does.
+_KEY_IN_A_HEADER = re.compile(
+    r"""\b(Key|Bearer)\s+(?=[^\s'"\\]*[\d:])[^\s'"\\/]{16,}(?![^\s'"\\])""",
+    re.IGNORECASE,
+)
 
 
 def hide_links(text: str) -> str:
     """``text`` with each URL in it replaced by its host, and a key sent in a header left out.
 
-    Only a link with its scheme is seen, not ``cdn.example/a.png?token=...``.
+    What is seen is a link with its scheme, written plainly, as JSON escapes it or
+    percent-encoded once. Not ``cdn.example/a.png?token=...``, nor what follows a space.
 
     >>> hide_links('{"loc": "image_url", "input": "https://cdn.example/a.png?token=SECRET"}')
     '{"loc": "image_url", "input": "(a link to cdn.example)"}'
@@ -89,9 +97,10 @@ def hide_links(text: str) -> str:
 
     def host_only(found: re.Match) -> str:
         link = found[0]
-        after = _AFTER_A_LINK.search(link)
-        plain = link.replace("\\", "") if ":" in link.split("/")[0] else unquote(link)
-        return f"(a link to {url_host(plain)})" + (after[0] if after else "")
+        after = link[len(link.rstrip(_AFTER_A_LINK)) :]
+        encoded = ":" not in link.split("/", 1)[0]
+        plain = unquote(link) if encoded else _ESCAPED_SLASH.sub("/", link)
+        return f"(a link to {url_host(plain)})" + after
 
     text = _KEY_IN_A_HEADER.sub(lambda m: f"{m[1]} (hidden)", text)
     return _LINK.sub(host_only, text)
