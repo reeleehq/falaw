@@ -1078,9 +1078,9 @@
     "docs_url": "https://fal.ai/models/mirelo-ai/sfx2.0/text-to-audio",
     "cost_estimate": {
       "kind": "per_second",
-      "amount": 0.01,
+      "amount": 0.015,
       "currency": "USD",
-      "notes": "falaw#88; per second per sample (num_samples pinned to 1 by plan_generate_audio); $0.015 after 2026-12-13",
+      "notes": "falaw#88; per second per sample (plan_generate_audio defaults num_samples to 1 and quotes the number asked for); $0.015 on the fal model page, read 2026-12-22",
       "source": "manual"
     },
     "accepted_inputs": [

@@ -687,7 +687,11 @@ DIFFRHYTHM_LENGTHS_S = (95, 285)
 
 
 def _diffrhythm_length(seconds: float) -> int:
-    """The smallest DiffRhythm length that holds ``seconds`` (and is billed)."""
+    """The smallest DiffRhythm length that holds ``seconds`` (and is billed).
+
+    The rate is per 10 s unit and quoted pro rata: whether fal rounds a partial unit
+    up is not stated (95 s would then quote 5% low, falaw#188).
+    """
     for length in DIFFRHYTHM_LENGTHS_S:
         if seconds <= length:
             return length
