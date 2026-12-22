@@ -22,7 +22,7 @@ surface (Claude skill, MCP server, HTTP service, UI) is derived.
 | [`ModelRecord`](#falaw.base.ModelRecord)(\*, id, category[, description, ...]) | One entry in the fal model catalog.                     |
 | [`ToolSpec`](#falaw.base.ToolSpec)(\*, name, description, func[, ...])      | Single source of truth for a tool exposed by falaw.     |
 
-### *class* falaw.base.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate')
+### *class* falaw.base.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate', round_up_to=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -74,6 +74,16 @@ unverified entries in audits.
 
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+#### round_up_to
+
+The billing step of a `per_megapixel` rate: each image’s
+megapixels are rounded up to a multiple of it before pricing (`1`
+for “rounding up to the nearest megapixel”). `None` prices the
+fraction. Set it only where fal states the rule (falaw#191).
+
+* **Type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
 ### *class* falaw.base.ModelRecord(`*`, id, category, description='', aliases=(), quality_tier='', cost_hint='', cost_estimate=None, docs_url='', max_clip_seconds=None, single_character_recommended=False, supported_resolutions=(), default_negative_prompt='', default_pick=True, tokens_per_pixel_second=None, typical_wall_time_s=None, resolution_rate_factors=dict(), max_prompt_chars=None, size_param='image_size', accepts_negative_prompt=False, accepted_inputs=None, param_specs=dict())
 

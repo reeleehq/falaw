@@ -1,4 +1,4 @@
-> built 2026-12-21 02:18 UTC from 7f5fa06 (main) · falaw 0.0.114. Details: build_info.json
+> built 2026-12-22 00:19 UTC from abe387f (main) · falaw 0.0.115. Details: build_info.json
 
 # index.html.md
 
@@ -82,7 +82,7 @@ generate_image("a tiger eye", quality="fast")
 
 ### Cost estimation
 
-`ModelRecord.cost_estimate: CostEstimate | None` carries a structured `{kind, amount, currency}` price (kinds: `per_call | per_image | per_second | per_token | per_megapixel`). `estimate_scene_cost(scene)` sums per-call costs and returns a `CostRollup` with per-line breakdown. Models without a populated `cost_estimate` appear in the rollup’s `skipped` list so audits surface drift.
+`ModelRecord.cost_estimate: CostEstimate | None` carries a structured `{kind, amount, currency}` price (kinds: `per_call | per_image | per_second | per_token | per_megapixel`); a `per_megapixel` record with `round_up_to` bills each image in whole steps of it, as fal states on those model pages. `estimate_scene_cost(scene)` sums per-call costs and returns a `CostRollup` with per-line breakdown. Models without a populated `cost_estimate` appear in the rollup’s `skipped` list so audits surface drift.
 
 ### Pricing a direct Anthropic / OpenAI call
 
@@ -965,7 +965,7 @@ The version of that table at plan time — falaw stamps a short content
 digest, so a table whose numbers moved gets a different value even when
 its declared version did not. Empty means unversioned/unknown.
 
-### *class* falaw.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate')
+### *class* falaw.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate', round_up_to=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1017,6 +1017,16 @@ unverified entries in audits.
 
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+#### round_up_to
+
+The billing step of a `per_megapixel` rate: each image’s
+megapixels are rounded up to a multiple of it before pricing (`1`
+for “rounding up to the nearest megapixel”). `None` prices the
+fraction. Set it only where fal states the rule (falaw#191).
+
+* **Type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
 ### *class* falaw.CostLine(`*`, kind, item_id, model_id, amount, currency, note='')
 
@@ -4494,7 +4504,7 @@ surface (Claude skill, MCP server, HTTP service, UI) is derived.
 | [`ModelRecord`](_autosummary/falaw.base.html.md#falaw.base.ModelRecord)(\*, id, category[, description, ...]) | One entry in the fal model catalog.                     |
 | [`ToolSpec`](_autosummary/falaw.base.html.md#falaw.base.ToolSpec)(\*, name, description, func[, ...])      | Single source of truth for a tool exposed by falaw.     |
 
-### *class* falaw.base.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate')
+### *class* falaw.base.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate', round_up_to=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -4546,6 +4556,16 @@ unverified entries in audits.
 
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+#### round_up_to
+
+The billing step of a `per_megapixel` rate: each image’s
+megapixels are rounded up to a multiple of it before pricing (`1`
+for “rounding up to the nearest megapixel”). `None` prices the
+fraction. Set it only where fal states the rule (falaw#191).
+
+* **Type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
 ### *class* falaw.base.ModelRecord(`*`, id, category, description='', aliases=(), quality_tier='', cost_hint='', cost_estimate=None, docs_url='', max_clip_seconds=None, single_character_recommended=False, supported_resolutions=(), default_negative_prompt='', default_pick=True, tokens_per_pixel_second=None, typical_wall_time_s=None, resolution_rate_factors=dict(), max_prompt_chars=None, size_param='image_size', accepts_negative_prompt=False, accepted_inputs=None, param_specs=dict())
 
@@ -12512,18 +12532,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 02:18 UTC** from commit 7f5fa06 on branch main, for **falaw 0.0.114** (from pyproject.toml).
+This documentation was built on **2026-12-22 00:19 UTC** from commit abe387f on branch main, for **falaw 0.0.115** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.114) is behind the latest release on PyPI (0.0.115): `pip install falaw` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 7f5fa061276bb99792d2fe303e72407e2d99b100 |
+| Commit              | abe387f1aef9c312dc91a8aca3c1ab667dfb22e3 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -12534,9 +12552,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 50713176941                                                                   |
+| Run          | 50933433485                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 7f5fa061276bb99792d2fe303e72407e2d99b100 (in the history of the built commit) |
+| Event commit | abe387f1aef9c312dc91a8aca3c1ab667dfb22e3 (in the history of the built commit) |
 
 ## Tools
 
@@ -12561,13 +12579,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.115, newer than the documented version (0.0.114).
+Latest release: 0.0.115, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 7f5fa061276bb99792d2fe303e72407e2d99b100
+git checkout abe387f1aef9c312dc91a8aca3c1ab667dfb22e3
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

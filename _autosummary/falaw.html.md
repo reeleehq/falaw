@@ -689,7 +689,7 @@ The version of that table at plan time — falaw stamps a short content
 digest, so a table whose numbers moved gets a different value even when
 its declared version did not. Empty means unversioned/unknown.
 
-### *class* falaw.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate')
+### *class* falaw.CostEstimate(`*`, kind, amount, currency='USD', notes='', source='approximate', round_up_to=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -741,6 +741,16 @@ unverified entries in audits.
 
 * **Type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+#### round_up_to
+
+The billing step of a `per_megapixel` rate: each image’s
+megapixels are rounded up to a multiple of it before pricing (`1`
+for “rounding up to the nearest megapixel”). `None` prices the
+fraction. Set it only where fal states the rule (falaw#191).
+
+* **Type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
 ### *class* falaw.CostLine(`*`, kind, item_id, model_id, amount, currency, note='')
 

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=3893778a"></script>
+    <script src="../../_static/documentation_options.js?v=9cebf393"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.114" />
+  <meta name="docsearch:version" content="0.0.115" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -781,6 +781,8 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="n">ROUNDING_TOLERANCE</span> <span class="o">=</span> <span class="mf">1e-9</span>
+
 <span class="n">DFLT_MEGAPIXELS</span> <span class="o">=</span> <span class="mf">0.6</span>
 <span class="sd">"""Pixel budget assumed for a ``per_megapixel`` call when the caller gives none:</span>
 <span class="sd">a 16:9 canvas 1024 wide (≈0.59 MP), enough for a useful upper-bound estimate.</span>
@@ -1026,6 +1028,10 @@ window.runMermaid = runMermaid;</script>
         <span class="n">mp</span> <span class="o">=</span> <span class="n">DFLT_MEGAPIXELS</span> <span class="k">if</span> <span class="n">megapixels</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">as_seconds</span><span class="p">(</span><span class="n">megapixels</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">mp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">ce</span><span class="o">.</span><span class="n">round_up_to</span><span class="p">:</span>
+            <span class="c1"># billed per image in whole steps; the tolerance keeps an exact</span>
+            <span class="c1"># multiple from moving up a step through float error</span>
+            <span class="n">mp</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">mp</span> <span class="o">/</span> <span class="n">ce</span><span class="o">.</span><span class="n">round_up_to</span> <span class="o">-</span> <span class="n">ROUNDING_TOLERANCE</span><span class="p">)</span> <span class="o">*</span> <span class="n">ce</span><span class="o">.</span><span class="n">round_up_to</span>
         <span class="k">return</span> <span class="n">ce</span><span class="o">.</span><span class="n">amount</span> <span class="o">*</span> <span class="n">mp</span> <span class="o">*</span> <span class="n">count</span>
     <span class="k">if</span> <span class="n">ce</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"per_token"</span><span class="p">:</span>
         <span class="n">tokens</span> <span class="o">=</span> <span class="n">as_seconds</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
