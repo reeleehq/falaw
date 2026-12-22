@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=9cebf393"></script>
+    <script src="../../../_static/documentation_options.js?v=ab1379f9"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.115" />
+  <meta name="docsearch:version" content="0.0.116" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -1434,7 +1434,11 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_diffrhythm_length</span><span class="p">(</span><span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The smallest DiffRhythm length that holds ``seconds`` (and is billed)."""</span>
+<span class="w">    </span><span class="sd">"""The smallest DiffRhythm length that holds ``seconds`` (and is billed).</span>
+
+<span class="sd">    The rate is per 10 s unit and quoted pro rata: whether fal rounds a partial unit</span>
+<span class="sd">    up is not stated (95 s would then quote 5% low, falaw#188).</span>
+<span class="sd">    """</span>
     <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">DIFFRHYTHM_LENGTHS_S</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">seconds</span> <span class="o">&lt;=</span> <span class="n">length</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">length</span>
