@@ -78,7 +78,7 @@ generate_image("a tiger eye", quality="fast")
 
 ### Cost estimation
 
-`ModelRecord.cost_estimate: CostEstimate | None` carries a structured `{kind, amount, currency}` price (kinds: `per_call | per_image | per_second | per_token | per_megapixel`). `estimate_scene_cost(scene)` sums per-call costs and returns a `CostRollup` with per-line breakdown. Models without a populated `cost_estimate` appear in the rollup's `skipped` list so audits surface drift.
+`ModelRecord.cost_estimate: CostEstimate | None` carries a structured `{kind, amount, currency}` price (kinds: `per_call | per_image | per_second | per_token | per_megapixel`); a `per_megapixel` record with `round_up_to` bills each image in whole steps of it, as fal states on those model pages. `estimate_scene_cost(scene)` sums per-call costs and returns a `CostRollup` with per-line breakdown. Models without a populated `cost_estimate` appear in the rollup's `skipped` list so audits surface drift.
 
 ### Pricing a direct Anthropic / OpenAI call
 

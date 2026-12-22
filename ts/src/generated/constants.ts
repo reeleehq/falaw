@@ -89,7 +89,7 @@ export const CONSTANTS = {
     ]
   ],
   "model_catalogue_table": "falaw/data/models.json",
-  "models_table_version": "bd1fe46d1766",
+  "models_table_version": "71c9f07113fe",
   "output_kinds": [
     "image",
     "video",
@@ -104,6 +104,7 @@ export const CONSTANTS = {
     "in_queue",
     "in_progress"
   ],
+  "rounding_tolerance": 1e-9,
   "tier_order": [
     "fast",
     "balanced",

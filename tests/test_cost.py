@@ -482,3 +482,15 @@ def test_square_hd_is_quoted_as_two_megapixels():
         "x", model_id="fal-ai/flux-pro/v1.1", image_size="square_hd"
     )
     assert plan.estimated_cost_usd == pytest.approx(0.08)
+
+
+def test_every_catalogued_billing_step_is_a_positive_per_megapixel_step():
+    from falaw.registry import list_models
+
+    stepped = [
+        r.cost_estimate
+        for r in list_models()
+        if r.cost_estimate and r.cost_estimate.round_up_to is not None
+    ]
+    assert stepped
+    assert all(c.kind == "per_megapixel" and 0 < c.round_up_to < 10 for c in stepped)

@@ -49,7 +49,7 @@ export function estimateCallCost(record: Pick<ModelRecord, 'cost_estimate'>, hin
       if (mp === null) return null;
       // billed per image in whole steps; the tolerance keeps an exact multiple in its own step
       const step = ce.round_up_to;
-      const billed = step ? Math.ceil(mp / step - 1e-9) * step : mp;
+      const billed = step ? Math.ceil(mp / step - CONSTANTS.rounding_tolerance) * step + 0 : mp; // + 0: no -0
       return ce.amount * billed * count;
     }
     case 'per_token': {
