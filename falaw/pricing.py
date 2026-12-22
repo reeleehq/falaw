@@ -182,7 +182,8 @@ def _resolve_api_key(api_key: Optional[str]) -> str:
 
     from .core import FAL_KEY_ENVVARS, FAL_PROVIDER
 
-    return resolve_credential(
+    # A key pasted with its newline is refused as a header, by an error that quotes it.
+    key = resolve_credential(
         FAL_PROVIDER,
         api_key=api_key,
         env_var=FAL_KEY_ENVVARS,
@@ -190,6 +191,7 @@ def _resolve_api_key(api_key: Optional[str]) -> str:
         hint="Pass api_key=, or set FAL_KEY. The pricing endpoint is free but "
         "authenticated.",
     )
+    return key.strip()
 
 
 def fetch_model_prices(

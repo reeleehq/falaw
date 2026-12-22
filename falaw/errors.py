@@ -32,7 +32,106 @@ True
 
 from __future__ import annotations
 
+import errno
+import os
+import re
+import socket
+import ssl
+import urllib.error
+from http import HTTPStatus
 from typing import Any
+from urllib.parse import unquote, urlsplit
+
+# --- What a message may say about a URL --------------------------------------
+#
+# A signed or shared link is itself the permission to read what it points at, in its
+# path or in its query, and messages end up in logs, job records and replies. So a
+# message names a host at most; the URL itself is an attribute of the error.
+
+
+def url_host(url: str) -> str:
+    """The host of ``url``, or what kind of thing it is when it has none.
+
+    >>> url_host("https://cdn.example/k/SECRET/a.png?token=SECRET")
+    'cdn.example'
+    >>> url_host("file:///home/x/a.png"), url_host("not a url")
+    ('a local file', 'an unreadable link')
+    """
+    try:
+        parts = urlsplit(str(url))
+        host = parts.hostname
+    except ValueError:
+        return "an unreadable link"
+    if host:  # what is no host name may be the rest of the link
+        return host if _HOST.fullmatch(host) else "an unreadable link"
+    return "a local file" if parts.scheme == "file" else "an unreadable link"
+
+
+_HOST = re.compile(r"[\w.:-]+")
+# Up to a space, a double quote, a closing tag or a line break written "\n": a link may
+# hold any other character, and JSON may write its "/" as "\/" and its "&" as "\u0026".
+# Every pattern here takes a time that grows with the text, not with its square (a caller's
+# own long prompt can come back in an error): hence the bounded scheme.
+_LINK = re.compile(
+    r"""[a-z][a-z0-9+.-]{0,20}(?::(?:\\*/){2}|%3A(?:%2F){2})(?:(?!</|\\[nr])[^\s"])+""",
+    re.IGNORECASE,
+)
+_AFTER_A_LINK = "\\'`<>()[]{},.;:!?*"
+_ESCAPED_SLASH = re.compile(r"(?<!\\)\\+/")
+# A key holds a digit or a ":", and no "/" as a model's name does.
+_KEY_IN_A_HEADER = re.compile(
+    r"""\b(Key|Bearer)\s+(?=[^\s'"\\]*[\d:])[^\s'"\\/]{16,}(?![^\s'"\\])""",
+    re.IGNORECASE,
+)
+
+
+def hide_links(text: str) -> str:
+    """``text`` with each URL in it replaced by its host, and a key sent in a header left out.
+
+    What is seen is a link with its scheme, written plainly, as JSON escapes it or
+    percent-encoded once. Not ``cdn.example/a.png?token=...``, nor what follows a space.
+
+    >>> hide_links('{"loc": "image_url", "input": "https://cdn.example/a.png?token=SECRET"}')
+    '{"loc": "image_url", "input": "(a link to cdn.example)"}'
+    """
+
+    def host_only(found: re.Match) -> str:
+        link = found[0]
+        after = link[len(link.rstrip(_AFTER_A_LINK)) :]
+        encoded = ":" not in link.split("/", 1)[0]
+        plain = unquote(link) if encoded else _ESCAPED_SLASH.sub("/", link)
+        return f"(a link to {url_host(plain)})" + after
+
+    text = _KEY_IN_A_HEADER.sub(lambda m: f"{m[1]} (hidden)", text)
+    return _LINK.sub(host_only, text)
+
+
+def failure_kind(exc: BaseException) -> str:
+    """What went wrong, without ``exc``'s own text, which may repeat a URL whole.
+
+    >>> failure_kind(TimeoutError("GET https://cdn.example/a.png?token=SECRET timed out"))
+    'TimeoutError'
+    >>> failure_kind(OSError(errno.ENOSPC, "/srv/SECRET"))
+    'OSError (No space left on device)'
+    """
+    if isinstance(exc, FalError):  # its text is ours
+        return hide_links(f"{type(exc).__name__}: {exc}")
+    reason = getattr(exc, "reason", None)
+    if type(exc) is urllib.error.URLError and isinstance(reason, BaseException):
+        return failure_kind(reason) if reason is not exc else type(exc).__name__
+    status = getattr(exc, "code", None)
+    if not isinstance(exc, urllib.error.HTTPError):
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+    if isinstance(status, int):
+        known = status in HTTPStatus._value2member_map_
+        return f"HTTP {status}" + (f" {HTTPStatus(status).phrase}" if known else "")
+    code = getattr(exc, "errno", None)
+    # These two number their errors their own way.
+    known = isinstance(exc, OSError) and not isinstance(
+        exc, (ssl.SSLError, socket.gaierror)
+    )
+    known = known and isinstance(code, int) and code in errno.errorcode
+    return type(exc).__name__ + (f" ({os.strerror(code)})" if known else "")
 
 
 class FalError(Exception):
@@ -230,6 +329,10 @@ class FalAssetFetchError(FalError):
     Artifact whose ``asset_id`` is not the SHA-256 of any bytes would break
     ``lacing.Artifact``'s content-hash contract and poison every downstream
     cache key derived from it.
+
+    The message names the host at most. ``url`` is the whole URL, and ``cause`` the
+    transport's own error, whose text may repeat it: neither is safe to log or show, nor
+    is a traceback, which prints the ``cause``.
     """
 
     def __init__(self, message: str, *, url: str, cause: BaseException | None = None):
@@ -299,7 +402,8 @@ def translate(exc: BaseException, *, application: str | None = None) -> BaseExce
     - ``FalClientHTTPError`` with 4xx → :class:`FalBadRequest`
     - ``FalClientHTTPError`` with 5xx → :class:`FalServerError`
     - ``FalClientTimeoutError`` → :class:`FalTimeout`
-    - anything else → returned unchanged
+    - anything else → returned unchanged, with whatever its own text says: a
+      transport's may repeat a URL (:func:`hide_links` before showing it)
     """
     try:
         import fal_client  # type: ignore[import-untyped]
@@ -326,6 +430,8 @@ def translate(exc: BaseException, *, application: str | None = None) -> BaseExce
     headers = dict(exc.response_headers) if exc.response_headers else {}
     body_text, body_obj = _read_body(exc)
     body_lower = body_text.lower() if body_text else ""
+    # fal repeats the inputs it refuses, links included; `detail` keeps its whole answer
+    said = hide_links(str(body_text or exc.message))
 
     common = dict(
         status_code=status,
@@ -338,42 +444,42 @@ def translate(exc: BaseException, *, application: str | None = None) -> BaseExce
 
     if status == 403 and any(p in body_lower for p in _LOCK_PATTERNS):
         return FalAccountLocked(
-            f"fal account locked / unverified (HTTP 403): {body_text or exc.message}",
+            f"fal account locked / unverified (HTTP 403): {said}",
             url="https://fal.ai/dashboard/billing",
             **common,
         )
     if status == 401:
         return FalUnauthorized(
-            f"unauthorized (HTTP 401) — check FAL_KEY: {body_text or exc.message}",
+            f"unauthorized (HTTP 401) — check FAL_KEY: {said}",
             **common,
         )
     if status == 402:
         return FalInsufficientFunds(
-            f"insufficient funds (HTTP 402): {body_text or exc.message}",
+            f"insufficient funds (HTTP 402): {said}",
             url="https://fal.ai/dashboard/billing",
             **common,
         )
     if status == 429:
         retry_after = _parse_retry_after(headers.get("retry-after"))
         return FalRateLimited(
-            f"rate limited (HTTP 429): {body_text or exc.message}",
+            f"rate limited (HTTP 429): {said}",
             retry_after_s=retry_after,
             **common,
         )
     if 400 <= status < 500:
         return FalBadRequest(
-            f"bad request (HTTP {status}): {body_text or exc.message}",
+            f"bad request (HTTP {status}): {said}",
             **common,
         )
     if 500 <= status < 600:
         return FalServerError(
-            f"fal server error (HTTP {status}): {body_text or exc.message}",
+            f"fal server error (HTTP {status}): {said}",
             **common,
         )
 
     # Unknown status — wrap conservatively but still surface specifics.
     return FalHTTPError(
-        f"HTTP {status}: {body_text or exc.message}",
+        f"HTTP {status}: {said}",
         **common,
     )
 

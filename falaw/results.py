@@ -11,9 +11,15 @@ from typing import Any, Optional
 
 def _fetch(url: str) -> bytes:
     """Asset bytes through falaw's one transport (``falaw.content``)."""
-    from falaw.content import default_url_fetcher
+    from falaw.content import _fetch_failed, default_url_fetcher
+    from falaw.errors import FalAssetFetchError
 
-    return b"".join(default_url_fetcher()(url))
+    try:
+        return b"".join(default_url_fetcher()(url))
+    except FalAssetFetchError:
+        raise
+    except Exception as e:  # noqa: BLE001 — a transport's own text may repeat the URL
+        raise _fetch_failed(url, e) from e
 
 
 _MAGIC = (

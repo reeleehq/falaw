@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import Optional
 
 from ..core import call_fal
+from ..errors import hide_links
 from ..registry import pick_model, register_tool
 from ..results import Result, parse_response
 from .audio import text_to_speech
@@ -169,7 +170,7 @@ def talking_avatar_from_text(
     if not tts_result.first:
         raise RuntimeError(
             f"talking_avatar_from_text: TTS produced no audio asset; "
-            f"raw response: {tts_result.raw!r}"
+            f"raw response: {hide_links(repr(tts_result.raw))}"
         )
     return animate_face(
         image_url,

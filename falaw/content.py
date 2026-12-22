@@ -105,7 +105,7 @@ from typing import Callable, Iterable, Iterator, Optional
 
 from .cache import _cache_dir
 from .degrade import emit_degradation
-from .errors import FalAssetFetchError
+from .errors import FalAssetFetchError, failure_kind, url_host
 
 
 __all__ = [
@@ -137,14 +137,15 @@ re-introduces reeleehq/falaw#23, so add only what you mint yourself.
 """
 
 _FETCH_FAILED = (
-    "Could not fetch asset bytes from {url}: {error}. falaw needs the bytes to "
+    "Could not fetch asset bytes from {host}: {error}. falaw needs the bytes to "
     "content-address the artifact, and fal-served URLs expire and are then "
     "permanently deleted. If you are running an offline test suite whose "
     "stubbed responses carry made-up URLs, install a fake transport "
     "(`falaw.testing.fake_assets`, or `falaw.content.using_url_fetcher`) rather "
     "than reaching for the network."
 )
-"""The one fetch-failure message.
+"""The one fetch-failure message. It names the host and the kind of failure, never the
+URL or the transport's own text, which may repeat it: a signed URL is a working key.
 
 Shared by the eager path (a transport that fails at request time) and the lazy
 one (a transport that fails mid-stream). They used to differ, and the eager one
@@ -152,6 +153,15 @@ one (a transport that fails mid-stream). They used to differ, and the eager one
 calls `urlopen` before returning chunks — was the terse one, losing exactly the
 guidance `falaw.testing` exists to give.
 """
+
+
+def _fetch_failed(url: str, exc: BaseException) -> FalAssetFetchError:
+    return FalAssetFetchError(
+        _FETCH_FAILED.format(host=url_host(url), error=failure_kind(exc)),
+        url=url,
+        cause=exc,
+    )
+
 
 GONE_HTTP_STATUSES = frozenset({404, 410})
 """Statuses that mean the asset is gone, rather than momentarily unreachable.
@@ -497,7 +507,7 @@ def content_ref_for_url(
         # was available, falaw looked, and answered from memory anyway.
         if have_blob and _is_definitively_gone(e):
             emit_degradation(
-                f"{url!r} is gone from its origin ({e}); serving the "
+                f"An asset on {url_host(url)} is gone from its origin ({e}); serving the "
                 f"{record.ref.bytes_size} bytes falaw stored earlier. If that "
                 "URL was mutable, this content hash may name superseded bytes."
             )
@@ -511,7 +521,7 @@ def content_ref_for_url(
         # transport as to an index entry falaw wrote itself.
         if not have_blob:
             raise FalAssetFetchError(
-                f"Transport answered 'not modified' for {url!r}, but falaw holds "
+                f"Transport answered 'not modified' for an asset on {url_host(url)}, but falaw holds "
                 "no bytes for it. A conditional_fetch may only answer "
                 "not_modified to validators it was given, and none were sent.",
                 url=url,
@@ -602,15 +612,19 @@ def _read(url: str, fetcher: UrlFetcher, validators: Validators) -> ConditionalO
         except TypeError:
             outcome = None  # not the capability we meant; fall through
         except Exception as e:  # noqa: BLE001 — normalized to falaw's typed error
-            raise FalAssetFetchError(
-                _FETCH_FAILED.format(url=repr(url), error=e), url=url, cause=e
-            ) from e
+            raise _fetch_failed(url, e) from e
         if isinstance(outcome, ConditionalOutcome):
             return outcome
+    try:
+        chunks, validators = fetcher(url), _validators_for(url, fetcher)
+    except FalAssetFetchError:
+        raise
+    except Exception as e:  # noqa: BLE001 — a transport may fail before it streams
+        raise _fetch_failed(url, e) from e
     return ConditionalOutcome(
         not_modified=False,
-        chunks=fetcher(url),
-        validators=_validators_for(url, fetcher),
+        chunks=chunks,
+        validators=validators,
     )
 
 
@@ -858,12 +872,10 @@ def _store_chunks(url: str, chunks: Iterable[bytes], store) -> ContentRef:
     try:
         content_hash = store.put_blob_stream(counted())
     except Exception as e:  # noqa: BLE001 — re-raised as a typed falaw error
-        raise FalAssetFetchError(
-            _FETCH_FAILED.format(url=repr(url), error=e), url=url, cause=e
-        ) from e
+        raise _fetch_failed(url, e) from e
     if counter[0] == 0:
         raise FalAssetFetchError(
-            f"Asset at {url!r} returned zero bytes — refusing to record an "
+            f"An asset on {url_host(url)} returned zero bytes — refusing to record an "
             "empty artifact as if it were valid media.",
             url=url,
         )

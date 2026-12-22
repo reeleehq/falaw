@@ -503,7 +503,7 @@ def materialize_asset(
         write_blob_to_file,
     )
     from .degrade import emit_degradation
-    from .errors import FalAssetFetchError
+    from .errors import FalAssetFetchError, url_host
 
     hint = None if refresh else remembered_ref(url)
     local_hint_path = (
@@ -527,7 +527,7 @@ def materialize_asset(
         # routinely outlives both.
         if local_hint_path is not None and os.path.exists(local_hint_path):
             emit_degradation(
-                f"{url!r} could not be re-read ({e}); returning the copy "
+                f"An asset on {url_host(url)} could not be re-read ({e}); returning the copy "
                 "materialized earlier. If that URL is mutable, this file may "
                 "be superseded."
             )

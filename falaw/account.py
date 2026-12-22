@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .errors import _LOCK_PATTERNS
+from .errors import _LOCK_PATTERNS, hide_links
 
 
 _DEFAULT_PROBE_URL = "https://rest.fal.ai/storage/auth/token?storage_type=fal-cdn-v3"
@@ -108,6 +108,7 @@ def health_check(
     key = resolve_credential(
         FAL_PROVIDER, api_key=api_key, env_var=FAL_KEY_ENVVARS, required=False
     )
+    key = (key or "").strip()
     if not key:
         return AccountStatus(
             ok=False,
@@ -147,7 +148,7 @@ def health_check(
             status_code=None,
             detail="",
             url=None,
-            error=repr(exc),
+            error=hide_links(repr(exc)),
         )
 
     return _classify_response(r)

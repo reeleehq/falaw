@@ -221,7 +221,10 @@ def _to_local(url_or_path: str) -> str:
         return url_or_path
     if "://" in url_or_path:
         return materialize_asset(url_or_path)
-    raise FileNotFoundError(f"Not a URL or local path: {url_or_path!r}")
+    # A link without its scheme lands here, and its query may be the key to it.
+    raise FileNotFoundError(
+        f"Not a URL or local path: {url_or_path.partition('?')[0]!r}"
+    )
 
 
 def has_ffmpeg() -> bool:
