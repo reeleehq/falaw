@@ -34,10 +34,13 @@ True
 
 ### Functions
 
-| [`import_fal_client`](#falaw.errors.import_fal_client)()               | Import and return `fal_client`, or raise [`FalClientNotInstalled`](#falaw.errors.FalClientNotInstalled).                      |
+| [`failure_kind`](#falaw.errors.failure_kind)(exc)                 | What went wrong, without `exc`'s own text, which may repeat a URL whole.                                                              |
 |------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| [`hide_links`](#falaw.errors.hide_links)(text)                  | `text` with each URL in it replaced by its host, and a key sent in a header left out.                                                 |
+| [`import_fal_client`](#falaw.errors.import_fal_client)()               | Import and return `fal_client`, or raise [`FalClientNotInstalled`](#falaw.errors.FalClientNotInstalled).                      |
 | [`import_httpx`](#falaw.errors.import_httpx)([what])              | Import and return `httpx` (part of the `fal` extra), or raise [`FalClientNotInstalled`](#falaw.errors.FalClientNotInstalled). |
 | [`translate`](#falaw.errors.translate)(exc, \*[, application]) | Convert an underlying fal_client / network exception to a typed falaw exception.                                                      |
+| [`url_host`](#falaw.errors.url_host)(url)                     | The host of `url`, or what kind of thing it is when it has none.                                                                      |
 
 ### Exceptions
 
@@ -81,6 +84,10 @@ or the response is empty. It is deliberately **loud**: returning an
 Artifact whose `asset_id` is not the SHA-256 of any bytes would break
 `lacing.Artifact`’s content-hash contract and poison every downstream
 cache key derived from it.
+
+The message names the host at most. `url` is the whole URL, and `cause` the
+transport’s own error, whose text may repeat it: neither is safe to log or show, nor
+is a traceback, which prints the `cause`.
 
 ### *exception* falaw.errors.FalBadRequest(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
@@ -204,6 +211,35 @@ Bases: [`FalHTTPError`](#falaw.errors.FalHTTPError)
 
 Missing or invalid API credentials — typical 401.
 
+### falaw.errors.failure_kind(exc)
+
+What went wrong, without `exc`’s own text, which may repeat a URL whole.
+
+```pycon
+>>> failure_kind(TimeoutError("GET https://cdn.example/a.png?token=SECRET timed out"))
+'TimeoutError'
+>>> failure_kind(OSError(errno.ENOSPC, "/srv/SECRET"))
+'OSError (No space left on device)'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### falaw.errors.hide_links(text)
+
+`text` with each URL in it replaced by its host, and a key sent in a header left out.
+
+What is seen is a link with its scheme, written plainly, as JSON escapes it or
+percent-encoded once. Not `cdn.example/a.png?token=...`, nor what follows a space.
+
+```pycon
+>>> hide_links('{"loc": "image_url", "input": "https://cdn.example/a.png?token=SECRET"}')
+'{"loc": "image_url", "input": "(a link to cdn.example)"}'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### falaw.errors.import_fal_client()
 
 Import and return `fal_client`, or raise [`FalClientNotInstalled`](#falaw.errors.FalClientNotInstalled).
@@ -229,7 +265,22 @@ Logic:
 - `FalClientHTTPError` with 4xx → [`FalBadRequest`](#falaw.errors.FalBadRequest)
 - `FalClientHTTPError` with 5xx → [`FalServerError`](#falaw.errors.FalServerError)
 - `FalClientTimeoutError` → [`FalTimeout`](#falaw.errors.FalTimeout)
-- anything else → returned unchanged
+- anything else → returned unchanged, with whatever its own text says: a
+  transport’s may repeat a URL ([`hide_links()`](#falaw.errors.hide_links) before showing it)
 
 * **Return type:**
   [`BaseException`](https://docs.python.org/3/builtins/exceptions.html#BaseException)
+
+### falaw.errors.url_host(url)
+
+The host of `url`, or what kind of thing it is when it has none.
+
+```pycon
+>>> url_host("https://cdn.example/k/SECRET/a.png?token=SECRET")
+'cdn.example'
+>>> url_host("file:///home/x/a.png"), url_host("not a url")
+('a local file', 'an unreadable link')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

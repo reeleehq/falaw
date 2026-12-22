@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=ab1379f9"></script>
+    <script src="../_static/documentation_options.js?v=0f6bfde0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.116" />
+  <meta name="docsearch:version" content="0.0.117" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1900,6 +1900,9 @@ or the response is empty. It is deliberately <strong>loud</strong>: returning an
 Artifact whose <code class="docutils literal notranslate"><span class="pre">asset_id</span></code> is not the SHA-256 of any bytes would break
 <code class="docutils literal notranslate"><span class="pre">lacing.Artifact</span></code>’s content-hash contract and poison every downstream
 cache key derived from it.</p>
+<p>The message names the host at most. <code class="docutils literal notranslate"><span class="pre">url</span></code> is the whole URL, and <code class="docutils literal notranslate"><span class="pre">cause</span></code> the
+transport’s own error, whose text may repeat it: neither is safe to log or show, nor
+is a traceback, which prints the <code class="docutils literal notranslate"><span class="pre">cause</span></code>.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

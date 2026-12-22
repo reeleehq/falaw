@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=ab1379f9"></script>
+    <script src="../../_static/documentation_options.js?v=0f6bfde0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.116" />
+  <meta name="docsearch:version" content="0.0.117" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -819,7 +819,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">_cache_dir</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.degrade</span><span class="w"> </span><span class="kn">import</span> <span class="n">emit_degradation</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">FalAssetFetchError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">FalAssetFetchError</span><span class="p">,</span> <span class="n">failure_kind</span><span class="p">,</span> <span class="n">url_host</span>
 
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
@@ -851,14 +851,15 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">"""</span>
 
 <span class="n">_FETCH_FAILED</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="s2">"Could not fetch asset bytes from </span><span class="si">{url}</span><span class="s2">: </span><span class="si">{error}</span><span class="s2">. falaw needs the bytes to "</span>
+    <span class="s2">"Could not fetch asset bytes from </span><span class="si">{host}</span><span class="s2">: </span><span class="si">{error}</span><span class="s2">. falaw needs the bytes to "</span>
     <span class="s2">"content-address the artifact, and fal-served URLs expire and are then "</span>
     <span class="s2">"permanently deleted. If you are running an offline test suite whose "</span>
     <span class="s2">"stubbed responses carry made-up URLs, install a fake transport "</span>
     <span class="s2">"(`falaw.testing.fake_assets`, or `falaw.content.using_url_fetcher`) rather "</span>
     <span class="s2">"than reaching for the network."</span>
 <span class="p">)</span>
-<span class="sd">"""The one fetch-failure message.</span>
+<span class="sd">"""The one fetch-failure message. It names the host and the kind of failure, never the</span>
+<span class="sd">URL or the transport's own text, which may repeat it: a signed URL is a working key.</span>
 
 <span class="sd">Shared by the eager path (a transport that fails at request time) and the lazy</span>
 <span class="sd">one (a transport that fails mid-stream). They used to differ, and the eager one</span>
@@ -866,6 +867,15 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">calls `urlopen` before returning chunks — was the terse one, losing exactly the</span>
 <span class="sd">guidance `falaw.testing` exists to give.</span>
 <span class="sd">"""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fetch_failed</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FalAssetFetchError</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">FalAssetFetchError</span><span class="p">(</span>
+        <span class="n">_FETCH_FAILED</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">url_host</span><span class="p">(</span><span class="n">url</span><span class="p">),</span> <span class="n">error</span><span class="o">=</span><span class="n">failure_kind</span><span class="p">(</span><span class="n">exc</span><span class="p">)),</span>
+        <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span>
+        <span class="n">cause</span><span class="o">=</span><span class="n">exc</span><span class="p">,</span>
+    <span class="p">)</span>
+
 
 <span class="n">GONE_HTTP_STATUSES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">404</span><span class="p">,</span> <span class="mi">410</span><span class="p">})</span>
 <span class="sd">"""Statuses that mean the asset is gone, rather than momentarily unreachable.</span>
@@ -1234,7 +1244,7 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># was available, falaw looked, and answered from memory anyway.</span>
         <span class="k">if</span> <span class="n">have_blob</span> <span class="ow">and</span> <span class="n">_is_definitively_gone</span><span class="p">(</span><span class="n">e</span><span class="p">):</span>
             <span class="n">emit_degradation</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s2"> is gone from its origin (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">); serving the "</span>
+                <span class="sa">f</span><span class="s2">"An asset on </span><span class="si">{</span><span class="n">url_host</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="si">}</span><span class="s2"> is gone from its origin (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">); serving the "</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">ref</span><span class="o">.</span><span class="n">bytes_size</span><span class="si">}</span><span class="s2"> bytes falaw stored earlier. If that "</span>
                 <span class="s2">"URL was mutable, this content hash may name superseded bytes."</span>
             <span class="p">)</span>
@@ -1248,7 +1258,7 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># transport as to an index entry falaw wrote itself.</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">have_blob</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">FalAssetFetchError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Transport answered 'not modified' for </span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s2">, but falaw holds "</span>
+                <span class="sa">f</span><span class="s2">"Transport answered 'not modified' for an asset on </span><span class="si">{</span><span class="n">url_host</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="si">}</span><span class="s2">, but falaw holds "</span>
                 <span class="s2">"no bytes for it. A conditional_fetch may only answer "</span>
                 <span class="s2">"not_modified to validators it was given, and none were sent."</span><span class="p">,</span>
                 <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span>
@@ -1340,15 +1350,19 @@ window.runMermaid = runMermaid;</script>
         <span class="k">except</span> <span class="ne">TypeError</span><span class="p">:</span>
             <span class="n">outcome</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># not the capability we meant; fall through</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 — normalized to falaw's typed error</span>
-            <span class="k">raise</span> <span class="n">FalAssetFetchError</span><span class="p">(</span>
-                <span class="n">_FETCH_FAILED</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="nb">repr</span><span class="p">(</span><span class="n">url</span><span class="p">),</span> <span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">),</span> <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span> <span class="n">cause</span><span class="o">=</span><span class="n">e</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+            <span class="k">raise</span> <span class="n">_fetch_failed</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">outcome</span><span class="p">,</span> <span class="n">ConditionalOutcome</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">outcome</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">chunks</span><span class="p">,</span> <span class="n">validators</span> <span class="o">=</span> <span class="n">fetcher</span><span class="p">(</span><span class="n">url</span><span class="p">),</span> <span class="n">_validators_for</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">fetcher</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">FalAssetFetchError</span><span class="p">:</span>
+        <span class="k">raise</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 — a transport may fail before it streams</span>
+        <span class="k">raise</span> <span class="n">_fetch_failed</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
     <span class="k">return</span> <span class="n">ConditionalOutcome</span><span class="p">(</span>
         <span class="n">not_modified</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="n">chunks</span><span class="o">=</span><span class="n">fetcher</span><span class="p">(</span><span class="n">url</span><span class="p">),</span>
-        <span class="n">validators</span><span class="o">=</span><span class="n">_validators_for</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">fetcher</span><span class="p">),</span>
+        <span class="n">chunks</span><span class="o">=</span><span class="n">chunks</span><span class="p">,</span>
+        <span class="n">validators</span><span class="o">=</span><span class="n">validators</span><span class="p">,</span>
     <span class="p">)</span>
 
 
@@ -1602,12 +1616,10 @@ window.runMermaid = runMermaid;</script>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">content_hash</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">put_blob_stream</span><span class="p">(</span><span class="n">counted</span><span class="p">())</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 — re-raised as a typed falaw error</span>
-        <span class="k">raise</span> <span class="n">FalAssetFetchError</span><span class="p">(</span>
-            <span class="n">_FETCH_FAILED</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="nb">repr</span><span class="p">(</span><span class="n">url</span><span class="p">),</span> <span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">),</span> <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span> <span class="n">cause</span><span class="o">=</span><span class="n">e</span>
-        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+        <span class="k">raise</span> <span class="n">_fetch_failed</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
     <span class="k">if</span> <span class="n">counter</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="n">FalAssetFetchError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"Asset at </span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s2"> returned zero bytes — refusing to record an "</span>
+            <span class="sa">f</span><span class="s2">"An asset on </span><span class="si">{</span><span class="n">url_host</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="si">}</span><span class="s2"> returned zero bytes — refusing to record an "</span>
             <span class="s2">"empty artifact as if it were valid media."</span><span class="p">,</span>
             <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span>
         <span class="p">)</span>

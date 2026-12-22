@@ -915,6 +915,10 @@ Artifact whose `asset_id` is not the SHA-256 of any bytes would break
 `lacing.Artifact`’s content-hash contract and poison every downstream
 cache key derived from it.
 
+The message names the host at most. `url` is the whole URL, and `cause` the
+transport’s own error, whose text may repeat it: neither is safe to log or show, nor
+is a traceback, which prints the `cause`.
+
 ### *exception* falaw.FalBadRequest(message, `*`, status_code, detail='', body=None, headers=None, application=None, url=None, cause=None)
 
 Bases: [`FalHTTPError`](falaw.errors.html.md#falaw.errors.FalHTTPError)

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=ab1379f9"></script>
+    <script src="../../_static/documentation_options.js?v=0f6bfde0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.116" />
+  <meta name="docsearch:version" content="0.0.117" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -735,6 +735,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._credentials</span><span class="w"> </span><span class="kn">import</span> <span class="n">current_credentials</span><span class="p">,</span> <span class="n">resolve_credential</span><span class="p">,</span> <span class="n">using_credentials</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">hide_links</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_fal_client</span> <span class="k">as</span> <span class="n">_import_fal_client</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">translate</span> <span class="k">as</span> <span class="n">_translate_error</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.degrade</span><span class="w"> </span><span class="kn">import</span> <span class="n">emit_degradation</span>
@@ -818,7 +819,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="c1"># Lazy: `fal_client` is the optional `falaw[fal]` extra.</span>
     <span class="n">fal_client</span> <span class="o">=</span> <span class="n">_import_fal_client</span><span class="p">()</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="n">resolve_credential</span><span class="p">(</span><span class="n">FAL_PROVIDER</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="c1"># A key pasted with its newline is refused as a header, by an error that quotes it.</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">resolve_credential</span><span class="p">(</span><span class="n">FAL_PROVIDER</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="n">client_cls</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">fal_client</span><span class="p">,</span> <span class="s2">"SyncClient"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">client_cls</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">and</span> <span class="n">client_cls</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">fal_client</span></div>
 
@@ -955,15 +959,16 @@ window.runMermaid = runMermaid;</script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_describe_provider_error</span><span class="p">(</span><span class="n">provider_error</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""fal's own ``Completed.error`` as ``"&lt;error_type&gt;: &lt;error&gt;"``."""</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">provider_error</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'error_type'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'error'</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">provider_error</span><span class="p">[</span><span class="s1">'error'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">said</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">provider_error</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'error_type'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'error'</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">provider_error</span><span class="p">[</span><span class="s1">'error'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="n">hide_links</span><span class="p">(</span><span class="n">said</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_error_message</span><span class="p">(</span><span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">,</span> <span class="n">provider_error</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The ``error`` event's message: falaw's exception, plus fal's own error when</span>
 <span class="sd">    it reported one the exception does not already say."""</span>
-    <span class="n">message</span> <span class="o">=</span> <span class="nb">repr</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="n">hide_links</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span>
     <span class="n">error</span> <span class="o">=</span> <span class="n">provider_error</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">error</span> <span class="ow">and</span> <span class="n">error</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">message</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">error</span> <span class="ow">and</span> <span class="n">hide_links</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">message</span><span class="p">:</span>
         <span class="n">message</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" (fal: </span><span class="si">{</span><span class="n">_describe_provider_error</span><span class="p">(</span><span class="n">provider_error</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span>
     <span class="k">return</span> <span class="n">message</span>
 
@@ -1077,7 +1082,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">journal_errors</span><span class="p">:</span>
             <span class="n">_default_journal</span><span class="p">()</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="n">kind</span><span class="o">=</span><span class="s2">"issue"</span><span class="p">,</span>
-                <span class="n">text</span><span class="o">=</span><span class="sa">f</span><span class="s2">"call_fal(</span><span class="si">{</span><span class="n">application</span><span class="si">!r}</span><span class="s2">) failed: </span><span class="si">{</span><span class="n">exc</span><span class="si">!r}</span><span class="s2">"</span><span class="p">,</span>
+                <span class="n">text</span><span class="o">=</span><span class="sa">f</span><span class="s2">"call_fal(</span><span class="si">{</span><span class="n">application</span><span class="si">!r}</span><span class="s2">) failed: </span><span class="si">{</span><span class="n">hide_links</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                 <span class="n">tags</span><span class="o">=</span><span class="p">(</span><span class="s2">"call_fal"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">),</span>
                 <span class="n">context</span><span class="o">=</span><span class="p">{</span>
                     <span class="s2">"application"</span><span class="p">:</span> <span class="n">application</span><span class="p">,</span>

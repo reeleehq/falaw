@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=ab1379f9"></script>
+    <script src="../../_static/documentation_options.js?v=0f6bfde0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.116" />
+  <meta name="docsearch:version" content="0.0.117" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -746,7 +746,115 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">errno</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ssl</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">http</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPStatus</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">unquote</span><span class="p">,</span> <span class="n">urlsplit</span>
+
+<span class="c1"># --- What a message may say about a URL --------------------------------------</span>
+<span class="c1">#</span>
+<span class="c1"># A signed or shared link is itself the permission to read what it points at, in its</span>
+<span class="c1"># path or in its query, and messages end up in logs, job records and replies. So a</span>
+<span class="c1"># message names a host at most; the URL itself is an attribute of the error.</span>
+
+
+<div class="viewcode-block" id="url_host">
+<a class="viewcode-back" href="../../_autosummary/falaw.errors.html#falaw.url_host">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">url_host</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The host of ``url``, or what kind of thing it is when it has none.</span>
+
+<span class="sd">    &gt;&gt;&gt; url_host("https://cdn.example/k/SECRET/a.png?token=SECRET")</span>
+<span class="sd">    'cdn.example'</span>
+<span class="sd">    &gt;&gt;&gt; url_host("file:///home/x/a.png"), url_host("not a url")</span>
+<span class="sd">    ('a local file', 'an unreadable link')</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">url</span><span class="p">))</span>
+        <span class="n">host</span> <span class="o">=</span> <span class="n">parts</span><span class="o">.</span><span class="n">hostname</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"an unreadable link"</span>
+    <span class="k">if</span> <span class="n">host</span><span class="p">:</span>  <span class="c1"># what is no host name may be the rest of the link</span>
+        <span class="k">return</span> <span class="n">host</span> <span class="k">if</span> <span class="n">_HOST</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">host</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"an unreadable link"</span>
+    <span class="k">return</span> <span class="s2">"a local file"</span> <span class="k">if</span> <span class="n">parts</span><span class="o">.</span><span class="n">scheme</span> <span class="o">==</span> <span class="s2">"file"</span> <span class="k">else</span> <span class="s2">"an unreadable link"</span></div>
+
+
+
+<span class="n">_HOST</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[\w.:-]+"</span><span class="p">)</span>
+<span class="c1"># Up to a space, a double quote, a closing tag or a line break written "\n": a link may</span>
+<span class="c1"># hold any other character, and JSON may write its "/" as "\/" and its "&amp;" as "\u0026".</span>
+<span class="c1"># Every pattern here takes a time that grows with the text, not with its square (a caller's</span>
+<span class="c1"># own long prompt can come back in an error): hence the bounded scheme.</span>
+<span class="n">_LINK</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""[a-z][a-z0-9+.-]{0,20}(?::(?:\\*/){2}|%3A(?:%2F){2})(?:(?!&lt;/|\\[nr])[^\s"])+"""</span><span class="p">,</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">_AFTER_A_LINK</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">'`&lt;&gt;()[]</span><span class="si">{}</span><span class="s2">,.;:!?*"</span>
+<span class="n">_ESCAPED_SLASH</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?&lt;!</span><span class="se">\\</span><span class="s2">)</span><span class="se">\\</span><span class="s2">+/"</span><span class="p">)</span>
+<span class="c1"># A key holds a digit or a ":", and no "/" as a model's name does.</span>
+<span class="n">_KEY_IN_A_HEADER</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""\b(Key|Bearer)\s+(?=[^\s'"\\]*[\d:])[^\s'"\\/]{16,}(?![^\s'"\\])"""</span><span class="p">,</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<div class="viewcode-block" id="hide_links">
+<a class="viewcode-back" href="../../_autosummary/falaw.errors.html#falaw.hide_links">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">hide_links</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``text`` with each URL in it replaced by its host, and a key sent in a header left out.</span>
+
+<span class="sd">    What is seen is a link with its scheme, written plainly, as JSON escapes it or</span>
+<span class="sd">    percent-encoded once. Not ``cdn.example/a.png?token=...``, nor what follows a space.</span>
+
+<span class="sd">    &gt;&gt;&gt; hide_links('{"loc": "image_url", "input": "https://cdn.example/a.png?token=SECRET"}')</span>
+<span class="sd">    '{"loc": "image_url", "input": "(a link to cdn.example)"}'</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">host_only</span><span class="p">(</span><span class="n">found</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">link</span> <span class="o">=</span> <span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">after</span> <span class="o">=</span> <span class="n">link</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">link</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="n">_AFTER_A_LINK</span><span class="p">))</span> <span class="p">:]</span>
+        <span class="n">encoded</span> <span class="o">=</span> <span class="s2">":"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">link</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">plain</span> <span class="o">=</span> <span class="n">unquote</span><span class="p">(</span><span class="n">link</span><span class="p">)</span> <span class="k">if</span> <span class="n">encoded</span> <span class="k">else</span> <span class="n">_ESCAPED_SLASH</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="n">link</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"(a link to </span><span class="si">{</span><span class="n">url_host</span><span class="p">(</span><span class="n">plain</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span> <span class="o">+</span> <span class="n">after</span>
+
+    <span class="n">text</span> <span class="o">=</span> <span class="n">_KEY_IN_A_HEADER</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> (hidden)"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_LINK</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">host_only</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="failure_kind">
+<a class="viewcode-back" href="../../_autosummary/falaw.errors.html#falaw.failure_kind">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">failure_kind</span><span class="p">(</span><span class="n">exc</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What went wrong, without ``exc``'s own text, which may repeat a URL whole.</span>
+
+<span class="sd">    &gt;&gt;&gt; failure_kind(TimeoutError("GET https://cdn.example/a.png?token=SECRET timed out"))</span>
+<span class="sd">    'TimeoutError'</span>
+<span class="sd">    &gt;&gt;&gt; failure_kind(OSError(errno.ENOSPC, "/srv/SECRET"))</span>
+<span class="sd">    'OSError (No space left on device)'</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">FalError</span><span class="p">):</span>  <span class="c1"># its text is ours</span>
+        <span class="k">return</span> <span class="n">hide_links</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">reason</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span> <span class="ow">is</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">reason</span><span class="p">,</span> <span class="ne">BaseException</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">failure_kind</span><span class="p">(</span><span class="n">reason</span><span class="p">)</span> <span class="k">if</span> <span class="n">reason</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">exc</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="s2">"code"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">HTTPError</span><span class="p">):</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="s2">"response"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"status_code"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">status</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="n">status</span> <span class="ow">in</span> <span class="n">HTTPStatus</span><span class="o">.</span><span class="n">_value2member_map_</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">HTTPStatus</span><span class="p">(</span><span class="n">status</span><span class="p">)</span><span class="o">.</span><span class="n">phrase</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">known</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">code</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="s2">"errno"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="c1"># These two number their errors their own way.</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span>
+        <span class="n">exc</span><span class="p">,</span> <span class="p">(</span><span class="n">ssl</span><span class="o">.</span><span class="n">SSLError</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">gaierror</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="n">known</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">and</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">errno</span><span class="o">.</span><span class="n">errorcode</span>
+    <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">os</span><span class="o">.</span><span class="n">strerror</span><span class="p">(</span><span class="n">code</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">known</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="FalError">
@@ -991,6 +1099,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Artifact whose ``asset_id`` is not the SHA-256 of any bytes would break</span>
 <span class="sd">    ``lacing.Artifact``'s content-hash contract and poison every downstream</span>
 <span class="sd">    cache key derived from it.</span>
+
+<span class="sd">    The message names the host at most. ``url`` is the whole URL, and ``cause`` the</span>
+<span class="sd">    transport's own error, whose text may repeat it: neither is safe to log or show, nor</span>
+<span class="sd">    is a traceback, which prints the ``cause``.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">cause</span><span class="p">:</span> <span class="ne">BaseException</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
@@ -1069,7 +1181,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    - ``FalClientHTTPError`` with 4xx → :class:`FalBadRequest`</span>
 <span class="sd">    - ``FalClientHTTPError`` with 5xx → :class:`FalServerError`</span>
 <span class="sd">    - ``FalClientTimeoutError`` → :class:`FalTimeout`</span>
-<span class="sd">    - anything else → returned unchanged</span>
+<span class="sd">    - anything else → returned unchanged, with whatever its own text says: a</span>
+<span class="sd">      transport's may repeat a URL (:func:`hide_links` before showing it)</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">fal_client</span>  <span class="c1"># type: ignore[import-untyped]</span>
@@ -1096,6 +1209,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">headers</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">response_headers</span><span class="p">)</span> <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">response_headers</span> <span class="k">else</span> <span class="p">{}</span>
     <span class="n">body_text</span><span class="p">,</span> <span class="n">body_obj</span> <span class="o">=</span> <span class="n">_read_body</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
     <span class="n">body_lower</span> <span class="o">=</span> <span class="n">body_text</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">if</span> <span class="n">body_text</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="c1"># fal repeats the inputs it refuses, links included; `detail` keeps its whole answer</span>
+    <span class="n">said</span> <span class="o">=</span> <span class="n">hide_links</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">body_text</span> <span class="ow">or</span> <span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="p">))</span>
 
     <span class="n">common</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
         <span class="n">status_code</span><span class="o">=</span><span class="n">status</span><span class="p">,</span>
@@ -1108,42 +1223,42 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">403</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">p</span> <span class="ow">in</span> <span class="n">body_lower</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">_LOCK_PATTERNS</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">FalAccountLocked</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"fal account locked / unverified (HTTP 403): </span><span class="si">{</span><span class="n">body_text</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"fal account locked / unverified (HTTP 403): </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">url</span><span class="o">=</span><span class="s2">"https://fal.ai/dashboard/billing"</span><span class="p">,</span>
             <span class="o">**</span><span class="n">common</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">401</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">FalUnauthorized</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"unauthorized (HTTP 401) — check FAL_KEY: </span><span class="si">{</span><span class="n">body_text</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"unauthorized (HTTP 401) — check FAL_KEY: </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="o">**</span><span class="n">common</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">402</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">FalInsufficientFunds</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"insufficient funds (HTTP 402): </span><span class="si">{</span><span class="n">body_text</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"insufficient funds (HTTP 402): </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">url</span><span class="o">=</span><span class="s2">"https://fal.ai/dashboard/billing"</span><span class="p">,</span>
             <span class="o">**</span><span class="n">common</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">429</span><span class="p">:</span>
         <span class="n">retry_after</span> <span class="o">=</span> <span class="n">_parse_retry_after</span><span class="p">(</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"retry-after"</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">FalRateLimited</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"rate limited (HTTP 429): </span><span class="si">{</span><span class="n">body_text</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"rate limited (HTTP 429): </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="n">retry_after_s</span><span class="o">=</span><span class="n">retry_after</span><span class="p">,</span>
             <span class="o">**</span><span class="n">common</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="mi">400</span> <span class="o">&lt;=</span> <span class="n">status</span> <span class="o">&lt;</span> <span class="mi">500</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">FalBadRequest</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"bad request (HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">body_text</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"bad request (HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="o">**</span><span class="n">common</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">if</span> <span class="mi">500</span> <span class="o">&lt;=</span> <span class="n">status</span> <span class="o">&lt;</span> <span class="mi">600</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">FalServerError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"fal server error (HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">body_text</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"fal server error (HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="o">**</span><span class="n">common</span><span class="p">,</span>
         <span class="p">)</span>
 
     <span class="c1"># Unknown status — wrap conservatively but still surface specifics.</span>
     <span class="k">return</span> <span class="n">FalHTTPError</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">body_text</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="n">exc</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"HTTP </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">said</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
         <span class="o">**</span><span class="n">common</span><span class="p">,</span>
     <span class="p">)</span></div>
 

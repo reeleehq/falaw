@@ -8,9 +8,12 @@ falaw.errors
 
    .. autosummary::
    
+      failure_kind
+      hide_links
       import_fal_client
       import_httpx
       translate
+      url_host
    
    .. rubric:: Exceptions
 

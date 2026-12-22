@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=ab1379f9"></script>
+    <script src="../../_static/documentation_options.js?v=0f6bfde0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.116" />
+  <meta name="docsearch:version" content="0.0.117" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -738,7 +738,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">_LOCK_PATTERNS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">_LOCK_PATTERNS</span><span class="p">,</span> <span class="n">hide_links</span>
 
 
 <span class="n">_DEFAULT_PROBE_URL</span> <span class="o">=</span> <span class="s2">"https://rest.fal.ai/storage/auth/token?storage_type=fal-cdn-v3"</span>
@@ -830,6 +830,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">key</span> <span class="o">=</span> <span class="n">resolve_credential</span><span class="p">(</span>
         <span class="n">FAL_PROVIDER</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">,</span> <span class="n">env_var</span><span class="o">=</span><span class="n">FAL_KEY_ENVVARS</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span>
     <span class="p">)</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">key</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">AccountStatus</span><span class="p">(</span>
             <span class="n">ok</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
@@ -869,7 +870,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">status_code</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
             <span class="n">detail</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
             <span class="n">url</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-            <span class="n">error</span><span class="o">=</span><span class="nb">repr</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span>
+            <span class="n">error</span><span class="o">=</span><span class="n">hide_links</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">exc</span><span class="p">)),</span>
         <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">_classify_response</span><span class="p">(</span><span class="n">r</span><span class="p">)</span></div>
