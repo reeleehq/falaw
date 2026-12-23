@@ -438,12 +438,7 @@ def test_the_llm_is_told_that_what_it_leaves_out_goes(monkeypatch):
 
 def _with_media(c, **changes):
     """Character ``c`` as a reply that keeps its media gives it."""
-    d = {
-        k: v
-        for k, v in scene_to_dict(replace(SCENE, characters=(c,)))["characters"][
-            0
-        ].items()
-    }
+    d = scene_to_dict(replace(SCENE, characters=(c,)))["characters"][0]
     return {**d, **changes}
 
 
@@ -486,7 +481,6 @@ def test_a_new_line_without_an_id_keeps_the_speaker_it_gives(reply):
             "beats": [{"speaker": "Cy", "line": "New."}],
         }
     )
-    assert apply_note_to_scene(TROUPE, "one line")
     assert [b.speaker for b in apply_note_to_scene(TROUPE, "one line").beats] == ["Cy"]
 
 
@@ -511,7 +505,7 @@ def test_a_picture_that_two_share_does_not_tell_them_apart(reply):
         }
     )
     (una,) = apply_note_to_scene(scene, "only Una").characters
-    assert una.voice == Voice()
+    assert una.voice is None
 
 
 def test_namesakes_of_voice_keep_their_own_words_when_the_order_changes(reply):
@@ -530,16 +524,21 @@ def test_namesakes_of_voice_keep_their_own_words_when_the_order_changes(reply):
     ]
 
 
-@pytest.mark.parametrize("value", [7, ["a"], {"a": 1}])
-def test_a_new_shot_or_line_with_a_value_of_another_form_is_made(reply, value):
+@pytest.mark.parametrize("value, text", [(7, "7"), (["a", "b"], "a, b")])
+def test_a_new_shot_or_line_takes_a_number_or_a_list_as_text(reply, value, text):
     reply(
         {"shots": [{"description": value}], "beats": [{"line": value, "speaker": "Bo"}]}
     )
-    try:
-        edited = apply_note_to_scene(SCENE, "start again")
-    except ValueError:
-        return  # said plainly; never an AttributeError
-    assert edited.beats[0].id and edited.beats[0].speaker == "Bo"
+    edited = apply_note_to_scene(SCENE, "start again")
+    (beat,) = edited.beats
+    assert (beat.line, beat.speaker) == (text, "Bo") and beat.id
+    assert text in [shot.description for shot in edited.shots]
+
+
+def test_a_new_line_that_is_an_object_is_said_plainly(reply):
+    reply({"beats": [{"line": {"a": 1}, "speaker": "Bo"}]})
+    with pytest.raises(ValueError, match="no text in 'line'"):
+        apply_note_to_scene(SCENE, "start again")
 
 
 def test_no_name_is_not_the_name_none(reply):
