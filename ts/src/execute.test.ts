@@ -414,6 +414,7 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
     };
     const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = pathOf(String(input));
+      init?.signal?.throwIfAborted(); // as a real fetch: nothing is sent
       if (init?.method === 'PUT') return next(answers.cancel ?? [() => json({})], url === `${JOB}/cancel` ? 'cancel' : 'stray PUT');
       if (init?.method === 'POST') {
         return next([() => json({ request_id: 'r', status_url: `${JOB}/status`, response_url: JOB, cancel_url: `${JOB}/cancel` })], 'submit');
@@ -421,8 +422,8 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
       if (url.endsWith('/status')) return next(answers.status ?? [() => json({ status: 'COMPLETED' })], 'status');
       return next(answers.result ?? [() => json(RESULT)], 'result');
     }) as typeof globalThis.fetch;
-    const run = (opts: Partial<QueueTransportOptions> = {}) =>
-      queueTransport({ key: 'k', fetch, pollIntervalMs: 1, ...opts })(planGenerateImage({ prompt: 'x' }), {});
+    const run = (opts: Partial<QueueTransportOptions> = {}, signal?: AbortSignal) =>
+      queueTransport({ key: 'k', fetch, pollIntervalMs: 1, ...opts })(planGenerateImage({ prompt: 'x' }), { signal });
     return { calls, run };
   }
   const caught = async (run: Promise<unknown>): Promise<FalError> => {
@@ -452,21 +453,62 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
   }
 
   it('waits longer each time, never past timeoutMs, and 10 s at most', async () => {
-    const giveUpAfter = (opts: { maxRetries?: number; timeoutMs?: number }) =>
+    const giveUpAfter = (opts: Partial<QueueTransportOptions>) =>
       clocked(() => flaky({ status: [lost] }).run({ pollIntervalMs: 1000, ...opts }));
     expect(await giveUpAfter({})).toBe(1000 + 2000 + 4000 + 8000);
     expect(await giveUpAfter({ maxRetries: 6 })).toBe(1000 + 2000 + 4000 + 8000 + 10_000 + 10_000);
-    expect(await giveUpAfter({ timeoutMs: 5000 })).toBe(3000);
-    expect(await giveUpAfter({ maxRetries: Infinity, timeoutMs: 60_000 })).toBeLessThanOrEqual(60_000);
+    expect(await giveUpAfter({ timeoutMs: 5000 })).toBe(5000); // a last try at the end
+    expect(await giveUpAfter({ maxRetries: Infinity, timeoutMs: 60_000 })).toBe(60_000);
+    expect(await giveUpAfter({ pollIntervalMs: 20_000, maxRetries: 2 })).toBe(40_000);
   });
 
-  it('a cancel that hangs or fails does not hold the error back, and a failed one is sent again', async () => {
+  it('stops at timeoutMs after any number of retries', async () => {
+    let now = 0;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const q = flaky({
+      status: [
+        () => {
+          now += 1;
+          return lost();
+        },
+      ],
+    });
+    try {
+      await caught(q.run({ pollIntervalMs: 0, maxRetries: Infinity, timeoutMs: 1100 }));
+    } finally {
+      clock.mockRestore();
+    }
+    expect(q.calls.filter((c) => c === 'status')).toHaveLength(1100);
+  });
+
+  it('asks for a finished result past timeoutMs, until the caller aborts', async () => {
+    const late = flaky({ result: [lost, lost, lost, () => json(RESULT)] });
+    expect(await clocked(() => late.run({ pollIntervalMs: 1000, timeoutMs: 1000 }))).toBe(7000);
+    expect(late.calls.filter((c) => c === 'result')).toHaveLength(4);
+    const controller = new AbortController();
+    const aborted = flaky({
+      result: [
+        () => {
+          controller.abort();
+          return lost();
+        },
+      ],
+    });
+    const error = await caught(aborted.run({ maxRetries: Infinity }, controller.signal));
+    expect(error.message).toMatch(/aborted/);
+    expect(aborted.calls).toEqual(['submit', 'status', 'result']);
+  });
+
+  it('waits for the cancel to be sent, 2 s at most, and sends a failed one again a few times', async () => {
     const hangs = flaky({ status: [() => json({}, 401)], cancel: [() => new Promise<Response>(() => {})] });
-    expect(await clocked(() => hangs.run())).toBe(0);
+    expect(await clocked(() => hangs.run())).toBe(2000);
     expect(hangs.calls.at(-1)).toBe('cancel');
     const fails = flaky({ status: [() => json({}, 401)], cancel: [lost, lost, () => json({})] });
-    expect(await clocked(() => fails.run())).toBe(0);
+    expect(await clocked(() => fails.run({ pollIntervalMs: 1000 }))).toBe(2000);
     expect(fails.calls.filter((c) => c === 'cancel')).toHaveLength(3);
+    const never = flaky({ status: [() => json({}, 401)], cancel: [lost] });
+    expect(await clocked(() => never.run({ maxRetries: Infinity }))).toBeLessThanOrEqual(2000);
+    expect(never.calls.filter((c) => c === 'cancel')).toHaveLength(5);
   });
 
   it('a timeout, and a status fal does not document, cancel the job', async () => {

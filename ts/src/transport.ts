@@ -75,7 +75,8 @@ export interface QueueTransportOptions {
    * How many times a status or result request that failed in passing (connection lost,
    * HTTP 5xx, 408, 425 or 429, a garbled reply) is sent again, waiting `pollIntervalMs`,
    * then twice that, and so on up to 10 s (default 4). Waiting for a status ends at
-   * `timeoutMs` all the same. Submitting is never repeated: it would pay twice.
+   * `timeoutMs` all the same; a finished job's result is asked for until the retries run
+   * out or the caller aborts. Submitting is never repeated: it would pay twice.
    */
   readonly maxRetries?: number;
   /** Ask fal for the runner's log lines and emit them as `log` events (default `true`, as the Python side does). */
@@ -87,6 +88,7 @@ const DFLT_POLL_INTERVAL_MS = 1000;
 const DFLT_TIMEOUT_MS = 10 * 60 * 1000;
 const DFLT_MAX_RETRIES = 4;
 const MAX_RETRY_WAIT_MS = 10_000;
+const CANCEL_WAIT_MS = 2_000;
 /** 4xx codes that say "not now" rather than "no". */
 const TRANSIENT_CLIENT_STATUSES = [408, 425, 429];
 /** No queue position seen yet: unlike `null`, a value fal's JSON can never carry. */
@@ -160,35 +162,39 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
 
   /**
    * A request that is safe to repeat, sent again after a failure in passing: the job is
-   * paid for, so one lost connection must not lose it. `deadline` bounds the waits.
+   * paid for, so one lost connection must not lose it. It is sent a last time at
+   * `deadline`, if there is one.
    */
   async function persist(
     method: 'GET' | 'PUT',
     target: string,
-    { signal, deadline = Infinity }: { signal?: AbortSignal; deadline?: number } = {},
+    { signal, deadline = Infinity, retries = maxRetries }: { signal?: AbortSignal; deadline?: number; retries?: number } = {},
   ): Promise<Json> {
     for (let attempt = 0; ; attempt++) {
       try {
         return await request(method, target, undefined, signal);
       } catch (e) {
-        const wait = Math.min(pollInterval * 2 ** attempt, Math.max(pollInterval, MAX_RETRY_WAIT_MS));
-        if (signal?.aborted || attempt >= maxRetries || Date.now() + wait > deadline || !isTransient(e)) throw e;
-        await sleep(wait, signal);
+        const left = deadline - Date.now();
+        if (signal?.aborted || attempt >= retries || left <= 0 || !isTransient(e)) throw e;
+        const doubled = pollInterval * 2 ** Math.min(attempt, 30); // 0 * 2 ** 1024 is NaN
+        await sleep(Math.min(doubled, Math.max(pollInterval, MAX_RETRY_WAIT_MS), left), signal);
       }
     }
   }
 
   /**
    * Best-effort: tell fal to stop a job we will no longer collect, so it stops billing.
-   * Not awaited by the run: the caller gets the error at once, on a dead line too.
+   * Waited for at most `CANCEL_WAIT_MS`: long enough to be sent before a caller exits on
+   * the error, short enough not to hold the error back on a dead line. It goes on after.
    */
   async function cancel(submitted: QueueSubmission): Promise<void> {
     if (!submitted.cancel_url) return;
-    try {
-      await persist('PUT', submitted.cancel_url);
-    } catch {
+    const sent = persist('PUT', submitted.cancel_url, { retries: Math.min(maxRetries, DFLT_MAX_RETRIES) }).catch(() => {
       // the caller is already on an error path; a failed cancel adds nothing actionable
-    }
+    });
+    const waited = new AbortController();
+    await Promise.race([sent, sleep(CANCEL_WAIT_MS, waited.signal).catch(() => {})]);
+    waited.abort(); // leave no timer behind
   }
 
   return async (call, ctx) => {
@@ -278,7 +284,7 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
       return { raw, requestId };
     } catch (e) {
       const error = e instanceof FalError ? e : new FalError(String(e));
-      if (!ended) void cancel(submitted); // stop billing for a job nobody will collect
+      if (!ended) await cancel(submitted); // stop billing for a job nobody will collect
       return fail(error, metrics ? { metrics } : {});
     }
   };

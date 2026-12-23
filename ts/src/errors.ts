@@ -15,7 +15,7 @@ export interface FalJob {
 export class FalError extends Error {
   /** Set when the call failed after fal accepted it. If fal had finished the job, its result
    *  can still be fetched from `responseUrl` (with the key, or through the relay). If not,
-   *  fal was asked to cancel it, and whether it did is not known: ask `statusUrl`. */
+   *  fal was asked to cancel it, and that request may still arrive some seconds later. */
   job?: FalJob;
 
   constructor(
