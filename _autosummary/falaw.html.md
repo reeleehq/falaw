@@ -62,7 +62,7 @@ Leave notes for future sessions:
 | [`unsubscribe`](#falaw.unsubscribe)(callback)                              | Remove a previously [`subscribe()`](#falaw.subscribe)'d callback.                                                                                                                       |
 | [`animate_face`](#falaw.animate_face)(image_url, audio_url, \*[, ...])      | Animate a still face from audio.                                                                                                                                                                                   |
 | [`apply_note_to_beat`](#falaw.apply_note_to_beat)(beat, note, \*[, model])        | Use the LLM to apply a directorial note to a Beat.                                                                                                                                                                 |
-| [`apply_note_to_scene`](#falaw.apply_note_to_scene)(scene, note, \*[, model])      | Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.                                                                                                                                            |
+| [`apply_note_to_scene`](#falaw.apply_note_to_scene)(scene, note, \*[, model])      | Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`.                                                                                                                             |
 | [`beat_content_hash`](#falaw.beat_content_hash)(beat, \*[, character])           | Hash everything that affects how the beat *renders*.                                                                                                                                                               |
 | [`cache_get`](#falaw.cache_get)(application, arguments, \*[, ...])       | Return the raw fal response if cached, else None.                                                                                                                                                                  |
 | [`cache_put`](#falaw.cache_put)(application, arguments, raw, \*[, ...])  | Persist a fal response.                                                                                                                                                                                            |
@@ -1159,8 +1159,8 @@ What one eager LLM call cost — the record the eager path never kept.
 
 The falaw half of falaw#50’s option B: the eager [`llm_complete()`](#falaw.llm_complete)
 returned a bare string, so LLM spend was invisible to every accounting
-surface — not because estimates were `None`, but because \*nothing was
-recorded at all\* (the field signature: real dollars spent beside
+surface — not because estimates were `None`, but because *nothing was
+recorded at all* (the field signature: real dollars spent beside
 `plans: 0`). A caller that books receipts uses
 [`llm_complete_with_receipt()`](#falaw.llm_complete_with_receipt) and gets this alongside the text.
 
@@ -1172,8 +1172,8 @@ Field semantics, honest by construction:
   response’s usage block (OpenAI `prompt_tokens`/`completion_tokens`
   and Anthropic `input_tokens`/`output_tokens` shapes, normalized by
   [`falaw.llm_token_counts()`](#falaw.llm_token_counts), so an Anthropic `tokens_in` counts
-  > its cache reads and writes too). `None` means \*unrecorded by the
-  > provider response\* (absent or nonsense, e.g. negative), never zero.
+  > its cache reads and writes too). `None` means *unrecorded by the
+  > provider response* (absent or nonsense, e.g. negative), never zero.
 - `estimated_cost_usd` is `0.0` on a cache hit (nothing was billed),
   else fal’s published per-request price **for the routed model**, read
   off the rate table ([`falaw.llm_ceiling_usd()`](#falaw.llm_ceiling_usd)) — an estimate, not
@@ -1811,7 +1811,10 @@ Use the LLM to apply a directorial note to a Beat.
 
 ### falaw.apply_note_to_scene(scene, note, `*`, model='anthropic/claude-sonnet-4.5')
 
-Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.
+Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`.
+
+Reference pictures and voices stay those of `scene`, whatever the LLM answers: change
+them with `Scene.with_character` and `Scene.with_environment`.
 
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)
@@ -2100,8 +2103,8 @@ can change behind falaw’s back — and falaw decides that rather than asking
 the caller to know (reeleehq/falaw#23):
 
 1. **Immutable URL** (fal’s own — see `is_immutable_url()`) with a
-   remembered hash whose blob is present: returned immediately, \*\*no
-   network\*\*. This is what makes re-executing an already-cached plan free
+   remembered hash whose blob is present: returned immediately, **no
+   network**. This is what makes re-executing an already-cached plan free
    rather than re-downloading every clip.
 2. **Mutable URL** with a remembered hash: falaw **revalidates** — a
    conditional `GET` replaying the recorded `ETag` / `Last-Modified`
@@ -2379,8 +2382,8 @@ outcome per call instead of raising.
     run on a thread pool bounded by this number — a Plan is I/O-bound
     (an HTTP request that fal takes tens of seconds to answer), so
     threads are the right tool and the bound is what keeps a 200-call
-    fan-out from becoming 200 simultaneous paid requests. \*\*Chained
-    calls are never parallelised with their producers\*\*: a call holding
+    fan-out from becoming 200 simultaneous paid requests. **Chained
+    calls are never parallelised with their producers**: a call holding
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
@@ -2463,8 +2466,8 @@ something per call can zip against `report.outcomes` and stay aligned.
     once made, and pretending otherwise would discard results that were
     billed anyway.
   * **terms_context** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`TermsContext`](falaw.terms.html.md#falaw.terms.TermsContext)]) – Opt in to the terms ledger (falaw#16) at execution
-    time: every call’s `(application, backend)` is checked \*\*before
-    any call runs\*\*, whatever its backend, and one refusal raises
+    time: every call’s `(application, backend)` is checked **before
+    any call runs**, whatever its backend, and one refusal raises
     [`FalTermsViolation`](#falaw.FalTermsViolation) for the whole plan. Planning
     checks only the calls `plan_*` builds; this also covers plans
     rebuilt from dicts, edited, or given a non-default `backend`.
@@ -3015,6 +3018,8 @@ as `raw` only — callers can read `result.raw` for anything we miss.
 
 Convert prose screenplay text into a Scene IR via an LLM call.
 
+`title` and `style`, when given, are the scene’s, whatever the LLM answers.
+
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)
 
@@ -3065,8 +3070,8 @@ consumes call 1’s output. An empty set means the call is **independent** and
 may run concurrently with any other independent call, which is what
 `execute_isolated()` schedules on.
 
-Also the plan’s structural validator, and it runs \*\*before a cent is
-spent\*\*: a malformed reference used to surface only when execution reached
+Also the plan’s structural validator, and it runs **before a cent is
+spent**: a malformed reference used to surface only when execution reached
 the offending call, i.e. after every call before it had been billed.
 
 * **Raises:**

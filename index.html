@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=cdca99f8"></script>
+    <script src="_static/documentation_options.js?v=fa321392"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.121" />
+  <meta name="docsearch:version" content="0.0.122" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -450,7 +450,7 @@
 <p><code class="docutils literal notranslate"><span class="pre">ModelRecord.cost_estimate:</span> <span class="pre">CostEstimate</span> <span class="pre">|</span> <span class="pre">None</span></code> carries a structured <code class="docutils literal notranslate"><span class="pre">{kind,</span> <span class="pre">amount,</span> <span class="pre">currency}</span></code> price (kinds: <code class="docutils literal notranslate"><span class="pre">per_call</span> <span class="pre">|</span> <span class="pre">per_image</span> <span class="pre">|</span> <span class="pre">per_second</span> <span class="pre">|</span> <span class="pre">per_token</span> <span class="pre">|</span> <span class="pre">per_megapixel</span></code>); a <code class="docutils literal notranslate"><span class="pre">per_megapixel</span></code> record with <code class="docutils literal notranslate"><span class="pre">round_up_to</span></code> bills each image in whole steps of it, as fal states on those model pages. <code class="docutils literal notranslate"><span class="pre">estimate_scene_cost(scene)</span></code> sums per-call costs and returns a <code class="docutils literal notranslate"><span class="pre">CostRollup</span></code> with per-line breakdown. Models without a populated <code class="docutils literal notranslate"><span class="pre">cost_estimate</span></code> appear in the rollup’s <code class="docutils literal notranslate"><span class="pre">skipped</span></code> list so audits surface drift.</p>
 </section>
 <section id="pricing-a-direct-anthropic-openai-call">
-<span id="pricing-a-direct-anthropic--openai-call"></span><h3>Pricing a direct Anthropic / OpenAI call<a class="headerlink" href="#pricing-a-direct-anthropic-openai-call" title="Link to this heading">#</a></h3>
+<h3>Pricing a direct Anthropic / OpenAI call<a class="headerlink" href="#pricing-a-direct-anthropic-openai-call" title="Link to this heading">#</a></h3>
 <p>falaw prices calls made straight to the model vendor too, from one dated table (<code class="docutils literal notranslate"><span class="pre">falaw/data/first_party_llm_prices.json</span></code>), so an app does not keep its own copy:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">falaw</span><span class="w"> </span><span class="kn">import</span> <span class="n">llm_call_cost_usd</span>
 
@@ -634,7 +634,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 14:18 UTC from <a href="https://github.com/reeleehq/falaw/commit/74bdd9f8f331b829ce308058bb7657a59e30ffda">74bdd9f</a> (main) · falaw 0.0.121 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 19:03 UTC from <a href="https://github.com/reeleehq/falaw/commit/fbe31ef350e7963db07cce938a5d3afe0e066eb3">fbe31ef</a> (main) · falaw 0.0.122 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

@@ -169,8 +169,8 @@ Returns `{"added", "removed", "changed", "unchanged"}`: `added`/
 `removed` are sorted model-id lists; `changed` is a list of
 `{"model", "field", "old", "new", "source", "date"}` for every
 `_DIFFED_FIELDS` value that moved (`source`/`date` themselves
-are provenance, not a price fact, so they never appear as a \*diffed
-field\* even though every row gets a fresh stamp — but the *proposed*
+are provenance, not a price fact, so they never appear as a *diffed
+field* even though every row gets a fresh stamp — but the *proposed*
 row’s own `source`/`date` ride along on every change entry, so the
 human-readable diff carries where the new number came from, not just
 what it is); `unchanged` is a count.

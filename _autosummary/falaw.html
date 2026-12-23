@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cdca99f8"></script>
+    <script src="../_static/documentation_options.js?v=fa321392"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.121" />
+  <meta name="docsearch:version" content="0.0.122" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -564,7 +564,7 @@
 <td><p>Use the LLM to apply a directorial note to a Beat.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#falaw.apply_note_to_scene" title="falaw.apply_note_to_scene"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_note_to_scene</span></code></a>(scene, note, *[, model])</p></td>
-<td><p>Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.</p></td>
+<td><p>Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over <code class="docutils literal notranslate"><span class="pre">scene</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#falaw.beat_content_hash" title="falaw.beat_content_hash"><code class="xref py py-obj docutils literal notranslate"><span class="pre">beat_content_hash</span></code></a>(beat, *[, character])</p></td>
 <td><p>Hash everything that affects how the beat <em>renders</em>.</p></td>
@@ -2230,8 +2230,8 @@ row has no published upstream token rate.</p>
 <p>What one eager LLM call cost — the record the eager path never kept.</p>
 <p>The falaw half of falaw#50’s option B: the eager <a class="reference internal" href="#falaw.llm_complete" title="falaw.llm_complete"><code class="xref py py-func docutils literal notranslate"><span class="pre">llm_complete()</span></code></a>
 returned a bare string, so LLM spend was invisible to every accounting
-surface — not because estimates were <code class="docutils literal notranslate"><span class="pre">None</span></code>, but because *nothing was
-recorded at all* (the field signature: real dollars spent beside
+surface — not because estimates were <code class="docutils literal notranslate"><span class="pre">None</span></code>, but because <em>nothing was
+recorded at all</em> (the field signature: real dollars spent beside
 <code class="docutils literal notranslate"><span class="pre">plans:</span> <span class="pre">0</span></code>). A caller that books receipts uses
 <a class="reference internal" href="#falaw.llm_complete_with_receipt" title="falaw.llm_complete_with_receipt"><code class="xref py py-func docutils literal notranslate"><span class="pre">llm_complete_with_receipt()</span></code></a> and gets this alongside the text.</p>
 <p>Field semantics, honest by construction:</p>
@@ -2243,8 +2243,8 @@ response’s usage block (OpenAI <code class="docutils literal notranslate"><spa
 and Anthropic <code class="docutils literal notranslate"><span class="pre">input_tokens</span></code>/<code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> shapes, normalized by
 <a class="reference internal" href="#falaw.llm_token_counts" title="falaw.llm_token_counts"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.llm_token_counts()</span></code></a>, so an Anthropic <code class="docutils literal notranslate"><span class="pre">tokens_in</span></code> counts</p>
 <blockquote>
-<div><p>its cache reads and writes too). <code class="docutils literal notranslate"><span class="pre">None</span></code> means *unrecorded by the
-provider response* (absent or nonsense, e.g. negative), never zero.</p>
+<div><p>its cache reads and writes too). <code class="docutils literal notranslate"><span class="pre">None</span></code> means <em>unrecorded by the
+provider response</em> (absent or nonsense, e.g. negative), never zero.</p>
 </div></blockquote>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">estimated_cost_usd</span></code> is <code class="docutils literal notranslate"><span class="pre">0.0</span></code> on a cache hit (nothing was billed),
@@ -3088,7 +3088,9 @@ Claude-skill instructions, MCP tool descriptors, HTTP endpoints, etc.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="falaw.apply_note_to_scene">
 <span class="sig-prename descclassname"><span class="pre">falaw.</span></span><span class="sig-name descname"><span class="pre">apply_note_to_scene</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scene</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">note</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'anthropic/claude-sonnet-4.5'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/operations/llm.html#apply_note_to_scene"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.apply_note_to_scene" title="Link to this definition">#</a></dt>
-<dd><p>Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.</p>
+<dd><p>Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over <code class="docutils literal notranslate"><span class="pre">scene</span></code>.</p>
+<p>Reference pictures and voices stay those of <code class="docutils literal notranslate"><span class="pre">scene</span></code>, whatever the LLM answers: change
+them with <code class="docutils literal notranslate"><span class="pre">Scene.with_character</span></code> and <code class="docutils literal notranslate"><span class="pre">Scene.with_environment</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="falaw.scene.html#falaw.scene.Scene" title="falaw.scene.Scene"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scene</span></code></a></span></p>
@@ -3438,8 +3440,8 @@ can change behind falaw’s back — and falaw decides that rather than asking
 the caller to know (reeleehq/falaw#23):</p>
 <ol class="arabic simple">
 <li><p><strong>Immutable URL</strong> (fal’s own — see <code class="xref py py-func docutils literal notranslate"><span class="pre">is_immutable_url()</span></code>) with a
-remembered hash whose blob is present: returned immediately, **no
-network**. This is what makes re-executing an already-cached plan free
+remembered hash whose blob is present: returned immediately, <strong>no
+network</strong>. This is what makes re-executing an already-cached plan free
 rather than re-downloading every clip.</p></li>
 <li><p><strong>Mutable URL</strong> with a remembered hash: falaw <strong>revalidates</strong> — a
 conditional <code class="docutils literal notranslate"><span class="pre">GET</span></code> replaying the recorded <code class="docutils literal notranslate"><span class="pre">ETag</span></code> / <code class="docutils literal notranslate"><span class="pre">Last-Modified</span></code>
@@ -3746,8 +3748,8 @@ calling thread, exactly as it always has. Above 1, independent calls
 run on a thread pool bounded by this number — a Plan is I/O-bound
 (an HTTP request that fal takes tens of seconds to answer), so
 threads are the right tool and the bound is what keeps a 200-call
-fan-out from becoming 200 simultaneous paid requests. **Chained
-calls are never parallelised with their producers**: a call holding
+fan-out from becoming 200 simultaneous paid requests. <strong>Chained
+calls are never parallelised with their producers</strong>: a call holding
 a <code class="docutils literal notranslate"><span class="pre">&quot;&lt;from</span> <span class="pre">N&gt;&quot;</span></code> placeholder waits for call <code class="docutils literal notranslate"><span class="pre">N</span></code>. Two things to
 weigh before raising it: the vendor’s rate limit, and memory —
 materializing a media result peaks at roughly twice the asset’s size
@@ -3840,8 +3842,8 @@ in flight are <strong>not</strong> cancelled — a fal request cannot be recalle
 once made, and pretending otherwise would discard results that were
 billed anyway.</p></li>
 <li><p><strong>terms_context</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="falaw.terms.html#falaw.terms.TermsContext" title="falaw.terms.TermsContext"><code class="xref py py-class docutils literal notranslate"><span class="pre">TermsContext</span></code></a>]</span>) – Opt in to the terms ledger (falaw#16) at execution
-time: every call’s <code class="docutils literal notranslate"><span class="pre">(application,</span> <span class="pre">backend)</span></code> is checked **before
-any call runs**, whatever its backend, and one refusal raises
+time: every call’s <code class="docutils literal notranslate"><span class="pre">(application,</span> <span class="pre">backend)</span></code> is checked <strong>before
+any call runs</strong>, whatever its backend, and one refusal raises
 <a class="reference internal" href="#falaw.FalTermsViolation" title="falaw.FalTermsViolation"><code class="xref py py-class docutils literal notranslate"><span class="pre">FalTermsViolation</span></code></a> for the whole plan. Planning
 checks only the calls <code class="docutils literal notranslate"><span class="pre">plan_*</span></code> builds; this also covers plans
 rebuilt from dicts, edited, or given a non-default <code class="docutils literal notranslate"><span class="pre">backend</span></code>.</p></li>
@@ -4502,6 +4504,7 @@ as <code class="code docutils literal notranslate"><span class="pre">raw</span><
 <dt class="sig sig-object py" id="falaw.parse_screenplay">
 <span class="sig-prename descclassname"><span class="pre">falaw.</span></span><span class="sig-name descname"><span class="pre">parse_screenplay</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'anthropic/claude-sonnet-4.5'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/operations/llm.html#parse_screenplay"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.parse_screenplay" title="Link to this definition">#</a></dt>
 <dd><p>Convert prose screenplay text into a Scene IR via an LLM call.</p>
+<p><code class="docutils literal notranslate"><span class="pre">title</span></code> and <code class="docutils literal notranslate"><span class="pre">style</span></code>, when given, are the scene’s, whatever the LLM answers.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="falaw.scene.html#falaw.scene.Scene" title="falaw.scene.Scene"><code class="xref py py-class docutils literal notranslate"><span class="pre">Scene</span></code></a></span></p>
@@ -4566,8 +4569,8 @@ location, lighting, palette. The default model is Flux Kontext dev.</p>
 consumes call 1’s output. An empty set means the call is <strong>independent</strong> and
 may run concurrently with any other independent call, which is what
 <code class="xref py py-func docutils literal notranslate"><span class="pre">execute_isolated()</span></code> schedules on.</p>
-<p>Also the plan’s structural validator, and it runs **before a cent is
-spent**: a malformed reference used to surface only when execution reached
+<p>Also the plan’s structural validator, and it runs <strong>before a cent is
+spent</strong>: a malformed reference used to surface only when execution reached
 the offending call, i.e. after every call before it had been billed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>

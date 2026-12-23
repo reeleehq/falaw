@@ -23,8 +23,8 @@ side: `{1: "x"}` and `{"1": "x"}` dump to identical bytes, so two
 different argument dicts share a key. (`lacing` rejects the same case in
 its digests, for the same reason.)
 
-The rule this module enforces: \*\*a key-composition function must never have a
-“give up quietly” branch.\*\* [`canonical_blob()`](#falaw.canonical.canonical_blob) serializes with
+The rule this module enforces: **a key-composition function must never have a
+“give up quietly” branch.** [`canonical_blob()`](#falaw.canonical.canonical_blob) serializes with
 `sort_keys=True`, **no** `default`, `allow_nan=False`, and string-only
 mapping keys — anything else raises [`falaw.errors.FalNonCanonicalArgument`](falaw.errors.html.md#falaw.errors.FalNonCanonicalArgument)
 naming the offending path and type, so the failure is a diagnosable refusal at

@@ -111,8 +111,8 @@ append it to a scene-level Plan:
 Prefix marking a content hash where a cache key would otherwise hold a URL.
 
 Self-describing on purpose: a reader of a cache manifest can tell at a glance
-that an argument was keyed on *what the upstream produced* rather than \*where
-it was served from\*, and the prefixed form can never be confused with a
+that an argument was keyed on *what the upstream produced* rather than *where
+it was served from*, and the prefixed form can never be confused with a
 literal URL argument.
 
 ### falaw.plan.CacheStatus
@@ -571,8 +571,8 @@ outcome per call instead of raising.
     run on a thread pool bounded by this number — a Plan is I/O-bound
     (an HTTP request that fal takes tens of seconds to answer), so
     threads are the right tool and the bound is what keeps a 200-call
-    fan-out from becoming 200 simultaneous paid requests. \*\*Chained
-    calls are never parallelised with their producers\*\*: a call holding
+    fan-out from becoming 200 simultaneous paid requests. **Chained
+    calls are never parallelised with their producers**: a call holding
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
@@ -655,8 +655,8 @@ something per call can zip against `report.outcomes` and stay aligned.
     once made, and pretending otherwise would discard results that were
     billed anyway.
   * **terms_context** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`TermsContext`](falaw.terms.html.md#falaw.terms.TermsContext)]) – Opt in to the terms ledger (falaw#16) at execution
-    time: every call’s `(application, backend)` is checked \*\*before
-    any call runs\*\*, whatever its backend, and one refusal raises
+    time: every call’s `(application, backend)` is checked **before
+    any call runs**, whatever its backend, and one refusal raises
     [`FalTermsViolation`](falaw.html.md#falaw.FalTermsViolation) for the whole plan. Planning
     checks only the calls `plan_*` builds; this also covers plans
     rebuilt from dicts, edited, or given a non-default `backend`.
@@ -749,8 +749,8 @@ consumes call 1’s output. An empty set means the call is **independent** and
 may run concurrently with any other independent call, which is what
 [`execute_isolated()`](#falaw.plan.execute_isolated) schedules on.
 
-Also the plan’s structural validator, and it runs \*\*before a cent is
-spent\*\*: a malformed reference used to surface only when execution reached
+Also the plan’s structural validator, and it runs **before a cent is
+spent**: a malformed reference used to surface only when execution reached
 the offending call, i.e. after every call before it had been billed.
 
 * **Raises:**

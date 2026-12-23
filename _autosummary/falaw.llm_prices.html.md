@@ -13,8 +13,8 @@ a private copy of the same numbers and drifted; this is the one home.
 (5.0, True)
 ```
 
-The answer is `(usd, known)`. A model the table does not list is \*\*unknown,
-not free\*\*: it is priced at the dearest rates listed for that provider and
+The answer is `(usd, known)`. A model the table does not list is **unknown,
+not free**: it is priced at the dearest rates listed for that provider and
 `known` is `False`. The cost is then a *floor on a guess*, not a ceiling: an
 unlisted model can cost more than the dearest listed one (an older, pricier
 model). A spend cap can count it; a caller that must never under-count should

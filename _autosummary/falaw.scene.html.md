@@ -2,8 +2,8 @@
 
 Scene IR: the editable structure that survives all the way to the pixels.
 
-Design thesis (from the Directa Labs one-pager): a film stays in \*editable
-structure\* from idea to final cut. The creator authors a Scene as data.
+Design thesis (from the Directa Labs one-pager): a film stays in *editable
+structure* from idea to final cut. The creator authors a Scene as data.
 A directorial note becomes a single IR edit. The renderer picks it up
 and re-renders only what changed.
 

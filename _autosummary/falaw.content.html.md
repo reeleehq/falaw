@@ -27,8 +27,8 @@ This module is the single place falaw turns a URL into a content hash. It
   object store) — rather than growing a second blob store of its own;
 * remembers `url -> (content_hash, bytes_size, validators)` in a small
   on-disk index, so re-executing an already-cached plan does **not** re-download
-  anything. The index is a *hint*, never an identity, and it is only \*\*sound for
-  immutable URLs\*\* — so falaw decides, per URL, whether it may be trusted
+  anything. The index is a *hint*, never an identity, and it is only **sound for
+  immutable URLs** — so falaw decides, per URL, whether it may be trusted
   (reeleehq/falaw#23):
   - a **fal-served** URL is trusted outright, because fal guarantees a URL is
     minted per upload and therefore never re-points at different bytes;
@@ -167,8 +167,8 @@ can change behind falaw’s back — and falaw decides that rather than asking
 the caller to know (reeleehq/falaw#23):
 
 1. **Immutable URL** (fal’s own — see [`is_immutable_url()`](#falaw.content.is_immutable_url)) with a
-   remembered hash whose blob is present: returned immediately, \*\*no
-   network\*\*. This is what makes re-executing an already-cached plan free
+   remembered hash whose blob is present: returned immediately, **no
+   network**. This is what makes re-executing an already-cached plan free
    rather than re-downloading every clip.
 2. **Mutable URL** with a remembered hash: falaw **revalidates** — a
    conditional `GET` replaying the recorded `ETag` / `Last-Modified`

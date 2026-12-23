@@ -51,8 +51,8 @@ comfy *flavor* is the graph **template** and never opens a socket; a
 
 `executor(application, arguments, *, on_event=None) -> dict` — the same
 shape [`falaw.core.call_fal()`](falaw.core.html.md#falaw.core.call_fal) returns: the vendor’s raw response, ready
-for the existing artifact converter. An executor’s only job is \*making the
-call\*; it must not attempt caching (the registry sits below the cache) or
+for the existing artifact converter. An executor’s only job is *making the
+call*; it must not attempt caching (the registry sits below the cache) or
 artifact conversion (`execute` owns that, uniformly across backends).
 A run’s metrics reach a plan’s [`CallOutcome`](falaw.html.md#falaw.CallOutcome) only when the
 executor emits its `done` event through [`falaw.events.emit()`](falaw.events.html.md#falaw.events.emit) on the

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cdca99f8"></script>
+    <script src="../_static/documentation_options.js?v=fa321392"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.121" />
+  <meta name="docsearch:version" content="0.0.122" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -504,8 +504,8 @@ comfy <em>flavor</em> is the graph <strong>template</strong> and never opens a s
 <span class="sig-prename descclassname"><span class="pre">falaw.backends.</span></span><span class="sig-name descname"><span class="pre">BackendExecutor</span></span><a class="headerlink" href="#falaw.backends.BackendExecutor" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">executor(application,</span> <span class="pre">arguments,</span> <span class="pre">*,</span> <span class="pre">on_event=None)</span> <span class="pre">-&gt;</span> <span class="pre">dict</span></code> — the same
 shape <a class="reference internal" href="falaw.core.html#falaw.core.call_fal" title="falaw.core.call_fal"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.core.call_fal()</span></code></a> returns: the vendor’s raw response, ready
-for the existing artifact converter. An executor’s only job is *making the
-call*; it must not attempt caching (the registry sits below the cache) or
+for the existing artifact converter. An executor’s only job is <em>making the
+call</em>; it must not attempt caching (the registry sits below the cache) or
 artifact conversion (<code class="docutils literal notranslate"><span class="pre">execute</span></code> owns that, uniformly across backends).
 A run’s metrics reach a plan’s <a class="reference internal" href="falaw.html#falaw.CallOutcome" title="falaw.CallOutcome"><code class="xref py py-class docutils literal notranslate"><span class="pre">CallOutcome</span></code></a> only when the
 executor emits its <code class="docutils literal notranslate"><span class="pre">done</span></code> event through <a class="reference internal" href="falaw.events.html#falaw.events.emit" title="falaw.events.emit"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.events.emit()</span></code></a> on the

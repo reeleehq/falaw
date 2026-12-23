@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cdca99f8"></script>
+    <script src="../_static/documentation_options.js?v=fa321392"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.121" />
+  <meta name="docsearch:version" content="0.0.122" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -472,8 +472,8 @@ content-addressed, <code class="docutils literal notranslate"><span class="pre">
 object store) — rather than growing a second blob store of its own;</p></li>
 <li><p>remembers <code class="docutils literal notranslate"><span class="pre">url</span> <span class="pre">-&gt;</span> <span class="pre">(content_hash,</span> <span class="pre">bytes_size,</span> <span class="pre">validators)</span></code> in a small
 on-disk index, so re-executing an already-cached plan does <strong>not</strong> re-download
-anything. The index is a <em>hint</em>, never an identity, and it is only **sound for
-immutable URLs** — so falaw decides, per URL, whether it may be trusted
+anything. The index is a <em>hint</em>, never an identity, and it is only <strong>sound for
+immutable URLs</strong> — so falaw decides, per URL, whether it may be trusted
 (reeleehq/falaw#23):</p>
 <ul class="simple">
 <li><p>a <strong>fal-served</strong> URL is trusted outright, because fal guarantees a URL is
@@ -642,8 +642,8 @@ can change behind falaw’s back — and falaw decides that rather than asking
 the caller to know (reeleehq/falaw#23):</p>
 <ol class="arabic simple">
 <li><p><strong>Immutable URL</strong> (fal’s own — see <a class="reference internal" href="#falaw.content.is_immutable_url" title="falaw.content.is_immutable_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_immutable_url()</span></code></a>) with a
-remembered hash whose blob is present: returned immediately, **no
-network**. This is what makes re-executing an already-cached plan free
+remembered hash whose blob is present: returned immediately, <strong>no
+network</strong>. This is what makes re-executing an already-cached plan free
 rather than re-downloading every clip.</p></li>
 <li><p><strong>Mutable URL</strong> with a remembered hash: falaw <strong>revalidates</strong> — a
 conditional <code class="docutils literal notranslate"><span class="pre">GET</span></code> replaying the recorded <code class="docutils literal notranslate"><span class="pre">ETag</span></code> / <code class="docutils literal notranslate"><span class="pre">Last-Modified</span></code>

@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 14:18 UTC** from commit 74bdd9f on branch main, for **falaw 0.0.121** (from pyproject.toml).
+This documentation was built on **2026-12-23 19:03 UTC** from commit fbe31ef on branch main, for **falaw 0.0.122** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 74bdd9f8f331b829ce308058bb7657a59e30ffda |
+| Commit              | fbe31ef350e7963db07cce938a5d3afe0e066eb3 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,15 +20,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 51353590841                                                                   |
+| Run          | 51413543141                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 74bdd9f8f331b829ce308058bb7657a59e30ffda (in the history of the built commit) |
+| Event commit | fbe31ef350e7963db07cce938a5d3afe0e066eb3 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -47,14 +47,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.121, the same as the documented version.
+Latest release: 0.0.122, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 74bdd9f8f331b829ce308058bb7657a59e30ffda
-pip install "epythet==0.2.26"
+git checkout fbe31ef350e7963db07cce938a5d3afe0e066eb3
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

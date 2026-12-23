@@ -12,12 +12,12 @@ plain Python (str or parsed dict).
 
 ### Functions
 
-| [`apply_note_to_beat`](#falaw.operations.llm.apply_note_to_beat)(beat, note, \*[, model])       | Use the LLM to apply a directorial note to a Beat.                      |
-|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [`apply_note_to_scene`](#falaw.operations.llm.apply_note_to_scene)(scene, note, \*[, model])     | Apply a cross-cutting note: LLM proposes per-beat edits, we apply them. |
-| [`llm_complete`](#falaw.operations.llm.llm_complete)(prompt, \*[, system, model, ...])    | Single-shot LLM completion.                                             |
-| [`llm_complete_with_receipt`](#falaw.operations.llm.llm_complete_with_receipt)(prompt, \*[, ...])      | Single-shot LLM completion that also reports what it cost.              |
-| [`parse_screenplay`](#falaw.operations.llm.parse_screenplay)(text, \*[, title, style, model]) | Convert prose screenplay text into a Scene IR via an LLM call.          |
+| [`apply_note_to_beat`](#falaw.operations.llm.apply_note_to_beat)(beat, note, \*[, model])       | Use the LLM to apply a directorial note to a Beat.                                     |
+|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| [`apply_note_to_scene`](#falaw.operations.llm.apply_note_to_scene)(scene, note, \*[, model])     | Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`. |
+| [`llm_complete`](#falaw.operations.llm.llm_complete)(prompt, \*[, system, model, ...])    | Single-shot LLM completion.                                                            |
+| [`llm_complete_with_receipt`](#falaw.operations.llm.llm_complete_with_receipt)(prompt, \*[, ...])      | Single-shot LLM completion that also reports what it cost.                             |
+| [`parse_screenplay`](#falaw.operations.llm.parse_screenplay)(text, \*[, title, style, model]) | Convert prose screenplay text into a Scene IR via an LLM call.                         |
 
 ### Classes
 
@@ -32,8 +32,8 @@ What one eager LLM call cost — the record the eager path never kept.
 
 The falaw half of falaw#50’s option B: the eager [`llm_complete()`](#falaw.operations.llm.llm_complete)
 returned a bare string, so LLM spend was invisible to every accounting
-surface — not because estimates were `None`, but because \*nothing was
-recorded at all\* (the field signature: real dollars spent beside
+surface — not because estimates were `None`, but because *nothing was
+recorded at all* (the field signature: real dollars spent beside
 `plans: 0`). A caller that books receipts uses
 [`llm_complete_with_receipt()`](#falaw.operations.llm.llm_complete_with_receipt) and gets this alongside the text.
 
@@ -45,8 +45,8 @@ Field semantics, honest by construction:
   response’s usage block (OpenAI `prompt_tokens`/`completion_tokens`
   and Anthropic `input_tokens`/`output_tokens` shapes, normalized by
   [`falaw.llm_token_counts()`](falaw.html.md#falaw.llm_token_counts), so an Anthropic `tokens_in` counts
-  > its cache reads and writes too). `None` means \*unrecorded by the
-  > provider response\* (absent or nonsense, e.g. negative), never zero.
+  > its cache reads and writes too). `None` means *unrecorded by the
+  > provider response* (absent or nonsense, e.g. negative), never zero.
 - `estimated_cost_usd` is `0.0` on a cache hit (nothing was billed),
   else fal’s published per-request price **for the routed model**, read
   off the rate table ([`falaw.llm_ceiling_usd()`](falaw.html.md#falaw.llm_ceiling_usd)) — an estimate, not
@@ -97,7 +97,10 @@ Use the LLM to apply a directorial note to a Beat.
 
 ### falaw.operations.llm.apply_note_to_scene(scene, note, `*`, model='anthropic/claude-sonnet-4.5')
 
-Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.
+Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`.
+
+Reference pictures and voices stay those of `scene`, whatever the LLM answers: change
+them with `Scene.with_character` and `Scene.with_environment`.
 
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)
@@ -130,6 +133,8 @@ keeps the one string-returning `llm_complete`.
 ### falaw.operations.llm.parse_screenplay(text, `*`, title='', style='', model='anthropic/claude-sonnet-4.5')
 
 Convert prose screenplay text into a Scene IR via an LLM call.
+
+`title` and `style`, when given, are the scene’s, whatever the LLM answers.
 
 * **Return type:**
   [`Scene`](falaw.scene.html.md#falaw.scene.Scene)

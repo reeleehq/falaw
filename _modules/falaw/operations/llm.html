@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=cdca99f8"></script>
+    <script src="../../../_static/documentation_options.js?v=fa321392"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.121" />
+  <meta name="docsearch:version" content="0.0.122" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -728,7 +728,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">replace</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">NamedTuple</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..cache</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_call_fal</span>
@@ -737,7 +738,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..llm_rates</span><span class="w"> </span><span class="kn">import</span> <span class="n">llm_cost_bases</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..routing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ANY_LLM</span><span class="p">,</span> <span class="n">routed_model</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_model</span><span class="p">,</span> <span class="n">register_tool</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">..scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beat</span><span class="p">,</span> <span class="n">Scene</span><span class="p">,</span> <span class="n">beat_id</span><span class="p">,</span> <span class="n">make_beat</span><span class="p">,</span> <span class="n">make_shot</span><span class="p">,</span> <span class="n">shot_id</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">Beat</span><span class="p">,</span> <span class="n">Character</span><span class="p">,</span> <span class="n">Environment</span><span class="p">,</span> <span class="n">Scene</span><span class="p">,</span> <span class="n">Shot</span><span class="p">,</span> <span class="n">beat_id</span><span class="p">,</span> <span class="n">shot_id</span>
 
 <span class="n">_DEFAULT_LLM</span> <span class="o">=</span> <span class="n">ANY_LLM</span>
 <span class="c1"># Valid any-llm OpenRouter ids (as of mid-2026); see fal-ai/any-llm schema.</span>
@@ -1168,7 +1169,10 @@ window.runMermaid = runMermaid;</script>
     <span class="n">style</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_DEFAULT_MODEL</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scene</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert prose screenplay text into a Scene IR via an LLM call."""</span>
+<span class="w">    </span><span class="sd">"""Convert prose screenplay text into a Scene IR via an LLM call.</span>
+
+<span class="sd">    ``title`` and ``style``, when given, are the scene's, whatever the LLM answers.</span>
+<span class="sd">    """</span>
     <span class="n">user_prompt_lines</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
         <span class="n">user_prompt_lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Working title: </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -1185,11 +1189,8 @@ window.runMermaid = runMermaid;</script>
         <span class="n">temperature</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parsed</span> <span class="o">=</span> <span class="n">_parse_json_loose</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">_scene_from_llm_dict</span><span class="p">(</span>
-        <span class="n">parsed</span><span class="p">,</span>
-        <span class="n">default_title</span><span class="o">=</span><span class="n">title</span> <span class="ow">or</span> <span class="n">parsed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"Untitled"</span><span class="p">),</span>
-        <span class="n">default_style</span><span class="o">=</span><span class="n">style</span> <span class="ow">or</span> <span class="n">parsed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"style"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-    <span class="p">)</span></div>
+    <span class="n">scene</span> <span class="o">=</span> <span class="n">_scene_from_llm_dict</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">original</span><span class="o">=</span><span class="n">Scene</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Untitled"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span> <span class="ow">or</span> <span class="n">scene</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">style</span> <span class="ow">or</span> <span class="n">scene</span><span class="o">.</span><span class="n">style</span><span class="p">)</span></div>
 
 
 
@@ -1212,82 +1213,369 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_scene_from_llm_dict</span><span class="p">(</span><span class="n">d</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">default_title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default_style</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scene</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">..scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">Character</span><span class="p">,</span> <span class="n">Environment</span>
+<span class="c1">#: What an LLM may write in each entity. The rest of an entity (a character's reference</span>
+<span class="c1">#: picture and voice, an environment's reference picture) is never taken from a reply: a</span>
+<span class="c1">#: link copied by a model may come back changed, and the next render is paid for.</span>
+<span class="n">_LLM_FIELDS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">Character</span><span class="p">:</span> <span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">"style_notes"</span><span class="p">),</span>
+    <span class="n">Environment</span><span class="p">:</span> <span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">"time_of_day"</span><span class="p">,</span> <span class="s2">"lighting"</span><span class="p">),</span>
+    <span class="n">Shot</span><span class="p">:</span> <span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">"framing"</span><span class="p">,</span> <span class="s2">"environment"</span><span class="p">,</span> <span class="s2">"characters"</span><span class="p">,</span> <span class="s2">"camera"</span><span class="p">,</span> <span class="s2">"notes"</span><span class="p">),</span>
+    <span class="n">Beat</span><span class="p">:</span> <span class="p">(</span><span class="s2">"speaker"</span><span class="p">,</span> <span class="s2">"line"</span><span class="p">,</span> <span class="s2">"action"</span><span class="p">,</span> <span class="s2">"emotion"</span><span class="p">,</span> <span class="s2">"shot_id"</span><span class="p">,</span> <span class="s2">"duration_s"</span><span class="p">,</span> <span class="s2">"notes"</span><span class="p">),</span>
+    <span class="n">Scene</span><span class="p">:</span> <span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"style"</span><span class="p">,</span> <span class="s2">"notes"</span><span class="p">),</span>
+<span class="p">}</span>
 
-    <span class="n">chars</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
-        <span class="n">Character</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">description</span><span class="o">=</span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
-        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"characters"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
-    <span class="p">)</span>
-    <span class="n">envs</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
-        <span class="n">Environment</span><span class="p">(</span>
-            <span class="n">name</span><span class="o">=</span><span class="n">e</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span>
-            <span class="n">description</span><span class="o">=</span><span class="n">e</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-            <span class="n">time_of_day</span><span class="o">=</span><span class="n">e</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"time_of_day"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_llm_edits</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">given</span><span class="p">:</span> <span class="nb">dict</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``entity`` with the fields of the reply ``given`` that an LLM may write."""</span>
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="o">**</span><span class="n">_llm_edits</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">entity</span><span class="p">),</span> <span class="n">given</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_llm_edits</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">given</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The fields of a ``kind`` that the reply ``given`` edits, with their values.</span>
+
+<span class="sd">    A null is no edit, nor is a true or false, an empty value of the wrong type, or a</span>
+<span class="sd">    duration that is not a number of seconds. A list of texts is one text.</span>
+<span class="sd">    """</span>
+    <span class="n">edits</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_LLM_FIELDS</span><span class="p">[</span><span class="n">kind</span><span class="p">]:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">given</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"duration_s"</span><span class="p">:</span>
+            <span class="n">is_number</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">is_number</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">sys</span><span class="o">.</span><span class="n">float_info</span><span class="o">.</span><span class="n">max</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"characters"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="p">{}):</span>
+                <span class="k">continue</span>
+            <span class="n">_check_list</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">of</span><span class="o">=</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">),</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">([],</span> <span class="p">{}):</span>
+            <span class="k">continue</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">list</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The LLM's reply has no text in </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">edits</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+    <span class="k">return</span> <span class="n">edits</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_list</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">of</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">of</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">value</span><span class="p">):</span>
+        <span class="n">kind</span> <span class="o">=</span> <span class="s2">"objects"</span> <span class="k">if</span> <span class="n">of</span> <span class="ow">is</span> <span class="nb">dict</span> <span class="k">else</span> <span class="s2">"names"</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"The LLM's reply has no list of </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span>
         <span class="p">)</span>
-        <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"environments"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_text</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_key_in</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The id or name in ``item`` as text (a model may write 1 for "1"), or ""."""</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The LLM's reply has no text in </span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_media_in</span><span class="p">(</span><span class="n">d</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The reference picture and the voice in ``d``, without a voice's empty fields."""</span>
+    <span class="n">voice</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"voice"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">voice</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="n">voice</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">voice</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"reference_image_url"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">voice</span> <span class="ow">or</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_edited_entities</span><span class="p">(</span>
+    <span class="n">originals</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">given</span><span class="p">:</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">new</span><span class="p">,</span> <span class="n">used</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The entities of a reply, and what became of the keys that are gone.</span>
+
+<span class="sd">    Each one ``given`` is laid over the original with its ``key``, picture and voice (of</span>
+<span class="sd">    those two, what the reply does not mention does not count, unless another item has</span>
+<span class="sd">    them), else over the one with its picture and voice (a new name for it), else over the</span>
+<span class="sd">    one with its ``key`` (the nth of that key over the nth). ``new(item, index)`` makes the</span>
+<span class="sd">    others.</span>
+<span class="sd">    An original left out is dropped, unless its key is in ``used``: what still refers to</span>
+<span class="sd">    it needs it.</span>
+
+<span class="sd">    The second value maps the key of each original that has another now to that one, and</span>
+<span class="sd">    of each that is gone to None. Of namesakes, the first one counts.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">given</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">given</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="p">{}):</span>
+        <span class="k">return</span> <span class="n">originals</span><span class="p">,</span> <span class="p">{}</span>
+    <span class="n">_check_list</span><span class="p">(</span><span class="n">given</span><span class="p">,</span> <span class="n">of</span><span class="o">=</span><span class="nb">dict</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="n">_key_in</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">given</span><span class="p">]</span>
+    <span class="n">left_out</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">originals</span><span class="p">))</span>
+
+    <span class="n">has_media</span> <span class="o">=</span> <span class="n">originals</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">originals</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"reference_image_url"</span><span class="p">)</span>
+    <span class="n">its_media</span> <span class="o">=</span> <span class="p">[</span><span class="n">_media_in</span><span class="p">(</span><span class="n">asdict</span><span class="p">(</span><span class="n">o</span><span class="p">))</span> <span class="k">if</span> <span class="n">has_media</span> <span class="k">else</span> <span class="p">()</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">originals</span><span class="p">]</span>
+    <span class="n">pictures</span> <span class="o">=</span> <span class="p">[</span><span class="n">media</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">media</span> <span class="ow">in</span> <span class="n">its_media</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">media</span><span class="p">)]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_its_media</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">place</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Both must be the same, a missing one too: two characters may share a voice.</span>
+<span class="sd">        A picture that only one has is enough when the reply gives no voice."""</span>
+        <span class="n">media</span><span class="p">,</span> <span class="n">its</span> <span class="o">=</span> <span class="n">_media_in</span><span class="p">(</span><span class="n">given</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="n">its_media</span><span class="p">[</span><span class="n">place</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">its</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
+            <span class="n">media</span> <span class="o">==</span> <span class="n">its</span>
+            <span class="ow">or</span> <span class="p">(</span>
+                <span class="nb">bool</span><span class="p">(</span><span class="n">its</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="ow">and</span> <span class="n">media</span> <span class="o">==</span> <span class="p">(</span><span class="n">its</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="n">pictures</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">its</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_not_other_media</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">place</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""What the item mentions is the same, and there is an original with this media</span>
+<span class="sd">        for each other item that has it too."""</span>
+        <span class="n">its</span> <span class="o">=</span> <span class="n">its_media</span><span class="p">[</span><span class="n">place</span><span class="p">]</span>
+        <span class="n">mentioned</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="ow">in</span> <span class="n">given</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"reference_image_url"</span><span class="p">,</span> <span class="s2">"voice"</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="n">mine</span> <span class="o">==</span> <span class="n">theirs</span>
+            <span class="k">for</span> <span class="n">mine</span><span class="p">,</span> <span class="n">theirs</span><span class="p">,</span> <span class="n">said</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">_media_in</span><span class="p">(</span><span class="n">given</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="n">its</span><span class="p">,</span> <span class="n">mentioned</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">said</span>
+        <span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">its</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="nb">sum</span><span class="p">(</span>
+                <span class="n">is_its_media</span><span class="p">(</span><span class="n">j</span><span class="p">,</span> <span class="n">place</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">given</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">j</span> <span class="o">!=</span> <span class="n">i</span> <span class="ow">and</span> <span class="n">j</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">found</span>
+            <span class="p">)</span>
+            <span class="o">&lt;</span> <span class="nb">sum</span><span class="p">(</span><span class="n">its_media</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">==</span> <span class="n">its</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">left_out</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_its_key</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">place</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">originals</span><span class="p">[</span><span class="n">place</span><span class="p">],</span> <span class="n">key</span><span class="p">)</span> <span class="o">==</span> <span class="n">keys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+    <span class="n">found</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># the place in ``given``: (the place in ``originals``, the original)</span>
+    <span class="n">passes</span> <span class="o">=</span> <span class="p">[(</span><span class="n">is_its_key</span><span class="p">,)]</span>
+    <span class="k">if</span> <span class="n">has_media</span><span class="p">:</span>
+        <span class="n">passes</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="n">is_its_key</span><span class="p">,</span> <span class="n">is_its_media</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">is_its_key</span><span class="p">,</span> <span class="n">is_not_other_media</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">is_its_media</span><span class="p">,),</span>
+            <span class="p">(</span><span class="n">is_its_key</span><span class="p">,),</span>
+        <span class="p">]</span>
+    <span class="k">for</span> <span class="n">checks</span> <span class="ow">in</span> <span class="n">passes</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">given</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">found</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">keys</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                <span class="k">continue</span>
+            <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="p">(</span><span class="n">place</span><span class="p">,</span> <span class="n">original</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">left_out</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">check</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">place</span><span class="p">)</span> <span class="k">for</span> <span class="n">check</span> <span class="ow">in</span> <span class="n">checks</span><span class="p">):</span>
+                    <span class="n">found</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">left_out</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+                    <span class="k">break</span>
+    <span class="k">if</span> <span class="n">has_media</span><span class="p">:</span>
+        <span class="c1"># Without picture and voice, only who is left over says who got another name.</span>
+        <span class="n">taken</span> <span class="o">=</span> <span class="p">{</span><span class="n">keys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">found</span><span class="p">}</span>
+        <span class="n">without_media</span> <span class="o">=</span> <span class="p">[</span><span class="n">o</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">left_out</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">its_media</span><span class="p">[</span><span class="n">o</span><span class="p">[</span><span class="mi">0</span><span class="p">]])]</span>
+        <span class="n">unknown</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">i</span>
+            <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">given</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">found</span> <span class="ow">and</span> <span class="n">keys</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">_media_in</span><span class="p">(</span><span class="n">item</span><span class="p">))</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">without_media</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">without_media</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">key</span><span class="p">)</span> <span class="ow">in</span> <span class="n">taken</span><span class="p">:</span>
+                <span class="n">left_out</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">without_media</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+                <span class="n">found</span><span class="p">[</span><span class="n">unknown</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">=</span> <span class="n">without_media</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">now</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">i</span><span class="p">:</span> <span class="n">found</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">now</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">key</span><span class="p">),</span> <span class="n">keys</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="n">edited</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># (the place in ``originals`` or None, the entity)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">given</span><span class="p">):</span>
+        <span class="n">place</span><span class="p">,</span> <span class="n">original</span> <span class="o">=</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">original</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">original</span> <span class="o">=</span> <span class="n">new</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">original</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">keys</span><span class="p">[</span><span class="n">i</span><span class="p">]})</span>
+        <span class="n">edited</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">place</span><span class="p">,</span> <span class="n">_with_llm_edits</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">item</span><span class="p">)))</span>
+
+    <span class="n">kept</span> <span class="o">=</span> <span class="p">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">edited</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">place</span><span class="p">,</span> <span class="n">original</span> <span class="ow">in</span> <span class="n">left_out</span><span class="p">:</span>
+        <span class="n">its_key</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">its_key</span> <span class="ow">in</span> <span class="n">used</span> <span class="ow">and</span> <span class="n">its_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">:</span>
+            <span class="n">edited</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span>
+                <span class="n">_place_among</span><span class="p">([</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">edited</span><span class="p">],</span> <span class="n">place</span><span class="p">),</span> <span class="p">(</span><span class="n">place</span><span class="p">,</span> <span class="n">original</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">p</span> <span class="o">&lt;</span> <span class="n">place</span> <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">o</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span> <span class="o">==</span> <span class="n">its_key</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">found</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="p">):</span>
+                <span class="n">now</span><span class="p">[</span><span class="n">its_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">its_key</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">now</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">its_key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">entity</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">edited</span><span class="p">),</span> <span class="n">now</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_names_now</span><span class="p">(</span><span class="n">now</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">entities</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``now`` for a name the reply gives: one that somebody has stays, it may be the new</span>
+<span class="sd">    name of another."""</span>
+    <span class="n">names</span> <span class="o">=</span> <span class="p">{</span><span class="n">entity</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">entities</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">old</span><span class="p">:</span> <span class="n">new</span> <span class="k">for</span> <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="ow">in</span> <span class="n">now</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">old</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_place_among</span><span class="p">(</span><span class="n">places</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">place</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Where ``place`` goes: after the nearest earlier one, else before the next one.</span>
+
+<span class="sd">    &gt;&gt;&gt; _place_among([None, 0, None, 2], 1)</span>
+<span class="sd">    2</span>
+<span class="sd">    &gt;&gt;&gt; _place_among([None, 2], 1)</span>
+<span class="sd">    1</span>
+<span class="sd">    &gt;&gt;&gt; _place_among([None], 1)</span>
+<span class="sd">    1</span>
+<span class="sd">    """</span>
+    <span class="n">earlier</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">places</span> <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">&lt;</span> <span class="n">place</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">earlier</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">places</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">earlier</span><span class="p">))</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">later</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">places</span> <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">places</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">later</span><span class="p">))</span> <span class="k">if</span> <span class="n">later</span> <span class="k">else</span> <span class="nb">len</span><span class="p">(</span><span class="n">places</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_scene_from_llm_dict</span><span class="p">(</span><span class="n">d</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">original</span><span class="p">:</span> <span class="n">Scene</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scene</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``original`` with the scene of an LLM reply laid over it.</span>
+
+<span class="sd">    What the reply does not say (a whole list, an entity's field) stays as it was.</span>
+<span class="sd">    """</span>
+    <span class="n">lists</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"characters"</span><span class="p">,</span> <span class="s2">"environments"</span><span class="p">,</span> <span class="s2">"shots"</span><span class="p">,</span> <span class="s2">"beats"</span><span class="p">}</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"scene"</span><span class="p">),</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">lists</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="s2">"scene"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">{</span><span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">Scene</span><span class="p">)}</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">d</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The LLM's reply is not a scene: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">d</span><span class="p">)[:</span><span class="mi">200</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="c1"># A scene made from an earlier reply may have numbers for ids and names.</span>
+    <span class="n">beats</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_edited_entities</span><span class="p">(</span>
+        <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">replace</span><span class="p">(</span>
+                <span class="n">b</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="n">_text</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">id</span><span class="p">),</span> <span class="n">shot_id</span><span class="o">=</span><span class="n">_text</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">shot_id</span><span class="p">),</span> <span class="n">speaker</span><span class="o">=</span><span class="n">_text</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">speaker</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">original</span><span class="o">.</span><span class="n">beats</span>
+        <span class="p">),</span>
+        <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"beats"</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"beats"</span><span class="p">,</span>
+        <span class="n">key</span><span class="o">=</span><span class="s2">"id"</span><span class="p">,</span>
+        <span class="n">new</span><span class="o">=</span><span class="k">lambda</span> <span class="n">b</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="n">_with_id</span><span class="p">(</span><span class="n">Beat</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">_new_beat_id</span><span class="p">,</span> <span class="n">i</span><span class="p">),</span>
+        <span class="n">used</span><span class="o">=</span><span class="p">(),</span>
     <span class="p">)</span>
-    <span class="n">shots</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
-        <span class="n">make_shot</span><span class="p">(</span>
-            <span class="n">description</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-            <span class="n">framing</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"framing"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">),</span>
-            <span class="n">environment</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"environment"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-            <span class="n">characters</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"characters"</span><span class="p">,</span> <span class="p">[])),</span>
-            <span class="n">camera</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"camera"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-            <span class="n">index</span><span class="o">=</span><span class="n">i</span><span class="p">,</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">_replace_id_with</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">))</span>
-        <span class="k">if</span> <span class="kc">False</span>  <span class="c1"># placeholder; we set ids manually below</span>
-        <span class="k">else</span> <span class="n">_shot_with_explicit_id</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shots"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
+    <span class="n">shots</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_edited_entities</span><span class="p">(</span>
+        <span class="nb">tuple</span><span class="p">(</span>
+            <span class="n">replace</span><span class="p">(</span>
+                <span class="n">shot</span><span class="p">,</span>
+                <span class="nb">id</span><span class="o">=</span><span class="n">_text</span><span class="p">(</span><span class="n">shot</span><span class="o">.</span><span class="n">id</span><span class="p">),</span>
+                <span class="n">environment</span><span class="o">=</span><span class="n">_text</span><span class="p">(</span><span class="n">shot</span><span class="o">.</span><span class="n">environment</span><span class="p">),</span>
+                <span class="n">characters</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">_text</span><span class="p">,</span> <span class="n">shot</span><span class="o">.</span><span class="n">characters</span><span class="p">)),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">original</span><span class="o">.</span><span class="n">shots</span>
+        <span class="p">),</span>
+        <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shots"</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"shots"</span><span class="p">,</span>
+        <span class="n">key</span><span class="o">=</span><span class="s2">"id"</span><span class="p">,</span>
+        <span class="n">new</span><span class="o">=</span><span class="k">lambda</span> <span class="n">s</span><span class="p">,</span> <span class="n">i</span><span class="p">:</span> <span class="n">_with_id</span><span class="p">(</span><span class="n">Shot</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">_new_shot_id</span><span class="p">,</span> <span class="n">i</span><span class="p">),</span>
+        <span class="n">used</span><span class="o">=</span><span class="p">{</span><span class="n">beat</span><span class="o">.</span><span class="n">shot_id</span> <span class="k">for</span> <span class="n">beat</span> <span class="ow">in</span> <span class="n">beats</span><span class="p">},</span>
     <span class="p">)</span>
-    <span class="n">beats</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span>
-        <span class="n">_beat_with_explicit_id</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"beats"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
+    <span class="n">characters</span><span class="p">,</span> <span class="n">characters_now</span> <span class="o">=</span> <span class="n">_edited_entities</span><span class="p">(</span>
+        <span class="nb">tuple</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">_text</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">original</span><span class="o">.</span><span class="n">characters</span><span class="p">),</span>
+        <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"characters"</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"characters"</span><span class="p">,</span>
+        <span class="n">key</span><span class="o">=</span><span class="s2">"name"</span><span class="p">,</span>
+        <span class="n">new</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span><span class="p">:</span> <span class="n">Character</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">_name_in</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="s2">"characters"</span><span class="p">)),</span>
+        <span class="n">used</span><span class="o">=</span><span class="p">{</span><span class="n">beat</span><span class="o">.</span><span class="n">speaker</span> <span class="k">for</span> <span class="n">beat</span> <span class="ow">in</span> <span class="n">beats</span><span class="p">},</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">Scene</span><span class="p">(</span>
-        <span class="n">title</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="n">default_title</span><span class="p">),</span>
-        <span class="n">style</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"style"</span><span class="p">,</span> <span class="n">default_style</span><span class="p">),</span>
-        <span class="n">characters</span><span class="o">=</span><span class="n">chars</span><span class="p">,</span>
-        <span class="n">environments</span><span class="o">=</span><span class="n">envs</span><span class="p">,</span>
-        <span class="n">shots</span><span class="o">=</span><span class="n">shots</span><span class="p">,</span>
-        <span class="n">beats</span><span class="o">=</span><span class="n">beats</span><span class="p">,</span>
-        <span class="n">notes</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"notes"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+    <span class="n">environments</span><span class="p">,</span> <span class="n">environments_now</span> <span class="o">=</span> <span class="n">_edited_entities</span><span class="p">(</span>
+        <span class="nb">tuple</span><span class="p">(</span><span class="n">replace</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">_text</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">original</span><span class="o">.</span><span class="n">environments</span><span class="p">),</span>
+        <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"environments"</span><span class="p">),</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"environments"</span><span class="p">,</span>
+        <span class="n">key</span><span class="o">=</span><span class="s2">"name"</span><span class="p">,</span>
+        <span class="n">new</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">,</span> <span class="n">_</span><span class="p">:</span> <span class="n">Environment</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">_name_in</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="s2">"environments"</span><span class="p">)),</span>
+        <span class="n">used</span><span class="o">=</span><span class="p">{</span><span class="n">shot</span><span class="o">.</span><span class="n">environment</span> <span class="k">for</span> <span class="n">shot</span> <span class="ow">in</span> <span class="n">shots</span><span class="p">},</span>
+    <span class="p">)</span>
+    <span class="c1"># A name the reply does not give follows its owner; one it gives is taken as it is,</span>
+    <span class="c1"># unless nobody has it any more.</span>
+    <span class="n">same_speaker</span> <span class="o">=</span> <span class="n">_silent_on</span><span class="p">(</span><span class="s2">"speaker"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"beats"</span><span class="p">),</span> <span class="n">original</span><span class="o">.</span><span class="n">beats</span><span class="p">)</span>
+    <span class="n">same_cast</span> <span class="o">=</span> <span class="n">_silent_on</span><span class="p">(</span><span class="s2">"characters"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shots"</span><span class="p">),</span> <span class="n">original</span><span class="o">.</span><span class="n">shots</span><span class="p">)</span>
+    <span class="n">same_place</span> <span class="o">=</span> <span class="n">_silent_on</span><span class="p">(</span><span class="s2">"environment"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shots"</span><span class="p">),</span> <span class="n">original</span><span class="o">.</span><span class="n">shots</span><span class="p">)</span>
+    <span class="n">characters_given</span> <span class="o">=</span> <span class="n">_names_now</span><span class="p">(</span><span class="n">characters_now</span><span class="p">,</span> <span class="n">characters</span><span class="p">)</span>
+    <span class="n">environments_given</span> <span class="o">=</span> <span class="n">_names_now</span><span class="p">(</span><span class="n">environments_now</span><span class="p">,</span> <span class="n">environments</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_not_taken</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">where</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The reply says nothing here of ``name``, which may be somebody else's now."""</span>
+        <span class="k">if</span> <span class="n">now</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">now</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">now</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The LLM's reply gives the name </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> to another, and does not say "</span>
+                <span class="sa">f</span><span class="s2">"who or what </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2"> has instead."</span>
+            <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">edited_shot</span><span class="p">(</span><span class="n">shot</span><span class="p">:</span> <span class="n">Shot</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Shot</span><span class="p">:</span>
+        <span class="n">places</span> <span class="o">=</span> <span class="n">environments_now</span> <span class="k">if</span> <span class="n">shot</span><span class="o">.</span><span class="n">id</span> <span class="ow">in</span> <span class="n">same_place</span> <span class="k">else</span> <span class="n">environments_given</span>
+        <span class="k">if</span> <span class="n">shot</span><span class="o">.</span><span class="n">id</span> <span class="ow">in</span> <span class="n">same_place</span><span class="p">:</span>
+            <span class="n">check_not_taken</span><span class="p">(</span><span class="n">shot</span><span class="o">.</span><span class="n">environment</span><span class="p">,</span> <span class="n">places</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"shot </span><span class="si">{</span><span class="n">shot</span><span class="o">.</span><span class="n">id</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">cast</span> <span class="o">=</span> <span class="n">characters_now</span> <span class="k">if</span> <span class="n">shot</span><span class="o">.</span><span class="n">id</span> <span class="ow">in</span> <span class="n">same_cast</span> <span class="k">else</span> <span class="n">characters_given</span>
+        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span>
+            <span class="n">shot</span><span class="p">,</span>
+            <span class="n">environment</span><span class="o">=</span><span class="n">places</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">shot</span><span class="o">.</span><span class="n">environment</span><span class="p">)</span> <span class="ow">or</span> <span class="n">shot</span><span class="o">.</span><span class="n">environment</span><span class="p">,</span>
+            <span class="n">characters</span><span class="o">=</span><span class="n">_renamed</span><span class="p">(</span><span class="n">shot</span><span class="o">.</span><span class="n">characters</span><span class="p">,</span> <span class="n">cast</span><span class="p">),</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">edited_beat</span><span class="p">(</span><span class="n">beat</span><span class="p">:</span> <span class="n">Beat</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Beat</span><span class="p">:</span>
+        <span class="n">cast</span> <span class="o">=</span> <span class="n">characters_now</span> <span class="k">if</span> <span class="n">beat</span><span class="o">.</span><span class="n">id</span> <span class="ow">in</span> <span class="n">same_speaker</span> <span class="k">else</span> <span class="n">characters_given</span>
+        <span class="k">if</span> <span class="n">beat</span><span class="o">.</span><span class="n">id</span> <span class="ow">in</span> <span class="n">same_speaker</span><span class="p">:</span>
+            <span class="n">check_not_taken</span><span class="p">(</span><span class="n">beat</span><span class="o">.</span><span class="n">speaker</span><span class="p">,</span> <span class="n">cast</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"beat </span><span class="si">{</span><span class="n">beat</span><span class="o">.</span><span class="n">id</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">beat</span><span class="p">,</span> <span class="n">speaker</span><span class="o">=</span><span class="n">cast</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">beat</span><span class="o">.</span><span class="n">speaker</span><span class="p">)</span> <span class="ow">or</span> <span class="n">beat</span><span class="o">.</span><span class="n">speaker</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">replace</span><span class="p">(</span>
+        <span class="n">_with_llm_edits</span><span class="p">(</span><span class="n">original</span><span class="p">,</span> <span class="n">d</span><span class="p">),</span>
+        <span class="n">characters</span><span class="o">=</span><span class="n">characters</span><span class="p">,</span>
+        <span class="n">environments</span><span class="o">=</span><span class="n">environments</span><span class="p">,</span>
+        <span class="n">shots</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">edited_shot</span><span class="p">,</span> <span class="n">shots</span><span class="p">)),</span>
+        <span class="n">beats</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">edited_beat</span><span class="p">,</span> <span class="n">beats</span><span class="p">)),</span>
     <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_shot_with_explicit_id</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">..scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">Shot</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_silent_on</span><span class="p">(</span><span class="n">field</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="nb">list</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">originals</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ids of the ``originals`` whose ``field`` the ``items`` of a reply do not edit."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">originals</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="n">kind</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">originals</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">given</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">_key_in</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span> <span class="ow">or</span> <span class="p">()</span> <span class="k">if</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">_llm_edits</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">_text</span><span class="p">(</span><span class="n">original</span><span class="o">.</span><span class="n">id</span><span class="p">)</span> <span class="k">for</span> <span class="n">original</span> <span class="ow">in</span> <span class="n">originals</span><span class="p">}</span> <span class="o">-</span> <span class="n">given</span>
 
-    <span class="n">sid</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">shot_id</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">framing</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"framing"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_id</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">new_id</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A new shot or beat with its id in the reply ``item``, else one made of its fields."""</span>
+    <span class="n">entity</span> <span class="o">=</span> <span class="n">_with_llm_edits</span><span class="p">(</span><span class="n">kind</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">_key_in</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">)),</span> <span class="n">item</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">entity</span> <span class="k">if</span> <span class="n">entity</span><span class="o">.</span><span class="n">id</span> <span class="k">else</span> <span class="n">replace</span><span class="p">(</span><span class="n">entity</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="n">new_id</span><span class="p">(</span><span class="n">asdict</span><span class="p">(</span><span class="n">entity</span><span class="p">),</span> <span class="n">index</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_name_in</span><span class="p">(</span><span class="n">item</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">its_name</span> <span class="o">=</span> <span class="n">_key_in</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">its_name</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The LLM's reply has </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> without a name: </span><span class="si">{</span><span class="n">item</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">its_name</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_renamed</span><span class="p">(</span><span class="n">names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">now</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``names`` as they are ``now``: without those that are gone, and none twice."""</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="n">now</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_new_shot_id</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">shot_id</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">framing</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"framing"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
         <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="k">return</span> <span class="n">Shot</span><span class="p">(</span>
-        <span class="nb">id</span><span class="o">=</span><span class="n">sid</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">framing</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"framing"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">),</span>
-        <span class="n">environment</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"environment"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">characters</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"characters"</span><span class="p">,</span> <span class="p">[])),</span>
-        <span class="n">camera</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"camera"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">notes</span><span class="o">=</span><span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"notes"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-    <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_beat_with_explicit_id</span><span class="p">(</span><span class="n">b</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Beat</span><span class="p">:</span>
-    <span class="n">bid</span> <span class="o">=</span> <span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">beat_id</span><span class="p">(</span>
-        <span class="n">speaker</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"speaker"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">line</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"line"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">action</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"action"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_new_beat_id</span><span class="p">(</span><span class="n">b</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">beat_id</span><span class="p">(</span>
+        <span class="n">speaker</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"speaker"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">line</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"line"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">action</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"action"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
         <span class="n">index</span><span class="o">=</span><span class="n">idx</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="n">Beat</span><span class="p">(</span>
-        <span class="nb">id</span><span class="o">=</span><span class="n">bid</span><span class="p">,</span>
-        <span class="n">speaker</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"speaker"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">line</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"line"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">action</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"action"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">emotion</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"emotion"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">shot_id</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"shot_id"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-        <span class="n">notes</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"notes"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
     <span class="p">)</span>
 
 
@@ -1385,7 +1673,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">name</span><span class="o">=</span><span class="s2">"apply_note_to_scene"</span><span class="p">,</span>
     <span class="n">description</span><span class="o">=</span><span class="p">(</span>
         <span class="s2">"Apply a directorial note to the whole Scene by asking the LLM "</span>
-        <span class="s2">"for a JSON patch (which beats/shots to edit, with new content). "</span>
+        <span class="s2">"for the whole edited Scene; characters keep their reference pictures and "</span>
+        <span class="s2">"voices, and beats their durations. "</span>
         <span class="s2">"Returns a new Scene. Use for cross-cutting notes like 'tighten "</span>
         <span class="s2">"the pacing in the middle' or 'add a reaction shot after beat 5'."</span>
     <span class="p">),</span>
@@ -1408,14 +1697,20 @@ window.runMermaid = runMermaid;</script>
     <span class="o">*</span><span class="p">,</span>
     <span class="n">model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_DEFAULT_MODEL</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scene</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Apply a cross-cutting note: LLM proposes per-beat edits, we apply them."""</span>
+<span class="w">    </span><span class="sd">"""Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over ``scene``.</span>
+
+<span class="sd">    Reference pictures and voices stay those of ``scene``, whatever the LLM answers: change</span>
+<span class="sd">    them with ``Scene.with_character`` and ``Scene.with_environment``.</span>
+<span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">..scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">scene_to_dict</span>
 
     <span class="n">user_prompt</span> <span class="o">=</span> <span class="p">(</span>
         <span class="sa">f</span><span class="s2">"SCENE (JSON):</span><span class="se">\n</span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">scene_to_dict</span><span class="p">(</span><span class="n">scene</span><span class="p">),</span><span class="w"> </span><span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
         <span class="sa">f</span><span class="s2">"NOTE: </span><span class="si">{</span><span class="n">note</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span>
-        <span class="s2">"Return the edited Scene as strict JSON. Preserve ids where the "</span>
-        <span class="s2">"content is unchanged so the renderer can cache. Output ONLY the JSON object."</span>
+        <span class="s2">"Return the whole edited Scene as strict JSON: a character, environment, shot or "</span>
+        <span class="s2">"beat you leave out is removed. Keep the id of every shot and beat, edited ones "</span>
+        <span class="s2">"too, and copy reference_image_url and voice as they are, also when you rename. "</span>
+        <span class="s2">"Output ONLY the JSON object."</span>
     <span class="p">)</span>
     <span class="n">response</span> <span class="o">=</span> <span class="n">llm_complete</span><span class="p">(</span>
         <span class="n">user_prompt</span><span class="p">,</span>
@@ -1424,9 +1719,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">temperature</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">parsed</span> <span class="o">=</span> <span class="n">_parse_json_loose</span><span class="p">(</span><span class="n">response</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">_scene_from_llm_dict</span><span class="p">(</span>
-        <span class="n">parsed</span><span class="p">,</span> <span class="n">default_title</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="n">default_style</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">style</span>
-    <span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">_scene_from_llm_dict</span><span class="p">(</span><span class="n">parsed</span><span class="p">,</span> <span class="n">original</span><span class="o">=</span><span class="n">scene</span><span class="p">)</span></div>
 
 </pre></div>
 

@@ -67,8 +67,8 @@ connector completely unmetered (reeleehq/reelee#265).
 
 **Derived from the registry, not hand-listed**, matching this module’s
 existing contract that adding a falaw tool needs no edit here. The
-consequence is the safe one: a newly-registered tool is \*\*costed by
-default\*\* and must be explicitly tagged [`FREE_TAG`](#falaw.bridges.mcp.FREE_TAG) to be exempt.
+consequence is the safe one: a newly-registered tool is **costed by
+default** and must be explicitly tagged [`FREE_TAG`](#falaw.bridges.mcp.FREE_TAG) to be exempt.
 Forgetting the tag over-meters a free tool (annoying); the inverse would
 let a new money-spender through a credit cap (a billing hole).
 

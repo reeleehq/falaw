@@ -42,7 +42,7 @@ totalCostUsd(plan);  // before any network
 await execute(plan, { transport: queueTransport({ proxyUrl: '/api/fal/proxy', key }) });
 ```
 
-See [`ts/README.md`](ts/README.md). After changing a dataclass, the catalogue, a cost rule, `parse_response` or the canonical byte-form, run `python -m falaw export-schema`, then `cd ts && npm run codegen`, and commit both — `tests/test_schema_export.py` and `ts/src/codegen.test.ts` fail until you do.
+See [`ts/README.md`](). After changing a dataclass, the catalogue, a cost rule, `parse_response` or the canonical byte-form, run `python -m falaw export-schema`, then `cd ts && npm run codegen`, and commit both — `tests/test_schema_export.py` and `ts/src/codegen.test.ts` fail until you do.
 
 ## Core surface
 
@@ -253,7 +253,7 @@ v0 — functional core, real Claude skill, stubs for MCP and HTTP service. The b
 
 ## Roadmap
 
-See [`misc/docs/roadmap.md`](misc/docs/roadmap.md) for the ordered work and the standing constraints. In short, four tracks:
+See [`misc/docs/roadmap.md`]() for the ordered work and the standing constraints. In short, four tracks:
 
 1. **Content addressing** — *landed* (falaw#14). `Artifact.asset_id` is the SHA-256 of the artifact’s bytes and the per-call cache key holds upstream *content* hashes, not fal CDN URLs. fal states that every upload gets a unique URL and that expired files are permanently deleted, so URL-keying meant a byte-identical regeneration missed the cache and a stored response decayed into a dead link. Bytes now route through `lacing.ArtifactStore.put_blob_stream`. Still open: the plan-time cache peek keys on *unresolved* arguments (D2), which lands with track 2.
 2. **Backend-parametric `Plan`** — `CallPlan.backend` + registry dispatch in `execute_plan`, so a second execution backend is still priced, cached and dry-runnable.

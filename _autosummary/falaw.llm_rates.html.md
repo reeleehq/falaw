@@ -20,8 +20,8 @@ Two facts, both read off the vendor’s own documentation, say by how much:
    price of a long prompt on a big model.
 
 Neither basis dominates the other: the flat request price wins on a short
-prompt, the token rates win on a long one. So the ceiling is the \*\*maximum
-over every basis known for that model\*\* ([`llm_ceiling_usd()`](#falaw.llm_rates.llm_ceiling_usd)) — the only
+prompt, the token rates win on a long one. So the ceiling is the **maximum
+over every basis known for that model** ([`llm_ceiling_usd()`](#falaw.llm_rates.llm_ceiling_usd)) — the only
 composition that cannot under-quote either way, and monotone non-decreasing in
 both token hints.
 

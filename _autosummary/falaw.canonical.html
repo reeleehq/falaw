@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cdca99f8"></script>
+    <script src="../_static/documentation_options.js?v=fa321392"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.121" />
+  <meta name="docsearch:version" content="0.0.122" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -468,8 +468,8 @@ cache growth.</p></li>
 side: <code class="docutils literal notranslate"><span class="pre">{1:</span> <span class="pre">&quot;x&quot;}</span></code> and <code class="docutils literal notranslate"><span class="pre">{&quot;1&quot;:</span> <span class="pre">&quot;x&quot;}</span></code> dump to identical bytes, so two
 different argument dicts share a key. (<code class="docutils literal notranslate"><span class="pre">lacing</span></code> rejects the same case in
 its digests, for the same reason.)</p>
-<p>The rule this module enforces: **a key-composition function must never have a
-“give up quietly” branch.** <a class="reference internal" href="#falaw.canonical.canonical_blob" title="falaw.canonical.canonical_blob"><code class="xref py py-func docutils literal notranslate"><span class="pre">canonical_blob()</span></code></a> serializes with
+<p>The rule this module enforces: <strong>a key-composition function must never have a
+“give up quietly” branch.</strong> <a class="reference internal" href="#falaw.canonical.canonical_blob" title="falaw.canonical.canonical_blob"><code class="xref py py-func docutils literal notranslate"><span class="pre">canonical_blob()</span></code></a> serializes with
 <code class="docutils literal notranslate"><span class="pre">sort_keys=True</span></code>, <strong>no</strong> <code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">allow_nan=False</span></code>, and string-only
 mapping keys — anything else raises <a class="reference internal" href="falaw.errors.html#falaw.errors.FalNonCanonicalArgument" title="falaw.errors.FalNonCanonicalArgument"><code class="xref py py-class docutils literal notranslate"><span class="pre">falaw.errors.FalNonCanonicalArgument</span></code></a>
 naming the offending path and type, so the failure is a diagnosable refusal at

@@ -20,8 +20,8 @@ The cache has six areas, with very different economics — and only one of them
 is genuinely cheap to reclaim:
 
 `manifests`
-: The fal responses, keyed by call. Small. Dropping one \*\*re-bills that
-  call\*\*, unconditionally.
+: The fal responses, keyed by call. Small. Dropping one **re-bills that
+  call**, unconditionally.
 
 `content`
 : The content-addressed blobs (falaw#14). This is where the gigabytes are.

@@ -1,4 +1,4 @@
-> built 2026-12-23 14:18 UTC from 74bdd9f (main) · falaw 0.0.121. Details: build_info.json
+> built 2026-12-23 19:03 UTC from fbe31ef (main) · falaw 0.0.122. Details: build_info.json
 
 # index.html.md
 
@@ -46,7 +46,7 @@ totalCostUsd(plan);  // before any network
 await execute(plan, { transport: queueTransport({ proxyUrl: '/api/fal/proxy', key }) });
 ```
 
-See [`ts/README.md`](ts/README.md). After changing a dataclass, the catalogue, a cost rule, `parse_response` or the canonical byte-form, run `python -m falaw export-schema`, then `cd ts && npm run codegen`, and commit both — `tests/test_schema_export.py` and `ts/src/codegen.test.ts` fail until you do.
+See [`ts/README.md`](). After changing a dataclass, the catalogue, a cost rule, `parse_response` or the canonical byte-form, run `python -m falaw export-schema`, then `cd ts && npm run codegen`, and commit both — `tests/test_schema_export.py` and `ts/src/codegen.test.ts` fail until you do.
 
 ## Core surface
 
@@ -257,7 +257,7 @@ v0 — functional core, real Claude skill, stubs for MCP and HTTP service. The b
 
 ## Roadmap
 
-See [`misc/docs/roadmap.md`](misc/docs/roadmap.md) for the ordered work and the standing constraints. In short, four tracks:
+See [`misc/docs/roadmap.md`]() for the ordered work and the standing constraints. In short, four tracks:
 
 1. **Content addressing** — *landed* (falaw#14). `Artifact.asset_id` is the SHA-256 of the artifact’s bytes and the per-call cache key holds upstream *content* hashes, not fal CDN URLs. fal states that every upload gets a unique URL and that expired files are permanently deleted, so URL-keying meant a byte-identical regeneration missed the cache and a stored response decayed into a dead link. Bytes now route through `lacing.ArtifactStore.put_blob_stream`. Still open: the plan-time cache peek keys on *unresolved* arguments (D2), which lands with track 2.
 2. **Backend-parametric `Plan`** — `CallPlan.backend` + registry dispatch in `execute_plan`, so a second execution backend is still priced, cached and dry-runnable.
@@ -339,7 +339,7 @@ Leave notes for future sessions:
 | [`unsubscribe`](_autosummary/falaw.html.md#falaw.unsubscribe)(callback)                              | Remove a previously [`subscribe()`](_autosummary/falaw.html.md#falaw.subscribe)'d callback.                                                                                                                       |
 | [`animate_face`](_autosummary/falaw.html.md#falaw.animate_face)(image_url, audio_url, \*[, ...])      | Animate a still face from audio.                                                                                                                                                                                   |
 | [`apply_note_to_beat`](_autosummary/falaw.html.md#falaw.apply_note_to_beat)(beat, note, \*[, model])        | Use the LLM to apply a directorial note to a Beat.                                                                                                                                                                 |
-| [`apply_note_to_scene`](_autosummary/falaw.html.md#falaw.apply_note_to_scene)(scene, note, \*[, model])      | Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.                                                                                                                                            |
+| [`apply_note_to_scene`](_autosummary/falaw.html.md#falaw.apply_note_to_scene)(scene, note, \*[, model])      | Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`.                                                                                                                             |
 | [`beat_content_hash`](_autosummary/falaw.html.md#falaw.beat_content_hash)(beat, \*[, character])           | Hash everything that affects how the beat *renders*.                                                                                                                                                               |
 | [`cache_get`](_autosummary/falaw.html.md#falaw.cache_get)(application, arguments, \*[, ...])       | Return the raw fal response if cached, else None.                                                                                                                                                                  |
 | [`cache_put`](_autosummary/falaw.html.md#falaw.cache_put)(application, arguments, raw, \*[, ...])  | Persist a fal response.                                                                                                                                                                                            |
@@ -1436,8 +1436,8 @@ What one eager LLM call cost — the record the eager path never kept.
 
 The falaw half of falaw#50’s option B: the eager [`llm_complete()`](_autosummary/falaw.html.md#falaw.llm_complete)
 returned a bare string, so LLM spend was invisible to every accounting
-surface — not because estimates were `None`, but because \*nothing was
-recorded at all\* (the field signature: real dollars spent beside
+surface — not because estimates were `None`, but because *nothing was
+recorded at all* (the field signature: real dollars spent beside
 `plans: 0`). A caller that books receipts uses
 [`llm_complete_with_receipt()`](_autosummary/falaw.html.md#falaw.llm_complete_with_receipt) and gets this alongside the text.
 
@@ -1449,8 +1449,8 @@ Field semantics, honest by construction:
   response’s usage block (OpenAI `prompt_tokens`/`completion_tokens`
   and Anthropic `input_tokens`/`output_tokens` shapes, normalized by
   [`falaw.llm_token_counts()`](_autosummary/falaw.html.md#falaw.llm_token_counts), so an Anthropic `tokens_in` counts
-  > its cache reads and writes too). `None` means \*unrecorded by the
-  > provider response\* (absent or nonsense, e.g. negative), never zero.
+  > its cache reads and writes too). `None` means *unrecorded by the
+  > provider response* (absent or nonsense, e.g. negative), never zero.
 - `estimated_cost_usd` is `0.0` on a cache hit (nothing was billed),
   else fal’s published per-request price **for the routed model**, read
   off the rate table ([`falaw.llm_ceiling_usd()`](_autosummary/falaw.html.md#falaw.llm_ceiling_usd)) — an estimate, not
@@ -2088,7 +2088,10 @@ Use the LLM to apply a directorial note to a Beat.
 
 ### falaw.apply_note_to_scene(scene, note, `*`, model='anthropic/claude-sonnet-4.5')
 
-Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.
+Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`.
+
+Reference pictures and voices stay those of `scene`, whatever the LLM answers: change
+them with `Scene.with_character` and `Scene.with_environment`.
 
 * **Return type:**
   [`Scene`](_autosummary/falaw.scene.html.md#falaw.scene.Scene)
@@ -2377,8 +2380,8 @@ can change behind falaw’s back — and falaw decides that rather than asking
 the caller to know (reeleehq/falaw#23):
 
 1. **Immutable URL** (fal’s own — see `is_immutable_url()`) with a
-   remembered hash whose blob is present: returned immediately, \*\*no
-   network\*\*. This is what makes re-executing an already-cached plan free
+   remembered hash whose blob is present: returned immediately, **no
+   network**. This is what makes re-executing an already-cached plan free
    rather than re-downloading every clip.
 2. **Mutable URL** with a remembered hash: falaw **revalidates** — a
    conditional `GET` replaying the recorded `ETag` / `Last-Modified`
@@ -2656,8 +2659,8 @@ outcome per call instead of raising.
     run on a thread pool bounded by this number — a Plan is I/O-bound
     (an HTTP request that fal takes tens of seconds to answer), so
     threads are the right tool and the bound is what keeps a 200-call
-    fan-out from becoming 200 simultaneous paid requests. \*\*Chained
-    calls are never parallelised with their producers\*\*: a call holding
+    fan-out from becoming 200 simultaneous paid requests. **Chained
+    calls are never parallelised with their producers**: a call holding
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
@@ -2740,8 +2743,8 @@ something per call can zip against `report.outcomes` and stay aligned.
     once made, and pretending otherwise would discard results that were
     billed anyway.
   * **terms_context** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`TermsContext`](_autosummary/falaw.terms.html.md#falaw.terms.TermsContext)]) – Opt in to the terms ledger (falaw#16) at execution
-    time: every call’s `(application, backend)` is checked \*\*before
-    any call runs\*\*, whatever its backend, and one refusal raises
+    time: every call’s `(application, backend)` is checked **before
+    any call runs**, whatever its backend, and one refusal raises
     [`FalTermsViolation`](_autosummary/falaw.html.md#falaw.FalTermsViolation) for the whole plan. Planning
     checks only the calls `plan_*` builds; this also covers plans
     rebuilt from dicts, edited, or given a non-default `backend`.
@@ -3292,6 +3295,8 @@ as `raw` only — callers can read `result.raw` for anything we miss.
 
 Convert prose screenplay text into a Scene IR via an LLM call.
 
+`title` and `style`, when given, are the scene’s, whatever the LLM answers.
+
 * **Return type:**
   [`Scene`](_autosummary/falaw.scene.html.md#falaw.scene.Scene)
 
@@ -3342,8 +3347,8 @@ consumes call 1’s output. An empty set means the call is **independent** and
 may run concurrently with any other independent call, which is what
 `execute_isolated()` schedules on.
 
-Also the plan’s structural validator, and it runs \*\*before a cent is
-spent\*\*: a malformed reference used to surface only when execution reached
+Also the plan’s structural validator, and it runs **before a cent is
+spent**: a malformed reference used to surface only when execution reached
 the offending call, i.e. after every call before it had been billed.
 
 * **Raises:**
@@ -4503,8 +4508,8 @@ comfy *flavor* is the graph **template** and never opens a socket; a
 
 `executor(application, arguments, *, on_event=None) -> dict` — the same
 shape [`falaw.core.call_fal()`](_autosummary/falaw.core.html.md#falaw.core.call_fal) returns: the vendor’s raw response, ready
-for the existing artifact converter. An executor’s only job is \*making the
-call\*; it must not attempt caching (the registry sits below the cache) or
+for the existing artifact converter. An executor’s only job is *making the
+call*; it must not attempt caching (the registry sits below the cache) or
 artifact conversion (`execute` owns that, uniformly across backends).
 A run’s metrics reach a plan’s [`CallOutcome`](_autosummary/falaw.html.md#falaw.CallOutcome) only when the
 executor emits its `done` event through [`falaw.events.emit()`](_autosummary/falaw.events.html.md#falaw.events.emit) on the
@@ -4859,8 +4864,8 @@ connector completely unmetered (reeleehq/reelee#265).
 
 **Derived from the registry, not hand-listed**, matching this module’s
 existing contract that adding a falaw tool needs no edit here. The
-consequence is the safe one: a newly-registered tool is \*\*costed by
-default\*\* and must be explicitly tagged [`FREE_TAG`](_autosummary/falaw.bridges.mcp.html.md#falaw.bridges.mcp.FREE_TAG) to be exempt.
+consequence is the safe one: a newly-registered tool is **costed by
+default** and must be explicitly tagged [`FREE_TAG`](_autosummary/falaw.bridges.mcp.html.md#falaw.bridges.mcp.FREE_TAG) to be exempt.
 Forgetting the tag over-meters a free tool (annoying); the inverse would
 let a new money-spender through a credit cap (a billing hole).
 
@@ -5279,8 +5284,8 @@ side: `{1: "x"}` and `{"1": "x"}` dump to identical bytes, so two
 different argument dicts share a key. (`lacing` rejects the same case in
 its digests, for the same reason.)
 
-The rule this module enforces: \*\*a key-composition function must never have a
-“give up quietly” branch.\*\* [`canonical_blob()`](_autosummary/falaw.canonical.html.md#falaw.canonical.canonical_blob) serializes with
+The rule this module enforces: **a key-composition function must never have a
+“give up quietly” branch.** [`canonical_blob()`](_autosummary/falaw.canonical.html.md#falaw.canonical.canonical_blob) serializes with
 `sort_keys=True`, **no** `default`, `allow_nan=False`, and string-only
 mapping keys — anything else raises [`falaw.errors.FalNonCanonicalArgument`](_autosummary/falaw.errors.html.md#falaw.errors.FalNonCanonicalArgument)
 naming the offending path and type, so the failure is a diagnosable refusal at
@@ -6054,8 +6059,8 @@ This module is the single place falaw turns a URL into a content hash. It
   object store) — rather than growing a second blob store of its own;
 * remembers `url -> (content_hash, bytes_size, validators)` in a small
   on-disk index, so re-executing an already-cached plan does **not** re-download
-  anything. The index is a *hint*, never an identity, and it is only \*\*sound for
-  immutable URLs\*\* — so falaw decides, per URL, whether it may be trusted
+  anything. The index is a *hint*, never an identity, and it is only **sound for
+  immutable URLs** — so falaw decides, per URL, whether it may be trusted
   (reeleehq/falaw#23):
   - a **fal-served** URL is trusted outright, because fal guarantees a URL is
     minted per upload and therefore never re-points at different bytes;
@@ -6194,8 +6199,8 @@ can change behind falaw’s back — and falaw decides that rather than asking
 the caller to know (reeleehq/falaw#23):
 
 1. **Immutable URL** (fal’s own — see [`is_immutable_url()`](_autosummary/falaw.content.html.md#falaw.content.is_immutable_url)) with a
-   remembered hash whose blob is present: returned immediately, \*\*no
-   network\*\*. This is what makes re-executing an already-cached plan free
+   remembered hash whose blob is present: returned immediately, **no
+   network**. This is what makes re-executing an already-cached plan free
    rather than re-downloading every clip.
 2. **Mutable URL** with a remembered hash: falaw **revalidates** — a
    conditional `GET` replaying the recorded `ETag` / `Last-Modified`
@@ -7556,8 +7561,8 @@ a private copy of the same numbers and drifted; this is the one home.
 (5.0, True)
 ```
 
-The answer is `(usd, known)`. A model the table does not list is \*\*unknown,
-not free\*\*: it is priced at the dearest rates listed for that provider and
+The answer is `(usd, known)`. A model the table does not list is **unknown,
+not free**: it is priced at the dearest rates listed for that provider and
 `known` is `False`. The cost is then a *floor on a guess*, not a ceiling: an
 unlisted model can cost more than the dearest listed one (an older, pricier
 model). A spend cap can count it; a caller that must never under-count should
@@ -7741,8 +7746,8 @@ Two facts, both read off the vendor’s own documentation, say by how much:
    price of a long prompt on a big model.
 
 Neither basis dominates the other: the flat request price wins on a short
-prompt, the token rates win on a long one. So the ceiling is the \*\*maximum
-over every basis known for that model\*\* ([`llm_ceiling_usd()`](_autosummary/falaw.llm_rates.html.md#falaw.llm_rates.llm_ceiling_usd)) — the only
+prompt, the token rates win on a long one. So the ceiling is the **maximum
+over every basis known for that model** ([`llm_ceiling_usd()`](_autosummary/falaw.llm_rates.html.md#falaw.llm_rates.llm_ceiling_usd)) — the only
 composition that cannot under-quote either way, and monotone non-decreasing in
 both token hints.
 
@@ -8385,8 +8390,8 @@ Returns `{"added", "removed", "changed", "unchanged"}`: `added`/
 `removed` are sorted model-id lists; `changed` is a list of
 `{"model", "field", "old", "new", "source", "date"}` for every
 `_DIFFED_FIELDS` value that moved (`source`/`date` themselves
-are provenance, not a price fact, so they never appear as a \*diffed
-field\* even though every row gets a fresh stamp — but the *proposed*
+are provenance, not a price fact, so they never appear as a *diffed
+field* even though every row gets a fresh stamp — but the *proposed*
 row’s own `source`/`date` ride along on every change entry, so the
 human-readable diff carries where the new number came from, not just
 what it is); `unchanged` is a count.
@@ -8822,12 +8827,12 @@ plain Python (str or parsed dict).
 
 ### Functions
 
-| [`apply_note_to_beat`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.apply_note_to_beat)(beat, note, \*[, model])       | Use the LLM to apply a directorial note to a Beat.                      |
-|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [`apply_note_to_scene`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.apply_note_to_scene)(scene, note, \*[, model])     | Apply a cross-cutting note: LLM proposes per-beat edits, we apply them. |
-| [`llm_complete`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.llm_complete)(prompt, \*[, system, model, ...])    | Single-shot LLM completion.                                             |
-| [`llm_complete_with_receipt`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.llm_complete_with_receipt)(prompt, \*[, ...])      | Single-shot LLM completion that also reports what it cost.              |
-| [`parse_screenplay`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.parse_screenplay)(text, \*[, title, style, model]) | Convert prose screenplay text into a Scene IR via an LLM call.          |
+| [`apply_note_to_beat`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.apply_note_to_beat)(beat, note, \*[, model])       | Use the LLM to apply a directorial note to a Beat.                                     |
+|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| [`apply_note_to_scene`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.apply_note_to_scene)(scene, note, \*[, model])     | Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`. |
+| [`llm_complete`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.llm_complete)(prompt, \*[, system, model, ...])    | Single-shot LLM completion.                                                            |
+| [`llm_complete_with_receipt`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.llm_complete_with_receipt)(prompt, \*[, ...])      | Single-shot LLM completion that also reports what it cost.                             |
+| [`parse_screenplay`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.parse_screenplay)(text, \*[, title, style, model]) | Convert prose screenplay text into a Scene IR via an LLM call.                         |
 
 ### Classes
 
@@ -8842,8 +8847,8 @@ What one eager LLM call cost — the record the eager path never kept.
 
 The falaw half of falaw#50’s option B: the eager [`llm_complete()`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.llm_complete)
 returned a bare string, so LLM spend was invisible to every accounting
-surface — not because estimates were `None`, but because \*nothing was
-recorded at all\* (the field signature: real dollars spent beside
+surface — not because estimates were `None`, but because *nothing was
+recorded at all* (the field signature: real dollars spent beside
 `plans: 0`). A caller that books receipts uses
 [`llm_complete_with_receipt()`](_autosummary/falaw.operations.llm.html.md#falaw.operations.llm.llm_complete_with_receipt) and gets this alongside the text.
 
@@ -8855,8 +8860,8 @@ Field semantics, honest by construction:
   response’s usage block (OpenAI `prompt_tokens`/`completion_tokens`
   and Anthropic `input_tokens`/`output_tokens` shapes, normalized by
   [`falaw.llm_token_counts()`](_autosummary/falaw.html.md#falaw.llm_token_counts), so an Anthropic `tokens_in` counts
-  > its cache reads and writes too). `None` means \*unrecorded by the
-  > provider response\* (absent or nonsense, e.g. negative), never zero.
+  > its cache reads and writes too). `None` means *unrecorded by the
+  > provider response* (absent or nonsense, e.g. negative), never zero.
 - `estimated_cost_usd` is `0.0` on a cache hit (nothing was billed),
   else fal’s published per-request price **for the routed model**, read
   off the rate table ([`falaw.llm_ceiling_usd()`](_autosummary/falaw.html.md#falaw.llm_ceiling_usd)) — an estimate, not
@@ -8907,7 +8912,10 @@ Use the LLM to apply a directorial note to a Beat.
 
 ### falaw.operations.llm.apply_note_to_scene(scene, note, `*`, model='anthropic/claude-sonnet-4.5')
 
-Apply a cross-cutting note: LLM proposes per-beat edits, we apply them.
+Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over `scene`.
+
+Reference pictures and voices stay those of `scene`, whatever the LLM answers: change
+them with `Scene.with_character` and `Scene.with_environment`.
 
 * **Return type:**
   [`Scene`](_autosummary/falaw.scene.html.md#falaw.scene.Scene)
@@ -8940,6 +8948,8 @@ keeps the one string-returning `llm_complete`.
 ### falaw.operations.llm.parse_screenplay(text, `*`, title='', style='', model='anthropic/claude-sonnet-4.5')
 
 Convert prose screenplay text into a Scene IR via an LLM call.
+
+`title` and `style`, when given, are the scene’s, whatever the LLM answers.
 
 * **Return type:**
   [`Scene`](_autosummary/falaw.scene.html.md#falaw.scene.Scene)
@@ -9587,8 +9597,8 @@ append it to a scene-level Plan:
 Prefix marking a content hash where a cache key would otherwise hold a URL.
 
 Self-describing on purpose: a reader of a cache manifest can tell at a glance
-that an argument was keyed on *what the upstream produced* rather than \*where
-it was served from\*, and the prefixed form can never be confused with a
+that an argument was keyed on *what the upstream produced* rather than *where
+it was served from*, and the prefixed form can never be confused with a
 literal URL argument.
 
 ### falaw.plan.CacheStatus
@@ -10047,8 +10057,8 @@ outcome per call instead of raising.
     run on a thread pool bounded by this number — a Plan is I/O-bound
     (an HTTP request that fal takes tens of seconds to answer), so
     threads are the right tool and the bound is what keeps a 200-call
-    fan-out from becoming 200 simultaneous paid requests. \*\*Chained
-    calls are never parallelised with their producers\*\*: a call holding
+    fan-out from becoming 200 simultaneous paid requests. **Chained
+    calls are never parallelised with their producers**: a call holding
     a `"<from N>"` placeholder waits for call `N`. Two things to
     weigh before raising it: the vendor’s rate limit, and memory —
     materializing a media result peaks at roughly twice the asset’s size
@@ -10131,8 +10141,8 @@ something per call can zip against `report.outcomes` and stay aligned.
     once made, and pretending otherwise would discard results that were
     billed anyway.
   * **terms_context** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`TermsContext`](_autosummary/falaw.terms.html.md#falaw.terms.TermsContext)]) – Opt in to the terms ledger (falaw#16) at execution
-    time: every call’s `(application, backend)` is checked \*\*before
-    any call runs\*\*, whatever its backend, and one refusal raises
+    time: every call’s `(application, backend)` is checked **before
+    any call runs**, whatever its backend, and one refusal raises
     [`FalTermsViolation`](_autosummary/falaw.html.md#falaw.FalTermsViolation) for the whole plan. Planning
     checks only the calls `plan_*` builds; this also covers plans
     rebuilt from dicts, edited, or given a non-default `backend`.
@@ -10225,8 +10235,8 @@ consumes call 1’s output. An empty set means the call is **independent** and
 may run concurrently with any other independent call, which is what
 [`execute_isolated()`](_autosummary/falaw.plan.html.md#falaw.plan.execute_isolated) schedules on.
 
-Also the plan’s structural validator, and it runs \*\*before a cent is
-spent\*\*: a malformed reference used to surface only when execution reached
+Also the plan’s structural validator, and it runs **before a cent is
+spent**: a malformed reference used to surface only when execution reached
 the offending call, i.e. after every call before it had been billed.
 
 * **Raises:**
@@ -10492,8 +10502,8 @@ The cache has six areas, with very different economics — and only one of them
 is genuinely cheap to reclaim:
 
 `manifests`
-: The fal responses, keyed by call. Small. Dropping one \*\*re-bills that
-  call\*\*, unconditionally.
+: The fal responses, keyed by call. Small. Dropping one **re-bills that
+  call**, unconditionally.
 
 `content`
 : The content-addressed blobs (falaw#14). This is where the gigabytes are.
@@ -11606,8 +11616,8 @@ The model that serves the call: the one a router’s argument names, else
 
 Scene IR: the editable structure that survives all the way to the pixels.
 
-Design thesis (from the Directa Labs one-pager): a film stays in \*editable
-structure\* from idea to final cut. The creator authors a Scene as data.
+Design thesis (from the Directa Labs one-pager): a film stays in *editable
+structure* from idea to final cut. The creator authors a Scene as data.
 A directorial note becomes a single IR edit. The renderer picks it up
 and re-renders only what changed.
 
@@ -12675,7 +12685,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 14:18 UTC** from commit 74bdd9f on branch main, for **falaw 0.0.121** (from pyproject.toml).
+This documentation was built on **2026-12-23 19:03 UTC** from commit fbe31ef on branch main, for **falaw 0.0.122** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12684,7 +12694,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 74bdd9f8f331b829ce308058bb7657a59e30ffda |
+| Commit              | fbe31ef350e7963db07cce938a5d3afe0e066eb3 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -12695,15 +12705,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 51353590841                                                                   |
+| Run          | 51413543141                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 74bdd9f8f331b829ce308058bb7657a59e30ffda (in the history of the built commit) |
+| Event commit | fbe31ef350e7963db07cce938a5d3afe0e066eb3 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -12722,14 +12732,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.121, the same as the documented version.
+Latest release: 0.0.122, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 74bdd9f8f331b829ce308058bb7657a59e30ffda
-pip install "epythet==0.2.26"
+git checkout fbe31ef350e7963db07cce938a5d3afe0e066eb3
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
