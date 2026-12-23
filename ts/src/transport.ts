@@ -89,6 +89,7 @@ const DFLT_TIMEOUT_MS = 10 * 60 * 1000;
 const DFLT_MAX_RETRIES = 4;
 const MAX_RETRY_WAIT_MS = 10_000;
 const CANCEL_WAIT_MS = 2_000;
+const CANCEL_RETRY_WAIT_MS = 500;
 /** 4xx codes that say "not now" rather than "no". */
 const TRANSIENT_CLIENT_STATUSES = [408, 425, 429];
 /** No queue position seen yet: unlike `null`, a value fal's JSON can never carry. */
@@ -168,16 +169,22 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
   async function persist(
     method: 'GET' | 'PUT',
     target: string,
-    { signal, deadline = Infinity, retries = maxRetries }: { signal?: AbortSignal; deadline?: number; retries?: number } = {},
+    {
+      signal,
+      deadline = Infinity,
+      retries = maxRetries,
+      firstWait = pollInterval,
+    }: { signal?: AbortSignal; deadline?: number; retries?: number; firstWait?: number } = {},
   ): Promise<Json> {
     for (let attempt = 0; ; attempt++) {
       try {
         return await request(method, target, undefined, signal);
       } catch (e) {
         const left = deadline - Date.now();
-        if (signal?.aborted || attempt >= retries || left <= 0 || !isTransient(e)) throw e;
-        const doubled = pollInterval * 2 ** Math.min(attempt, 30); // 0 * 2 ** 1024 is NaN
-        await sleep(Math.min(doubled, Math.max(pollInterval, MAX_RETRY_WAIT_MS), left), signal);
+        const again = attempt < retries; // false too when `retries` is NaN
+        if (signal?.aborted || !again || left <= 0 || !isTransient(e)) throw e;
+        const doubled = firstWait * 2 ** Math.min(attempt, 30); // 0 * 2 ** 1024 is NaN
+        await sleep(Math.min(doubled, Math.max(firstWait, MAX_RETRY_WAIT_MS), left), signal);
       }
     }
   }
@@ -189,7 +196,10 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
    */
   async function cancel(submitted: QueueSubmission): Promise<void> {
     if (!submitted.cancel_url) return;
-    const sent = persist('PUT', submitted.cancel_url, { retries: Math.min(maxRetries, DFLT_MAX_RETRIES) }).catch(() => {
+    const sent = persist('PUT', submitted.cancel_url, {
+      retries: Math.min(maxRetries, DFLT_MAX_RETRIES),
+      firstWait: Math.min(pollInterval, CANCEL_RETRY_WAIT_MS), // a second try fits in the wait
+    }).catch(() => {
       // the caller is already on an error path; a failed cancel adds nothing actionable
     });
     const waited = new AbortController();

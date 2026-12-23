@@ -504,11 +504,27 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
     expect(await clocked(() => hangs.run())).toBe(2000);
     expect(hangs.calls.at(-1)).toBe('cancel');
     const fails = flaky({ status: [() => json({}, 401)], cancel: [lost, lost, () => json({})] });
-    expect(await clocked(() => fails.run({ pollIntervalMs: 1000 }))).toBe(2000);
+    expect(await clocked(() => fails.run({ pollIntervalMs: 60_000 }))).toBe(1500); // its own waits
     expect(fails.calls.filter((c) => c === 'cancel')).toHaveLength(3);
     const never = flaky({ status: [() => json({}, 401)], cancel: [lost] });
     expect(await clocked(() => never.run({ maxRetries: Infinity }))).toBeLessThanOrEqual(2000);
     expect(never.calls.filter((c) => c === 'cancel')).toHaveLength(5);
+  });
+
+  it('a cancel leaves no timer behind, and is sent once when nothing is to be tried again', async () => {
+    vi.useFakeTimers();
+    try {
+      const q = flaky({ status: [() => json({}, 401)], cancel: [() => json({})] });
+      await caught(q.run());
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+    for (const maxRetries of [0, NaN]) {
+      const lostOnce = flaky({ status: [() => json({}, 401)], cancel: [lost] });
+      await clocked(() => lostOnce.run({ maxRetries }));
+      expect(lostOnce.calls.filter((c) => c === 'cancel')).toHaveLength(1);
+    }
   });
 
   it('a timeout, and a status fal does not document, cancel the job', async () => {
