@@ -487,7 +487,9 @@ def cached_call_fal(
                 raw = call(application, arguments, on_event=on_event)
             finally:
                 _in_real_call.reset(token)
-        if is_retry_safe and _is_only_an_error(raw, arguments):  # asking again must be of use
+        if is_retry_safe and _is_only_an_error(
+            raw, arguments
+        ):  # asking again must be of use
             return raw
         try:
             cache_put(
