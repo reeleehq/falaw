@@ -394,3 +394,120 @@ describe('review-driven edges', () => {
     expect(() => planGenerateImage({ prompt: 'x', modelId: 'seedream45' })).not.toThrow();
   });
 });
+
+describe('a job fal accepted is not lost to a failure in passing', () => {
+  const JOB = 'https://queue.fal.run/x/requests/r';
+  const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status });
+  const RESULT = { images: [{ url: 'https://v3.fal.media/out.png' }] };
+  const lost = () => {
+    throw new TypeError('Failed to fetch');
+  };
+
+  /** fal's queue with scripted answers: the n-th status (or result) request gets the n-th answer, the last one repeats. */
+  function flaky(answers: { status?: (() => Response)[]; result?: (() => Response)[] }) {
+    const calls: string[] = [];
+    const next = (list: (() => Response)[], kind: string) => {
+      const n = calls.filter((c) => c === kind).length;
+      calls.push(kind);
+      return list[Math.min(n, list.length - 1)]!();
+    };
+    const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = pathOf(String(input));
+      if (init?.method === 'PUT') return next([() => json({})], url === `${JOB}/cancel` ? 'cancel' : 'stray PUT');
+      if (init?.method === 'POST') {
+        return next([() => json({ request_id: 'r', status_url: `${JOB}/status`, response_url: JOB, cancel_url: `${JOB}/cancel` })], 'submit');
+      }
+      if (url.endsWith('/status')) return next(answers.status ?? [() => json({ status: 'COMPLETED' })], 'status');
+      return next(answers.result ?? [() => json(RESULT)], 'result');
+    }) as typeof globalThis.fetch;
+    const run = (opts: { maxRetries?: number; key?: () => string | null } = {}) =>
+      queueTransport({ key: 'k', fetch, pollIntervalMs: 1, ...opts })(planGenerateImage({ prompt: 'x' }), {});
+    return { calls, run };
+  }
+  const caught = async (run: Promise<unknown>): Promise<FalError> => {
+    const error = await run.then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(FalError);
+    return error as FalError;
+  };
+
+  it.each([
+    ['a lost connection', lost],
+    ['a 502', () => json({ detail: 'bad gateway' }, 502)],
+    ['a 429', () => json({ detail: 'slow down' }, 429)],
+    ['a garbled reply', () => new Response('<html>', { status: 200 })],
+  ])('reads the status and the result again after %s', async (_, failure) => {
+    const q = flaky({
+      status: [failure, () => json({ status: 'IN_PROGRESS' }), failure, () => json({ status: 'COMPLETED' })],
+      result: [failure, failure, () => json(RESULT)],
+    });
+    expect((await q.run()).raw).toEqual(RESULT);
+    expect(q.calls).toEqual(['submit', 'status', 'status', 'status', 'status', 'result', 'result', 'result']);
+  });
+
+  it('gives up on the status after maxRetries, cancels the job and hands it back', async () => {
+    const q = flaky({ status: [lost] });
+    const error = await caught(q.run({ maxRetries: 2 }));
+    expect(q.calls).toEqual(['submit', 'status', 'status', 'status', 'cancel']);
+    expect(error.message).toMatch(/Failed to fetch/);
+    expect(error.job).toEqual({ application: expect.any(String), requestId: 'r', statusUrl: `${JOB}/status`, responseUrl: JOB });
+  });
+
+  it('gives up on the result of a finished job without cancelling it, and hands it back', async () => {
+    const q = flaky({ result: [() => json({}, 503)] });
+    const error = await caught(q.run({ maxRetries: 1 }));
+    expect(q.calls).toEqual(['submit', 'status', 'result', 'result']);
+    expect(error.status).toBe(503);
+    expect(error.job?.responseUrl).toBe(JOB);
+  });
+
+  it.each([401, 404, 422])('does not repeat a request fal refuses with %i', async (status) => {
+    const polls = flaky({ status: [() => json({ detail: 'no' }, status)] });
+    expect((await caught(polls.run())).status).toBe(status);
+    expect(polls.calls).toEqual(['submit', 'status', 'cancel']);
+    const results = flaky({ result: [() => json({ detail: 'no' }, status)] });
+    expect((await caught(results.run())).status).toBe(status);
+    expect(results.calls).toEqual(['submit', 'status', 'result']);
+  });
+
+  it('a key that is gone while polling is not a failure in passing', async () => {
+    const keys = ['k', null];
+    const q = flaky({});
+    expect((await caught(q.run({ key: () => keys.shift() ?? null }))).message).toMatch(/needs a key/);
+    expect(q.calls).toEqual(['submit']);
+  });
+
+  it('never submits twice', async () => {
+    const calls: string[] = [];
+    const fetch = (async (_: unknown, init?: RequestInit) => {
+      calls.push(String(init?.method));
+      return lost();
+    }) as unknown as typeof globalThis.fetch;
+    const error = await caught(queueTransport({ key: 'k', fetch, pollIntervalMs: 1 })(planGenerateImage({ prompt: 'x' }), {}));
+    expect(calls).toEqual(['POST']);
+    expect(error.job).toBeUndefined();
+  });
+
+  it('an abort during the wait before a retry stops at once and cancels', async () => {
+    const controller = new AbortController();
+    const started = Date.now();
+    const calls: string[] = [];
+    const slow = queueTransport({
+      key: 'k',
+      pollIntervalMs: 60_000,
+      fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = pathOf(String(input));
+        calls.push(`${init?.method} ${url}`);
+        if (init?.method === 'POST') return json({ request_id: 'r', status_url: `${JOB}/status`, response_url: JOB, cancel_url: `${JOB}/cancel` });
+        if (init?.method === 'PUT') return json({});
+        setTimeout(() => controller.abort(), 5);
+        return lost();
+      }) as typeof globalThis.fetch,
+    });
+    expect((await caught(slow(planGenerateImage({ prompt: 'x' }), { signal: controller.signal }))).message).toMatch(/aborted/);
+    expect(Date.now() - started).toBeLessThan(10_000);
+    expect(calls).toEqual(['POST ' + calls[0]!.slice(5), `GET ${JOB}/status`, `PUT ${JOB}/cancel`]);
+  });
+});

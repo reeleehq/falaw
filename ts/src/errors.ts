@@ -3,12 +3,25 @@
  * Key values never appear in a message.
  */
 
+/** A job fal's queue accepted, and so may bill: what is needed to look it up again. */
+export interface FalJob {
+  readonly application: string;
+  readonly requestId?: string;
+  readonly statusUrl: string;
+  readonly responseUrl: string;
+}
+
 export class FalError extends Error {
+  /** Set when the call failed after fal accepted it. When only the reading failed, the
+   *  result can still be fetched from `responseUrl` (with the key, or through the relay). */
+  job?: FalJob;
+
   constructor(
     message: string,
     readonly status: number | null = null,
+    options?: ErrorOptions,
   ) {
-    super(status !== null ? `${message} (HTTP ${status})` : message);
+    super(status !== null ? `${message} (HTTP ${status})` : message, options);
     this.name = new.target.name;
   }
 }

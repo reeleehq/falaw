@@ -50,6 +50,7 @@ export {
   DFLT_BACKEND,
 } from './canonical';
 export { FalError, FalNonCanonicalArgument, UnknownModelError } from './errors';
+export type { FalJob } from './errors';
 export { callPlanSchema, type CallPlanInput } from './generated/call-plan';
 export { resultSchema } from './generated/result';
 export { modelRecordSchema, type ModelRecord } from './generated/model-record';

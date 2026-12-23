@@ -16,7 +16,7 @@
  * `falaw.execute_plan` on the posted plan is the same seam with a different value.
  */
 
-import { FalError } from './errors';
+import { FalError, type FalJob } from './errors';
 import type { CallPlan } from './generated/call-plan';
 import { CONSTANTS } from './generated/constants';
 
@@ -71,6 +71,12 @@ export interface QueueTransportOptions {
   readonly pollIntervalMs?: number;
   /** Give up waiting for a result after this long (default 10 minutes). */
   readonly timeoutMs?: number;
+  /**
+   * How many times a status or result request that failed in passing (connection lost,
+   * HTTP 5xx, 408, 425 or 429, a garbled reply) is sent again, waiting `pollIntervalMs`,
+   * then twice that, and so on (default 4). Submitting is never repeated: it would pay twice.
+   */
+  readonly maxRetries?: number;
   /** Ask fal for the runner's log lines and emit them as `log` events (default `true`, as the Python side does). */
   readonly logs?: boolean;
 }
@@ -78,6 +84,9 @@ export interface QueueTransportOptions {
 const DFLT_QUEUE_BASE_URL = 'https://queue.fal.run';
 const DFLT_POLL_INTERVAL_MS = 1000;
 const DFLT_TIMEOUT_MS = 10 * 60 * 1000;
+const DFLT_MAX_RETRIES = 4;
+/** 4xx codes that say "not now" rather than "no". */
+const TRANSIENT_CLIENT_STATUSES = [408, 425, 429];
 /** No queue position seen yet: unlike `null`, a value fal's JSON can never carry. */
 const NO_POSITION = Symbol('no queue position');
 
@@ -108,6 +117,7 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
   const base = (opts.queueBaseUrl ?? DFLT_QUEUE_BASE_URL).replace(/\/$/, '');
   const pollInterval = opts.pollIntervalMs ?? DFLT_POLL_INTERVAL_MS;
   const timeout = opts.timeoutMs ?? DFLT_TIMEOUT_MS;
+  const maxRetries = opts.maxRetries ?? DFLT_MAX_RETRIES;
   const readKey = () => (typeof opts.key === 'function' ? opts.key() : opts.key) ?? null;
   /** The `logs` option: ask fal for the runner's log lines and report them (default on). */
   const logs = opts.logs ?? true;
@@ -130,7 +140,7 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
       response = await doFetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal });
     } catch (e) {
       if (signal?.aborted || (e as Error).name === 'AbortError') throw abortError(signal);
-      throw new FalError(`fal request failed: ${(e as Error).message ?? String(e)}`);
+      throw new FalError(`fal request failed: ${(e as Error).message ?? String(e)}`, null, { cause: e });
     }
     if (!response.ok) throw new FalError(`fal ${method} ${target}: ${await shortBody(response)}`, response.status);
     let decoded: unknown;
@@ -144,6 +154,18 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
       throw new FalError(`fal ${method} ${target}: unexpected reply type ${Array.isArray(decoded) ? 'array' : typeof decoded}`, response.status);
     }
     return decoded as Json;
+  }
+
+  /** GET, again after a failure in passing: the job is paid for, so one lost connection must not lose it. */
+  async function read(target: string, signal?: AbortSignal): Promise<Json> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await request('GET', target, undefined, signal);
+      } catch (e) {
+        if (signal?.aborted || attempt >= maxRetries || !isTransient(e)) throw e;
+        await sleep(pollInterval * 2 ** attempt, signal);
+      }
+    }
   }
 
   /** Best-effort: tell fal to stop a job we will no longer collect, so it stops billing. */
@@ -172,8 +194,10 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
         console.warn(`falaw: the onEvent callback threw on a '${event.kind}' event, ignored:`, e);
       }
     };
+    let job: FalJob | undefined;
     const fail = (error: FalError, extra: Partial<ProgressEvent> = {}): never => {
       emit({ kind: 'error', application, ...(requestId ? { requestId } : {}), message: error.message, ...extra });
+      if (job) error.job = job;
       throw error;
     };
     let submitted: QueueSubmission;
@@ -190,6 +214,8 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
         new FalError(`fal queue did not accept the request: ${JSON.stringify(submitted).slice(0, 300)}`),
       );
     }
+    job = { application, requestId, statusUrl: submitted.status_url, responseUrl: submitted.response_url };
+    let ended = false; // fal said the run is over, well or not: there is nothing left to cancel
     emit({ kind: 'queued', application, requestId });
     const deadline = Date.now() + timeout;
     let lastPosition: unknown = NO_POSITION; // fal re-reports the line: say it on a change only
@@ -204,8 +230,9 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
     try {
       const statusUrl = pollUrl(submitted.status_url, { base, logs });
       for (;;) {
-        const status = (await request('GET', statusUrl, undefined, signal)) as QueueStatus;
+        const status = (await read(statusUrl, signal)) as QueueStatus;
         if (status.status === 'COMPLETED') {
+          ended = true;
           emitNewLogLines(status); // the run's last lines arrive with COMPLETED; they were written while it ran
           // A failed run reports its metrics too: read them first, for the error event.
           metrics = isRecord(status.metrics) && Object.keys(status.metrics).length ? status.metrics : undefined;
@@ -226,20 +253,20 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
             emit({ kind: 'progress', application, requestId, status: status.status, providerPhase: 'in_progress' });
           }
         } else if (status.status) {
+          ended = true;
           throw new FalError(`fal request ${requestId ?? ''} ended with status ${status.status}`);
         }
         if (Date.now() > deadline) {
-          await cancel(submitted);
           throw new FalError(`fal request ${requestId ?? ''} timed out after ${timeout} ms (cancel requested)`);
         }
         await sleep(pollInterval, signal);
       }
-      const raw = await request('GET', submitted.response_url, undefined, signal);
+      const raw = await read(submitted.response_url, signal);
       emit({ kind: 'done', application, requestId, ...(metrics ? { metrics } : {}) });
       return { raw, requestId };
     } catch (e) {
       const error = e instanceof FalError ? e : new FalError(String(e));
-      if (signal?.aborted) await cancel(submitted); // stop billing for a job nobody will collect
+      if (!ended) await cancel(submitted); // stop billing for a job nobody will collect
       return fail(error, metrics ? { metrics } : {});
     }
   };
@@ -281,6 +308,14 @@ function pollUrl(statusUrl: string, { base, logs }: { base: string; logs: boolea
   const url = new URL(statusUrl, `${base}/`);
   if (logs) url.searchParams.set('logs', '1');
   return url.toString();
+}
+
+/** Whether the same GET may well succeed a moment later. */
+function isTransient(error: unknown): boolean {
+  if (!(error instanceof FalError)) return false;
+  const { status, cause } = error;
+  if (status === null) return cause !== undefined; // no reply at all (and not our own refusal to send)
+  return status < 400 || status >= 500 || TRANSIENT_CLIENT_STATUSES.includes(status);
 }
 
 function isRecord(value: unknown): value is Json {
