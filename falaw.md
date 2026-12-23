@@ -1,4 +1,4 @@
-> built 2026-12-22 20:13 UTC from a31bdbf (main) · falaw 0.0.117. Details: build_info.json
+> built 2026-12-23 02:02 UTC from 1a43cb6 (main) · falaw 0.0.118. Details: build_info.json
 
 # index.html.md
 
@@ -12587,7 +12587,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 20:13 UTC** from commit a31bdbf on branch main, for **falaw 0.0.117** (from pyproject.toml).
+This documentation was built on **2026-12-23 02:02 UTC** from commit 1a43cb6 on branch main, for **falaw 0.0.118** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12596,7 +12596,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a31bdbf874ada323ad4e80ea78a528dbe81a9716 |
+| Commit              | 1a43cb67dfcefde62f67a1b52e87eddfc7c38d6c |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -12607,9 +12607,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 51158292268                                                                   |
+| Run          | 51223791970                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | a31bdbf874ada323ad4e80ea78a528dbe81a9716 (in the history of the built commit) |
+| Event commit | 1a43cb67dfcefde62f67a1b52e87eddfc7c38d6c (in the history of the built commit) |
 
 ## Tools
 
@@ -12634,13 +12634,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.117, the same as the documented version.
+Latest release: 0.0.118, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout a31bdbf874ada323ad4e80ea78a528dbe81a9716
+git checkout 1a43cb67dfcefde62f67a1b52e87eddfc7c38d6c
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

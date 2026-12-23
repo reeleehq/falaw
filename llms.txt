@@ -62,7 +62,7 @@
 - [falaw.testing](_autosummary/falaw.testing.html.md): Make a suite that uses falaw genuinely offline — the fake asset transport.
 - [falaw.validation](_autosummary/falaw.validation.html.md): Check a call’s arguments against the limits its catalogue record states.
 - [For AI agents](ai-agents.html.md): falaw ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 20:13 UTC from commit a31bdbf on branch main, for falaw 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 02:02 UTC from commit 1a43cb6 on branch main, for falaw 0...
 
 ## Optional
 
