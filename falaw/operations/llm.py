@@ -500,13 +500,18 @@ _LLM_FIELDS = {
 
 
 def _with_llm_edits(entity, given: dict):
-    """``entity`` with the fields of the reply ``given`` that an LLM may write.
+    """``entity`` with the fields of the reply ``given`` that an LLM may write."""
+    return replace(entity, **_llm_edits(type(entity), given))
+
+
+def _llm_edits(kind: type, given: dict) -> dict:
+    """The fields of a ``kind`` that the reply ``given`` edits, with their values.
 
     A null is no edit, nor is a true or false, an empty value of the wrong type, or a
     duration that is not a number of seconds. A list of texts is one text.
     """
     edits = {}
-    for name in _LLM_FIELDS[type(entity)]:
+    for name in _LLM_FIELDS[kind]:
         value = given.get(name)
         if value is None or isinstance(value, bool):
             continue
@@ -529,7 +534,7 @@ def _with_llm_edits(entity, given: dict):
         else:
             value = str(value)
         edits[name] = value
-    return replace(entity, **edits)
+    return edits
 
 
 def _check_list(value, *, of, name: str) -> None:
@@ -567,14 +572,16 @@ def _edited_entities(
 ) -> tuple[tuple, dict]:
     """The entities of a reply, and what became of the keys that are gone.
 
-    Each one ``given`` is laid over the original with its ``key``, picture and voice, else
-    over the one with its picture and voice (a new name for it), else over the one with
-    its ``key`` (the nth of that key over the nth). ``new(item, index)`` makes the others.
+    Each one ``given`` is laid over the original with its ``key``, picture and voice (of
+    those two, what the reply does not mention does not count, unless another item has
+    both), else over the one with its picture and voice (a new name for it), else over the
+    one with its ``key`` (the nth of that key over the nth). ``new(item, index)`` makes the
+    others.
     An original left out is dropped, unless its key is in ``used``: what still refers to
     it needs it.
 
     The second value maps the key of each original that has another now to that one, and
-    of each that is gone to None.
+    of each that is gone to None. Of namesakes, the first one counts.
     """
     if given is None or given in ("", {}):
         return originals, {}
@@ -591,7 +598,22 @@ def _edited_entities(
         A picture that only one has is enough when the reply gives no voice."""
         media, its = _media_in(given[i]), its_media[place]
         return any(its) and (
-            media == its or (media == (its[0], None) and pictures.count(its[0]) == 1)
+            media == its
+            or (its[0] and media == (its[0], None) and pictures.count(its[0]) == 1)
+        )
+
+    def is_not_other_media(i, place):
+        """What the item mentions is the same, and no other item has both."""
+        its = its_media[place]
+        mentioned = [k in given[i] for k in ("reference_image_url", "voice")]
+        return all(
+            mine == theirs
+            for mine, theirs, said in zip(_media_in(given[i]), its, mentioned)
+            if said
+        ) and not any(
+            _media_in(item) == its
+            for j, item in enumerate(given)
+            if any(its) and j != i and j not in found
         )
 
     def is_its_key(i, place):
@@ -600,7 +622,12 @@ def _edited_entities(
     found = {}  # the place in ``given``: (the place in ``originals``, the original)
     passes = [(is_its_key,)]
     if has_media:
-        passes = [(is_its_key, is_its_media), (is_its_media,), (is_its_key,)]
+        passes = [
+            (is_its_key, is_its_media),
+            (is_its_key, is_not_other_media),
+            (is_its_media,),
+            (is_its_key,),
+        ]
     for checks in passes:
         for i in range(len(given)):
             if i in found or not keys[i]:
@@ -609,15 +636,29 @@ def _edited_entities(
                 if all(check(i, place) for check in checks):
                     found[i] = left_out.pop(n)
                     break
+    if has_media:
+        # Without picture and voice, only who is left over says who got another name.
+        taken = {keys[i] for i in found}
+        without_media = [o for o in left_out if not any(its_media[o[0]])]
+        unknown = [
+            i
+            for i, item in enumerate(given)
+            if i not in found and keys[i] and not any(_media_in(item))
+        ]
+        if len(without_media) == len(unknown) == 1:
+            if getattr(without_media[0][1], key) in taken:
+                left_out.remove(without_media[0])
+                found[unknown[0]] = without_media[0]
 
     now = {}
+    for i in sorted(found, key=lambda i: found[i][0]):
+        now.setdefault(getattr(found[i][1], key), keys[i])
     edited = []  # (the place in ``originals`` or None, the entity)
     for i, item in enumerate(given):
         place, original = found.get(i, (None, None))
         if original is None:
             original = new(item, i)
-        elif keys[i]:
-            now[getattr(original, key)] = keys[i]
+        else:
             original = replace(original, **{key: keys[i]})
         edited.append((place, _with_llm_edits(original, item)))
 
@@ -667,10 +708,13 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
         d = d["scene"]
     if not {f.name for f in fields(Scene)} & set(d):
         raise ValueError(f"The LLM's reply is not a scene: {str(d)[:200]}")
-    # A scene made from an earlier reply may have numbers for ids.
+    # A scene made from an earlier reply may have numbers for ids and names.
     beats, _ = _edited_entities(
         tuple(
-            replace(b, id=_text(b.id), shot_id=_text(b.shot_id)) for b in original.beats
+            replace(
+                b, id=_text(b.id), shot_id=_text(b.shot_id), speaker=_text(b.speaker)
+            )
+            for b in original.beats
         ),
         d.get("beats"),
         name="beats",
@@ -679,7 +723,15 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
         used=(),
     )
     shots, _ = _edited_entities(
-        tuple(replace(shot, id=_text(shot.id)) for shot in original.shots),
+        tuple(
+            replace(
+                shot,
+                id=_text(shot.id),
+                environment=_text(shot.environment),
+                characters=tuple(map(_text, shot.characters)),
+            )
+            for shot in original.shots
+        ),
         d.get("shots"),
         name="shots",
         key="id",
@@ -710,8 +762,17 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
     characters_given = _names_now(characters_now, characters)
     environments_given = _names_now(environments_now, environments)
 
+    def check_not_taken(name: str, now: dict, entities: tuple, where: str):
+        """The reply says nothing here of ``name``, which is somebody else's now."""
+        if now.get(name, name) is None and name in {e.name for e in entities}:
+            raise ValueError(
+                f"The LLM's reply gives the name {name!r} to another, and does not say "
+                f"who or what {where} has instead."
+            )
+
     def edited_shot(shot: Shot) -> Shot:
         places = environments_now if shot.id in same_place else environments_given
+        check_not_taken(shot.environment, places, environments, f"shot {shot.id!r}")
         cast = characters_now if shot.id in same_cast else characters_given
         return replace(
             shot,
@@ -721,6 +782,7 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
 
     def edited_beat(beat: Beat) -> Beat:
         cast = characters_now if beat.id in same_speaker else characters_given
+        check_not_taken(beat.speaker, cast, characters, f"beat {beat.id!r}")
         return replace(beat, speaker=cast.get(beat.speaker) or beat.speaker)
 
     return replace(
@@ -733,8 +795,13 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
 
 
 def _silent_on(field: str, items: list | None, originals: tuple) -> set:
-    """The ids of the ``originals`` whose ``field`` the ``items`` of a reply do not give."""
-    given = {_key_in(item, "id") for item in items or () if item.get(field) is not None}
+    """The ids of the ``originals`` whose ``field`` the ``items`` of a reply do not edit."""
+    if not originals:
+        return set()
+    kind = type(originals[0])
+    given = {
+        _key_in(item, "id") for item in items or () if field in _llm_edits(kind, item)
+    }
     return {_text(original.id) for original in originals} - given
 
 

@@ -553,3 +553,160 @@ def test_numbers_as_names_are_the_names(reply):
     edited = apply_note_to_scene(scene, "keep")
     assert edited.characters[0].description == "one"
     assert edited.shots[0].characters == ("1",)
+
+
+# --- a reply that gives part of the picture and voice, or none of it ------------------------
+
+
+def _duo_with(*characters, speakers=()):
+    """A scene of ``characters`` where each of ``speakers`` has a line, "1", "2"..."""
+    beats = tuple(Beat(id=str(i), speaker=s) for i, s in enumerate(speakers, 1))
+    names = tuple(c.name for c in characters)
+    return Scene(
+        title="x",
+        characters=characters,
+        shots=(Shot(id="s", characters=names),),
+        beats=beats,
+    )
+
+
+BARE = Character(name="Bo", description="a boy")
+
+
+def test_who_is_given_without_media_does_not_take_a_voice_that_is_left(reply):
+    scene = _duo_with(A, NAR)
+    reply({"characters": [{"name": "Ada", "description": "tall"}]})
+    assert _faces(apply_note_to_scene(scene, "x")) == {"Ada": ("a.png", "v-a")}
+    newcomer = {"name": "Zed", "reference_image_url": "", "voice": None}
+    reply({"characters": [_with_media(A), newcomer]})
+    assert _faces(apply_note_to_scene(scene, "x"))["Zed"] == ("", None)
+    reply({"characters": [_with_media(BARE)]})
+    edited = apply_note_to_scene(_duo_with(BARE, NAR), "no narrator")
+    assert _faces(edited) == {"Bo": ("", None)}
+
+
+@pytest.mark.parametrize(
+    "other, left_out",
+    [
+        (Character(name="Nar", voice=VA), "reference_image_url"),
+        (Character(name="Pic", reference_image_url="a.png"), "voice"),
+    ],
+)
+def test_who_is_given_with_one_medium_keeps_the_other(reply, other, left_out):
+    ada = _with_media(A)
+    del ada[left_out]
+    reply({"characters": [ada]})
+    edited = apply_note_to_scene(_duo_with(other, A), "x")
+    assert _faces(edited) == {"Ada": ("a.png", "v-a")}
+
+
+@pytest.mark.parametrize("media", [{}, {"reference_image_url": "", "voice": None}])
+@pytest.mark.parametrize("second", ["Ada", "Dee"])
+def test_who_has_no_media_changes_names_with_who_has(reply, media, second):
+    scene = _duo_with(A, BARE, speakers=("Ada", "Bo"))
+    reply({"characters": [_with_media(A, name="Bo"), {"name": second, **media}]})
+    edited = apply_note_to_scene(scene, "change the names")
+    assert _faces(edited) == {"Bo": ("a.png", "v-a"), second: ("", None)}
+    assert edited.characters[1].description == "a boy"
+    assert [b.speaker for b in edited.beats] == ["Bo", second]
+    assert edited.shots[0].characters == ("Bo", second)
+
+
+def test_a_line_is_not_left_to_who_takes_the_name_of_its_speaker(reply):
+    scene = _duo_with(A, CY, speakers=("Ada", "Cy"))
+    characters = [_with_media(A, name="Cy")]
+    reply({"characters": characters})
+    with pytest.raises(ValueError, match="'Cy' to another.*beat '2'"):
+        apply_note_to_scene(scene, "Cy leaves, Ada is called Cy")
+    reply({"characters": characters, "beats": [{"id": "1"}]})
+    (beat,) = apply_note_to_scene(scene, "x").beats
+    assert beat.speaker == "Cy"
+
+
+PIER = Environment(name="pier", reference_image_url="pier.png")
+QUAY = Environment(name="quay", reference_image_url="quay.png")
+PLACES = Scene(
+    title="x",
+    environments=(PIER, QUAY),
+    shots=(Shot(id="1", environment="pier"), Shot(id="2", environment="quay")),
+)
+
+
+@pytest.mark.parametrize("quay", [QUAY, Environment(name="quay")])
+def test_shots_stay_in_their_place_when_places_swap_names(reply, quay):
+    scene = replace(PLACES, environments=(PIER, quay))
+    swapped = [
+        {"name": "quay", "reference_image_url": "pier.png"},
+        {"name": "pier", "reference_image_url": quay.reference_image_url},
+    ]
+    for given in ({}, {"shots": [{"id": "1"}, {"id": "2", "environment": "pier"}]}):
+        reply({"environments": swapped, **given})
+        edited = apply_note_to_scene(scene, "swap")
+        assert [s.environment for s in edited.shots] == ["quay", "pier"]
+        assert edited.environments[0].reference_image_url == "pier.png"
+
+
+def test_a_shot_is_not_left_to_the_place_that_takes_its_name(reply):
+    reply({"environments": [{"name": "quay", "reference_image_url": "pier.png"}]})
+    with pytest.raises(ValueError, match="'quay' to another.*shot '2'"):
+        apply_note_to_scene(PLACES, "x")
+
+
+def test_the_cast_and_speaker_a_reply_gives_are_taken_in_a_swap(reply):
+    d = _with_names(DUO, {"Ada": "Bo", "Bo": "Ada"})
+    d["shots"][0]["characters"], d["beats"] = ["Bo"], [{"id": "2", "speaker": "Ada"}]
+    reply(d)
+    edited = apply_note_to_scene(DUO, "swap")
+    assert edited.shots[0].characters == ("Bo",)
+    assert [b.speaker for b in edited.beats] == ["Ada"]
+
+
+def test_an_odd_value_does_not_count_as_a_speaker_or_a_cast(reply):
+    d = _with_names(DUO, {"Ada": "Bo", "Bo": "Ada"})
+    d["beats"][0]["speaker"], d["shots"][0]["characters"] = False, ""
+    reply(d)
+    edited = apply_note_to_scene(DUO, "swap")
+    assert [b.speaker for b in edited.beats] == ["Bo", "Ada"]
+    assert edited.shots[0].characters == ("Bo", "Ada")
+
+
+def test_lines_of_namesakes_stay_with_the_first(reply):
+    first, second = replace(A, name="G"), replace(B, name="G")
+    scene = _duo_with(first, second, speakers=("G",))
+    reply({"characters": [_with_media(second, name="Sgt"), _with_media(first)]})
+    assert apply_note_to_scene(scene, "x").beats[0].speaker == "G"
+
+
+def test_a_line_not_given_follows_the_last_name_of_a_chain(reply):
+    characters = [_with_media(A, name="Bo"), _with_media(B, name="Cy")]
+    reply(
+        {"characters": characters, "beats": [{"id": "1"}, {"id": "2", "line": "Hm."}]}
+    )
+    edited = apply_note_to_scene(DUO, "x")
+    assert [b.speaker for b in edited.beats] == ["Bo", "Cy"]
+
+
+def test_a_number_is_the_name_of_a_speaker_a_cast_and_a_place(reply):
+    scene = Scene(
+        title="x",
+        characters=(replace(A, name=1),),
+        environments=(replace(PIER, name=2),),
+        shots=(Shot(id="s", characters=(1,), environment=2),),
+        beats=(Beat(id="b", speaker=1, shot_id="s"),),
+    )
+    reply({"characters": [], "environments": []})
+    kept = apply_note_to_scene(scene, "x")
+    assert (len(kept.characters), len(kept.environments)) == (1, 1)
+    places = [{"name": "pier", "reference_image_url": "pier.png"}]
+    reply({"characters": [_with_media(A)], "environments": places})
+    edited = apply_note_to_scene(scene, "x")
+    assert edited.beats[0].speaker == "Ada"
+    assert edited.shots[0].characters == ("Ada",)
+    assert edited.shots[0].environment == "pier"
+
+
+@pytest.mark.parametrize("value", [7, ["Bo", "Ada"]])
+def test_a_new_line_and_shot_with_an_odd_speaker_or_framing_get_an_id(reply, value):
+    reply({"shots": [{"framing": value}], "beats": [{"speaker": value, "line": "Hm."}]})
+    edited = parse_screenplay("...")
+    assert edited.shots[0].id and edited.beats[0].id
