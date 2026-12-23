@@ -1,643 +1,241 @@
 # fal.ai
 
-> fal.ai is a comprehensive generative media platform for developers providing fast, reliable APIs for AI-powered image, video, audio generation, and workflow orchestration. The platform serves over 100 AI models with enterprise-grade infrastructure, real-time streaming capabilities, and comprehensive developer tools.
+> fal.ai is a generative media platform for developers: fast, reliable APIs for image, video, audio, and 3D generation, plus serverless GPU hosting for custom models. Hundreds of models, one API key, one client SDK.
 
-fal.ai enables developers to integrate cutting-edge AI generation capabilities into their applications through a unified API platform. The service provides both consumer-facing web interfaces and enterprise solutions with SOC2 compliance, custom model hosting, and advanced user management.
+This is the long form of [fal.ai/llms.txt](https://fal.ai/llms.txt). It explains how to call a model, how billing works, which models to start from, and how to deploy your own. For any single model, fetch `https://fal.ai/models/<endpoint-id>/llms.txt`: it returns that model's live input and output schema, pricing, and ready-to-run snippets, generated from the same metadata the platform serves. The model catalog changes often, so prefer that file over model IDs remembered from training data.
 
-The platform architecture centers around a universal model proxy that provides consistent access to diverse AI models including FLUX, video generation, audio processing, LLMs, and custom fine-tuned models. Key features include ComfyUI workflow integration, real-time streaming endpoints, intelligent rate limiting, and comprehensive SDK support across multiple programming languages.
+fal has two developer products:
 
-## Platform Overview
+- **Model APIs** run hosted models. Every model is an endpoint ID such as `fal-ai/flux/dev`, billed per output from prepaid credits.
+- **fal Serverless** deploys your own Python apps and models on the same GPUs. A deployed app is an endpoint you call with the same clients and queue, billed per second of runner time.
 
-fal.ai is a comprehensive generative media platform designed for developers who need to integrate AI-powered content generation into their applications. The platform provides a unified API interface to access over 100 different AI models across multiple categories, including high-quality image generation, video creation, audio processing, and large language models.
+Every documentation page is also available as Markdown by appending `.md` to its URL. The full documentation index is at [fal.ai/docs/llms.txt](https://fal.ai/docs/llms.txt).
 
-### Core Value Proposition
+## Authentication
 
-- **Fast and Reliable**: Optimized inference infrastructure with sub-second response times
-- **Developer-First**: Comprehensive SDKs, detailed documentation, and interactive playgrounds
-- **Enterprise-Ready**: SOC2 compliance, custom hosting, and advanced security features
-- **Unified API**: Single interface for accessing diverse AI models and capabilities
-- **Real-Time Streaming**: Support for live generation updates and progress tracking
+Create an API key at [fal.ai/dashboard/keys](https://fal.ai/dashboard/keys) and set it as the `FAL_KEY` environment variable. The client libraries read it automatically. Over plain HTTP, send it as an `Authorization: Key $FAL_KEY` header.
 
-### Platform Architecture
+API keys belong to accounts, not people: a team's key is shared by its members. The `API` key preset covers calls to any model and to your own deployed endpoints. The `SERVERLESS` preset adds the CLI operations deployments need, such as `fal deploy` and `fal run`.
 
-The fal.ai platform is built on a sophisticated multi-layer architecture:
+Never put an API key in browser or mobile code. Route client-side calls through a [server-side proxy](https://fal.ai/docs/documentation/model-apis/inference/proxy-setup) (`@fal-ai/server-proxy` for JavaScript) that adds the key on your backend.
 
-1. **Universal Model Proxy**: Central API gateway that provides consistent access to all models
-2. **Intelligent Rate Limiting**: Context-aware throttling based on user status and model requirements
-3. **Authentication Layer**: Multi-provider auth supporting Auth0, WorkOS, and enterprise SSO
-4. **Database Layer**: PostgreSQL with full-text search and comprehensive metadata storage
-5. **Workflow Engine**: ComfyUI integration for complex AI pipeline orchestration
+## Client libraries
 
-## API Documentation
-
-### Getting Started
-
-The fal.ai API uses RESTful principles with JSON request/response formats. All API requests require authentication via API keys.
-
-**Base URL**: `https://queue.fal.run/`
-
-**Authentication**: Include your API key in the `Authorization` header:
-```
-Authorization: Key YOUR_API_KEY
-```
-
-### Core API Concepts
-
-#### Model Endpoints
-Each AI model is accessible via a standardized endpoint pattern:
-```
-POST /fal-ai/{model-name}
-```
-
-Example models:
-- `fal-ai/flux/dev` - Fast high-quality image generation
-- `fal-ai/veo3` - Advanced video generation with sound
-- `fal-ai/minimax/voice-clone` - Voice cloning capabilities
-
-#### Request Format
-FLUX image generation example:
-```json
-{
-  "prompt": "Your generation prompt",
-  "image_size": "landscape_4_3",
-  "num_inference_steps": 28,
-  "guidance_scale": 3.5,
-  "enable_safety_checker": true
-}
-```
-
-#### Response Format
-Model responses include generated media URLs and metadata:
-```json
-{
-  "images": [
-    {
-      "url": "https://v2.fal.media/files/...",
-      "width": 1024,
-      "height": 768,
-      "content_type": "image/jpeg"
-    }
-  ],
-  "timings": {
-    "inference": 1.2
-  },
-  "seed": 42,
-  "has_nsfw_concepts": [false]
-}
-```
-
-### Rate Limiting
-
-Rate limits vary based on user status and model type:
-
-- **Anonymous Users**: 20 requests per minute
-- **Signed-In Users**: 100 requests per minute  
-- **Pro Users**: 500 requests per minute
-- **Enterprise**: Custom limits
-
-### Error Handling
-
-The API uses standard HTTP status codes and provides detailed error messages:
-
-```json
-{
-  "error": {
-    "type": "invalid_request",
-    "message": "The prompt parameter is required",
-    "code": "missing_parameter"
-  }
-}
-```
-
-## High Quality Image Generation Models
-
-Create stunning, professional-grade images from text descriptions using advanced AI models.
-
-### FLUX1.1 [pro] Ultra
-- **Model**: `fal-ai/flux-pro/v1.1-ultra`
-- **Purpose**: Ultra-high quality image generation
-- **Features**: Up to 2K resolution, improved photo realism, professional-grade quality
-
-### Imagen4 Ultra
-- **Model**: `fal-ai/imagen4/preview/ultra`
-- **Purpose**: Google's highest quality image generation
-- **Features**: Premium results with advanced composition and detail
-
-### Recraft V3
-- **Model**: `fal-ai/recraft/v3/text-to-image`
-- **Purpose**: Multi-format image generation
-- **Features**: Long texts, vector art, brand-style images
-
-### Ideogram V3
-- **Model**: `fal-ai/ideogram/v3`
-- **Purpose**: Typography-focused image generation
-- **Features**: Exceptional typography handling and realistic outputs
-
-### FLUX1.1 [pro]
-- **Model**: `fal-ai/flux-pro/v1.1`
-- **Purpose**: Enhanced professional image generation
-- **Features**: Superior composition, detail, and artistic fidelity
-
-## Fast and Quality Image Generation Models
-
-Generate high-quality images quickly with optimized AI models for rapid content creation.
-
-### FLUX.1 [dev]
-- **Model**: `fal-ai/flux/dev`
-- **Purpose**: Fast high-quality image generation
-- **Features**: 12 billion parameter model, commercial use allowed
-
-### FLUX.1 [schnell]
-- **Model**: `fal-ai/flux/schnell`
-- **Purpose**: Ultra-fast image generation
-- **Features**: 1-4 steps generation, commercial use allowed
-
-### Sana Sprint
-- **Model**: `fal-ai/sana/sprint`
-- **Purpose**: Fast 4K image generation
-- **Features**: Exceptional speed for 4K resolution
-
-### HiDream-I1 Fast
-- **Model**: `fal-ai/hidream-i1-fast`
-- **Purpose**: Fast state-of-the-art generation
-- **Features**: 17B parameter model, 16 steps for quality results
-
-## Image Editing Tools
-
-Transform and enhance images using AI-powered editing models with natural language instructions.
-
-### FLUX.1 Kontext [max]
-- **Model**: `fal-ai/flux-pro/kontext/max`
-- **Purpose**: Premium image editing with enhanced prompt adherence
-- **Features**: Improved prompt adherence, typography generation, premium consistency
-
-### SeedEdit 3.0
-- **Model**: `fal-ai/bytedance/seededit/v3/edit-image`
-- **Purpose**: Precise image editing with content preservation
-- **Features**: Accurate editing instructions, effective content preservation
-
-### OmniGen v2
-- **Model**: `fal-ai/omnigen-v2`
-- **Purpose**: Unified multi-task image generation and editing
-- **Features**: Image editing, personalization, virtual try-on, multi-person generation
-
-### FLUX Kontext [dev]
-- **Model**: `fal-ai/flux-kontext/dev`
-- **Purpose**: Frontier image editing
-- **Features**: Advanced editing capabilities with development model
-
-## Video Generation Models
-
-Create high-quality videos from text prompts and images using advanced AI video generation models.
-
-### Veo 3
-- **Model**: `fal-ai/veo3`
-- **Purpose**: Advanced AI video generation
-- **Features**: Google's most advanced video model with sound generation
-
-### Kling 2.1 Master
-- **Model**: `fal-ai/kling-video/v2.1/master/image-to-video`
-- **Purpose**: Premium image-to-video generation
-- **Features**: Unparalleled motion fluidity, cinematic visuals, exceptional prompt precision
-
-### MiniMax Hailuo-02 Pro
-- **Model**: `fal-ai/minimax/hailuo-02/pro/image-to-video`
-- **Purpose**: Advanced image-to-video generation
-- **Features**: 1080p resolution, high-quality image-to-video capabilities
-
-### Seedance 1.0 Pro
-- **Model**: `fal-ai/bytedance/seedance/v1/pro/image-to-video`
-- **Purpose**: High-quality video generation
-- **Features**: Professional-grade video generation by Bytedance
-
-### PixVerse v4.5
-- **Model**: `fal-ai/pixverse/v4.5/image-to-video`
-- **Purpose**: High-quality video generation
-- **Features**: Text and image prompt support with v4.5 improvements
-
-## Audio Processing & Enhancement Tools
-
-Transform, clone, and enhance your audio with AI-powered tools for voice cloning, music extension, and audio separation.
-
-### MiniMax Voice Clone
-- **Model**: `fal-ai/minimax/voice-clone`
-- **Purpose**: Voice cloning capabilities
-- **Features**: Clone any voice with just a few seconds of audio sample
-
-### Transform Audios
-- **Model**: `resemble-ai/chatterboxhd/speech-to-speech`
-- **Purpose**: Speech-to-speech transformation
-- **Features**: Convert speech from one voice to another in real-time
-
-### PlayAI Inpaint
-- **Model**: `fal-ai/playai/inpaint/diffusion`
-- **Purpose**: Audio inpainting using diffusion models
-- **Features**: Fill in missing or corrupted audio segments seamlessly
-
-### ElevenLabs Audio Isolation
-- **Model**: `fal-ai/elevenlabs/audio-isolation`
-- **Purpose**: Audio isolation and separation
-- **Features**: Separate vocals, instruments, and background noise
-
-## Avatar & Lip Sync Tools
-
-Create talking avatars and animated videos from audio files using AI-powered models.
-
-### AI Avatar MultiTalk
-- **Model**: `fal-ai/ai-avatar`
-- **Purpose**: Single-person talking avatar generation
-- **Features**: Lip-syncs to audio with natural facial expressions
-- **Input**: Requires image + audio file
-
-### AI Avatar Multi (Multi-Person)
-- **Model**: `fal-ai/ai-avatar/multi`
-- **Purpose**: Multi-person conversation video generation
-- **Features**: Realistic scenes with multiple people speaking
-- **Input**: Requires image with two people + audio file
-
-### Sync Lipsync 2.0
-- **Model**: `fal-ai/sync-lipsync/v2`
-- **Purpose**: Advanced lip-sync animation generation
-- **Features**: High-quality synchronization with advanced algorithms
-
-### Kling LipSync
-- **Model**: `fal-ai/kling-video/lipsync/audio-to-video`
-- **Purpose**: Audio-to-video lip-sync generation
-- **Features**: Realistic lip movements with natural synchronization
-
-## Text-to-Speech Tools
-
-Convert text into natural-sounding speech using advanced AI voice synthesis models.
-
-### MiniMax Speech-02 HD
-- **Model**: `fal-ai/minimax/speech-02-hd`
-- **Purpose**: High-quality text-to-speech generation
-- **Features**: Advanced AI techniques for high-quality output
-
-### ElevenLabs TTS Multilingual v2
-- **Model**: `fal-ai/elevenlabs/tts/multilingual-v2`
-- **Purpose**: Multilingual text-to-speech
-- **Features**: Support for multiple languages
-
-### PlayAI TTS v3
-- **Model**: `fal-ai/playai/tts/v3`
-- **Purpose**: Blazing-fast TTS with emotional tones
-- **Features**: Improved emotional tones, extensive multilingual support
-
-### PlayAI TTS Dialog
-- **Model**: `fal-ai/playai/tts/dialog`
-- **Purpose**: Multi-speaker dialogue generation
-- **Features**: Natural-sounding multi-speaker dialogues for storytelling
-
-## Large Language Models (LLMs)
-
-Access a comprehensive selection of advanced language models for text generation, analysis, and AI conversations.
-
-### Any LLM (OpenRouter Integration)
-- **Model**: `fal-ai/any-llm`
-- **Purpose**: Universal LLM access
-- **Features**: Access to Claude, GPT-4o, Gemini, Llama models via OpenRouter
-
-### Supported Models Include:
-
-#### Anthropic Models
-- **Claude 3.7 Sonnet**: Advanced reasoning and analysis
-- **Claude 3.5 Sonnet**: Balanced performance and capabilities
-- **Claude 3.5 Haiku**: Fast and efficient processing
-
-#### Google Models
-- **Gemini Pro 1.5**: High-performance multimodal capabilities
-- **Gemini Flash 1.5**: Fast and efficient generation
-- **Gemini 2.0 Flash 001**: Latest generation with enhanced features
-
-#### Meta Llama Models
-- **Llama 3.2 1B Instruct**: Lightweight instruction-following
-- **Llama 3.1 70B Instruct**: High-performance large model
-- **Llama 4 Maverick**: Advanced reasoning and creativity
-
-#### OpenAI Models
-- **GPT-4o Mini**: Efficient and cost-effective
-- **GPT-4o**: Full-featured advanced model
-
-### Vision Language Models (VLMs)
-- **Model**: `fal-ai/any-llm/vision`
-- **Purpose**: Universal vision language model access
-- **Features**: Multimodal understanding with text and images
-
-## Background Removal & Image Tools
-
-Remove backgrounds and enhance images with precision using specialized AI models.
-
-### BiRefNet v2
-- **Model**: `fal-ai/birefnet/v2`
-- **Purpose**: High-resolution background removal
-- **Features**: Works best with 2048x2048 operating resolutions
-
-### Clarity Upscaler
-- **Model**: `fal-ai/clarity-upscaler`
-- **Purpose**: High-fidelity image upscaling
-- **Features**: Very high fidelity upscaling with creativity controls
-
-### Ideogram V3 Reframe
-- **Model**: `fal-ai/ideogram/v3/reframe`
-- **Purpose**: Creative image extension
-- **Features**: Extend images while preserving content, add creative directions
-
-## Training & Personalization
-
-Train custom LoRA models for FLUX image generation with specialized trainers.
-
-### FLUX LoRA Fast Training
-- **Model**: `fal-ai/flux-lora-fast-training`
-- **Purpose**: Rapid LoRA training
-- **Features**: Train styles, people and subjects at blazing speeds
-
-### FLUX LoRA Portrait Trainer
-- **Model**: `fal-ai/flux-lora-portrait-trainer`
-- **Purpose**: Specialized portrait training
-- **Features**: Optimized for portraits with bright highlights and detailed results
-
-### FLUX Pro Trainer
-- **Model**: `fal-ai/flux-pro-trainer`
-- **Purpose**: FLUX Pro LoRA training
-- **Features**: Training for Flux Pro endpoints
-
-## Music & Audio Generation
-
-Create music, songs, and audio content using AI-powered generation models.
-
-### DiffRhythm
-- **Model**: `fal-ai/diffrhythm`
-- **Purpose**: Fast song generation from lyrics
-- **Features**: Transforms lyrics into full songs in less than 30 seconds
-
-### Lyria 2
-- **Model**: `fal-ai/lyria2`
-- **Purpose**: Universal music generation
-- **Features**: Google's latest model capable of generating any type of music
-
-### MMAudio v2
-- **Model**: `fal-ai/mmaudio-v2/text-to-audio`
-- **Purpose**: Text-to-audio generation
-- **Features**: Generates synchronized audio from text inputs
-
-## SDK Documentation
-
-### JavaScript/TypeScript SDK
-
-**Installation**:
 ```bash
-npm install @fal-ai/client
+npm install @fal-ai/client   # JavaScript / TypeScript
+pip install fal-client       # Python
 ```
 
-**Basic FLUX Usage**:
-```javascript
-import { fal } from "@fal-ai/client";
+Swift (`https://github.com/fal-ai/fal-swift.git`), Java (`ai.fal.client:fal-client`), Kotlin (`ai.fal.client:fal-client-kotlin`) and Dart clients are also available. See [Client setup](https://fal.ai/docs/documentation/model-apis/inference/client-setup) for versions and configuration.
 
-const result = await fal.subscribe("fal-ai/flux/dev", {
-  input: {
-    prompt: "Extreme close-up of a single tiger eye",
-    image_size: "landscape_4_3",
-    num_inference_steps: 28,
-    guidance_scale: 3.5,
-    enable_safety_checker: true
-  },
-  logs: true,
-  onQueueUpdate: (update) => {
-    if (update.status === "IN_PROGRESS") {
-      update.logs.map((log) => log.message).forEach(console.log);
-    }
-  },
-});
-```
+## Calling a model
 
-**ComfyUI Dynamic LoRA Loading**:
-```javascript
-const result = await fal.subscribe("comfy/fal-ai/dynamic-lora-loading", {
-  input: {
-    prompt: "pixel, a cute corgi",
-    negative_prompt: "3d render, realistic",
-    lora_url: "https://huggingface.co/nerijs/pixel-art-xl/resolve/main/pixel-art-xl.safetensors"
-  }
-});
-```
+Every model can be called in the same five ways:
 
-### Python SDK
+| Method | How it works |
+| - | - |
+| `run()` | Direct HTTP call to `fal.run`, no queue; the SDKs retry transient HTTP errors (502, 503, 504) but nothing is retried server-side |
+| `subscribe()` | Submits to the queue and blocks until the result is ready; the queue retries failed attempts automatically |
+| `submit()` | Submits to the queue and returns immediately; poll or receive a webhook. Retried automatically like `subscribe()` (recommended for production) |
+| `stream()` | Progressive output over server-sent events, for models that stream |
+| `realtime()` | Persistent WebSocket connection, for interactive real-time models |
 
-**Installation**:
-```bash
-pip install fal-client
-```
+Python:
 
-**Basic Usage**:
 ```python
 import fal_client
 
-def on_queue_update(update):
-    if isinstance(update, fal_client.InProgress):
-        for log in update.logs:
-           print(log["message"])
-
-result = fal_client.subscribe(
-    "fal-ai/flux/dev",
-    arguments={
-        "prompt": "Extreme close-up of a single tiger eye",
-        "image_size": "landscape_4_3",
-        "num_inference_steps": 28,
-        "guidance_scale": 3.5,
-        "enable_safety_checker": True
-    },
-    with_logs=True,
-    on_queue_update=on_queue_update,
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset over mountains"
+})
+print(result["images"][0]["url"])
 ```
 
-### Swift SDK
+JavaScript:
 
-**Installation** (Package.swift):
-```swift
-dependencies: [
-    .package(url: "https://github.com/fal-ai/fal-swift", from: "0.1.0")
-]
+```javascript
+import { fal } from "@fal-ai/client";
+
+const result = await fal.subscribe("fal-ai/nano-banana-2", {
+  input: { prompt: "a sunset over mountains" },
+});
+console.log(result.data.images[0].url);
 ```
 
-**Usage**:
-```swift
-import FalClient
+Input and output schemas are model-specific: image models return `images`, video models a `video` object, audio models an `audio` or `audio_url` field. Fetch the model's `llms.txt` for its exact schema.
 
-let result = try await fal.subscribe(
-    to: "fal-ai/flux/dev",
-    input: [
-        "prompt": "Extreme close-up of a single tiger eye",
-        "image_size": "landscape_4_3",
-        "num_inference_steps": 28,
-        "guidance_scale": 3.5,
-        "enable_safety_checker": true
-    ],
-    includeLogs: true
-)
+### The queue over HTTP
+
+Submit a request:
+
+```bash
+curl -X POST https://queue.fal.run/fal-ai/flux/schnell \
+  -H "Authorization: Key $FAL_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "a sunset over mountains"}'
 ```
 
-### Authentication
+The response carries a `request_id` plus `status_url`, `response_url` and `cancel_url`. Use those URLs as returned: they contain only the owner and app (`fal-ai/flux`), not the full endpoint path, and a URL built with the full path (`fal-ai/flux/schnell/requests/...`) returns `405`. If you must build one, keep the first two segments of the endpoint ID: `fal-ai/kling-video/v3/pro/image-to-video` polls at `https://queue.fal.run/fal-ai/kling-video/requests/<request_id>/status`.
 
-Before using the FAL API, you need to obtain an API key:
+- `GET <status_url>?logs=1` returns `IN_QUEUE`, `IN_PROGRESS` or `COMPLETED`. `<status_url>/stream` streams status changes.
+- `GET <response_url>` returns the result once the request is `COMPLETED`.
+- `PUT <cancel_url>` cancels a request. A queued request is removed; a running one is sent a cancellation signal.
 
-1. Sign up at [fal.ai](https://fal.ai)
-2. Generate an API key from your dashboard
-3. Set the environment variable:
-   ```bash
-   export FAL_KEY="your-api-key-here"
-   ```
+Queued requests are never dropped: if no runner is free, the request waits while fal scales up. Pass a `fal_webhook` query parameter (`webhook_url` in Python, `webhookUrl` in JavaScript) to receive the result by [webhook](https://fal.ai/docs/documentation/model-apis/inference/webhooks) instead of polling.
 
-## Ready-to-Go Image Editing Pipelines
+### Files
 
-Quick and easy image transformations with specialized AI models for specific editing tasks.
+Models take file inputs as URLs and return outputs as CDN URLs on `fal.media` hosts (for example `https://v3b.fal.media/...`). Upload local files to fal's CDN first with `fal_client.upload_file(path)` in Python or `fal.storage.upload(file)` in JavaScript, then pass the returned URL. Public URLs you already host work too; URLs that need an `Authorization` header do not.
 
-### Professional Editing
-- **Professional Photo**: `fal-ai/image-editing/professional-photo` - Perfect lighting and high-end photography style
-- **Face Enhancement**: `fal-ai/image-editing/face-enhancement` - Perfect skin texture and professional retouching
-- **Color Correction**: `fal-ai/image-editing/color-correction` - Perfect white balance and professional color grading
+Output URLs are public by default and kept for at least 7 days. Control retention per request with the `X-Fal-Object-Lifecycle-Preference` header, or restrict access with [file access controls](https://fal.ai/docs/documentation/model-apis/file-access-controls). Download anything you need to keep.
 
-### Creative Transformations
-- **Cartoonify**: `fal-ai/image-editing/cartoonify` - Studio Ghibli style with bold outlines
-- **Style Transfer**: `fal-ai/image-editing/style-transfer` - Vibrant colors and artistic details
-- **Age Progression**: `fal-ai/image-editing/age-progression` - Show different ages while maintaining features
+### Limits and errors
 
-### Practical Tools
-- **Background Change**: `fal-ai/image-editing/background-change` - Replace backgrounds with perfect lighting
-- **Hair Change**: `fal-ai/image-editing/hair-change` - Change hairstyles with natural look
-- **Object Removal**: `fal-ai/image-editing/object-removal` - Remove unwanted objects seamlessly
-- **Text Removal**: `fal-ai/image-editing/text-removal` - Remove text while preserving backgrounds
+- Every account has a [concurrency limit](https://fal.ai/docs/documentation/model-apis/concurrency-limits) on requests processed at the same time. New accounts start at 2; the limit rises automatically with credit purchases up to 40. Requests over the limit wait in the queue. Contact sales for higher limits.
+- Server errors (HTTP 500 and above) are never charged. Client errors such as invalid input (HTTP 422) may be charged if a runner already spent GPU time on the request.
+- `content_policy_violation` is a non-retryable 422 returned when a model's safety filter flags the input.
+- See the [error reference](https://fal.ai/docs/documentation/model-apis/errors) for every error type.
 
-## Enterprise Solutions
+## Billing
 
-### Private Model Hosting
+- Model APIs bill per output, priced per model: per image or megapixel, per second of video, or per request. Models without a fixed output price bill per second of GPU time.
+- For Model APIs, you are not charged for server errors, cold starts, or time spent waiting in the queue. Serverless is different: runners are billed while alive, including setup and idle time; see [Serverless pricing](https://fal.ai/docs/documentation/serverless/pricing).
+- Credits are prepaid. Purchased credits expire 365 days after purchase. When the balance falls below the account's lock threshold, requests are rejected until credits are added.
+- Current prices are in each model's `llms.txt`, on [fal.ai/pricing](https://fal.ai/pricing.md), and from the pricing API: `GET https://api.fal.ai/v1/models/pricing?endpoint_id=<endpoint-id>` with the `Authorization` header. Do not infer prices from anywhere else.
+- Invoice billing, volume discounts and custom per-endpoint pricing are available through [sales](https://fal.ai/contact-sales).
 
-fal.ai offers dedicated model hosting for enterprise customers requiring enhanced security, performance, and customization.
+## Models
 
-**Private Hosting Features**:
-- Dedicated GPU clusters with guaranteed availability
-- Custom model versions and modifications
-- Enhanced security with VPC deployment
-- SLA guarantees for uptime and response times
+A representative selection, not the full catalog. Browse [the gallery](https://fal.ai/explore) for everything, and fetch `https://fal.ai/models/<endpoint-id>/llms.txt` for any model's schema and price. Most video models offer text-to-video, image-to-video and other variants; swap the suffix on the endpoint ID.
 
-### SOC2 Compliance
+### Image generation
 
-fal.ai maintains SOC2 Type II certification, ensuring enterprise-grade security and compliance.
+- [Nano Banana 2](https://fal.ai/models/fal-ai/nano-banana-2): `fal-ai/nano-banana-2`, Google's fast image generation and editing model
+- [Nano Banana 2.1](https://fal.ai/models/google/nano-banana-2.1): `google/nano-banana-2.1`, Google, up to 4K output with optional web search grounding
+- [Nano Banana Pro](https://fal.ai/models/fal-ai/nano-banana-pro): `fal-ai/nano-banana-pro`, Google's higher-quality image generation and editing model
+- [GPT Image 2.5 Flare](https://fal.ai/models/openai/gpt-image-2.5/flare/text-to-image): `openai/gpt-image-2.5/flare/text-to-image`, OpenAI, fast general-purpose generation with transparent backgrounds
+- [GPT Image 2](https://fal.ai/models/openai/gpt-image-2): `openai/gpt-image-2`, OpenAI, detailed images with fine typography
+- [Seedream 5.0 Pro](https://fal.ai/models/bytedance/seedream/v5/pro/text-to-image): `bytedance/seedream/v5/pro/text-to-image`, ByteDance, dense layouts and native text in 14 languages
+- [FLUX.2 pro](https://fal.ai/models/fal-ai/flux-2-pro): `fal-ai/flux-2-pro`, Black Forest Labs, high-quality text-to-image
+- [FLUX.1 dev](https://fal.ai/models/fal-ai/flux/dev): `fal-ai/flux/dev`, widely used 12B open-weights text-to-image
+- [FLUX.1 schnell](https://fal.ai/models/fal-ai/flux/schnell): `fal-ai/flux/schnell`, distilled for 1 to 4 step generation
+- [Z-Image Turbo](https://fal.ai/models/fal-ai/z-image/turbo): `fal-ai/z-image/turbo`, very fast 6B text-to-image
 
-**Compliance Features**:
-- Data encryption in transit and at rest
-- Regular security audits and assessments
-- Access controls and audit logging
-- Incident response procedures
+### Image editing
 
-### Single Sign-On (SSO) Integration
+- [Nano Banana 2 edit](https://fal.ai/models/fal-ai/nano-banana-2/edit): `fal-ai/nano-banana-2/edit`, instruction-based editing with reference images
+- [Nano Banana 2.1 edit](https://fal.ai/models/google/nano-banana-2.1/edit): `google/nano-banana-2.1/edit`, edits reference images from text instructions, up to 4K
+- [GPT Image 2.5 Sunburst edit](https://fal.ai/models/openai/gpt-image-2.5/sunburst/edit): `openai/gpt-image-2.5/sunburst/edit`, OpenAI, tightly scoped edits that hold across many revisions
+- [Seedream 5.0 Pro edit](https://fal.ai/models/bytedance/seedream/v5/pro/edit): `bytedance/seedream/v5/pro/edit`, region-precise edits with up to 10 reference images
+- [FLUX 3 edit](https://fal.ai/models/blackforestlabs/flux-3/edit-image): `blackforestlabs/flux-3/edit-image`, local edits that leave the rest of the image unchanged
+- [FLUX.2 pro edit](https://fal.ai/models/fal-ai/flux-2-pro/edit): `fal-ai/flux-2-pro/edit`, Black Forest Labs image editing
+- [FLUX.1 Kontext](https://fal.ai/models/fal-ai/flux-pro/kontext): `fal-ai/flux-pro/kontext`, targeted edits and whole-scene transformations from text and reference images
 
-Enterprise customers can integrate their existing identity providers with fal.ai supporting SAML 2.0, OpenID Connect (OIDC), and major providers like Okta, Auth0, and Azure AD.
+### Image utilities
 
-## Platform Features
+- [BiRefNet v2](https://fal.ai/models/fal-ai/birefnet/v2): `fal-ai/birefnet/v2`, high-resolution background removal
+- [Bria RMBG 2.0](https://fal.ai/models/fal-ai/bria/background/remove): `fal-ai/bria/background/remove`, background removal trained on licensed data
+- [SeedVR2](https://fal.ai/models/fal-ai/seedvr/upscale/image): `fal-ai/seedvr/upscale/image`, image upscaling
+- [Clarity Upscaler](https://fal.ai/models/fal-ai/clarity-upscaler): `fal-ai/clarity-upscaler`, high-fidelity image upscaling
+- [SAM 3](https://fal.ai/models/fal-ai/sam-3/image): `fal-ai/sam-3/image`, promptable segmentation from text, points, boxes or masks
 
-### Model Gallery
+### Video generation
 
-The fal.ai model gallery provides a comprehensive catalog of available AI models with interactive testing capabilities, advanced search and filtering, performance benchmarks, and user ratings.
+- [MiniMax H3 Max](https://fal.ai/models/minimax/h3-max/text-to-video): `minimax/h3-max/text-to-video`, fal's post-trained MiniMax H3, tuned for prompt adherence and aesthetics; `minimax/h3-max/image-to-video` animates an image, and `minimax/h3-max-turbo/*` is faster
+- [Kling 4.0](https://fal.ai/models/kling/v4/text-to-video): `kling/v4/text-to-video`, 3 to 30 second videos at 720p or 1080p with per-shot prompts; also `kling/v4/image-to-video`
+- [Kling 3 pro](https://fal.ai/models/fal-ai/kling-video/v3/pro/text-to-video): `fal-ai/kling-video/v3/pro/text-to-video`, cinematic video with native audio and multi-shot support; also `fal-ai/kling-video/v3/pro/image-to-video`
+- [FLUX 3 Max video](https://fal.ai/models/blackforestlabs/flux-3-max/text-to-video): `blackforestlabs/flux-3-max/text-to-video`, fal's post-trained FLUX 3 Video, tuned for prompt adherence and lower latency; also `blackforestlabs/flux-3-max/image-to-video`
+- [Wan 3.0](https://fal.ai/models/alibaba/wan-3.0/text-to-video): `alibaba/wan-3.0/text-to-video`, Alibaba's video model; also `alibaba/wan-3.0/image-to-video`
 
-### Dashboard and Analytics
+### Video editing and references
 
-The user dashboard provides comprehensive usage analytics including real-time monitoring, cost tracking, performance metrics, and API usage patterns.
+- [Kling 4.0 reference to video](https://fal.ai/models/kling/v4/reference-to-video): `kling/v4/reference-to-video`, video from text plus image or video references
+- [Kling 4.0 video editing](https://fal.ai/models/kling/v4/video-to-video/edit): `kling/v4/video-to-video/edit`, edits an input video from text instructions
+- [Wan 3.0 reference to video](https://fal.ai/models/alibaba/wan-3.0/reference-to-video): `alibaba/wan-3.0/reference-to-video`, video from reference images and videos
+- [ByteDance video upscaler](https://fal.ai/models/fal-ai/bytedance-upscaler/upscale/video): `fal-ai/bytedance-upscaler/upscale/video`, video upscaling
 
-### Team Management
+### Lip sync and avatars
 
-Enterprise and team accounts include role-based access control, shared API keys, centralized billing, and activity logging.
+- [sync-3](https://fal.ai/models/fal-ai/sync-lipsync/v3): `fal-ai/sync-lipsync/v3`, lip-syncs an existing video to new audio
+- [Kling LipSync](https://fal.ai/models/fal-ai/kling-video/lipsync/audio-to-video): `fal-ai/kling-video/lipsync/audio-to-video`, lip movements driven by audio
+- [OmniHuman v2](https://fal.ai/models/bytedance/omnihuman/v2): `bytedance/omnihuman/v2`, talking-human video from an image and an audio file
 
-## Developer Resources
+### Speech
 
-### Quick Start Guide
+- [Eleven v4](https://fal.ai/models/elevenlabs/tts/eleven-v4): `elevenlabs/tts/eleven-v4`, ElevenLabs text to speech with audio tags for delivery
+- [MiniMax Speech 2.8 HD](https://fal.ai/models/fal-ai/minimax/speech-2.8-hd): `fal-ai/minimax/speech-2.8-hd`, text to speech
+- [Gemini 3.8 Flash TTS](https://fal.ai/models/google/gemini-3.8-flash-tts): `google/gemini-3.8-flash-tts`, 30 voices, single-speaker narration or two-speaker dialogue
+- [MiniMax Voice Clone](https://fal.ai/models/fal-ai/minimax/voice-clone): `fal-ai/minimax/voice-clone`, clone a voice from a sample, then speak text with it
+- [ElevenLabs Scribe v2](https://fal.ai/models/fal-ai/elevenlabs/speech-to-text/scribe-v2): `fal-ai/elevenlabs/speech-to-text/scribe-v2`, speech to text
 
-Getting started with fal.ai takes just a few minutes:
+### Music and sound
 
-1. **Sign Up**: Create a free account at fal.ai
-2. **Get API Key**: Generate your API key from the dashboard
-3. **Install SDK**: Choose your preferred language SDK
-4. **Make First Request**: Generate your first image or video
-5. **Explore Models**: Browse the gallery and experiment
+- [ElevenLabs Music v2.5](https://fal.ai/models/elevenlabs/music/v2.5): `elevenlabs/music/v2.5`, music generation with fine controls
+- [Lyria 3.5](https://fal.ai/models/google/lyria-3.5): `google/lyria-3.5`, Google DeepMind music generation
+- [MiniMax Music 2.6](https://fal.ai/models/fal-ai/minimax-music/v2.6): `fal-ai/minimax-music/v2.6`, complete songs with vocals from lyrics and a style description
+- [ElevenLabs Sound Effects v3](https://fal.ai/models/elevenlabs/sound-effects/v3): `elevenlabs/sound-effects/v3`, sound effects from text, with optional seamless looping
+- [Mirelo SFX 2.0](https://fal.ai/models/mirelo-ai/sfx2.0/video-to-audio): `mirelo-ai/sfx2.0/video-to-audio`, sound effects synchronized to a video
+- [Demucs](https://fal.ai/models/fal-ai/demucs): `fal-ai/demucs`, splits audio into voice, drums, bass and other stems
+- [ElevenLabs Audio Isolation](https://fal.ai/models/fal-ai/elevenlabs/audio-isolation): `fal-ai/elevenlabs/audio-isolation`, isolates voice from background audio
 
-### Best Practices
+### 3D
 
-**Performance Optimization**:
-1. Use appropriate model size for your use case
-2. Implement request caching where possible
-3. Consider using streaming endpoints for real-time applications
-4. Monitor usage patterns and optimize requests
+- [Hunyuan 3D Pro](https://fal.ai/models/fal-ai/hunyuan-3d/v3.1/pro/image-to-3d): `fal-ai/hunyuan-3d/v3.1/pro/image-to-3d`, image to 3D
+- [Tripo H3.1](https://fal.ai/models/tripo3d/h3.1/image-to-3d): `tripo3d/h3.1/image-to-3d`, image to 3D; also `tripo3d/h3.1/text-to-3d`
+- [TRELLIS 2](https://fal.ai/models/fal-ai/trellis-2): `fal-ai/trellis-2`, image to 3D
+- [Meshy 7.1](https://fal.ai/models/meshy/v7.1/image-to-3d): `meshy/v7.1/image-to-3d`, image to 3D with low-poly and PBR texture options
 
-**Security Best Practices**:
-1. Store API keys securely (environment variables)
-2. Implement proper access controls
-3. Monitor API usage for anomalies
-4. Use HTTPS for all requests
+### Language and vision models
 
-## Community and Support
+- [OpenRouter](https://fal.ai/models/openrouter/router): `openrouter/router`, one endpoint for Claude, GPT, Gemini, Grok, Llama, Qwen and 200+ more LLMs
+- [OpenAI-compatible chat completions](https://fal.ai/models/openrouter/router/openai/v1/chat/completions): `openrouter/router/openai/v1/chat/completions`, a drop-in target for any OpenAI SDK
+- [Vision](https://fal.ai/models/openrouter/router/vision): `openrouter/router/vision`, captioning, OCR and visual Q&A over one or more images
+- [Video understanding](https://fal.ai/models/openrouter/router/video): `openrouter/router/video`, analyse and summarise video files
 
-### Discord Community
+### Training
 
-Join the fal.ai Discord server for real-time discussions, announcements, technical support, and project showcases.
+- [FLUX LoRA fast training](https://fal.ai/models/fal-ai/flux-lora-fast-training): `fal-ai/flux-lora-fast-training`, train a custom style or subject, then call it as your own endpoint
+- [Krea 2 trainer](https://fal.ai/models/fal-ai/krea-2-trainer): `fal-ai/krea-2-trainer`, train a LoRA for Krea 2 on your own images
 
-### GitHub Resources
+## Deploying your own models
 
-**Official Repositories**:
-- JavaScript/TypeScript SDK
-- Python SDK
-- Swift SDK
-- Sample implementations and tutorials
+fal Serverless runs your own model, pipeline, or HTTP server on the GPU infrastructure that serves the Model APIs, and autoscales from zero to thousands of runners. Install the CLI with `pip install fal`, define a `fal.App`, test it with `fal run`, and ship it with `fal deploy`. Serverless is billed per second of runner time by machine type, and needs access that the fal team approves for each account; request it from the dashboard.
 
-### Technical Support
+- [fal Serverless for agents](https://fal.ai/serverless.md): GPU prices and specs, billing and deploy steps on one page
+- [Introduction to Serverless](https://fal.ai/docs/documentation/serverless): What Serverless is and the ways to deploy on it
+- [Quickstart](https://fal.ai/docs/documentation/development/getting-started/quick-start): Build a Hello World app, test it with `fal run`, and ship it with `fal deploy`
+- [Deploy your first image generator](https://fal.ai/docs/documentation/development/getting-started/deploy-your-first-image-generator): A real model end to end: `setup()` for loading weights, `machine_type`, pip `requirements`, and image outputs
+- [Deploy to production](https://fal.ai/docs/documentation/deployment/deploy-to-production): Persistent URLs, authentication modes, and automatic scaling
+- [Machine types](https://fal.ai/docs/documentation/deployment/machine-types): Available GPUs and CPUs and how to choose one
+- [Scaling parameters](https://fal.ai/docs/documentation/deployment/scale-your-application): Runners, concurrency, keep-alive, and scale to zero
+- [Serverless pricing](https://fal.ai/docs/documentation/serverless/pricing): Per-second billing by runner state
+- [Optimize cold starts](https://fal.ai/docs/documentation/serverless/optimizations/optimize-cold-starts): Cut startup time with caching and weight loading
+- [Migrating to fal](https://fal.ai/docs/documentation/development/migrating-to-fal): Move an existing Docker server or another platform's deployment to fal
+- [Examples](https://fal.ai/docs/examples): Image, video, audio, 3D, real-time, and multi-GPU apps to deploy
+- [Compute](https://fal.ai/docs/documentation/compute): Dedicated GPU instances you SSH into, billed per hour, for training and long-running jobs
 
-**Support Channels**:
-- Documentation and guides (primary resource)
-- Discord community support
-- Email support for paid plans
-- Dedicated support for enterprise customers
+## Agent-readable surfaces
 
-**Enterprise Support**:
-- 24/7 technical assistance
-- Dedicated customer success manager
-- Priority issue escalation
-- Custom integration support
+- [Per-model schema](https://fal.ai/models/fal-ai/flux/dev/llms.txt): Live schema, pricing, and snippets for `fal-ai/flux/dev`; substitute any endpoint ID
+- [Documentation index](https://fal.ai/docs/llms.txt): Every documentation page as a link
+- [Full documentation text](https://fal.ai/docs/llms-full.txt): The entire documentation in one file. Several MB; prefer the index or a specific page
+- [MCP server](https://fal.ai/docs/documentation/setting-up/mcp): Connect MCP clients to fal at https://mcp.fal.ai/mcp-relay with browser sign-in (OAuth); no API key needed
+- [fal MCP server overview](https://fal.ai/mcp): What agents can do with fal over MCP, per-client setup, and FAQ
+- [Pricing as Markdown](https://fal.ai/pricing.md): GPU hourly rates and Model API prices
 
-## Legal and Compliance
+## Company, support and legal
 
-### Terms of Service
-
-Key terms governing platform usage including acceptable use policies, content ownership and licensing, service availability, and billing terms.
-
-### Privacy Policy
-
-Data handling practices including information collection, data storage and security measures, third-party integrations, and user rights.
-
-### Security Measures
-
-**Platform Security**:
-- End-to-end encryption for all data
-- Regular security audits and penetration testing
-- SOC2 Type II compliance certification
-- GDPR and CCPA compliance
-
-**Data Protection**:
-- No training on customer data
-- Secure data storage and transmission
-- Regular backup and disaster recovery
-- Access controls and audit logging
-
-## Contact Information
-
-**Sales and Partnerships**:
-- Email: sales@fal.ai
-- Enterprise inquiries: enterprise@fal.ai
-
-**Technical Support**:
-- Documentation: https://fal.ai/docs/documentation
-- Community: Discord server
-- Enterprise support: support@fal.ai
-
-**General Inquiries**:
-- General questions: hello@fal.ai
-- Press and media: press@fal.ai
+- [Enterprise](https://fal.ai/enterprise-hub): Private deployments, SOC 2, and dedicated capacity
+- [Contact sales](https://fal.ai/contact-sales): Reach the fal sales team
+- [Trust center](https://trust.fal.ai/): Certifications and security posture
+- [Status](https://status.fal.ai): Platform status and incidents
+- [Support](https://fal.ai/docs/documentation/model-apis/support): Email support@fal.ai, or ask in the [fal Discord](https://discord.gg/fal-ai)
+- [FAQ](https://fal.ai/docs/documentation/model-apis/faq): Rate limits, charges for failed requests, credit expiry, file storage, and commercial use
+- [Changelog](https://fal.ai/changelog): Platform and model updates
+- [Changelog Markdown](https://fal.ai/changelog.md): The changelog for agents, with every endpoint of each change, the removal schedule, and what each feed field means
+- [Changelog JSON Feed](https://fal.ai/changelog/feed.json): The same items as the RSS feed with structured fields (kind, impact, endpoints, replacements, removal dates, API changes)
+- [Changelog RSS](https://fal.ai/changelog/rss.xml): Changelog feed. All three take the type, change, impact, category, endpoint, and since query parameters; the feeds also take digest
+- [Blog](https://fal.ai/blog): Launches, technical deep dives, and company news
+- [Careers](https://fal.ai/careers): Open roles
+- [GitHub](https://github.com/fal-ai): Client libraries and examples
+- [Legal](https://fal.ai/legal): [Terms of service](https://fal.ai/legal/terms-of-service), [privacy policy](https://fal.ai/legal/privacy-policy), [acceptable use policy](https://fal.ai/legal/acceptable-use-policy), [data processing addendum](https://fal.ai/legal/data-processing-addendum), and [trust and safety](https://fal.ai/legal/trust-and-safety)
