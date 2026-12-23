@@ -39,7 +39,8 @@ Setting up a webhook is straightforward. Pass a `webhook_url` when submitting a 
 ```python Python theme={null}
 import fal_client
 
-handler = fal_client.submit("fal-ai/flux/dev",
+handler = fal_client.submit(
+    "fal-ai/flux/dev",
     arguments={"prompt": "Photo of a cute dog"},
     webhook_url="https://url.to.your.app/api/fal/webhook",
 )
@@ -50,7 +51,8 @@ print(f"Request submitted: {handler.request_id}")
 ```python Python (async) theme={null}
 import fal_client
 
-handler = await fal_client.submit_async("fal-ai/flux/dev",
+handler = await fal_client.submit_async(
+    "fal-ai/flux/dev",
     arguments={"prompt": "Photo of a cute dog"},
     webhook_url="https://url.to.your.app/api/fal/webhook",
 )

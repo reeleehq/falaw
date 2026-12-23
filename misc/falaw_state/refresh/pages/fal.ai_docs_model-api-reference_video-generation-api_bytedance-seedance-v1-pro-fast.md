@@ -381,9 +381,12 @@ For Python developers:
 from fal_client import FalClient
 
 client = FalClient("YOUR_FAL_KEY")
-result = client.subscribe("fal-ai/bytedance/seedance/v1/pro/fast/text-to-video", {
-    "prompt": "Inside a quiet dojo, a martial artist moves with precision and grace. The performance highlights the beauty and discipline inherent in the ancient practice. Each form unfolds clearly, a testament to dedication and skill."
-})
+result = client.subscribe(
+    "fal-ai/bytedance/seedance/v1/pro/fast/text-to-video",
+    {
+        "prompt": "Inside a quiet dojo, a martial artist moves with precision and grace. The performance highlights the beauty and discipline inherent in the ancient practice. Each form unfolds clearly, a testament to dedication and skill."
+    },
+)
 
 # Access the generated video
 print(result["video"]["url"])

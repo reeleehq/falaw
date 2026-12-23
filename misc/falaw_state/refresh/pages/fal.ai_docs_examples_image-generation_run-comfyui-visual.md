@@ -146,10 +146,8 @@ List each model by its path under ComfyUI's `models/` directory, so the workflow
 
 ```python theme={null}
 MODELS = {
-    "checkpoints/sd_xl_base_1.0.safetensors":
-        "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors",
-    "loras/my_style_lora.safetensors":
-        "https://huggingface.co/<owner>/<repo>/resolve/main/my_style_lora.safetensors",
+    "checkpoints/sd_xl_base_1.0.safetensors": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors",
+    "loras/my_style_lora.safetensors": "https://huggingface.co/<owner>/<repo>/resolve/main/my_style_lora.safetensors",
 }
 ```
 
@@ -250,7 +248,7 @@ class ComfyWorkflow(fal.App):
     def _build_workflow(self, input: Input) -> dict:
         workflow = deepcopy(self.workflow)
         workflow["6"]["inputs"]["text"] = input.prompt  # CLIPTextEncode (positive)
-        workflow["3"]["inputs"]["seed"] = input.seed    # KSampler
+        workflow["3"]["inputs"]["seed"] = input.seed  # KSampler
         return workflow
 
     @fal.endpoint("/generate")
@@ -275,7 +273,9 @@ class ComfyWorkflow(fal.App):
                 break
             if time.time() > deadline:
                 # Stop the prompt so it does not delay the next request.
-                requests.post(f"{self.COMFY_URL}/queue", json={"delete": [prompt_id]}, timeout=30)
+                requests.post(
+                    f"{self.COMFY_URL}/queue", json={"delete": [prompt_id]}, timeout=30
+                )
                 requests.post(f"{self.COMFY_URL}/interrupt", timeout=30)
                 raise TimeoutError("The workflow did not complete")
             time.sleep(0.5)
@@ -285,7 +285,12 @@ class ComfyWorkflow(fal.App):
             for item in node_output.get("images", []):
                 if item.get("type") != "output":
                     continue  # skip PreviewImage files in temp/
-                path = self.COMFY_DIR / "output" / item.get("subfolder", "") / item["filename"]
+                path = (
+                    self.COMFY_DIR
+                    / "output"
+                    / item.get("subfolder", "")
+                    / item["filename"]
+                )
                 images.append(Image.from_path(str(path), request=request))
         if not images:
             raise RuntimeError("The workflow produced no images")

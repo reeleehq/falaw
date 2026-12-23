@@ -43,9 +43,9 @@ Both are good starting points for scripts, prototyping, and any situation where 
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.run("fal-ai/flux/schnell", arguments={
-    "prompt": "a sunset over mountains"
-})
+result = fal_client.run(
+    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
+)
 
 print(result["images"][0]["url"])
 ```
@@ -54,11 +54,13 @@ print(result["images"][0]["url"])
 import asyncio
 import fal_client
 
+
 async def main():
-    result = await fal_client.run_async("fal-ai/flux/schnell", arguments={
-        "prompt": "a sunset over mountains"
-    })
+    result = await fal_client.run_async(
+        "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
+    )
     print(result["images"][0]["url"])
+
 
 asyncio.run(main())
 ```
@@ -80,9 +82,9 @@ console.log(result.data.images[0].url);
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
-    "prompt": "a sunset over mountains"
-})
+result = fal_client.subscribe(
+    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
+)
 
 print(result["images"][0]["url"])
 ```
@@ -91,11 +93,13 @@ print(result["images"][0]["url"])
 import asyncio
 import fal_client
 
+
 async def main():
-    result = await fal_client.subscribe_async("fal-ai/flux/schnell", arguments={
-        "prompt": "a sunset over mountains"
-    })
+    result = await fal_client.subscribe_async(
+        "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
+    )
     print(result["images"][0]["url"])
+
 
 asyncio.run(main())
 ```
@@ -117,22 +121,25 @@ Use the queue-update callback to track when a request is queued or processing. T
 ```python Python theme={null}
 import fal_client
 
+
 def on_queue_update(update):
     if isinstance(update, fal_client.Queued):
         print(f"Queue position: {update.position}")
     elif isinstance(update, fal_client.InProgress):
         print("Processing...")
 
+
 result = fal_client.subscribe(
     "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset over mountains"},
-    on_queue_update=on_queue_update
+    on_queue_update=on_queue_update,
 )
 ```
 
 ```python Python (async) theme={null}
 import asyncio
 import fal_client
+
 
 async def main():
     def on_queue_update(update):
@@ -144,9 +151,10 @@ async def main():
     result = await fal_client.subscribe_async(
         "fal-ai/flux/schnell",
         arguments={"prompt": "a sunset over mountains"},
-        on_queue_update=on_queue_update
+        on_queue_update=on_queue_update,
     )
     print(result["images"][0]["url"])
+
 
 asyncio.run(main())
 ```
@@ -177,7 +185,9 @@ const result = await fal.subscribe("fal-ai/flux/schnell", {
 Endpoint path appended to the model ID. Leave empty for the default root endpoint. See [`path` reference](https://fal.ai/docs/documentation/model-apis/inference/queue#path).
 
 ```python Python theme={null}
-result = fal_client.run("fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint")
+result = fal_client.run(
+    "fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint"
+)
 ```
 
 ```javascript JavaScript theme={null}
@@ -216,7 +226,9 @@ const result = await fal.run("fal-ai/nano-banana-2", {
 Routing hint for session affinity -- routes requests to the same runner. See [`hint` reference](https://fal.ai/docs/documentation/model-apis/inference/queue#hint).
 
 ```python Python theme={null}
-result = fal_client.run("fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc")
+result = fal_client.run(
+    "fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc"
+)
 ```
 
 ```javascript JavaScript theme={null}
@@ -232,7 +244,9 @@ const { request_id } = await fal.queue.submit("fal-ai/nano-banana-2", {
 Additional HTTP headers for [platform-level controls](https://fal.ai/docs/documentation/model-apis/common-parameters.md) like disabling retries or payload storage. See [`headers` reference](https://fal.ai/docs/documentation/model-apis/inference/queue#headers).
 
 ```python Python theme={null}
-result = fal_client.run("fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"})
+result = fal_client.run(
+    "fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"}
+)
 ```
 
 ```javascript JavaScript theme={null}
@@ -303,6 +317,7 @@ A callback function that fires once, immediately after the request enters the qu
 def save_request_id(request_id):
     print(f"Enqueued: {request_id}")
 
+
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset"},
@@ -331,6 +346,7 @@ def on_update(update):
         print(f"Queue position: {update.position}")
     elif isinstance(update, fal_client.InProgress):
         print("Processing...")
+
 
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",

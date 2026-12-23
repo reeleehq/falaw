@@ -44,10 +44,12 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
+
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-           print(log["message"])
+            print(log["message"])
+
 
 result = fal_client.subscribe(
     "openrouter/router/vision",
@@ -56,7 +58,7 @@ result = fal_client.subscribe(
             "https://fal.media/files/tiger/4Ew1xYW6oZCs6STQVC7V8_86440216d0fe42e4b826d03a2121468e.jpg"
         ],
         "prompt": "Caption this image for a text-to-image model with as much detail as possible.",
-        "model": "google/gemini-2.5-flash"
+        "model": "google/gemini-2.5-flash",
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -195,7 +197,10 @@ response = client.chat.completions.create(
         {
             "role": "user",
             "content": [
-                {"type": "text", "text": "Caption this image for a text-to-image model with as much detail as possible."},
+                {
+                    "type": "text",
+                    "text": "Caption this image for a text-to-image model with as much detail as possible.",
+                },
                 {
                     "type": "image_url",
                     "image_url": "https://fal.media/files/tiger/4Ew1xYW6oZCs6STQVC7V8_86440216d0fe42e4b826d03a2121468e.jpg",
@@ -233,7 +238,10 @@ stream = client.chat.completions.create(
         {
             "role": "user",
             "content": [
-                {"type": "text", "text": "Caption this image for a text-to-image model with as much detail as possible."},
+                {
+                    "type": "text",
+                    "text": "Caption this image for a text-to-image model with as much detail as possible.",
+                },
                 {
                     "type": "image_url",
                     "image_url": "https://fal.media/files/tiger/4Ew1xYW6oZCs6STQVC7V8_86440216d0fe42e4b826d03a2121468e.jpg",

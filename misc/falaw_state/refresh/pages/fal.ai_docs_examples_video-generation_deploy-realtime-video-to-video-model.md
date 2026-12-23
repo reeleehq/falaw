@@ -117,6 +117,8 @@ class Prompt(BaseModel):
         max_length=400,
         description="Style prompt. The stream restarts to apply it.",
     )
+
+
 # ...
 ServerMessage = Annotated[Union[Status, Rejected], Field(discriminator="type")]
 ```
@@ -131,7 +133,7 @@ class RestyleApp(fal.wma.App, python_version="3.11"):
     machine_type = "GPU-H100"
     requirements = [
         "fal[wma]==1.82.1",
-# ...
+        # ...
         "aiortc",
     ]
     startup_timeout = 1800  # Weights download and kernel compilation take minutes.
@@ -193,32 +195,34 @@ It also ends the session after `MAX_SESSION_SECONDS`.
 The lines that build the ICE servers (the `RunnerIceConfig` call) are boilerplate. Copy them as they are.
 
 ```python theme={null}
-        def connect(pc):
-            attached = False
+def connect(pc):
+    attached = False
 
-            @pc.on("track")
-            def incoming(track):
-                nonlocal attached
-                if track.kind == "video" and not attached:
-                    attached = True
-                    pc.addTrack(
-                        fal.wma.make_video_queue_track(
-                            restyle.out, fps=FPS, rebase_after_stall=True
-                        )
-                    )
-                    restyle.start(track)
+    @pc.on("track")
+    def incoming(track):
+        nonlocal attached
+        if track.kind == "video" and not attached:
+            attached = True
+            pc.addTrack(
+                fal.wma.make_video_queue_track(
+                    restyle.out, fps=FPS, rebase_after_stall=True
+                )
+            )
+            restyle.start(track)
 
-        async def expire():
-            await asyncio.sleep(MAX_SESSION_SECONDS)
-            await session.close()
 
-        session.create_task(expire())
-        return fal.wma.AiortcPeer(
-            session,
-            connect,
-            rtc_configuration=RTCConfiguration(iceServers=servers),
-            disconnected_grace_seconds=10,
-        )
+async def expire():
+    await asyncio.sleep(MAX_SESSION_SECONDS)
+    await session.close()
+
+
+session.create_task(expire())
+return fal.wma.AiortcPeer(
+    session,
+    connect,
+    rtc_configuration=RTCConfiguration(iceServers=servers),
+    disconnected_grace_seconds=10,
+)
 ```
 
 ## How the App Works

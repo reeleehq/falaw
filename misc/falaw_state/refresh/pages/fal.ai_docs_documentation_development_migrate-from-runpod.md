@@ -254,6 +254,7 @@ class MyApp(fal.App):
 ```python theme={null}
 from fal.container import ContainerImage
 
+
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str("""
         FROM pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
@@ -269,9 +270,11 @@ RunPod offers three approaches for model weights: Hugging Face cache, baked into
 ```python theme={null}
 def setup(self):
     import os
+
     os.environ["HF_HOME"] = "/data/.cache/huggingface"
 
     from diffusers import StableDiffusionXLPipeline
+
     self.model = StableDiffusionXLPipeline.from_pretrained(
         "stabilityai/stable-diffusion-xl-base-1.0"
     ).to("cuda")

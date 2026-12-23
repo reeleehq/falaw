@@ -46,6 +46,7 @@ from pathlib import Path
 
 DATA_DIR = Path("/data/mnist")
 
+
 class MyModel(fal.App):
     requirements = ["torch>=2.0.0", "torchvision"]
     machine_type = "GPU"
@@ -80,6 +81,7 @@ from pathlib import Path
 
 WEIGHTS_FILE = Path("/data/weights.safetensors")
 
+
 class MyModel(fal.App):
     def setup(self):
         if not WEIGHTS_FILE.exists():
@@ -106,7 +108,7 @@ import subprocess
 MODEL_DIR = "/data/models/deepseek-ai"
 subprocess.call(
     f"find -L '{MODEL_DIR}' -type f -print0 | xargs -0 -r -P 32 -n 1 cat > /dev/null",
-    shell=True
+    shell=True,
 )
 ```
 
@@ -142,12 +144,14 @@ To upload files programmatically (for example, downloading weights from a URL to
 ```python theme={null}
 import fal
 
+
 @fal.function(machine_type="S")
 def upload_weights():
     import urllib.request
+
     urllib.request.urlretrieve(
         "https://example.com/model-weights.safetensors",
-        "/data/models/weights.safetensors"
+        "/data/models/weights.safetensors",
     )
     print("Weights uploaded to /data")
 ```

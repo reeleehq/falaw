@@ -237,7 +237,7 @@ handler = fal_client.submit(
     "workflows/<user>/<workflow>",
     arguments={"prompt": "a dancer on a rooftop at sunset"},
     webhook_url="https://your-server.com/webhook",
-    headers={"X-Fal-Workflow-Envelope": "true"}
+    headers={"X-Fal-Workflow-Envelope": "true"},
 )
 ```
 

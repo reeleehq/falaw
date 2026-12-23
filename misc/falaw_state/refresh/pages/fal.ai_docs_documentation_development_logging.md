@@ -64,8 +64,10 @@ Apps with `max_multiplexing > 1` return no request logs, even to the owner. Conc
 import fal
 from pydantic import BaseModel
 
+
 class Input(BaseModel):
     prompt: str
+
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -99,6 +101,7 @@ For quick debugging, `print()` is the simplest approach. Both `stdout` and `stde
 ```python theme={null}
 import fal
 import sys
+
 
 class MyApp(fal.App):
     @fal.endpoint("/")

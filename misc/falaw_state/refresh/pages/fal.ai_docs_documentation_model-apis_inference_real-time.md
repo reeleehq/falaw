@@ -111,10 +111,12 @@ connection.send({
 import fal_client
 
 with fal_client.realtime("fal-ai/flux-2/klein") as connection:
-    connection.send({
-        "prompt": "Turn this into a watercolor painting",
-        "image_url": "data:image/jpeg;base64,..."
-    })
+    connection.send(
+        {
+            "prompt": "Turn this into a watercolor painting",
+            "image_url": "data:image/jpeg;base64,...",
+        }
+    )
     result = connection.recv()
     print(result)
 ```
@@ -123,14 +125,18 @@ with fal_client.realtime("fal-ai/flux-2/klein") as connection:
 import asyncio
 import fal_client
 
+
 async def realtime():
     async with fal_client.realtime_async("fal-ai/flux-2/klein") as connection:
-        await connection.send({
-            "prompt": "Turn this into a watercolor painting",
-            "image_url": "data:image/jpeg;base64,..."
-        })
+        await connection.send(
+            {
+                "prompt": "Turn this into a watercolor painting",
+                "image_url": "data:image/jpeg;base64,...",
+            }
+        )
         result = await connection.recv()
         print(result)
+
 
 asyncio.run(realtime())
 ```
@@ -303,7 +309,9 @@ const connection = fal.realtime.connect("fal-ai/my-app", {
 In Python, pass the `path` parameter to `realtime()`:
 
 ```python theme={null}
-connection = fal_client.realtime("fal-ai/my-app", path="/my-custom-ws", on_result=handle_result)
+connection = fal_client.realtime(
+    "fal-ai/my-app", path="/my-custom-ws", on_result=handle_result
+)
 ```
 
 ***

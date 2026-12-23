@@ -63,7 +63,7 @@ MODEL_DIR = "/data/models/my-model"
 # call, not check_call: one unreadable file should not fail setup
 subprocess.call(
     f"find -L '{MODEL_DIR}' -type f -print0 | xargs -0 -r -P 32 -n 1 cat > /dev/null",
-    shell=True
+    shell=True,
 )
 ```
 
@@ -79,6 +79,7 @@ Add the pre-read step at the beginning of your `setup()` method, before model lo
 import fal
 import subprocess
 
+
 class MyModel(fal.App):
     machine_type = "GPU-H100"
 
@@ -91,7 +92,7 @@ class MyModel(fal.App):
         # Pre-read all model files in parallel
         subprocess.call(
             f"find -L '{model_dir}' -type f -print0 | xargs -0 -r -P 32 -n 1 cat > /dev/null",
-            shell=True
+            shell=True,
         )
 
         # Now load the model -- files are already in page cache
@@ -109,11 +110,12 @@ For a cleaner approach, wrap it in a function:
 import subprocess
 from pathlib import Path
 
+
 def preload_files(directory: str, parallelism: int = 32):
     """Pre-read all files in a directory into the OS page cache."""
     subprocess.call(
         f"find -L '{directory}' -type f -print0 | xargs -0 -r -P {parallelism} -n 1 cat > /dev/null",
-        shell=True
+        shell=True,
     )
 ```
 

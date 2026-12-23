@@ -44,10 +44,12 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
+
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-           print(log["message"])
+            print(log["message"])
+
 
 result = fal_client.subscribe(
     "fal-ai/veo3.1/reference-to-video",
@@ -56,8 +58,8 @@ result = fal_client.subscribe(
         "image_urls": [
             "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-1.png",
             "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-2.png",
-            "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-3.png"
-        ]
+            "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-3.png",
+        ],
     },
     with_logs=True,
     on_queue_update=on_queue_update,

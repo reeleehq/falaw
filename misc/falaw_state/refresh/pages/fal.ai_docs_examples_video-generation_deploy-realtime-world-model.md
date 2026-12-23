@@ -138,9 +138,7 @@ CONTRACT = fal.wma.RealtimeContract(
             name="Turn right while walking",
             payload={"type": "commands", "active": ["forward", "look_right"]},
         ),
-        fal.wma.MessageExample(
-            name="Stop", payload={"type": "commands", "active": []}
-        ),
+        fal.wma.MessageExample(name="Stop", payload={"type": "commands", "active": []}),
         fal.wma.MessageExample(name="Restart", payload={"type": "reset"}),
     ),
 )

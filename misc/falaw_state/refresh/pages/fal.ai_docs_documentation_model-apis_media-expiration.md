@@ -74,10 +74,10 @@ result = fal_client.subscribe(
     "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset"},
     headers={
-        "X-Fal-Object-Lifecycle-Preference": json.dumps({
-            "expiration_duration_seconds": 3600
-        })
-    }
+        "X-Fal-Object-Lifecycle-Preference": json.dumps(
+            {"expiration_duration_seconds": 3600}
+        )
+    },
 )
 ```
 
@@ -126,7 +126,7 @@ To prevent fal from retaining inputs and outputs in request history, add the `X-
 result = fal_client.subscribe(
     "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset"},
-    headers={"X-Fal-Store-IO": "0"}
+    headers={"X-Fal-Store-IO": "0"},
 )
 ```
 

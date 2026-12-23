@@ -97,8 +97,7 @@ A realtime client can send inputs faster than the app processes them. Examples a
 
 ```python theme={null}
 @fal.realtime("/realtime", buffering=2)
-def generate_rt(self, input: Input) -> Output:
-    ...
+def generate_rt(self, input: Input) -> Output: ...
 ```
 
 * A unary endpoint receives one input and returns one output, like `generate_rt` above. It keeps at most `buffering` unprocessed inputs for each connection. When the input buffer is full, a new input replaces the oldest input. The app always works on recent inputs. Without `buffering`, the app keeps every input and processes the inputs in order.
@@ -131,11 +130,13 @@ with fal_client.realtime("your-username/your-app-name") as connection:
 import asyncio
 import fal_client
 
+
 async def main():
     async with fal_client.realtime_async("your-username/your-app-name") as connection:
         await connection.send({"prompt": "Hello, world!"})
         result = await connection.recv()
         print(result)
+
 
 asyncio.run(main())
 ```
@@ -160,12 +161,16 @@ with fal_client.ws_connect("your-username/your-app-name", path="/echo") as ws:
 import asyncio
 import fal_client
 
+
 async def main():
-    async with fal_client.ws_connect_async("your-username/your-app-name", path="/echo") as ws:
+    async with fal_client.ws_connect_async(
+        "your-username/your-app-name", path="/echo"
+    ) as ws:
         await ws.send("Hello, world!")
         for _ in range(3):
             message = await ws.recv()
             print(message)
+
 
 asyncio.run(main())
 ```
@@ -189,8 +194,7 @@ The low-level pattern uses a bidirectional `@fal.realtime("/realtime")` endpoint
 @fal.realtime("/realtime", buffering=5)
 async def webrtc(
     self, inputs: AsyncIterator[RealtimeInput]
-) -> AsyncIterator[RealtimeOutput]:
-    ...
+) -> AsyncIterator[RealtimeOutput]: ...
 ```
 
 For new apps, use the experimental [fal WMA (World Model Accelerator)](https://fal.ai/docs/documentation/development/wma.md). It handles the signaling, ICE, tracks, and frame pacing for you. The examples below use WMA instead of this low-level pattern.

@@ -149,7 +149,10 @@ class EchoApp(fal.wma.App):
     async def create_backend(self, session):
         from aiortc import RTCConfiguration
 
-        servers, _ = await fal.wma.RunnerIceConfig.from_bridge().build_ice_servers_async(
+        (
+            servers,
+            _,
+        ) = await fal.wma.RunnerIceConfig.from_bridge().build_ice_servers_async(
             session.offer.ice_servers,
             forwarded_status=session.offer.ice_status,
         )

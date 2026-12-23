@@ -43,18 +43,15 @@ The `requirements` attribute in your `fal.App` class is where you specify the Py
 ```python theme={null}
 import fal
 
+
 class MyModel(fal.App):
     machine_type = "GPU-A100"
-    
-    requirements = [
-        "torch==2.4.0",
-        "transformers",
-        "diffusers",
-        "accelerate"
-    ]
-    
+
+    requirements = ["torch==2.4.0", "transformers", "diffusers", "accelerate"]
+
     def setup(self):
         import torch
+
         ...
 ```
 
@@ -153,6 +150,7 @@ fal secrets set PYPI_TOKEN=your-token-here
 
 ```python theme={null}
 import fal
+
 
 class MyApp(fal.App):
     requirements = [
@@ -320,6 +318,7 @@ When you need different wheels for different Python versions or platforms, use a
 ```python theme={null}
 def get_package_wheel():
     import sys
+
     wheels = {
         10: "https://example.com/wheels/mypackage-1.0.0-cp310-cp310-linux_x86_64.whl",
         11: "https://example.com/wheels/mypackage-1.0.0-cp311-cp311-linux_x86_64.whl",
@@ -350,6 +349,7 @@ The option requires the `uv` resolver, which `fal.App` uses by default:
 ```python theme={null}
 import fal
 
+
 class MyModel(fal.App, compile_bytecode=True):
     requirements = ["transformers==4.51.3"]
 ```
@@ -364,6 +364,7 @@ class MyModel(fal.App, compile_bytecode=True):
 )
 def package_version():
     import transformers
+
     return transformers.__version__
 ```
 

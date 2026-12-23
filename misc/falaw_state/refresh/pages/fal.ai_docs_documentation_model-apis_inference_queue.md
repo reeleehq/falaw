@@ -65,9 +65,9 @@ Use `submit` to send a request to the queue and return immediately. In Python, `
 ```python Python theme={null}
 import fal_client
 
-handler = fal_client.submit("fal-ai/flux/schnell", arguments={
-    "prompt": "a sunset over mountains"
-})
+handler = fal_client.submit(
+    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
+)
 
 print(handler.request_id)
 ```
@@ -76,11 +76,13 @@ print(handler.request_id)
 import asyncio
 import fal_client
 
+
 async def main():
-    handler = await fal_client.submit_async("fal-ai/flux/schnell", arguments={
-        "prompt": "a sunset over mountains"
-    })
+    handler = await fal_client.submit_async(
+        "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
+    )
     print(handler.request_id)
+
 
 asyncio.run(main())
 ```
@@ -363,7 +365,8 @@ Instead of polling, configure fal to POST results directly to your server when a
 ```python Python theme={null}
 import fal_client
 
-handler = fal_client.submit("fal-ai/flux/schnell",
+handler = fal_client.submit(
+    "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset over mountains"},
     webhook_url="https://your-server.com/webhook",
 )
@@ -374,7 +377,8 @@ print(f"Request submitted: {handler.request_id}")
 ```python Python (async) theme={null}
 import fal_client
 
-handler = await fal_client.submit_async("fal-ai/flux/schnell",
+handler = await fal_client.submit_async(
+    "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset over mountains"},
     webhook_url="https://your-server.com/webhook",
 )
@@ -422,7 +426,9 @@ The webhook `status` is `"OK"` for successful responses (HTTP 200) or `"ERROR"` 
 Endpoint path appended to the model ID. Most models expose a single root endpoint, so you can leave this empty. Use it when a model or your own app defines additional endpoints at sub-paths.
 
 ```python Python theme={null}
-handler = fal_client.submit("fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint")
+handler = fal_client.submit(
+    "fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint"
+)
 ```
 
 ```javascript JavaScript theme={null}
@@ -461,7 +467,9 @@ const { request_id } = await fal.queue.submit("fal-ai/nano-banana-2", {
 Routing hint sent as the `X-Fal-Runner-Hint` header. When you pass a hint string, fal tries to route the request to the same runner that handled a previous request with the same hint. This is useful for session affinity -- for example, keeping requests pinned to a runner that already has a specific model or adapter loaded in memory. For serverless apps that serve multiple models, your app can implement `provide_hints()` on the server side to tell fal what each runner is specialized for. See [Optimize Routing Behavior](https://fal.ai/docs/documentation/serverless/optimizations/optimize-routing-behavior.md) for the full pattern.
 
 ```python Python theme={null}
-handler = fal_client.submit("fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc")
+handler = fal_client.submit(
+    "fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc"
+)
 ```
 
 ```javascript JavaScript theme={null}
@@ -514,7 +522,9 @@ const { request_id } = await fal.queue.submit("fal-ai/nano-banana-2", {
 Additional HTTP headers passed with the request. Use this to set [platform-level headers](https://fal.ai/docs/documentation/model-apis/common-parameters.md) like `X-Fal-Store-IO` (disable payload storage), `X-Fal-No-Retry` (disable retries), or `X-Fal-Object-Lifecycle-Preference` (control media expiration).
 
 ```python Python theme={null}
-handler = fal_client.submit("fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"})
+handler = fal_client.submit(
+    "fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"}
+)
 ```
 
 ```javascript JavaScript theme={null}

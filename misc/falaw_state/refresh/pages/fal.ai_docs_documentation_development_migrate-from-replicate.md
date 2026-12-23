@@ -289,9 +289,9 @@ Call the deployed app:
 ```python theme={null}
 import fal_client
 
-result = fal_client.subscribe("<your-username>/my-app", arguments={
-    "prompt": "a sunset over mountains"
-})
+result = fal_client.subscribe(
+    "<your-username>/my-app", arguments={"prompt": "a sunset over mountains"}
+)
 print(result["image"]["url"])
 ```
 

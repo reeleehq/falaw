@@ -399,9 +399,9 @@ const result = await fal.subscribe("fal-ai/trellis", {
 Python:
 
 ```python theme={null}
-result = fal_client.subscribe("fal-ai/trellis", {
-    "image_url": "https://example.com/your-image.jpg"
-})
+result = fal_client.subscribe(
+    "fal-ai/trellis", {"image_url": "https://example.com/your-image.jpg"}
+)
 ```
 
 ### Advanced Features
