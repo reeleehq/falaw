@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=69b21de1"></script>
+    <script src="../../_static/documentation_options.js?v=cdca99f8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.120" />
+  <meta name="docsearch:version" content="0.0.121" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -756,7 +756,11 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span><span class="p">,</span> <span class="n">nullcontext</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">contextvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextVar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">threading</span><span class="w"> </span><span class="kn">import</span> <span class="n">Lock</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">weakref</span><span class="w"> </span><span class="kn">import</span> <span class="n">WeakValueDictionary</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.canonical</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span> <span class="n">cache_key_payload</span><span class="p">,</span> <span class="n">canonical_blob</span><span class="p">,</span> <span class="n">ensure_canonical</span>
 
@@ -1072,6 +1076,72 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1">#: Set during the real call of :func:`cached_call_fal`, whose caller holds a lock.</span>
+<span class="n">_in_real_call</span><span class="p">:</span> <span class="n">ContextVar</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="n">ContextVar</span><span class="p">(</span><span class="s2">"falaw_in_real_call"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="c1">#: One lock per cache key being computed in this process, gone with its last user.</span>
+<span class="n">_locks</span><span class="p">:</span> <span class="n">WeakValueDictionary</span> <span class="o">=</span> <span class="n">WeakValueDictionary</span><span class="p">()</span>
+<span class="n">_locks_lock</span> <span class="o">=</span> <span class="n">Lock</span><span class="p">()</span>
+
+
+<span class="nd">@contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_running</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Let one thread at a time compute the entry ``key``."""</span>
+    <span class="k">with</span> <span class="n">_locks_lock</span><span class="p">:</span>
+        <span class="n">lock</span> <span class="o">=</span> <span class="n">_locks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">lock</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">lock</span> <span class="o">=</span> <span class="n">_locks</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">Lock</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">lock</span><span class="p">:</span>
+        <span class="k">yield</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_only_an_error</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">arguments</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the response ``raw`` reports an error and holds no result: no link and no</span>
+<span class="sd">    text but those of the ``arguments`` of the call, given back.</span>
+
+<span class="sd">    &gt;&gt;&gt; _is_only_an_error({"video": None, "error": "boom", "seed": 42})</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; _is_only_an_error({"video": {"url": "https://..."}, "error": "late"})</span>
+<span class="sd">    False</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">))</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="n">_holds_a_result</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">given</span><span class="o">=</span><span class="nb">set</span><span class="p">(</span><span class="n">_strings</span><span class="p">(</span><span class="n">arguments</span><span class="p">)))</span>
+    <span class="p">)</span>
+
+
+<span class="c1">#: Where a response holds its text (:func:`falaw.operations.llm._extract_llm_text`).</span>
+<span class="n">_TEXT_KEYS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"output"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="s2">"response"</span><span class="p">,</span> <span class="s2">"completion"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">)</span>
+<span class="n">_NO_RESULT_KEYS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"detail"</span><span class="p">,</span> <span class="s2">"details"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_holds_a_result</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">given</span><span class="p">:</span> <span class="nb">set</span><span class="p">,</span> <span class="n">is_text</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">_holds_a_result</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">given</span><span class="o">=</span><span class="n">given</span><span class="p">,</span> <span class="n">is_text</span><span class="o">=</span><span class="n">k</span> <span class="ow">in</span> <span class="n">_TEXT_KEYS</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">str</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_NO_RESULT_KEYS</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">is_link</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"https:"</span><span class="p">,</span> <span class="s2">"http:"</span><span class="p">,</span> <span class="s2">"data:"</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">value</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">given</span> <span class="ow">and</span> <span class="p">(</span><span class="n">is_link</span> <span class="ow">or</span> <span class="p">(</span><span class="n">is_text</span> <span class="ow">and</span> <span class="nb">bool</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">strip</span><span class="p">())))</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">_holds_a_result</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">given</span><span class="o">=</span><span class="n">given</span><span class="p">,</span> <span class="n">is_text</span><span class="o">=</span><span class="n">is_text</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_strings</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">yield</span> <span class="n">value</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">yield from</span> <span class="n">_strings</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="p">:</span>
+            <span class="k">yield from</span> <span class="n">_strings</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="cached_call_fal">
 <a class="viewcode-back" href="../../_autosummary/falaw.cache.html#falaw.cached_call_fal">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">cached_call_fal</span><span class="p">(</span>
@@ -1083,6 +1153,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">on_event</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_BACKEND</span><span class="p">,</span>
     <span class="n">key_extra</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">execute</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Call a fal model, but reuse the cached response when present.</span>
 
@@ -1094,7 +1165,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            exists because a chained call must send fal an expiring URL for its</span>
 <span class="sd">            upstream input while being keyed on that input's *content hash*, so</span>
 <span class="sd">            a byte-identical upstream regeneration hits instead of re-billing.</span>
-<span class="sd">        refresh: if True, bypass the cache and overwrite it with a fresh result.</span>
+<span class="sd">        refresh: if True, bypass the cache and overwrite it with a fresh result</span>
+<span class="sd">            (also asked for by :func:`falaw.using_call_cache` around the call).</span>
 <span class="sd">        on_event: Per-call subscriber for :class:`falaw.events.ProgressEvent`.</span>
 <span class="sd">            On a cache hit, a synthetic ``cache_hit`` event is emitted so</span>
 <span class="sd">            UIs can show "skipped" instead of "running". On a call that ran, the</span>
@@ -1106,11 +1178,19 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            the name, this function is no longer fal-specific; the name is</span>
 <span class="sd">            kept because "fal" is still the only backend and every existing</span>
 <span class="sd">            call site already spells it this way.</span>
+<span class="sd">        execute: how to make the call on a miss, ``(application, arguments, on_event=)``;</span>
+<span class="sd">            defaults to the backend's own.</span>
+
+<span class="sd">    Inside :func:`falaw.using_call_cache`, a call identical to one still running in this</span>
+<span class="sd">    process waits for it and takes its result, rather than pay for a second one, and a</span>
+<span class="sd">    refresh takes its turn too; a response that holds an ``error`` and no result is</span>
+<span class="sd">    returned, and not remembered.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        Raw response (whether from cache or network).</span>
 <span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.backends</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_backend_executor</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">_call_cache_refresh</span><span class="p">,</span> <span class="n">_without_call_cache</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">.terms</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_terms</span><span class="p">,</span> <span class="n">current_terms_context</span>
 
@@ -1122,56 +1202,74 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># computation would otherwise happen in `cache_put`, *after* the paid call</span>
     <span class="c1"># — raising there loses a response fal has already billed for.</span>
     <span class="n">ensure_canonical</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">key_args</span><span class="p">),</span> <span class="n">context</span><span class="o">=</span><span class="s2">"key_arguments"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">refresh</span><span class="p">:</span>
-        <span class="n">hit</span> <span class="o">=</span> <span class="n">cache_get</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">key_args</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">hit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">emit_cache_hit</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">on_event</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">hit</span>
+    <span class="n">is_retry_safe</span> <span class="o">=</span> <span class="n">_call_cache_refresh</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">refresh</span> <span class="o">=</span> <span class="n">refresh</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_call_cache_refresh</span><span class="o">.</span><span class="n">get</span><span class="p">())</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">listening</span>
 
-    <span class="n">metrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_call_and_remember</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+        <span class="n">metrics</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_remember_metrics</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">nonlocal</span> <span class="n">metrics</span>
-        <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"done"</span> <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">:</span>
-            <span class="n">metrics</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">_remember_metrics</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">nonlocal</span> <span class="n">metrics</span>
+            <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"done"</span> <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">:</span>
+                <span class="n">metrics</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">event</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
 
-    <span class="k">with</span> <span class="n">listening</span><span class="p">(</span><span class="n">_remember_metrics</span><span class="p">):</span>
-        <span class="n">raw</span> <span class="o">=</span> <span class="n">get_backend_executor</span><span class="p">(</span><span class="n">backend</span><span class="p">)(</span><span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="n">on_event</span><span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">cache_put</span><span class="p">(</span>
-            <span class="n">application</span><span class="p">,</span>
-            <span class="n">key_args</span><span class="p">,</span>
-            <span class="n">raw</span><span class="p">,</span>
-            <span class="n">wire_arguments</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">key_arguments</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">arguments</span><span class="p">,</span>
-            <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span>
-            <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span><span class="p">,</span>
-            <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="c1"># A paid result is never discarded (see falaw.plan.execute's failure</span>
-        <span class="c1"># policy): fal has already run — and billed — this call, so a cache</span>
-        <span class="c1"># WRITE failure (a full disk, a permission error, a response json</span>
-        <span class="c1"># cannot encode at all) must degrade to "uncached", not destroy the response. On refresh=True the</span>
-        <span class="c1"># pre-refresh entry is dropped too — the caller explicitly asked for</span>
-        <span class="c1"># fresh, so letting the old entry keep serving would quietly undo the</span>
-        <span class="c1"># refresh on every later call.</span>
-        <span class="k">if</span> <span class="n">refresh</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">listening</span><span class="p">(</span><span class="n">_remember_metrics</span><span class="p">),</span> <span class="n">_without_call_cache</span><span class="p">():</span>
+            <span class="n">call</span> <span class="o">=</span> <span class="n">execute</span> <span class="ow">or</span> <span class="n">get_backend_executor</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span>
+            <span class="n">token</span> <span class="o">=</span> <span class="n">_in_real_call</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">drop_cache_entry</span><span class="p">(</span>
-                    <span class="n">application</span><span class="p">,</span> <span class="n">key_args</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span>
-                <span class="p">)</span>
-            <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
-                <span class="k">pass</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"falaw could not cache the response for </span><span class="si">{</span><span class="n">application</span><span class="si">!r}</span><span class="s2"> "</span>
-            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">); returning the billed response "</span>
-            <span class="s2">"uncached. Until the cause is fixed, re-running this call will "</span>
-            <span class="s2">"bill again."</span><span class="p">,</span>
-            <span class="ne">UserWarning</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="p">)</span>
-    <span class="k">return</span> <span class="n">raw</span></div>
+                <span class="n">raw</span> <span class="o">=</span> <span class="n">call</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">arguments</span><span class="p">,</span> <span class="n">on_event</span><span class="o">=</span><span class="n">on_event</span><span class="p">)</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="n">_in_real_call</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">is_retry_safe</span> <span class="ow">and</span> <span class="n">_is_only_an_error</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">arguments</span><span class="p">):</span>  <span class="c1"># asking again must be of use</span>
+            <span class="k">return</span> <span class="n">raw</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">cache_put</span><span class="p">(</span>
+                <span class="n">application</span><span class="p">,</span>
+                <span class="n">key_args</span><span class="p">,</span>
+                <span class="n">raw</span><span class="p">,</span>
+                <span class="n">wire_arguments</span><span class="o">=</span><span class="kc">None</span> <span class="k">if</span> <span class="n">key_arguments</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">arguments</span><span class="p">,</span>
+                <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span>
+                <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span><span class="p">,</span>
+                <span class="n">metrics</span><span class="o">=</span><span class="n">metrics</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="c1"># A paid result is never discarded (see falaw.plan.execute's failure</span>
+            <span class="c1"># policy): fal has already run — and billed — this call, so a cache</span>
+            <span class="c1"># WRITE failure (a full disk, a permission error, a response json</span>
+            <span class="c1"># cannot encode at all) must degrade to "uncached", not destroy the response. On refresh=True the</span>
+            <span class="c1"># pre-refresh entry is dropped too — the caller explicitly asked for</span>
+            <span class="c1"># fresh, so letting the old entry keep serving would quietly undo the</span>
+            <span class="c1"># refresh on every later call.</span>
+            <span class="k">if</span> <span class="n">refresh</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">drop_cache_entry</span><span class="p">(</span>
+                        <span class="n">application</span><span class="p">,</span> <span class="n">key_args</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span>
+                    <span class="p">)</span>
+                <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                    <span class="k">pass</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"falaw could not cache the response for </span><span class="si">{</span><span class="n">application</span><span class="si">!r}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">); returning the billed response "</span>
+                <span class="s2">"uncached. Until the cause is fixed, re-running this call will "</span>
+                <span class="s2">"bill again."</span><span class="p">,</span>
+                <span class="ne">UserWarning</span><span class="p">,</span>
+                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">raw</span>
+
+    <span class="n">key</span> <span class="o">=</span> <span class="n">_key</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">key_args</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span><span class="p">)</span>
+    <span class="c1"># Not for a call made from within another one (by a subscriber, say): who holds a lock</span>
+    <span class="c1"># must never wait for another one.</span>
+    <span class="n">takes_a_turn</span> <span class="o">=</span> <span class="n">is_retry_safe</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_in_real_call</span><span class="o">.</span><span class="n">get</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">_running</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="k">if</span> <span class="n">takes_a_turn</span> <span class="k">else</span> <span class="n">nullcontext</span><span class="p">():</span>
+        <span class="n">hit</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">refresh</span><span class="p">:</span>
+            <span class="n">hit</span> <span class="o">=</span> <span class="n">cache_get</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">key_args</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">key_extra</span><span class="o">=</span><span class="n">key_extra</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">hit</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_call_and_remember</span><span class="p">()</span>
+    <span class="n">emit_cache_hit</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">on_event</span><span class="p">)</span>  <span class="c1"># a subscriber may make the same call</span>
+    <span class="k">return</span> <span class="n">hit</span></div>
 
 
 

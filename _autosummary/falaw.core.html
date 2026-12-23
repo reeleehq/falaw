@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=69b21de1"></script>
+    <script src="../_static/documentation_options.js?v=cdca99f8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.120" />
+  <meta name="docsearch:version" content="0.0.121" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -485,7 +485,10 @@ both <code class="docutils literal notranslate"><span class="pre">on_log</span><
 <tr class="row-even"><td><p><a class="reference internal" href="#falaw.core.new_log_lines" title="falaw.core.new_log_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">new_log_lines</span></code></a>(logs, seen)</p></td>
 <td><p>The messages in fal's <code class="docutils literal notranslate"><span class="pre">logs</span></code> not reported yet, recording them in <code class="docutils literal notranslate"><span class="pre">seen</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.core.using_fal_credentials" title="falaw.core.using_fal_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">using_fal_credentials</span></code></a>(key)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#falaw.core.using_call_cache" title="falaw.core.using_call_cache"><code class="xref py py-obj docutils literal notranslate"><span class="pre">using_call_cache</span></code></a>(*[, refresh])</p></td>
+<td><p>Serve a repeated <a class="reference internal" href="#falaw.core.call_fal" title="falaw.core.call_fal"><code class="xref py py-func docutils literal notranslate"><span class="pre">call_fal()</span></code></a> in this context from the cache, at no charge.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#falaw.core.using_fal_credentials" title="falaw.core.using_fal_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">using_fal_credentials</span></code></a>(key)</p></td>
 <td><p>Bind <code class="docutils literal notranslate"><span class="pre">key</span></code> as the fal credential for every <a class="reference internal" href="#falaw.core.call_fal" title="falaw.core.call_fal"><code class="xref py py-func docutils literal notranslate"><span class="pre">call_fal()</span></code></a> in this context.</p></td>
 </tr>
 </tbody>
@@ -608,6 +611,30 @@ fixture against this rule (falaw#149).</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="falaw.core.using_call_cache">
+<span class="sig-prename descclassname"><span class="pre">falaw.core.</span></span><span class="sig-name descname"><span class="pre">using_call_cache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/core.html#using_call_cache"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.core.using_call_cache" title="Link to this definition">#</a></dt>
+<dd><p>Serve a repeated <a class="reference internal" href="#falaw.core.call_fal" title="falaw.core.call_fal"><code class="xref py py-func docutils literal notranslate"><span class="pre">call_fal()</span></code></a> in this context from the cache, at no charge.</p>
+<p>By default the direct verbs (<code class="docutils literal notranslate"><span class="pre">generate_image</span></code> …) pay for a new result on every
+call, which is how a Python caller asks for another take. Where a repeat is more
+likely a retry than a wish, as with an agent whose first call timed out, wrap the
+work in this. With <code class="docutils literal notranslate"><span class="pre">refresh=True</span></code> every call in the block is a new paid one, whose
+result replaces the cached one; <a class="reference internal" href="falaw.html#falaw.cached_call_fal" title="falaw.cached_call_fal"><code class="xref py py-func docutils literal notranslate"><span class="pre">falaw.cached_call_fal()</span></code></a> obeys it too. What keeps
+results of its own (<code class="docutils literal notranslate"><span class="pre">execute_plan</span></code>, the <code class="docutils literal notranslate"><span class="pre">render_*</span></code> verbs) has its own <code class="docutils literal notranslate"><span class="pre">refresh</span></code>
+or <code class="docutils literal notranslate"><span class="pre">force</span></code>.</p>
+<p>A repeat waits for the same call if it still runs in this process; two processes that
+share a cache folder can both pay. What a direct verb made with a key given to the
+call, or bound with <a class="reference internal" href="#falaw.core.using_fal_credentials" title="falaw.core.using_fal_credentials"><code class="xref py py-func docutils literal notranslate"><span class="pre">using_fal_credentials()</span></code></a>, is served to that key only; what
+was cached anyway (LLM calls, preproduction, plans, the <code class="docutils literal notranslate"><span class="pre">render_*</span></code> verbs) is shared
+by all keys, as it is without this. Arguments that the cache cannot key (NaN, bytes)
+are refused before the call.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="falaw.core.using_fal_credentials">
 <span class="sig-prename descclassname"><span class="pre">falaw.core.</span></span><span class="sig-name descname"><span class="pre">using_fal_credentials</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/falaw/core.html#using_fal_credentials"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#falaw.core.using_fal_credentials" title="Link to this definition">#</a></dt>
 <dd><p>Bind <code class="docutils literal notranslate"><span class="pre">key</span></code> as the fal credential for every <a class="reference internal" href="#falaw.core.call_fal" title="falaw.core.call_fal"><code class="xref py py-func docutils literal notranslate"><span class="pre">call_fal()</span></code></a> in this context.</p>
@@ -685,6 +712,7 @@ requests.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.core.current_fal_key"><code class="docutils literal notranslate"><span class="pre">current_fal_key()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.core.fal_client_for"><code class="docutils literal notranslate"><span class="pre">fal_client_for()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.core.new_log_lines"><code class="docutils literal notranslate"><span class="pre">new_log_lines()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.core.using_call_cache"><code class="docutils literal notranslate"><span class="pre">using_call_cache()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.core.using_fal_credentials"><code class="docutils literal notranslate"><span class="pre">using_fal_credentials()</span></code></a></li>
 </ul>
   </nav></div>

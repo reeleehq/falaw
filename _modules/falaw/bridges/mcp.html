@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=69b21de1"></script>
+    <script src="../../../_static/documentation_options.js?v=cdca99f8"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.120" />
+  <meta name="docsearch:version" content="0.0.121" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -739,12 +739,14 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">fields</span><span class="p">,</span> <span class="n">is_dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fnmatch</span><span class="w"> </span><span class="kn">import</span> <span class="n">fnmatch</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolSpec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..core</span><span class="w"> </span><span class="kn">import</span> <span class="n">using_call_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">list_tools</span>
 
 <span class="c1">#: Tag marking a tool that makes **no** vendor call — docs/registry upkeep only.</span>
@@ -789,7 +791,9 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"its price: confirm with the user before it. What is free is repetition: "</span>
     <span class="s2">"calls are content-addressed and cached, so re-running one with identical "</span>
     <span class="s2">"arguments returns the cached result at no charge, while changing any "</span>
-    <span class="s2">"argument makes it a new paid call."</span>
+    <span class="s2">"argument makes it a new paid call. For another take on the same arguments, "</span>
+    <span class="s2">"or when the link of a cached result has expired, pass `refresh` (`force` "</span>
+    <span class="s2">"on the tools that have it): that is a new paid call too."</span>
 <span class="p">)</span>
 
 <span class="c1">#: A tool name or ``name_*`` family as it appears in prose. Two shapes: a glob</span>
@@ -873,8 +877,9 @@ window.runMermaid = runMermaid;</script>
     <span class="n">registered</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">tools</span><span class="p">:</span>
         <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="si">}{</span><span class="n">spec</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">func</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">func</span> <span class="k">if</span> <span class="n">FREE_TAG</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">tags</span> <span class="k">else</span> <span class="n">_repeatable_tool</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">func</span><span class="p">)</span>
         <span class="n">server</span><span class="o">.</span><span class="n">tool</span><span class="p">(</span>
-            <span class="n">_jsonable_tool</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">func</span><span class="p">),</span>
+            <span class="n">_jsonable_tool</span><span class="p">(</span><span class="n">func</span><span class="p">),</span>
             <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
             <span class="n">description</span><span class="o">=</span><span class="n">spec</span><span class="o">.</span><span class="n">description</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span>
             <span class="n">tags</span><span class="o">=</span><span class="nb">set</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">tags</span><span class="p">),</span>
@@ -924,6 +929,57 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># ---------------------------------------------------------------------------</span>
 <span class="c1"># Internals</span>
 <span class="c1"># ---------------------------------------------------------------------------</span>
+
+
+<span class="c1">#: The switch :func:`_repeatable_tool` adds, with what an agent reads about it.</span>
+<span class="n">_REFRESH</span> <span class="o">=</span> <span class="n">Annotated</span><span class="p">[</span>
+    <span class="nb">bool</span><span class="p">,</span>
+    <span class="s2">"Make a new paid call instead of returning the cached result: for another take on "</span>
+    <span class="s2">"the same arguments, or when a cached link has expired."</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_repeatable_tool</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Wrap a falaw tool so a repeat is served from the cache, unless ``refresh``.</span>
+
+<span class="sd">    An agent repeats a call mostly because the first answer got lost (a timeout, a new</span>
+<span class="sd">    session), and a repeat that bills again costs up to dollars for a video. A repeat</span>
+<span class="sd">    served from the cache when another take was wanted costs one more message.</span>
+
+<span class="sd">    A tool with a ``force`` or ``refresh`` of its own keeps it, and gets no other. An</span>
+<span class="sd">    ``async`` tool is left as it is: this wraps the call, which is over before it runs.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">inspect</span><span class="o">.</span><span class="n">iscoroutinefunction</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">func</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+
+    <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">refresh</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">using_call_cache</span><span class="p">(</span><span class="n">refresh</span><span class="o">=</span><span class="n">refresh</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="n">parameters</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">signature</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="k">if</span> <span class="p">{</span><span class="s2">"force"</span><span class="p">,</span> <span class="s2">"refresh"</span><span class="p">}</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">signature</span><span class="o">.</span><span class="n">parameters</span><span class="p">):</span>
+
+        <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">with_its_own_switch</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+            <span class="n">given</span> <span class="o">=</span> <span class="n">signature</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+            <span class="n">given</span><span class="o">.</span><span class="n">apply_defaults</span><span class="p">()</span>
+            <span class="n">is_new</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">given</span><span class="o">.</span><span class="n">arguments</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"force"</span><span class="p">,</span> <span class="s2">"refresh"</span><span class="p">))</span>
+            <span class="k">with</span> <span class="n">using_call_cache</span><span class="p">(</span><span class="n">refresh</span><span class="o">=</span><span class="n">is_new</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">with_its_own_switch</span>
+    <span class="n">takes_any</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">bool</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span> <span class="ow">and</span> <span class="n">parameters</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">kind</span> <span class="ow">is</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_KEYWORD</span>
+    <span class="p">)</span>
+    <span class="n">refresh_parameter</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span>
+        <span class="s2">"refresh"</span><span class="p">,</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">KEYWORD_ONLY</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">annotation</span><span class="o">=</span><span class="n">_REFRESH</span>
+    <span class="p">)</span>
+    <span class="n">parameters</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span> <span class="o">-</span> <span class="n">takes_any</span><span class="p">,</span> <span class="n">refresh_parameter</span><span class="p">)</span>
+    <span class="n">wrapper</span><span class="o">.</span><span class="n">__signature__</span> <span class="o">=</span> <span class="n">signature</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">parameters</span><span class="o">=</span><span class="n">parameters</span><span class="p">)</span>
+    <span class="n">wrapper</span><span class="o">.</span><span class="vm">__annotations__</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">func</span><span class="o">.</span><span class="vm">__annotations__</span><span class="p">,</span> <span class="s2">"refresh"</span><span class="p">:</span> <span class="n">_REFRESH</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_jsonable_tool</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>

@@ -21,12 +21,13 @@ both `on_log` and `on_event` are given, both fire.
 
 ### Functions
 
-| [`call_fal`](#falaw.core.call_fal)(application, arguments, \*[, ...])   | Call a fal model via fal_client.subscribe.                                                                              |
-|------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| [`current_fal_key`](#falaw.core.current_fal_key)()                             | The fal API key bound for the current context, or `None`.                                                               |
-| [`fal_client_for`](#falaw.core.fal_client_for)([api_key])                     | The object whose `subscribe` / `upload_file` falaw calls fal through.                                                   |
-| [`new_log_lines`](#falaw.core.new_log_lines)(logs, seen)                     | The messages in fal's `logs` not reported yet, recording them in `seen`.                                                |
-| [`using_fal_credentials`](#falaw.core.using_fal_credentials)(key)                    | Bind `key` as the fal credential for every [`call_fal()`](#falaw.core.call_fal) in this context. |
+| [`call_fal`](#falaw.core.call_fal)(application, arguments, \*[, ...])   | Call a fal model via fal_client.subscribe.                                                                                 |
+|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| [`current_fal_key`](#falaw.core.current_fal_key)()                             | The fal API key bound for the current context, or `None`.                                                                  |
+| [`fal_client_for`](#falaw.core.fal_client_for)([api_key])                     | The object whose `subscribe` / `upload_file` falaw calls fal through.                                                      |
+| [`new_log_lines`](#falaw.core.new_log_lines)(logs, seen)                     | The messages in fal's `logs` not reported yet, recording them in `seen`.                                                   |
+| [`using_call_cache`](#falaw.core.using_call_cache)(\*[, refresh])               | Serve a repeated [`call_fal()`](#falaw.core.call_fal) in this context from the cache, at no charge. |
+| [`using_fal_credentials`](#falaw.core.using_fal_credentials)(key)                    | Bind `key` as the fal credential for every [`call_fal()`](#falaw.core.call_fal) in this context.    |
 
 ### falaw.core.FAL_KEY_ENVVARS *= ('FAL_KEY', 'FAL_API_KEY')*
 
@@ -123,6 +124,28 @@ fixture against this rule (falaw#149).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+### falaw.core.using_call_cache(`*`, refresh=False)
+
+Serve a repeated [`call_fal()`](#falaw.core.call_fal) in this context from the cache, at no charge.
+
+By default the direct verbs (`generate_image` …) pay for a new result on every
+call, which is how a Python caller asks for another take. Where a repeat is more
+likely a retry than a wish, as with an agent whose first call timed out, wrap the
+work in this. With `refresh=True` every call in the block is a new paid one, whose
+result replaces the cached one; [`falaw.cached_call_fal()`](falaw.html.md#falaw.cached_call_fal) obeys it too. What keeps
+results of its own (`execute_plan`, the `render_*` verbs) has its own `refresh`
+or `force`.
+
+A repeat waits for the same call if it still runs in this process; two processes that
+share a cache folder can both pay. What a direct verb made with a key given to the
+call, or bound with [`using_fal_credentials()`](#falaw.core.using_fal_credentials), is served to that key only; what
+was cached anyway (LLM calls, preproduction, plans, the `render_*` verbs) is shared
+by all keys, as it is without this. Arguments that the cache cannot key (NaN, bytes)
+are refused before the call.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 ### falaw.core.using_fal_credentials(key)
 

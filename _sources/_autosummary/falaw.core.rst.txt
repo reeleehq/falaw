@@ -19,5 +19,6 @@ falaw.core
       current_fal_key
       fal_client_for
       new_log_lines
+      using_call_cache
       using_fal_credentials
    

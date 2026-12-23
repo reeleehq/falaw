@@ -1,4 +1,4 @@
-> built 2026-12-23 08:15 UTC from 073d3da (main) · falaw 0.0.120. Details: build_info.json
+> built 2026-12-23 14:18 UTC from 74bdd9f (main) · falaw 0.0.121. Details: build_info.json
 
 # index.html.md
 
@@ -50,22 +50,23 @@ See [`ts/README.md`](ts/README.md). After changing a dataclass, the catalogue, a
 
 ## Core surface
 
-| Function                                                           | Purpose                                                                                            |
-|--------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
-| `generate_image(prompt, *, quality, image_size, model_id, extra)`  | Text-to-image, picks FLUX by quality tier.                                                         |
-| `text_to_speech(text, *, quality, voice, model_id, extra)`         | TTS, picks a voice model by tier.                                                                  |
-| `list_models(*, category, quality_tier)`                           | Browse the catalog.                                                                                |
-| `pick_model(*, category, quality_tier)`                            | Pick a sensible default.                                                                           |
-| `call_fal(application, arguments, *, on_event)`                    | Escape hatch to any fal model. Emits `ProgressEvent`s + auto-journals on error.                    |
-| `cached_call_fal(...)`                                             | Same, plus content-addressed cache; emits `cache_hit` events on reuse.                             |
-| `execute_plan(plan, *, concurrency=N)`                             | Run a `Plan` → `list[Artifact]`. Raises on the first failure, unwrapped.                           |
-| `execute_plan_isolated(plan, *, concurrency=N)`                    | Run a `Plan` → `ExecutionReport`: one outcome per call, so one bad call does not discard the rest. |
-| `plan_dependencies(plan)`                                          | The Plan’s `"<from N>"` dependency DAG, and its structural validator.                              |
-| `render_scene(scene, *, concurrency=N)` / `iter_render_scene(...)` | Render every shot+beat; thread-pooled, with yield-as-done iterator.                                |
-| `estimate_scene_cost(scene)`                                       | Walk a Scene, return a `CostRollup` with per-line USD breakdown.                                   |
-| `subscribe(callback)`                                              | Attach a global subscriber to the `ProgressEvent` bus.                                             |
-| `journal.note / issue / improvement(...)`                          | Leave a trace for future sessions.                                                                 |
-| `Session(output_dir=...)`                                          | Optional stateful controller.                                                                      |
+| Function                                                           | Purpose                                                                                                                                                                                            |
+|--------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `generate_image(prompt, *, quality, image_size, model_id, extra)`  | Text-to-image, picks FLUX by quality tier.                                                                                                                                                         |
+| `text_to_speech(text, *, quality, voice, model_id, extra)`         | TTS, picks a voice model by tier.                                                                                                                                                                  |
+| `list_models(*, category, quality_tier)`                           | Browse the catalog.                                                                                                                                                                                |
+| `pick_model(*, category, quality_tier)`                            | Pick a sensible default.                                                                                                                                                                           |
+| `call_fal(application, arguments, *, on_event)`                    | Escape hatch to any fal model. Emits `ProgressEvent`s + auto-journals on error.                                                                                                                    |
+| `cached_call_fal(...)`                                             | Same, plus content-addressed cache; emits `cache_hit` events on reuse.                                                                                                                             |
+| `using_call_cache(refresh=False)`                                  | Context in which the direct verbs (`generate_image`, …) serve a repeat from that cache too. Outside it, each of their calls is a new paid one. The MCP tools always run in it, and take `refresh`. |
+| `execute_plan(plan, *, concurrency=N)`                             | Run a `Plan` → `list[Artifact]`. Raises on the first failure, unwrapped.                                                                                                                           |
+| `execute_plan_isolated(plan, *, concurrency=N)`                    | Run a `Plan` → `ExecutionReport`: one outcome per call, so one bad call does not discard the rest.                                                                                                 |
+| `plan_dependencies(plan)`                                          | The Plan’s `"<from N>"` dependency DAG, and its structural validator.                                                                                                                              |
+| `render_scene(scene, *, concurrency=N)` / `iter_render_scene(...)` | Render every shot+beat; thread-pooled, with yield-as-done iterator.                                                                                                                                |
+| `estimate_scene_cost(scene)`                                       | Walk a Scene, return a `CostRollup` with per-line USD breakdown.                                                                                                                                   |
+| `subscribe(callback)`                                              | Attach a global subscriber to the `ProgressEvent` bus.                                                                                                                                             |
+| `journal.note / issue / improvement(...)`                          | Leave a trace for future sessions.                                                                                                                                                                 |
+| `Session(output_dir=...)`                                          | Optional stateful controller.                                                                                                                                                                      |
 
 ### Structured progress events
 
@@ -426,6 +427,7 @@ Leave notes for future sessions:
 | [`text_to_speech`](_autosummary/falaw.html.md#falaw.text_to_speech)(text, \*[, quality, voice, ...])    | Synthesize speech.                                                                                                                                                                                                 |
 | [`text_to_video`](_autosummary/falaw.html.md#falaw.text_to_video)(prompt, \*[, quality, ...])          | Generate a video from a text prompt.                                                                                                                                                                               |
 | [`upscale_image`](_autosummary/falaw.html.md#falaw.upscale_image)(image_url, \*[, scale, ...])         | Upscale an image.                                                                                                                                                                                                  |
+| [`using_call_cache`](_autosummary/falaw.html.md#falaw.using_call_cache)(\*[, refresh])                    | Serve a repeated [`call_fal()`](_autosummary/falaw.html.md#falaw.call_fal) in this context from the cache, at no charge.                                                                                         |
 | [`using_fal_credentials`](_autosummary/falaw.html.md#falaw.using_fal_credentials)(key)                         | Bind `key` as the fal credential for every [`call_fal()`](_autosummary/falaw.html.md#falaw.call_fal) in this context.                                                                                            |
 | [`voice_clone`](_autosummary/falaw.html.md#falaw.voice_clone)(reference_audio_url, text, \*[, ...])  | Generate speech in a cloned voice.                                                                                                                                                                                 |
 
@@ -2177,7 +2179,7 @@ docstring for what each area costs to reclaim.
 * **Return type:**
   [`CacheUsage`](_autosummary/falaw.prune.html.md#falaw.prune.CacheUsage)
 
-### falaw.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
+### falaw.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None, execute=None)
 
 Call a fal model, but reuse the cached response when present.
 
@@ -2189,7 +2191,8 @@ Call a fal model, but reuse the cached response when present.
     exists because a chained call must send fal an expiring URL for its
     upstream input while being keyed on that input’s *content hash*, so
     a byte-identical upstream regeneration hits instead of re-billing.
-  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result.
+  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result
+    (also asked for by [`falaw.using_call_cache()`](_autosummary/falaw.html.md#falaw.using_call_cache) around the call).
   * **on_event** – Per-call subscriber for [`falaw.events.ProgressEvent`](_autosummary/falaw.events.html.md#falaw.events.ProgressEvent).
     On a cache hit, a synthetic `cache_hit` event is emitted so
     UIs can show “skipped” instead of “running”. On a call that ran, the
@@ -2201,6 +2204,16 @@ Call a fal model, but reuse the cached response when present.
     the name, this function is no longer fal-specific; the name is
     kept because “fal” is still the only backend and every existing
     call site already spells it this way.
+  * **execute** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]]) – how to make the call on a miss, `(application, arguments, on_event=)`;
+    defaults to the backend’s own.
+* **Return type:**
+  [*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+Inside [`falaw.using_call_cache()`](_autosummary/falaw.html.md#falaw.using_call_cache), a call identical to one still running in this
+process waits for it and takes its result, rather than pay for a second one, and a
+refresh takes its turn too; a response that holds an `error` and no result is
+returned, and not remembered.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 * **Returns:**
@@ -4069,6 +4082,28 @@ Upscale an image.
 * **Return type:**
   [`Result`](_autosummary/falaw.results.html.md#falaw.results.Result)
 
+### falaw.using_call_cache(`*`, refresh=False)
+
+Serve a repeated [`call_fal()`](_autosummary/falaw.html.md#falaw.call_fal) in this context from the cache, at no charge.
+
+By default the direct verbs (`generate_image` …) pay for a new result on every
+call, which is how a Python caller asks for another take. Where a repeat is more
+likely a retry than a wish, as with an agent whose first call timed out, wrap the
+work in this. With `refresh=True` every call in the block is a new paid one, whose
+result replaces the cached one; [`falaw.cached_call_fal()`](_autosummary/falaw.html.md#falaw.cached_call_fal) obeys it too. What keeps
+results of its own (`execute_plan`, the `render_*` verbs) has its own `refresh`
+or `force`.
+
+A repeat waits for the same call if it still runs in this process; two processes that
+share a cache folder can both pay. What a direct verb made with a key given to the
+call, or bound with [`using_fal_credentials()`](_autosummary/falaw.html.md#falaw.using_fal_credentials), is served to that key only; what
+was cached anyway (LLM calls, preproduction, plans, the `render_*` verbs) is shared
+by all keys, as it is without this. Arguments that the cache cannot key (NaN, bytes)
+are refused before the call.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`None`](https://docs.python.org/3/builtins/constants.html#None)]
+
 ### falaw.using_fal_credentials(key)
 
 Bind `key` as the fal credential for every [`call_fal()`](_autosummary/falaw.html.md#falaw.call_fal) in this context.
@@ -5081,7 +5116,7 @@ cache instead.)
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.cache.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
+### falaw.cache.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None, execute=None)
 
 Call a fal model, but reuse the cached response when present.
 
@@ -5093,7 +5128,8 @@ Call a fal model, but reuse the cached response when present.
     exists because a chained call must send fal an expiring URL for its
     upstream input while being keyed on that input’s *content hash*, so
     a byte-identical upstream regeneration hits instead of re-billing.
-  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result.
+  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result
+    (also asked for by [`falaw.using_call_cache()`](_autosummary/falaw.html.md#falaw.using_call_cache) around the call).
   * **on_event** – Per-call subscriber for [`falaw.events.ProgressEvent`](_autosummary/falaw.events.html.md#falaw.events.ProgressEvent).
     On a cache hit, a synthetic `cache_hit` event is emitted so
     UIs can show “skipped” instead of “running”. On a call that ran, the
@@ -5105,6 +5141,16 @@ Call a fal model, but reuse the cached response when present.
     the name, this function is no longer fal-specific; the name is
     kept because “fal” is still the only backend and every existing
     call site already spells it this way.
+  * **execute** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]]) – how to make the call on a miss, `(application, arguments, on_event=)`;
+    defaults to the backend’s own.
+* **Return type:**
+  [*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+Inside [`falaw.using_call_cache()`](_autosummary/falaw.html.md#falaw.using_call_cache), a call identical to one still running in this
+process waits for it and takes its result, rather than pay for a second one, and a
+refresh takes its turn too; a response that holds an `error` and no result is
+returned, and not remembered.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 * **Returns:**
@@ -6388,12 +6434,13 @@ both `on_log` and `on_event` are given, both fire.
 
 ### Functions
 
-| [`call_fal`](_autosummary/falaw.core.html.md#falaw.core.call_fal)(application, arguments, \*[, ...])   | Call a fal model via fal_client.subscribe.                                                                              |
-|------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| [`current_fal_key`](_autosummary/falaw.core.html.md#falaw.core.current_fal_key)()                             | The fal API key bound for the current context, or `None`.                                                               |
-| [`fal_client_for`](_autosummary/falaw.core.html.md#falaw.core.fal_client_for)([api_key])                     | The object whose `subscribe` / `upload_file` falaw calls fal through.                                                   |
-| [`new_log_lines`](_autosummary/falaw.core.html.md#falaw.core.new_log_lines)(logs, seen)                     | The messages in fal's `logs` not reported yet, recording them in `seen`.                                                |
-| [`using_fal_credentials`](_autosummary/falaw.core.html.md#falaw.core.using_fal_credentials)(key)                    | Bind `key` as the fal credential for every [`call_fal()`](_autosummary/falaw.core.html.md#falaw.core.call_fal) in this context. |
+| [`call_fal`](_autosummary/falaw.core.html.md#falaw.core.call_fal)(application, arguments, \*[, ...])   | Call a fal model via fal_client.subscribe.                                                                                 |
+|------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| [`current_fal_key`](_autosummary/falaw.core.html.md#falaw.core.current_fal_key)()                             | The fal API key bound for the current context, or `None`.                                                                  |
+| [`fal_client_for`](_autosummary/falaw.core.html.md#falaw.core.fal_client_for)([api_key])                     | The object whose `subscribe` / `upload_file` falaw calls fal through.                                                      |
+| [`new_log_lines`](_autosummary/falaw.core.html.md#falaw.core.new_log_lines)(logs, seen)                     | The messages in fal's `logs` not reported yet, recording them in `seen`.                                                   |
+| [`using_call_cache`](_autosummary/falaw.core.html.md#falaw.core.using_call_cache)(\*[, refresh])               | Serve a repeated [`call_fal()`](_autosummary/falaw.core.html.md#falaw.core.call_fal) in this context from the cache, at no charge. |
+| [`using_fal_credentials`](_autosummary/falaw.core.html.md#falaw.core.using_fal_credentials)(key)                    | Bind `key` as the fal credential for every [`call_fal()`](_autosummary/falaw.core.html.md#falaw.core.call_fal) in this context.    |
 
 ### falaw.core.FAL_KEY_ENVVARS *= ('FAL_KEY', 'FAL_API_KEY')*
 
@@ -6490,6 +6537,28 @@ fixture against this rule (falaw#149).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+### falaw.core.using_call_cache(`*`, refresh=False)
+
+Serve a repeated [`call_fal()`](_autosummary/falaw.core.html.md#falaw.core.call_fal) in this context from the cache, at no charge.
+
+By default the direct verbs (`generate_image` …) pay for a new result on every
+call, which is how a Python caller asks for another take. Where a repeat is more
+likely a retry than a wish, as with an agent whose first call timed out, wrap the
+work in this. With `refresh=True` every call in the block is a new paid one, whose
+result replaces the cached one; [`falaw.cached_call_fal()`](_autosummary/falaw.html.md#falaw.cached_call_fal) obeys it too. What keeps
+results of its own (`execute_plan`, the `render_*` verbs) has its own `refresh`
+or `force`.
+
+A repeat waits for the same call if it still runs in this process; two processes that
+share a cache folder can both pay. What a direct verb made with a key given to the
+call, or bound with [`using_fal_credentials()`](_autosummary/falaw.core.html.md#falaw.core.using_fal_credentials), is served to that key only; what
+was cached anyway (LLM calls, preproduction, plans, the `render_*` verbs) is shared
+by all keys, as it is without this. Arguments that the cache cannot key (NaN, bytes)
+are refused before the call.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 ### falaw.core.using_fal_credentials(key)
 
@@ -12606,7 +12675,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 08:15 UTC** from commit 073d3da on branch main, for **falaw 0.0.120** (from pyproject.toml).
+This documentation was built on **2026-12-23 14:18 UTC** from commit 74bdd9f on branch main, for **falaw 0.0.121** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12615,7 +12684,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 073d3da40e04de9b05af7e55af04e544c1757f6f |
+| Commit              | 74bdd9f8f331b829ce308058bb7657a59e30ffda |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -12626,9 +12695,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 51283943451                                                                   |
+| Run          | 51353590841                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 073d3da40e04de9b05af7e55af04e544c1757f6f (in the history of the built commit) |
+| Event commit | 74bdd9f8f331b829ce308058bb7657a59e30ffda (in the history of the built commit) |
 
 ## Tools
 
@@ -12653,13 +12722,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.120, the same as the documented version.
+Latest release: 0.0.121, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 073d3da40e04de9b05af7e55af04e544c1757f6f
+git checkout 74bdd9f8f331b829ce308058bb7657a59e30ffda
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

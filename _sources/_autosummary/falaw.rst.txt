@@ -128,6 +128,7 @@
       text_to_speech
       text_to_video
       upscale_image
+      using_call_cache
       using_fal_credentials
       voice_clone
    

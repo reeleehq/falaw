@@ -135,7 +135,7 @@ cache instead.)
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### falaw.cache.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
+### falaw.cache.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None, execute=None)
 
 Call a fal model, but reuse the cached response when present.
 
@@ -147,7 +147,8 @@ Call a fal model, but reuse the cached response when present.
     exists because a chained call must send fal an expiring URL for its
     upstream input while being keyed on that input’s *content hash*, so
     a byte-identical upstream regeneration hits instead of re-billing.
-  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result.
+  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result
+    (also asked for by [`falaw.using_call_cache()`](falaw.html.md#falaw.using_call_cache) around the call).
   * **on_event** – Per-call subscriber for [`falaw.events.ProgressEvent`](falaw.events.html.md#falaw.events.ProgressEvent).
     On a cache hit, a synthetic `cache_hit` event is emitted so
     UIs can show “skipped” instead of “running”. On a call that ran, the
@@ -159,6 +160,16 @@ Call a fal model, but reuse the cached response when present.
     the name, this function is no longer fal-specific; the name is
     kept because “fal” is still the only backend and every existing
     call site already spells it this way.
+  * **execute** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]]) – how to make the call on a miss, `(application, arguments, on_event=)`;
+    defaults to the backend’s own.
+* **Return type:**
+  [*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+Inside [`falaw.using_call_cache()`](falaw.html.md#falaw.using_call_cache), a call identical to one still running in this
+process waits for it and takes its result, rather than pay for a second one, and a
+refresh takes its turn too; a response that holds an `error` and no result is
+returned, and not remembered.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 * **Returns:**

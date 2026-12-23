@@ -150,6 +150,7 @@ Leave notes for future sessions:
 | [`text_to_speech`](#falaw.text_to_speech)(text, \*[, quality, voice, ...])    | Synthesize speech.                                                                                                                                                                                                 |
 | [`text_to_video`](#falaw.text_to_video)(prompt, \*[, quality, ...])          | Generate a video from a text prompt.                                                                                                                                                                               |
 | [`upscale_image`](#falaw.upscale_image)(image_url, \*[, scale, ...])         | Upscale an image.                                                                                                                                                                                                  |
+| [`using_call_cache`](#falaw.using_call_cache)(\*[, refresh])                    | Serve a repeated [`call_fal()`](#falaw.call_fal) in this context from the cache, at no charge.                                                                                         |
 | [`using_fal_credentials`](#falaw.using_fal_credentials)(key)                         | Bind `key` as the fal credential for every [`call_fal()`](#falaw.call_fal) in this context.                                                                                            |
 | [`voice_clone`](#falaw.voice_clone)(reference_audio_url, text, \*[, ...])  | Generate speech in a cloned voice.                                                                                                                                                                                 |
 
@@ -1901,7 +1902,7 @@ docstring for what each area costs to reclaim.
 * **Return type:**
   [`CacheUsage`](falaw.prune.html.md#falaw.prune.CacheUsage)
 
-### falaw.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None)
+### falaw.cached_call_fal(application, arguments, `*`, key_arguments=None, refresh=False, on_event=None, backend='fal', key_extra=None, execute=None)
 
 Call a fal model, but reuse the cached response when present.
 
@@ -1913,7 +1914,8 @@ Call a fal model, but reuse the cached response when present.
     exists because a chained call must send fal an expiring URL for its
     upstream input while being keyed on that input’s *content hash*, so
     a byte-identical upstream regeneration hits instead of re-billing.
-  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result.
+  * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – if True, bypass the cache and overwrite it with a fresh result
+    (also asked for by [`falaw.using_call_cache()`](#falaw.using_call_cache) around the call).
   * **on_event** – Per-call subscriber for [`falaw.events.ProgressEvent`](falaw.events.html.md#falaw.events.ProgressEvent).
     On a cache hit, a synthetic `cache_hit` event is emitted so
     UIs can show “skipped” instead of “running”. On a call that ran, the
@@ -1925,6 +1927,16 @@ Call a fal model, but reuse the cached response when present.
     the name, this function is no longer fal-specific; the name is
     kept because “fal” is still the only backend and every existing
     call site already spells it this way.
+  * **execute** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]]) – how to make the call on a miss, `(application, arguments, on_event=)`;
+    defaults to the backend’s own.
+* **Return type:**
+  [*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+Inside [`falaw.using_call_cache()`](#falaw.using_call_cache), a call identical to one still running in this
+process waits for it and takes its result, rather than pay for a second one, and a
+refresh takes its turn too; a response that holds an `error` and no result is
+returned, and not remembered.
+
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 * **Returns:**
@@ -3792,6 +3804,28 @@ Upscale an image.
 
 * **Return type:**
   [`Result`](falaw.results.html.md#falaw.results.Result)
+
+### falaw.using_call_cache(`*`, refresh=False)
+
+Serve a repeated [`call_fal()`](#falaw.call_fal) in this context from the cache, at no charge.
+
+By default the direct verbs (`generate_image` …) pay for a new result on every
+call, which is how a Python caller asks for another take. Where a repeat is more
+likely a retry than a wish, as with an agent whose first call timed out, wrap the
+work in this. With `refresh=True` every call in the block is a new paid one, whose
+result replaces the cached one; [`falaw.cached_call_fal()`](#falaw.cached_call_fal) obeys it too. What keeps
+results of its own (`execute_plan`, the `render_*` verbs) has its own `refresh`
+or `force`.
+
+A repeat waits for the same call if it still runs in this process; two processes that
+share a cache folder can both pay. What a direct verb made with a key given to the
+call, or bound with [`using_fal_credentials()`](#falaw.using_fal_credentials), is served to that key only; what
+was cached anyway (LLM calls, preproduction, plans, the `render_*` verbs) is shared
+by all keys, as it is without this. Arguments that the cache cannot key (NaN, bytes)
+are refused before the call.
+
+* **Return type:**
+  [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 ### falaw.using_fal_credentials(key)
 

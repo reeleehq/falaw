@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 08:15 UTC** from commit 073d3da on branch main, for **falaw 0.0.120** (from pyproject.toml).
+This documentation was built on **2026-12-23 14:18 UTC** from commit 74bdd9f on branch main, for **falaw 0.0.121** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 073d3da40e04de9b05af7e55af04e544c1757f6f |
+| Commit              | 74bdd9f8f331b829ce308058bb7657a59e30ffda |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 51283943451                                                                   |
+| Run          | 51353590841                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 073d3da40e04de9b05af7e55af04e544c1757f6f (in the history of the built commit) |
+| Event commit | 74bdd9f8f331b829ce308058bb7657a59e30ffda (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.120, the same as the documented version.
+Latest release: 0.0.121, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 073d3da40e04de9b05af7e55af04e544c1757f6f
+git checkout 74bdd9f8f331b829ce308058bb7657a59e30ffda
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
