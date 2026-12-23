@@ -187,3 +187,15 @@ def test_unlisted_model_keeps_legacy_arguments(monkeypatch):
     seen = _capture(monkeypatch)
     falaw.generate_image("a fox", model_id="fal-ai/some/new-model")
     assert seen["arguments"] == {"prompt": "a fox", "image_size": "landscape_4_3"}
+
+
+def test_an_unlisted_model_is_planned_as_it_is_sent_at_an_unknown_cost(monkeypatch):
+    seen = _capture(monkeypatch)
+    model = "fal-ai/some/new-model"
+    call = falaw.plan_generate_image("a fox", model_id=model, negative_prompt="blur")
+    falaw.generate_image("a fox", model_id=model, negative_prompt="blur")
+    assert (call.application, call.arguments) == (model, seen["arguments"])
+    assert call.metadata["dropped_inputs"] == ["negative_prompt"]
+    plan = falaw.Plan(calls=(call,))
+    assert plan.has_unknown_costs
+    assert falaw.reprice_plan(plan).plan.has_unknown_costs

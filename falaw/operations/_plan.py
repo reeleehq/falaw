@@ -32,6 +32,7 @@ from ._image_args import (
     dropped_inputs,
     image_arguments,
     image_quote_quantities,
+    known_record,
     refs_arguments,
 )
 from ..terms import TermsContext
@@ -129,14 +130,18 @@ def plan_generate_image(
     """Plan a :func:`falaw.generate_image` call without executing it.
 
     A ``negative_prompt`` the picked model cannot take is dropped and named in
-    ``metadata["dropped_inputs"]``."""
-    application, record = _resolve_model_id_and_record(
-        model_id=model_id, category="image", quality_tier=quality
-    )
+    ``metadata["dropped_inputs"]``. A ``model_id`` the catalogue does not list is
+    planned as the call sends it, at an unknown cost."""
+    if model_id and known_record(model_id) is None:
+        application, record = model_id, None
+    else:
+        application, record = _resolve_model_id_and_record(
+            model_id=model_id, category="image", quality_tier=quality
+        )
     arguments = image_arguments(
         record, prompt, image_size, extra, negative_prompt=negative_prompt
     )
-    cost, basis = _image_price(record, arguments)
+    cost, basis = _image_price(record, arguments) if record else (None, None)
     return make_call_plan(
         tool="generate_image",
         application=application,
