@@ -710,3 +710,70 @@ def test_a_new_line_and_shot_with_an_odd_speaker_or_framing_get_an_id(reply, val
     reply({"shots": [{"framing": value}], "beats": [{"speaker": value, "line": "Hm."}]})
     edited = parse_screenplay("...")
     assert edited.shots[0].id and edited.beats[0].id
+
+
+# --- pictures and voices that are given unevenly --------------------------------------------
+
+
+@pytest.mark.parametrize("second", ["Bo", "Zed"])
+def test_a_picture_alone_moves_the_name_before_a_bare_name_does(reply, second):
+    scene = _duo_with(A, *((BARE,) if second == "Bo" else ()))
+    given = {"Bo": "Bo", "Zed": "Eve"}[second]
+    items = [{"name": given, "reference_image_url": "a.png"}, {"name": "Ada"}]
+    reply({"characters": items})
+    edited = apply_note_to_scene(scene, "x")
+    assert _faces(edited) == {given: ("a.png", "v-a"), "Ada": ("", None)}
+
+
+def test_two_with_one_voice_both_keep_it_when_one_is_renamed(reply):
+    voice = _with_media(NAR)["voice"]
+    reply({"characters": [{"name": "Nar"}, {"name": "Eva", "voice": voice}]})
+    edited = apply_note_to_scene(_duo_with(NAR, EVE), "call Eve Eva")
+    assert _faces(edited) == {"Nar": ("", "v-9"), "Eva": ("", "v-9")}
+
+
+def test_a_voice_said_to_be_none_is_not_one_left_out(reply):
+    mute = Character(name="Bo", reference_image_url="a.png")
+    reply({"characters": [_with_media(A, name="Bo"), _with_media(mute, name="Ada")]})
+    edited = apply_note_to_scene(_duo_with(A, mute), "swap")
+    assert _faces(edited) == {"Bo": ("a.png", "v-a"), "Ada": ("a.png", None)}
+    reply({"characters": [_with_media(mute, name="Ada")]})
+    edited = apply_note_to_scene(_duo_with(A, mute), "Ada leaves, Bo is called Ada")
+    assert _faces(edited) == {"Ada": ("a.png", None)}
+
+
+def test_a_newcomer_does_not_get_the_face_of_who_lost_the_name(reply):
+    reply({"characters": [_with_media(A, name="Bo"), {"name": "Zed"}]})
+    edited = apply_note_to_scene(replace(DUO, beats=()), "x")
+    assert _faces(edited) == {"Bo": ("a.png", "v-a"), "Zed": ("", None)}
+
+
+def test_a_new_name_without_media_is_a_new_character(reply):
+    reply({"characters": [_with_media(A), {"name": "Ben"}]})
+    ben = apply_note_to_scene(_duo_with(A, BARE), "x").characters[1]
+    assert ben == Character(name="Ben")
+
+
+def test_two_who_could_have_the_new_name_are_not_guessed_between(reply):
+    items = [_with_media(A, name="Bo"), {"name": "Dee"}, {"name": "Zed"}]
+    reply({"characters": items})
+    with pytest.raises(ValueError, match="'Bo' to another"):
+        apply_note_to_scene(_duo_with(A, BARE, speakers=("Bo",)), "x")
+
+
+def test_the_first_namesake_keeps_the_lines_when_only_the_second_is_given(reply):
+    first, second = replace(A, name="G"), replace(B, name="G")
+    reply({"characters": [_with_media(second, name="Sgt")]})
+    edited = apply_note_to_scene(_duo_with(first, second, speakers=("G",)), "x")
+    assert edited.beats[0].speaker == "G"
+    assert _faces(edited) == {"G": ("a.png", "v-a"), "Sgt": ("b.png", "v-b")}
+
+
+def test_the_name_of_a_speaker_who_is_not_listed(reply):
+    scene = _duo_with(A, speakers=("Ada", "Nar"))
+    reply({"characters": [_with_media(A, name="Nar")]})
+    with pytest.raises(ValueError, match="'Nar' to another.*beat '2'"):
+        apply_note_to_scene(scene, "call Ada Nar")
+    reply({"characters": [_with_media(A), {"name": "Nar", "description": "old"}]})
+    edited = apply_note_to_scene(scene, "describe the narrator")
+    assert [b.speaker for b in edited.beats] == ["Ada", "Nar"]

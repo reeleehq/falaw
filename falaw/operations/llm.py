@@ -574,7 +574,7 @@ def _edited_entities(
 
     Each one ``given`` is laid over the original with its ``key``, picture and voice (of
     those two, what the reply does not mention does not count, unless another item has
-    both), else over the one with its picture and voice (a new name for it), else over the
+    them), else over the one with its picture and voice (a new name for it), else over the
     one with its ``key`` (the nth of that key over the nth). ``new(item, index)`` makes the
     others.
     An original left out is dropped, unless its key is in ``used``: what still refers to
@@ -599,21 +599,28 @@ def _edited_entities(
         media, its = _media_in(given[i]), its_media[place]
         return any(its) and (
             media == its
-            or (its[0] and media == (its[0], None) and pictures.count(its[0]) == 1)
+            or (
+                bool(its[0]) and media == (its[0], None) and pictures.count(its[0]) == 1
+            )
         )
 
     def is_not_other_media(i, place):
-        """What the item mentions is the same, and no other item has both."""
+        """What the item mentions is the same, and there is an original with this media
+        for each other item that has it too."""
         its = its_media[place]
         mentioned = [k in given[i] for k in ("reference_image_url", "voice")]
         return all(
             mine == theirs
             for mine, theirs, said in zip(_media_in(given[i]), its, mentioned)
             if said
-        ) and not any(
-            _media_in(item) == its
-            for j, item in enumerate(given)
-            if any(its) and j != i and j not in found
+        ) and (
+            not any(its)
+            or sum(
+                is_its_media(j, place)
+                for j in range(len(given))
+                if j != i and j not in found
+            )
+            < sum(its_media[p] == its for p, _ in left_out)
         )
 
     def is_its_key(i, place):
@@ -669,6 +676,10 @@ def _edited_entities(
             edited.insert(
                 _place_among([p for p, _ in edited], place), (place, original)
             )
+            if not any(
+                p < place and getattr(o, key) == its_key for p, o in found.values()
+            ):
+                now[its_key] = its_key
         else:
             now.setdefault(its_key, None)
     return tuple(entity for _, entity in edited), now
@@ -762,9 +773,9 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
     characters_given = _names_now(characters_now, characters)
     environments_given = _names_now(environments_now, environments)
 
-    def check_not_taken(name: str, now: dict, entities: tuple, where: str):
-        """The reply says nothing here of ``name``, which is somebody else's now."""
-        if now.get(name, name) is None and name in {e.name for e in entities}:
+    def check_not_taken(name: str, now: dict, where: str):
+        """The reply says nothing here of ``name``, which may be somebody else's now."""
+        if now.get(name, name) is None or (name not in now and name in now.values()):
             raise ValueError(
                 f"The LLM's reply gives the name {name!r} to another, and does not say "
                 f"who or what {where} has instead."
@@ -772,7 +783,8 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
 
     def edited_shot(shot: Shot) -> Shot:
         places = environments_now if shot.id in same_place else environments_given
-        check_not_taken(shot.environment, places, environments, f"shot {shot.id!r}")
+        if shot.id in same_place:
+            check_not_taken(shot.environment, places, f"shot {shot.id!r}")
         cast = characters_now if shot.id in same_cast else characters_given
         return replace(
             shot,
@@ -782,7 +794,8 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
 
     def edited_beat(beat: Beat) -> Beat:
         cast = characters_now if beat.id in same_speaker else characters_given
-        check_not_taken(beat.speaker, cast, characters, f"beat {beat.id!r}")
+        if beat.id in same_speaker:
+            check_not_taken(beat.speaker, cast, f"beat {beat.id!r}")
         return replace(beat, speaker=cast.get(beat.speaker) or beat.speaker)
 
     return replace(
