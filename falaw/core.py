@@ -20,6 +20,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import partial
+from hashlib import sha256
 from typing import Any, Callable, Iterator, Mapping, Optional
 
 from ._credentials import current_credentials, resolve_credential, using_credentials
@@ -105,6 +106,11 @@ def using_call_cache(*, refresh: bool = False) -> Iterator[None]:
     result replaces the cached one; :func:`falaw.cached_call_fal` obeys it too. What keeps
     results of its own (``execute_plan``, the ``render_*`` verbs) has its own ``refresh``
     or ``force``.
+
+    A repeat waits for the same call if it still runs in this process; two processes that
+    share a cache folder can both pay. Results made with a key given to the call, or bound
+    with :func:`using_fal_credentials`, are served to that key only. Arguments that the
+    cache cannot key (NaN, bytes) are refused before the call.
     """
     token = _call_cache_refresh.set(refresh)
     try:
@@ -324,10 +330,14 @@ def call_fal(
     if _call_cache_refresh.get() is not None:
         from .cache import cached_call_fal
 
+        # Each account pays for its own results, and is not given another one's.
+        key = api_key or current_fal_key()
+        account = {"account": sha256(key.encode()).hexdigest()[:16]} if key else None
         return cached_call_fal(
             application,
             arguments,
             on_event=on_event,
+            key_extra=account,
             execute=partial(
                 call_fal,
                 on_log=on_log,

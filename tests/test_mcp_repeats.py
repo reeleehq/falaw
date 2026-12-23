@@ -11,6 +11,7 @@ import threading
 import typing
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -70,7 +71,32 @@ CALLS = {
     "animate_face": dict(image_url=IMAGE, audio_url=AUDIO),
     "lipsync": dict(video_url=VIDEO, audio_url=AUDIO),
     "talking_avatar_from_text": dict(image_url=IMAGE, text="hello"),
+    "voice_clone": dict(text="hello", reference_audio_url=AUDIO),
+    "generate_image_with_control": dict(
+        prompt="a fox", control=[{"mode": "depth", "image": IMAGE}]
+    ),
+    "composite_character_in_environment": dict(
+        character_image_url=IMAGE, environment_image_url=IMAGE, prompt="a fox"
+    ),
 }
+#: These went through the cache before (LLM calls, preproduction), or make no call.
+CACHED_BEFORE = {
+    "llm_complete",
+    "parse_screenplay",
+    "apply_note_to_beat",
+    "apply_note_to_scene",
+    "cast_character",
+    "cast_voice",
+    "establish_environment",
+    "storyboard_shot",
+}
+
+
+def test_every_tool_that_spends_is_held_to_the_promise():
+    direct = {
+        t.name for t in SPENDING if "force" not in inspect.signature(t.func).parameters
+    }
+    assert direct == set(CALLS) | CACHED_BEFORE
 
 
 @pytest.mark.parametrize("name", CALLS)
@@ -142,11 +168,93 @@ def test_a_repeat_while_the_first_call_runs_waits_for_it(tools, paid, monkeypatc
     assert len(paid) == 1
 
 
+@pytest.fixture
+def slow_first(monkeypatch, paid):
+    """``(started, go_on)``: the first call waits for ``go_on``, the others do not."""
+    import fal_client
+
+    answer = fal_client.subscribe
+    started, go_on = threading.Event(), threading.Event()
+
+    def subscribe(*args, **kwargs):
+        reply = answer(*args, **kwargs)
+        if len(paid) == 1:
+            started.set()
+            assert go_on.wait(10)
+        return reply
+
+    monkeypatch.setattr(fal_client, "subscribe", subscribe)
+    return started, go_on
+
+
+def test_a_repeat_waits_for_a_refresh_that_runs(tools, paid, slow_first):
+    started, go_on = slow_first
+    tool = tools["text_to_video"]
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(tool, prompt="a fox", refresh=True)
+        assert started.wait(10)
+        second = pool.submit(tool, prompt="a fox")
+        go_on.set()
+        assert first.result(10) == second.result(10)
+    assert len(paid) == 1
+
+
+def test_a_refresh_is_not_overwritten_by_the_call_it_replaces(tools, paid, slow_first):
+    started, go_on = slow_first
+    tool = tools["text_to_video"]
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(tool, prompt="a fox")
+        assert started.wait(10)
+        second = pool.submit(tool, prompt="a fox", refresh=True)
+        go_on.set()
+        assert first.result(10) != second.result(10)
+        assert tool(prompt="a fox") == second.result(10)
+    assert len(paid) == 2
+
+
+def test_each_account_has_its_own_results(tools, paid, monkeypatch):
+    import fal_client
+
+    subscribe = fal_client.subscribe
+    monkeypatch.setattr(
+        fal_client,
+        "SyncClient",
+        lambda key: SimpleNamespace(subscribe=subscribe),
+        raising=False,
+    )
+    seen = []
+    for key in ("AAA", "BBB", "AAA", "BBB"):
+        with falaw.using_fal_credentials(key):
+            seen.append(tools["text_to_video"](prompt="a fox"))
+    assert len(paid) == 2
+    assert seen[0] == seen[2] != seen[1] == seen[3]
+
+
+def test_a_subscriber_may_make_the_same_call_on_a_hit(paid):
+    def again(event):
+        if event.kind == "cache_hit":
+            falaw.cached_call_fal("fal-ai/x", {})
+
+    falaw.cached_call_fal("fal-ai/x", {})
+    falaw.cached_call_fal("fal-ai/x", {}, on_event=again)
+    assert len(paid) == 1
+
+
+def test_outside_the_context_an_error_is_remembered_as_before(paid, monkeypatch):
+    import fal_client
+
+    answers = [{"output": "", "error": "boom"}]
+    monkeypatch.setattr(fal_client, "subscribe", lambda *a, **k: answers.pop(0))
+    for _ in range(2):
+        assert falaw.cached_call_fal("fal-ai/x", {})["error"] == "boom"
+
+
 def test_an_answer_with_an_error_is_not_remembered(tools, monkeypatch):
     import fal_client
 
     video = {"url": "https://v3.fal.media/files/a.mp4"}
-    answers = [{"video": None, "error": "boom"}, {"video": video}]
+    failed = {"video": None, "error": "boom", "seed": 42}
+    answers = [failed, {"video": video}]
     monkeypatch.setattr(fal_client, "subscribe", lambda *a, **k: answers.pop(0))
     assert not tools["text_to_video"](prompt="a fox")["assets"]
     assert tools["text_to_video"](prompt="a fox")["assets"]
@@ -169,6 +277,16 @@ def test_the_context_keeps_the_options_of_the_call(monkeypatch):
     with falaw.using_call_cache(), pytest.raises(Exception, match="down"):
         falaw.call_fal("fal-ai/x", {}, api_key="theirs", journal_errors=False)
     assert keys == ["theirs"]
+    lines = []
+
+    def subscribe(application, *, with_logs, on_queue_update, **_):
+        lines.append((with_logs, on_queue_update is not None))
+        return {}
+
+    monkeypatch.setattr(fal_client, "subscribe", subscribe)
+    with falaw.using_call_cache():
+        falaw.call_fal("fal-ai/x", {}, with_logs=False)
+    assert lines == [(False, True)]
     assert len(falaw.journal.recent(1000)) == noted
 
 

@@ -360,18 +360,25 @@ def _running(key: str) -> Iterator[None]:
 
 
 def _is_only_an_error(raw: Any) -> bool:
-    """Whether the response ``raw`` reports an error and holds nothing else.
+    """Whether the response ``raw`` reports an error and holds no result (link or text).
 
-    >>> _is_only_an_error({"video": None, "error": "boom", "error_type": "oom"})
+    >>> _is_only_an_error({"video": None, "error": "boom", "seed": 42})
     True
     >>> _is_only_an_error({"video": {"url": "https://..."}, "error": "late"})
     False
     """
     return (
-        isinstance(raw, Mapping)
-        and bool(raw.get("error"))
-        and not any(v for k, v in raw.items() if not str(k).startswith("error"))
+        isinstance(raw, Mapping) and bool(raw.get("error")) and not _holds_a_result(raw)
     )
+
+
+def _holds_a_result(value: Any) -> bool:
+    if isinstance(value, Mapping):
+        return any(
+            bool(v) if k in ("url", "output", "text") else _holds_a_result(v)
+            for k, v in value.items()
+        )
+    return isinstance(value, (list, tuple)) and any(map(_holds_a_result, value))
 
 
 def cached_call_fal(
@@ -412,8 +419,10 @@ def cached_call_fal(
             defaults to the backend's own.
 
     A call identical to one still running in this process waits for it and takes its
-    result, rather than pay for a second one (``refresh`` does not wait). A response that
-    holds an ``error`` and no result is returned, and not remembered.
+    result, rather than pay for a second one. ``refresh=True`` does not wait, so that
+    several takes can be made at once; the refresh of :func:`falaw.using_call_cache` does,
+    and is waited for. Inside that context a response that holds an ``error`` and no result
+    is returned, and not remembered.
 
     Returns:
         Raw response (whether from cache or network).
@@ -431,6 +440,8 @@ def cached_call_fal(
     # computation would otherwise happen in `cache_put`, *after* the paid call
     # — raising there loses a response fal has already billed for.
     ensure_canonical(dict(key_args), context="key_arguments")
+    is_retry_safe = _call_cache_refresh.get() is not None
+    takes_a_turn = not refresh
     refresh = refresh or bool(_call_cache_refresh.get())
     from .events import listening
 
@@ -445,7 +456,7 @@ def cached_call_fal(
         with listening(_remember_metrics), _without_call_cache():
             call = execute or get_backend_executor(backend)
             raw = call(application, arguments, on_event=on_event)
-        if _is_only_an_error(raw):  # asking again must be able to succeed
+        if is_retry_safe and _is_only_an_error(raw):  # asking again must be of use
             return raw
         try:
             cache_put(
@@ -482,15 +493,17 @@ def cached_call_fal(
             )
         return raw
 
-    if refresh:
+    if not takes_a_turn:
         return _call_and_remember()
     key = _key(application, key_args, backend=backend, key_extra=key_extra)
     with _running(key):
-        hit = cache_get(application, key_args, backend=backend, key_extra=key_extra)
-        if hit is not None:
-            emit_cache_hit(application, on_event)
-            return hit
-        return _call_and_remember()
+        hit = None
+        if not refresh:
+            hit = cache_get(application, key_args, backend=backend, key_extra=key_extra)
+        if hit is None:
+            return _call_and_remember()
+    emit_cache_hit(application, on_event)  # a subscriber may make the same call
+    return hit
 
 
 def materialize_asset(
