@@ -117,7 +117,9 @@ def test_a_bad_vocabulary_value_is_refused_at_load():
 
 
 def test_every_ledger_hosted_row_names_a_catalogue_model():
-    ids = {m.id for m in falaw.list_models()}
+    # Routed upstream models (falaw#120) are judged by terms_subject, so their
+    # rows name the routed model, not a catalogue application.
+    ids = {m.id for m in falaw.list_models()} | {"anthropic/claude-sonnet-4.5"}
     stray = {m for (m, b) in load_terms() if b == HOSTED and m not in ids}
     assert not stray
 

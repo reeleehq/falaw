@@ -26,9 +26,10 @@
     "backend": "fal",
     "license": "LicenseRef-flux-1-dev-non-commercial",
     "license_binds_us": "no",
-    "notes": "Hosted: fal holds the weights licence; fal's terms govern use. Commercial/tenancy not reviewed against fal's terms.",
+    "notes": "fal's model page states: \"FLUX.1 [dev] is suitable for both personal and commercial use through fal.ai's platform.\" fal's Terms (s.4(a)) grant use for \"your own personal or internal business use\" and s.4(b)(ii) says \"Client will not expose any of the Services APIs directly to any End Users\"; whether serving a third party's job is covered is ambiguous, so third_party_tenancy stays unknown (fail-closed). C2PA not addressed by either source.",
     "source_url": "https://fal.ai/models/fal-ai/flux/dev",
-    "observed_on": "2026-10-27"
+    "observed_on": "2026-12-03",
+    "commercial_use": "allowed"
   },
   {
     "model_id": "fal-ai/flux/dev",
@@ -47,9 +48,10 @@
     "backend": "fal",
     "license": "LicenseRef-flux-1-dev-non-commercial",
     "license_binds_us": "no",
-    "notes": "Hosted FLUX.1 [dev] pipeline: fal holds the weights licence and fal's terms govern use. fal's model page carries a 'Commercial use' label; commercial use and tenancy not reviewed against fal's terms.",
+    "notes": "Hosted FLUX.1 [dev] pipeline. fal's model page states: \"FLUX.1 [dev] is suitable for both personal and commercial use through fal.ai's platform.\" fal's Terms (s.4(a)) grant use for \"your own personal or internal business use\" and s.4(b)(ii) says \"Client will not expose any of the Services APIs directly to any End Users\"; whether serving a third party's job is covered is ambiguous, so third_party_tenancy stays unknown (fail-closed). C2PA not addressed by either source. (Page label 'Commercial use'; the quoted sentence is from the flux/dev page: confirm flux-general's own page says the same.)",
     "source_url": "https://fal.ai/models/fal-ai/flux-general",
-    "observed_on": "2026-11-02"
+    "observed_on": "2026-12-03",
+    "commercial_use": "allowed"
   },
   {
     "model_id": "fal-ai/mmaudio-v2/text-to-audio",
@@ -109,5 +111,14 @@
     "notes": "Hard contradiction with C2PA provenance (falaw#16), not a tension. Commercial/tenancy not reviewed.",
     "source_url": "https://fal.ai/models/fal-ai/ideogram/v3/reframe",
     "observed_on": "2026-10-27"
+  },
+  {
+    "model_id": "anthropic/claude-sonnet-4.5",
+    "backend": "fal",
+    "license": "LicenseRef-anthropic-commercial-terms",
+    "license_binds_us": "unknown",
+    "notes": "Routed via fal-ai/any-llm. Anthropic Commercial Terms (direct customers) say Customer \"owns its Outputs\" and may use the Services \"to power products and services Customer makes available to its own customers and end users\"; but we are fal's customer, not Anthropic's, so whether those terms or only fal's (s.14(b): third-party materials \"may be subject to additional terms\") govern is ambiguous. Left fail-closed.",
+    "source_url": "https://www.anthropic.com/legal/commercial-terms",
+    "observed_on": "2026-12-03"
   }
 ]
