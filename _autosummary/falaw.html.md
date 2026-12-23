@@ -3118,7 +3118,8 @@ what is quoted. Without `lyrics`, nothing changes.
 Plan a [`falaw.generate_image()`](#falaw.generate_image) call without executing it.
 
 A `negative_prompt` the picked model cannot take is dropped and named in
-`metadata["dropped_inputs"]`.
+`metadata["dropped_inputs"]`. A `model_id` the catalogue does not list is
+planned as the call sends it, at an unknown cost.
 
 * **Return type:**
   [`CallPlan`](falaw.plan.html.md#falaw.plan.CallPlan)
