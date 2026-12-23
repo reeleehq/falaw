@@ -216,6 +216,29 @@ class CallOutcome:
         return reported_inference_time_s(self.metrics)
 
     @property
+    def may_have_billed(self) -> bool:
+        """Whether the vendor may have charged for this call.
+
+        A succeeded call did, unless it was a cache hit. A failed one may have: it
+        can raise after the run was paid for. The exceptions are a blocked call, which
+        never ran, and a fal call that failed for want of any key: ``fal_client`` looks
+        for one before it sends anything, so nothing was requested.
+        """
+        if self.status == "failed":
+            return self.completed or bool(self.metrics) or not self._had_no_key()
+        return self.status == "succeeded" and not self.cache_hit
+
+    def _had_no_key(self) -> bool:
+        """Whether there was no fal key at all. A key that is *rejected* proves less.
+        Read by name, since ``fal_client`` is loaded only when something runs."""
+        from .canonical import DFLT_BACKEND
+
+        return (
+            self.call.backend == DFLT_BACKEND
+            and type(self.error).__name__ == "MissingCredentialsError"
+        )
+
+    @property
     def run_cost_usd(self) -> Optional[float]:
         """Estimated USD this call cost, or ``None`` when unknown.
 
@@ -382,8 +405,8 @@ class ExecutionReport:
         was spent". Those are not the same answer, and a budget gate that
         cannot tell them apart approves the second one.
 
-        "May have billed" is a succeeded call that was not a cache hit, **or a
-        failed call** (falaw#141): a call that raised may have been billed
+        "May have billed" (:attr:`CallOutcome.may_have_billed`) is a succeeded call
+        that was not a cache hit, **or a failed call** (falaw#141): a call that raised may have been billed
         first (a paid request whose conversion failed, an in-process backend
         that spent before raising), and for an unpriced one there is no
         estimate to put a bound on that. A failed *priced* call is not unknown,
@@ -391,11 +414,7 @@ class ExecutionReport:
         call never ran and cannot have billed. On a dry run nothing bills, but an
         unpriced call there reads as unknown all the same: the report is a forecast.
         """
-
-        def _may_have_billed(o: CallOutcome) -> bool:
-            return o.status == "failed" or (o.status == "succeeded" and not o.cache_hit)
-
-        return any(o.run_cost_usd is None for o in self.outcomes if _may_have_billed(o))
+        return any(o.run_cost_usd is None for o in self.outcomes if o.may_have_billed)
 
     @property
     def cache_hit_savings_usd(self) -> float:
