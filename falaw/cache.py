@@ -360,7 +360,8 @@ def cached_call_fal(
             exists because a chained call must send fal an expiring URL for its
             upstream input while being keyed on that input's *content hash*, so
             a byte-identical upstream regeneration hits instead of re-billing.
-        refresh: if True, bypass the cache and overwrite it with a fresh result.
+        refresh: if True, bypass the cache and overwrite it with a fresh result
+            (also asked for by :func:`falaw.using_call_cache` around the call).
         on_event: Per-call subscriber for :class:`falaw.events.ProgressEvent`.
             On a cache hit, a synthetic ``cache_hit`` event is emitted so
             UIs can show "skipped" instead of "running". On a call that ran, the
@@ -377,6 +378,7 @@ def cached_call_fal(
         Raw response (whether from cache or network).
     """
     from .backends import get_backend_executor
+    from .core import _call_cache_refresh, _without_call_cache
 
     from .terms import check_terms, current_terms_context
 
@@ -388,6 +390,7 @@ def cached_call_fal(
     # computation would otherwise happen in `cache_put`, *after* the paid call
     # — raising there loses a response fal has already billed for.
     ensure_canonical(dict(key_args), context="key_arguments")
+    refresh = refresh or bool(_call_cache_refresh.get())
     if not refresh:
         hit = cache_get(application, key_args, backend=backend, key_extra=key_extra)
         if hit is not None:
@@ -402,7 +405,7 @@ def cached_call_fal(
         if event.kind == "done" and event.metrics:
             metrics = dict(event.metrics)
 
-    with listening(_remember_metrics):
+    with listening(_remember_metrics), _without_call_cache():
         raw = get_backend_executor(backend)(application, arguments, on_event=on_event)
     try:
         cache_put(

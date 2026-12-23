@@ -1,0 +1,142 @@
+"""A tool called again over MCP with the same arguments is not paid for again.
+
+The server's instructions promise it, so each tool that spends is held to it here.
+"""
+
+from __future__ import annotations
+
+import inspect
+import itertools
+import typing
+
+import pytest
+
+import falaw
+from falaw.bridges.mcp import FREE_TAG, register_tools
+from falaw.registry import list_tools
+
+SPENDING = [t for t in list_tools() if FREE_TAG not in t.tags]
+
+
+class _Server:
+    """Stands in for a ``FastMCP``: keeps the functions it is given."""
+
+    def __init__(self):
+        self.tools = {}
+
+    def tool(self, fn, *, name, description, tags):
+        self.tools[name] = fn
+
+
+@pytest.fixture
+def tools():
+    server = _Server()
+    register_tools(server)
+    return server.tools
+
+
+@pytest.fixture
+def paid(monkeypatch):
+    """The calls that reach fal; each is answered with another link."""
+    import fal_client
+
+    calls = []
+    count = itertools.count()
+
+    def subscribe(application, *, arguments, **_):
+        calls.append(application)
+        url = f"https://v3.fal.media/files/{next(count)}"
+        image, video, audio = ({"url": url + ext} for ext in (".png", ".mp4", ".mp3"))
+        return {"images": [image], "image": image, "video": video, "audio": audio}
+
+    monkeypatch.setattr(fal_client, "subscribe", subscribe)
+    return calls
+
+
+IMAGE, AUDIO, VIDEO = (f"https://example.org/a.{e}" for e in ("png", "mp3", "mp4"))
+CALLS = {
+    "generate_image": dict(prompt="a fox"),
+    "edit_image": dict(image_url=IMAGE, prompt="at night"),
+    "generate_image_with_refs": dict(prompt="a fox", reference_image_urls=[IMAGE]),
+    "upscale_image": dict(image_url=IMAGE),
+    "remove_background": dict(image_url=IMAGE),
+    "text_to_video": dict(prompt="a fox runs"),
+    "image_to_video": dict(image_url=IMAGE, prompt="it runs"),
+    "text_to_speech": dict(text="hello"),
+    "generate_audio": dict(prompt="rain", kind="ambient"),
+    "animate_face": dict(image_url=IMAGE, audio_url=AUDIO),
+    "lipsync": dict(video_url=VIDEO, audio_url=AUDIO),
+    "talking_avatar_from_text": dict(image_url=IMAGE, text="hello"),
+}
+
+
+@pytest.mark.parametrize("name", CALLS)
+def test_a_repeat_is_free_and_refresh_pays_for_another_take(tools, paid, name):
+    tool, arguments = tools[name], CALLS[name]
+    first = tool(**arguments)
+    calls = len(paid)
+    assert calls and tool(**arguments) == first and len(paid) == calls
+    another = tool(**arguments, refresh=True)
+    assert another != first and len(paid) == 2 * calls
+    assert tool(**arguments) == another and len(paid) == 2 * calls
+
+
+def test_a_change_is_a_new_paid_call(tools, paid):
+    tools["generate_image"](prompt="a fox")
+    tools["generate_image"](prompt="a fox", quality="high")
+    assert len(paid) == 2
+
+
+def test_refresh_reaches_a_tool_that_always_used_the_cache(tools, paid):
+    character = {"name": "Ann", "description": "tall"}
+    for refresh, expected in ((False, 1), (False, 1), (True, 2), (False, 2)):
+        with falaw.using_call_cache(refresh=refresh):
+            falaw.cached_call_fal("fal-ai/flux/dev", character)
+        assert len(paid) == expected
+
+
+def test_a_failed_call_is_not_remembered(tools, paid, monkeypatch):
+    import fal_client
+
+    answer = fal_client.subscribe
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("down")
+
+    monkeypatch.setattr(fal_client, "subscribe", fail)
+    with pytest.raises(Exception, match="down"):
+        tools["generate_image"](prompt="a fox")
+    monkeypatch.setattr(fal_client, "subscribe", answer)
+    tools["generate_image"](prompt="a fox")
+    assert len(paid) == 1
+
+
+def test_a_python_caller_still_gets_another_take(tools, paid):
+    tools["generate_image"](prompt="a fox")
+    falaw.generate_image("a fox")
+    falaw.generate_image("a fox")
+    assert len(paid) == 3
+
+
+def test_every_tool_that_spends_offers_a_way_to_pay_again(tools):
+    for spec in list_tools():
+        tool = tools[spec.name]
+        parameters = inspect.signature(tool).parameters
+        own = inspect.signature(spec.func).parameters
+        added = [name for name in parameters if name not in own]
+        if spec in SPENDING:
+            assert added == ([] if "force" in own else ["refresh"]), spec.name
+            assert typing.get_type_hints(tool).get("refresh", bool) is bool
+        else:
+            assert added == [], spec.name
+
+
+def test_the_served_schema_has_the_switch():
+    pytest.importorskip("fastmcp")
+    import asyncio
+
+    server = falaw.bridges.mcp.build_mcp_server()
+    served = {t.name: t for t in asyncio.run(server.list_tools())}
+    switch = served["generate_image"].parameters["properties"]["refresh"]
+    assert switch["type"] == "boolean" and switch["default"] is False
+    assert "refresh" not in served["render_scene"].parameters["properties"]

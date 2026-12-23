@@ -25,12 +25,14 @@ should run it over its own composed preamble too.
 from __future__ import annotations
 
 import functools
+import inspect
 import re
 from dataclasses import fields, is_dataclass
 from fnmatch import fnmatch
 from typing import Any, Iterable, Optional
 
 from ..base import ToolSpec
+from ..core import using_call_cache
 from ..registry import list_tools
 
 #: Tag marking a tool that makes **no** vendor call — docs/registry upkeep only.
@@ -72,7 +74,9 @@ _INSTRUCTIONS = (
     "its price: confirm with the user before it. What is free is repetition: "
     "calls are content-addressed and cached, so re-running one with identical "
     "arguments returns the cached result at no charge, while changing any "
-    "argument makes it a new paid call."
+    "argument makes it a new paid call. For another take on the same arguments, "
+    "or when the link of a cached result has expired, pass `refresh` (`force` "
+    "on the tools that have it): that is a new paid call too."
 )
 
 #: A tool name or ``name_*`` family as it appears in prose. Two shapes: a glob
@@ -151,8 +155,9 @@ def register_tools(
     registered: list[str] = []
     for spec in tools:
         name = f"{prefix}{spec.name}"
+        func = spec.func if FREE_TAG in spec.tags else _repeatable_tool(spec.func)
         server.tool(
-            _jsonable_tool(spec.func),
+            _jsonable_tool(func),
             name=name,
             description=spec.description.strip(),
             tags=set(spec.tags),
@@ -195,6 +200,33 @@ def serve(*, transport: str = "stdio", **kwargs) -> None:
 # ---------------------------------------------------------------------------
 # Internals
 # ---------------------------------------------------------------------------
+
+
+def _repeatable_tool(func):
+    """Wrap a falaw tool so a repeat is served from the cache, unless ``refresh``.
+
+    An agent repeats a call mostly because the first answer got lost (a timeout, a new
+    session), and a repeat that bills again costs up to dollars for a video. A repeat
+    served from the cache when another take was wanted costs one more message.
+
+    A tool with its own ``force`` keeps it, and gets no ``refresh``.
+    """
+    signature = inspect.signature(func)
+
+    @functools.wraps(func)
+    def wrapper(*args, refresh: bool = False, **kwargs):
+        with using_call_cache(refresh=refresh or bool(kwargs.get("force"))):
+            return func(*args, **kwargs)
+
+    if "force" not in signature.parameters:
+        refresh = inspect.Parameter(
+            "refresh", inspect.Parameter.KEYWORD_ONLY, default=False, annotation=bool
+        )
+        wrapper.__signature__ = signature.replace(
+            parameters=[*signature.parameters.values(), refresh]
+        )
+        wrapper.__annotations__ = {**func.__annotations__, "refresh": bool}
+    return wrapper
 
 
 def _jsonable_tool(func):

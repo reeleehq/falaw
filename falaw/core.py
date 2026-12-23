@@ -17,6 +17,7 @@ from __future__ import annotations
 import time
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator, Mapping, Optional
 
@@ -84,6 +85,39 @@ def using_fal_credentials(key: Optional[str]) -> Iterator[None]:
     """
     with using_credentials({FAL_PROVIDER: key}):
         yield
+
+
+#: Set while repeats are served from the cache (:func:`using_call_cache`): its ``refresh``.
+_call_cache_refresh: ContextVar[Optional[bool]] = ContextVar(
+    "falaw_call_cache_refresh", default=None
+)
+
+
+@contextmanager
+def using_call_cache(*, refresh: bool = False) -> Iterator[None]:
+    """Serve a repeated :func:`call_fal` in this context from the cache, at no charge.
+
+    By default the direct verbs (``generate_image`` …) pay for a new result on every
+    call, which is how a Python caller asks for another take. Where a repeat is more
+    likely a retry than a wish, as with an agent whose first call timed out, wrap the
+    work in this. ``refresh=True`` skips the cache once and stores the new result, for
+    :func:`falaw.cached_call_fal` too.
+    """
+    token = _call_cache_refresh.set(refresh)
+    try:
+        yield
+    finally:
+        _call_cache_refresh.reset(token)
+
+
+@contextmanager
+def _without_call_cache() -> Iterator[None]:
+    """Suspend :func:`using_call_cache`, for the real call."""
+    token = _call_cache_refresh.set(None)
+    try:
+        yield
+    finally:
+        _call_cache_refresh.reset(token)
 
 
 def fal_client_for(api_key: Optional[str] = None) -> Any:
@@ -284,6 +318,10 @@ def call_fal(
         the ``done`` event's ``metrics`` (see :mod:`falaw.events`).
     """
     _check_against_catalogue(application, arguments)  # refuse before any network
+    if _call_cache_refresh.get() is not None:
+        from .cache import cached_call_fal
+
+        return cached_call_fal(application, arguments, on_event=on_event)
     from .terms import check_terms, current_terms_context
 
     check_terms(application, "fal", current_terms_context(), arguments=arguments)

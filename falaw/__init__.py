@@ -42,7 +42,7 @@ from .content import (
     default_url_fetcher,
     using_url_fetcher,
 )
-from .core import call_fal, current_fal_key, using_fal_credentials
+from .core import call_fal, current_fal_key, using_call_cache, using_fal_credentials
 from .prune import (
     AreaUsage,
     CacheUsage,
@@ -391,6 +391,7 @@ __all__ = [
     "text_to_speech",
     "text_to_video",
     "upscale_image",
+    "using_call_cache",
     "using_fal_credentials",
     "voice_clone",
 ]
