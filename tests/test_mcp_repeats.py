@@ -338,3 +338,106 @@ def test_the_served_schema_has_the_switch():
     assert switch["type"] == "boolean" and switch["default"] is False
     assert "new paid call" in switch["description"]
     assert "refresh" not in served["render_scene"].parameters["properties"]
+
+
+@pytest.mark.parametrize("kind", ["queued", "done", "error"])
+def test_outside_the_context_a_subscriber_may_make_the_same_call(monkeypatch, kind):
+    import fal_client
+
+    tries = []
+
+    def subscribe(application, *, arguments, on_queue_update=None, **_):
+        tries.append(application)
+        if kind == "error" and len(tries) == 1:
+            raise RuntimeError("down")
+        return {"output": "x"}
+
+    monkeypatch.setattr(fal_client, "subscribe", subscribe)
+    again = []
+
+    def once_more(event):
+        if event.kind == kind and not again:
+            again.append(event)
+            falaw.cached_call_fal("fal-ai/x", {}, on_event=once_more)
+
+    def run():
+        try:
+            falaw.cached_call_fal("fal-ai/x", {}, on_event=once_more)
+        except Exception:
+            assert kind == "error"
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    thread.join(10)
+    assert not thread.is_alive()
+
+
+def test_outside_the_context_two_calls_at_once_pay_twice_as_before(paid, monkeypatch):
+    import fal_client
+
+    answer, both = fal_client.subscribe, threading.Barrier(2, timeout=10)
+
+    def subscribe(*args, **kwargs):
+        both.wait()
+        return answer(*args, **kwargs)
+
+    monkeypatch.setattr(fal_client, "subscribe", subscribe)
+    with ThreadPoolExecutor(2) as pool:
+        calls = [pool.submit(falaw.cached_call_fal, "fal-ai/x", {}) for _ in range(2)]
+        assert calls[0].result(10) != calls[1].result(10)
+    assert len(paid) == 2
+
+
+@pytest.mark.parametrize(
+    "answer, is_result",
+    [
+        ({"images": ["https://x.test/a.png"]}, True),
+        ({"image": "https://x.test/a.png"}, True),
+        ({"response": "hi"}, True),
+        ({"choices": [{"message": {"content": "hi"}}]}, True),
+        ({"images": [], "seed": 42, "prompt": "a fox"}, False),
+        ({"detail": [{"url": "https://x.test/help"}], "text": ""}, False),
+        ({"error_url": "https://x.test/help"}, False),
+    ],
+)
+def test_what_counts_as_a_result_beside_an_error(answer, is_result):
+    from falaw.cache import _is_only_an_error
+
+    assert _is_only_an_error({**answer, "error": "late"}) is not is_result
+
+
+def test_a_key_given_to_the_call_has_its_own_results(paid, monkeypatch):
+    import fal_client
+
+    subscribe = fal_client.subscribe
+    monkeypatch.setattr(
+        fal_client,
+        "SyncClient",
+        lambda key: SimpleNamespace(subscribe=subscribe),
+        raising=False,
+    )
+    with falaw.using_call_cache():
+        seen = [
+            falaw.call_fal("fal-ai/x", {}, api_key=key) for key in ("A", "B", "A", "B")
+        ]
+    assert len(paid) == 2 and seen[0] == seen[2] != seen[1] == seen[3]
+
+
+def test_a_switch_of_its_own_reaches_the_direct_verbs(paid):
+    def shoot(prompt: str, *, force: bool = False):
+        return falaw.generate_image(prompt)
+
+    server = _Server()
+    register_tools(server, tools=[replace(SPENDING[0], name="shoot", func=shoot)])
+    for force, expected in ((False, 1), (False, 1), (True, 2), (False, 2)):
+        server.tools["shoot"]("a fox", force=force)
+        assert len(paid) == expected
+
+
+def test_an_async_tool_gets_no_switch_that_does_nothing():
+    async def shoot(prompt: str):
+        return prompt
+
+    server = _Server()
+    register_tools(server, tools=[replace(SPENDING[0], name="shoot", func=shoot)])
+    assert list(inspect.signature(server.tools["shoot"]).parameters) == ["prompt"]

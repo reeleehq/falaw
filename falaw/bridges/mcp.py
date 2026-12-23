@@ -217,8 +217,11 @@ def _repeatable_tool(func):
     session), and a repeat that bills again costs up to dollars for a video. A repeat
     served from the cache when another take was wanted costs one more message.
 
-    A tool with a ``force`` or ``refresh`` of its own keeps it, and gets no other.
+    A tool with a ``force`` or ``refresh`` of its own keeps it, and gets no other. An
+    ``async`` tool is left as it is: this wraps the call, which is over before it runs.
     """
+    if inspect.iscoroutinefunction(func):
+        return func
     signature = inspect.signature(func)
 
     @functools.wraps(func)
@@ -231,7 +234,9 @@ def _repeatable_tool(func):
 
         @functools.wraps(func)
         def with_its_own_switch(*args, **kwargs):
-            with using_call_cache():
+            given = signature.bind(*args, **kwargs).arguments
+            is_new = bool(given.get("force") or given.get("refresh"))
+            with using_call_cache(refresh=is_new):
                 return func(*args, **kwargs)
 
         return with_its_own_switch

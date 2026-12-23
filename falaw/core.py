@@ -108,9 +108,11 @@ def using_call_cache(*, refresh: bool = False) -> Iterator[None]:
     or ``force``.
 
     A repeat waits for the same call if it still runs in this process; two processes that
-    share a cache folder can both pay. Results made with a key given to the call, or bound
-    with :func:`using_fal_credentials`, are served to that key only. Arguments that the
-    cache cannot key (NaN, bytes) are refused before the call.
+    share a cache folder can both pay. What a direct verb made with a key given to the
+    call, or bound with :func:`using_fal_credentials`, is served to that key only; what
+    was cached anyway (LLM calls, preproduction, plans, the ``render_*`` verbs) is shared
+    by all keys, as it is without this. Arguments that the cache cannot key (NaN, bytes)
+    are refused before the call.
     """
     token = _call_cache_refresh.set(refresh)
     try:

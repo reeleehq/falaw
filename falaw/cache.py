@@ -42,7 +42,7 @@ import os
 import time
 import uuid
 import warnings
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from threading import Lock
 from typing import Any, Callable, Iterator, Mapping, Optional
 from weakref import WeakValueDictionary
@@ -372,12 +372,20 @@ def _is_only_an_error(raw: Any) -> bool:
     )
 
 
+#: Where a response holds its text (:func:`falaw.operations.llm._extract_llm_text`).
+_TEXT_KEYS = ("output", "text", "response", "completion", "content")
+
+
 def _holds_a_result(value: Any) -> bool:
+    """Whether ``value`` has a link or a text in it, outside of what it says of errors."""
     if isinstance(value, Mapping):
         return any(
-            bool(v) if k in ("url", "output", "text") else _holds_a_result(v)
+            bool(v) if k in _TEXT_KEYS else _holds_a_result(v)
             for k, v in value.items()
+            if not str(k).startswith(("error", "detail"))
         )
+    if isinstance(value, str):
+        return value.startswith(("https:", "http:", "data:"))
     return isinstance(value, (list, tuple)) and any(map(_holds_a_result, value))
 
 
@@ -418,11 +426,10 @@ def cached_call_fal(
         execute: how to make the call on a miss, ``(application, arguments, on_event=)``;
             defaults to the backend's own.
 
-    A call identical to one still running in this process waits for it and takes its
-    result, rather than pay for a second one. ``refresh=True`` does not wait, so that
-    several takes can be made at once; the refresh of :func:`falaw.using_call_cache` does,
-    and is waited for. Inside that context a response that holds an ``error`` and no result
-    is returned, and not remembered.
+    Inside :func:`falaw.using_call_cache`, a call identical to one still running in this
+    process waits for it and takes its result, rather than pay for a second one, and a
+    refresh takes its turn too; a response that holds an ``error`` and no result is
+    returned, and not remembered.
 
     Returns:
         Raw response (whether from cache or network).
@@ -441,7 +448,6 @@ def cached_call_fal(
     # — raising there loses a response fal has already billed for.
     ensure_canonical(dict(key_args), context="key_arguments")
     is_retry_safe = _call_cache_refresh.get() is not None
-    takes_a_turn = not refresh
     refresh = refresh or bool(_call_cache_refresh.get())
     from .events import listening
 
@@ -493,10 +499,10 @@ def cached_call_fal(
             )
         return raw
 
-    if not takes_a_turn:
-        return _call_and_remember()
     key = _key(application, key_args, backend=backend, key_extra=key_extra)
-    with _running(key):
+    # Only in the context: the real call runs outside of it, so whoever holds a lock never
+    # waits for another one, whatever a subscriber calls.
+    with _running(key) if is_retry_safe else nullcontext():
         hit = None
         if not refresh:
             hit = cache_get(application, key_args, backend=backend, key_extra=key_extra)
