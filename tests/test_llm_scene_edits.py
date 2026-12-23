@@ -249,7 +249,8 @@ def test_a_whole_number_of_seconds_is_the_same_duration(reply):
         ({"characters": ["Ada"]}, "characters"),
         ({"characters": [{"description": "tall"}]}, "without a name"),
         ({"beats": "none"}, "beats"),
-        ({"beats": [{"id": "b1", "speaker": ["Ada"]}]}, "speaker"),
+        ({"beats": [{"id": "b1", "speaker": {"name": "Ada"}}]}, "speaker"),
+        ({"beats": [{"id": ["b1"]}]}, "id"),
         ({"shots": [{"id": "s1", "characters": "Ada"}]}, "characters"),
         ({"shots": [{"id": "s1", "characters": [{"name": "Ada"}]}]}, "characters"),
     ],
@@ -287,3 +288,141 @@ def test_a_screenplay_without_a_title_is_untitled(reply):
     scene = parse_screenplay("...")
     assert scene.title == "Untitled" and scene.style == ""
     assert scene.beats[0].line == "Hm." and scene.beats[0].id.startswith("000-ada-")
+
+
+# --- who is who when names change ----------------------------------------------------------
+
+VA, VB = Voice(name="a", voice_id="v-a"), Voice(name="b", voice_id="v-b")
+A = Character(name="Ada", description="a", reference_image_url="a.png", voice=VA)
+B = Character(name="Bo", description="b", reference_image_url="b.png", voice=VB)
+DUO = Scene(
+    title="Duo",
+    characters=(A, B),
+    shots=(Shot(id="s1", characters=("Ada", "Bo")),),
+    beats=(
+        Beat(id="1", speaker="Ada", line="I am a.", shot_id="s1"),
+        Beat(id="2", speaker="Bo", line="I am b.", shot_id="s1"),
+    ),
+)
+
+
+def _faces(scene):
+    return {
+        c.name: (c.reference_image_url, c.voice and c.voice.voice_id)
+        for c in scene.characters
+    }
+
+
+def _with_names(scene, names):
+    """``scene`` as a reply where everybody in ``names`` is called otherwise."""
+    d = scene_to_dict(scene)
+    for c in d["characters"]:
+        c["name"] = names.get(c["name"], c["name"])
+    for beat in d["beats"]:
+        beat["speaker"] = names.get(beat["speaker"], beat["speaker"])
+    for shot in d["shots"]:
+        shot["characters"] = [names.get(n, n) for n in shot["characters"]]
+    return d
+
+
+@pytest.mark.parametrize("names", [{"Ada": "Bo", "Bo": "Ada"}, {"Ada": "Bo", "Bo": "Cy"}])
+def test_names_that_move_from_one_to_another_leave_the_faces_in_place(reply, names):
+    reply(_with_names(DUO, names))
+    edited = apply_note_to_scene(DUO, "change the names")
+    assert _faces(edited) == {names["Ada"]: ("a.png", "v-a"), names["Bo"]: ("b.png", "v-b")}
+    assert [b.speaker for b in edited.beats] == [names["Ada"], names["Bo"]]
+
+
+def test_a_name_taken_from_who_leaves_does_not_take_the_face(reply):
+    d = _with_names(DUO, {"Ada": "Bo"})
+    d["characters"], d["beats"] = d["characters"][:1], d["beats"][:1]
+    reply(d)
+    assert _faces(apply_note_to_scene(DUO, "x")) == {"Bo": ("a.png", "v-a")}
+
+
+def test_a_name_given_to_a_newcomer_does_not_give_the_face(reply):
+    d = _with_names(DUO, {"Ada": "Eve"})
+    d["characters"] = [{"name": "Ada", "description": "a stranger"}, *d["characters"]]
+    reply(d)
+    assert _faces(apply_note_to_scene(DUO, "x")) == {
+        "Ada": ("", None), "Eve": ("a.png", "v-a"), "Bo": ("b.png", "v-b"),
+    }
+
+
+def test_who_shares_a_voice_is_not_taken_for_the_other(reply):
+    narrator = Character(name="Nar", voice=VA)
+    scene = replace(DUO, characters=(narrator, A, B))
+    d = _with_names(scene, {"Ada": "Eve"})
+    d["characters"] = d["characters"][1:]
+    reply(d)
+    assert _faces(apply_note_to_scene(scene, "x")) == {
+        "Eve": ("a.png", "v-a"), "Bo": ("b.png", "v-b"),
+    }
+
+
+def test_a_new_name_for_one_of_two_namesakes_leaves_the_lines_of_the_other(reply):
+    guards = (replace(A, name="Guard"), replace(B, name="Guard"))
+    beats = tuple(replace(b, speaker="Guard") for b in DUO.beats)
+    scene = replace(DUO, characters=guards, beats=beats)
+    d = scene_to_dict(scene)
+    d["characters"][1]["name"], d["beats"][1]["speaker"] = "Sergeant", "Sergeant"
+    reply(d)
+    edited = apply_note_to_scene(scene, "x")
+    assert [b.speaker for b in edited.beats] == ["Guard", "Sergeant"]
+    assert _faces(edited) == {"Guard": ("a.png", "v-a"), "Sergeant": ("b.png", "v-b")}
+
+
+# --- forms a model gives its answer ---------------------------------------------------------
+
+
+def test_an_id_written_as_a_number_is_the_same_id(reply):
+    reply({"shots": [{"id": 1}], "beats": [{"id": 1, "line": "Hm.", "shot_id": 1}]})
+    scene = parse_screenplay("...")
+    assert scene.shot(scene.beats[0].shot_id).id == "1"
+    assert len(apply_note_to_scene(scene, "x").shots) == 1
+    numbered = replace(
+        scene, shots=(Shot(id=1),), beats=(Beat(id=1, line="Hm.", shot_id=1),)
+    )
+    reply({"beats": [{"id": 1, "line": "Hm!", "shot_id": 1}]})
+    edited = apply_note_to_scene(numbered, "x")
+    assert edited.shot(edited.beats[0].shot_id) == Shot(id="1")
+
+
+def test_a_shot_that_is_kept_stays_beside_its_neighbour(reply):
+    shots = tuple(Shot(id=i) for i in ("s1", "s2", "s3"))
+    scene = Scene(title="x", shots=shots, beats=(Beat(id="b", shot_id="s2"),))
+    reply({"shots": [{"id": i} for i in ("n1", "n2", "s1", "s3")]})
+    edited = apply_note_to_scene(scene, "x")
+    assert [s.id for s in edited.shots] == ["n1", "n2", "s1", "s2", "s3"]
+
+
+def test_a_wrapped_scene_with_a_remark_is_unwrapped(reply):
+    d = scene_to_dict(SCENE)
+    d["beats"][0]["line"] = "Go."
+    for remark in ("notes", "changes"):
+        reply({"scene": d, remark: "I changed b1"})
+        edited = apply_note_to_scene(SCENE, "x")
+        assert (edited.beat("b1").line, edited.notes) == ("Go.", "slow")
+
+
+def test_a_side_field_of_another_form_does_not_lose_the_reply(reply):
+    d = scene_to_dict(SCENE)
+    d["shots"][0].update(camera=["static", "push-in"], notes=[], characters="")
+    d["beats"][0].update(line=False, notes={}, duration_s=10**400)
+    d["environments"] = {}
+    reply(d)
+    assert apply_note_to_scene(SCENE, "x") == replace(
+        SCENE, shots=(replace(SCENE.shots[0], camera="static, push-in"), SCENE.shots[1])
+    )
+
+
+def test_the_llm_is_told_that_what_it_leaves_out_goes(monkeypatch):
+    prompts = []
+
+    def answer(prompt, **_):
+        prompts.append(prompt)
+        return json.dumps(scene_to_dict(SCENE))
+
+    monkeypatch.setattr(llm, "llm_complete", answer)
+    apply_note_to_scene(SCENE, "x")
+    assert "you leave out is removed" in prompts[0]

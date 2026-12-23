@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 from dataclasses import asdict, dataclass, fields, replace
 from typing import Any, NamedTuple, Optional
 
@@ -501,21 +502,28 @@ _LLM_FIELDS = {
 def _with_llm_edits(entity, given: dict):
     """``entity`` with the fields of the reply ``given`` that an LLM may write.
 
-    A null is no edit, nor is a duration that is not a number of seconds.
+    A null is no edit, nor is a true or false, an empty value of the wrong type, or a
+    duration that is not a number of seconds. A list of texts is one text.
     """
     edits = {}
     for name in _LLM_FIELDS[type(entity)]:
         value = given.get(name)
-        if value is None:
+        if value is None or isinstance(value, bool):
             continue
         if name == "duration_s":
-            is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
-            if not is_number or not 0 < value < math.inf:
+            is_number = isinstance(value, (int, float))
+            if not is_number or not 0 < value <= sys.float_info.max:
                 continue
             value = float(value)
         elif name == "characters":
+            if value in ("", {}):
+                continue
             _check_list(value, of=str, name=name)
             value = tuple(value)
+        elif value in ([], {}):
+            continue
+        elif isinstance(value, list) and all(isinstance(x, str) for x in value):
+            value = ", ".join(value)
         elif isinstance(value, (dict, list)):
             raise ValueError(f"The LLM's reply has no text in {name!r}: {value!r}")
         else:
@@ -532,11 +540,24 @@ def _check_list(value, *, of: type, name: str) -> None:
         )
 
 
+def _key_in(item: dict, key: str) -> str:
+    """The id or name in ``item`` as text (a model may write 1 for "1"), or ""."""
+    value = item.get(key)
+    if value is None or value == "":
+        return ""
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        raise ValueError(f"The LLM's reply has no text in {key!r}: {value!r}")
+    return str(value)
+
+
 def _has_its_media(item: dict, original) -> bool:
-    """Whether ``item`` carries the reference picture and the voice of ``original``."""
-    given = asdict(original)
-    media = [k for k in ("reference_image_url", "voice") if given.get(k)]
-    return bool(media) and all(item.get(k) == given[k] for k in media)
+    """Whether ``item`` carries the reference picture and the voice of ``original``.
+
+    Both must be the same, a missing one too: two characters may share a voice.
+    """
+    its = asdict(original)
+    media = [(item.get(k), its.get(k)) for k in ("reference_image_url", "voice")]
+    return any(b for _, b in media) and all((a or None) == (b or None) for a, b in media)
 
 
 def _edited_entities(
@@ -544,44 +565,75 @@ def _edited_entities(
 ) -> tuple[tuple, dict]:
     """The entities of a reply, and what became of the keys that are gone.
 
-    Each one ``given`` is laid over the original of the same ``key`` (the nth of that key
-    over the nth), else over one left out whose picture and voice it carries: a new name
-    for it. ``new(item, index)`` makes the others. An original left out is dropped, unless
-    its key is in ``used``: what still refers to it needs it.
+    Each one ``given`` is laid over the original with its ``key``, picture and voice, else
+    over the one with its picture and voice (a new name for it), else over the one with
+    its ``key`` (the nth of that key over the nth). ``new(item, index)`` makes the others.
+    An original left out is dropped, unless its key is in ``used``: what still refers to
+    it needs it.
 
-    The second value maps the key of each original that is gone to its new one, or to None.
+    The second value maps each key that no entity has any more to the new one, or to None.
     """
-    if given is None:
+    if given is None or given in ("", {}):
         return originals, {}
     _check_list(given, of=dict, name=name)
+    keys = [_key_in(item, key) for item in given]
     left_out = list(enumerate(originals))
 
-    def take(fits):
-        for i, (_, original) in enumerate(left_out):
-            if fits(original):
-                return left_out.pop(i)[1]
-        return None
+    def has_its_key(given_key, item, original):
+        return getattr(original, key) == given_key
 
-    found = [take(lambda o: getattr(o, key) == item.get(key)) for item in given]
+    def has_its_media(given_key, item, original):
+        return bool(given_key) and _has_its_media(item, original)
+
+    found = {}  # the place in ``given``: (the place in ``originals``, the original)
+    for checks in ((has_its_key, has_its_media), (has_its_media,), (has_its_key,)):
+        for i, item in enumerate(given):
+            if i in found:
+                continue
+            for candidate in left_out:
+                if all(check(keys[i], item, candidate[1]) for check in checks):
+                    left_out.remove(candidate)
+                    found[i] = candidate
+                    break
+
     now = {}
-    edited = []
-    for i, (item, original) in enumerate(zip(given, found)):
-        if original is None and item.get(key):
-            original = take(lambda o: _has_its_media(item, o))
-            if original is not None:
-                now[getattr(original, key)] = item[key]
-                original = replace(original, **{key: item[key]})
-        edited.append(_with_llm_edits(original or new(item, i), item))
-    kept = {getattr(entity, key) for entity in edited}
-    for i, original in left_out:
+    edited = []  # (the place in ``originals`` or None, the entity)
+    for i, item in enumerate(given):
+        place, original = found.get(i, (None, None))
+        if original is None:
+            original = new(item, i)
+        elif keys[i]:
+            now[getattr(original, key)] = keys[i]
+            original = replace(original, **{key: keys[i]})
+        edited.append((place, _with_llm_edits(original, item)))
+
+    kept = {getattr(entity, key) for _, entity in edited}
+    for place, original in left_out:
         its_key = getattr(original, key)
-        if its_key in kept:
-            continue
-        if its_key in used:
-            edited.insert(i, original)
+        if its_key in used and its_key not in kept:
+            edited.insert(_place_among([p for p, _ in edited], place), (place, original))
         else:
             now.setdefault(its_key, None)
-    return tuple(edited), now
+    entities = tuple(entity for _, entity in edited)
+    kept = {getattr(entity, key) for entity in entities}
+    return entities, {old: new for old, new in now.items() if old not in kept}
+
+
+def _place_among(places: list, place: int) -> int:
+    """Where ``place`` goes: after the nearest earlier one, else before the next one.
+
+    >>> _place_among([None, 0, None, 2], 1)
+    2
+    >>> _place_among([None, 2], 1)
+    1
+    >>> _place_among([None], 1)
+    1
+    """
+    earlier = [p for p in places if p is not None and p < place]
+    if earlier:
+        return places.index(max(earlier)) + 1
+    later = [p for p in places if p is not None]
+    return places.index(min(later)) if later else len(places)
 
 
 def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
@@ -589,24 +641,28 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
 
     What the reply does not say (a whole list, an entity's field) stays as it was.
     """
-    if set(d) == {"scene"} and isinstance(d["scene"], dict):
+    lists = {"characters", "environments", "shots", "beats"}
+    if isinstance(d.get("scene"), dict) and not lists & set(d):
         d = d["scene"]
     if not {f.name for f in fields(Scene)} & set(d):
         raise ValueError(f"The LLM's reply is not a scene: {str(d)[:200]}")
+    # A scene made from an earlier reply may have numbers for ids.
     beats, _ = _edited_entities(
-        original.beats,
+        tuple(
+            replace(b, id=str(b.id), shot_id=str(b.shot_id)) for b in original.beats
+        ),
         d.get("beats"),
         name="beats",
         key="id",
-        new=lambda b, i: Beat(id=b.get("id") or _new_beat_id(b, i)),
+        new=lambda b, i: Beat(id=_key_in(b, "id") or _new_beat_id(b, i)),
         used=(),
     )
     shots, _ = _edited_entities(
-        original.shots,
+        tuple(replace(shot, id=str(shot.id)) for shot in original.shots),
         d.get("shots"),
         name="shots",
         key="id",
-        new=lambda s, i: Shot(id=s.get("id") or _new_shot_id(s, i)),
+        new=lambda s, i: Shot(id=_key_in(s, "id") or _new_shot_id(s, i)),
         used={beat.shot_id for beat in beats},
     )
     characters, characters_now = _edited_entities(
@@ -645,9 +701,10 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
 
 
 def _name_in(item: dict, name: str) -> str:
-    if not isinstance(item.get("name"), str) or not item["name"]:
+    its_name = _key_in(item, "name")
+    if not its_name:
         raise ValueError(f"The LLM's reply has {name!r} without a name: {item!r}")
-    return item["name"]
+    return its_name
 
 
 def _renamed(names: tuple, now: dict) -> tuple:
