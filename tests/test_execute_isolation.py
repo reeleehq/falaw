@@ -16,6 +16,7 @@ from dataclasses import replace
 from typing import Optional
 
 import pytest
+from fal_client.auth import MissingCredentialsError  # before a test stubs the package
 
 from falaw import (
     CallOutcome,
@@ -344,6 +345,31 @@ def test_an_unpriced_call_that_failed_is_an_unknown_cost_not_a_known_zero(fal):
     assert report.estimated_spend_usd == pytest.approx(0.025)
     assert report.has_unknown_costs is True
     assert report.summary()["has_unknown_costs"] is True
+
+
+def test_an_unpriced_call_refused_for_want_of_a_key_is_a_known_zero(fal):
+    """``fal_client`` looks for a key before any billable request, so nothing was billed.
+    Another backend's error of that name says nothing about fal."""
+
+    def unpriced(**kwargs):
+        return CallPlan(
+            tool="t", application="m/x", arguments={"prompt": "p"}, output_kind="image", **kwargs
+        )
+
+    fal.raises("m/x", MissingCredentialsError("No credentials found"))
+    report = execute_plan_isolated(Plan(calls=(unpriced(),)))
+    (outcome,) = report.failed
+    assert outcome.may_have_billed is False
+    assert (report.estimated_spend_usd, report.has_unknown_costs) == (0.0, False)
+
+    def failed(**kwargs):
+        call = unpriced(backend=kwargs.pop("backend", "fal"))
+        return CallOutcome(index=0, call=call, status="failed", error=outcome.error, **kwargs)
+
+    assert failed().may_have_billed is False
+    assert failed(backend="comfyui").may_have_billed is True
+    assert failed(completed=True).may_have_billed is True
+    assert failed(metrics={"inference_time": 1.0}).may_have_billed is True
 
 
 def test_a_priced_call_that_failed_is_not_an_unknown_cost(fal):
