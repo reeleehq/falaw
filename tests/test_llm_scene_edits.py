@@ -325,11 +325,16 @@ def _with_names(scene, names):
     return d
 
 
-@pytest.mark.parametrize("names", [{"Ada": "Bo", "Bo": "Ada"}, {"Ada": "Bo", "Bo": "Cy"}])
+@pytest.mark.parametrize(
+    "names", [{"Ada": "Bo", "Bo": "Ada"}, {"Ada": "Bo", "Bo": "Cy"}]
+)
 def test_names_that_move_from_one_to_another_leave_the_faces_in_place(reply, names):
     reply(_with_names(DUO, names))
     edited = apply_note_to_scene(DUO, "change the names")
-    assert _faces(edited) == {names["Ada"]: ("a.png", "v-a"), names["Bo"]: ("b.png", "v-b")}
+    assert _faces(edited) == {
+        names["Ada"]: ("a.png", "v-a"),
+        names["Bo"]: ("b.png", "v-b"),
+    }
     assert [b.speaker for b in edited.beats] == [names["Ada"], names["Bo"]]
 
 
@@ -345,7 +350,9 @@ def test_a_name_given_to_a_newcomer_does_not_give_the_face(reply):
     d["characters"] = [{"name": "Ada", "description": "a stranger"}, *d["characters"]]
     reply(d)
     assert _faces(apply_note_to_scene(DUO, "x")) == {
-        "Ada": ("", None), "Eve": ("a.png", "v-a"), "Bo": ("b.png", "v-b"),
+        "Ada": ("", None),
+        "Eve": ("a.png", "v-a"),
+        "Bo": ("b.png", "v-b"),
     }
 
 
@@ -356,7 +363,8 @@ def test_who_shares_a_voice_is_not_taken_for_the_other(reply):
     d["characters"] = d["characters"][1:]
     reply(d)
     assert _faces(apply_note_to_scene(scene, "x")) == {
-        "Eve": ("a.png", "v-a"), "Bo": ("b.png", "v-b"),
+        "Eve": ("a.png", "v-a"),
+        "Bo": ("b.png", "v-b"),
     }
 
 
@@ -426,3 +434,123 @@ def test_the_llm_is_told_that_what_it_leaves_out_goes(monkeypatch):
     monkeypatch.setattr(llm, "llm_complete", answer)
     apply_note_to_scene(SCENE, "x")
     assert "you leave out is removed" in prompts[0]
+
+
+def _with_media(c, **changes):
+    """Character ``c`` as a reply that keeps its media gives it."""
+    d = {
+        k: v
+        for k, v in scene_to_dict(replace(SCENE, characters=(c,)))["characters"][
+            0
+        ].items()
+    }
+    return {**d, **changes}
+
+
+NAR = Character(name="Nar", voice=Voice(name="n", voice_id="v-9"))
+EVE = Character(name="Eve", voice=Voice(name="n", voice_id="v-9"))
+CY = Character(name="Cy", reference_image_url="https://media.example/cy.png")
+TROUPE = replace(
+    SCENE,
+    characters=(ADA, CY),
+    shots=(replace(SCENE.shots[0], characters=("Ada", "Cy")), SCENE.shots[1]),
+    beats=(SCENE.beats[0], Beat(id="b3", speaker="Cy", line="Row.", shot_id="s2")),
+)
+
+
+def test_lines_the_reply_does_not_give_follow_a_swap_of_names(reply):
+    reply({"characters": [_with_media(ADA, name="Cy"), _with_media(CY, name="Ada")]})
+    edited = apply_note_to_scene(TROUPE, "swap their names")
+    assert [b.speaker for b in edited.beats] == ["Cy", "Ada"]
+    assert edited.shots[0].characters == ("Cy", "Ada")
+
+
+def test_a_line_whose_speaker_is_not_given_follows_a_chain_of_names(reply):
+    reply(
+        {
+            "characters": [_with_media(ADA, name="Cy"), _with_media(CY, name="Dee")],
+            "beats": [{"id": "b1", "line": "Late."}, {"id": "b3", "speaker": "Dee"}],
+        }
+    )
+    edited = apply_note_to_scene(TROUPE, "rename both")
+    assert [(b.speaker, b.line) for b in edited.beats] == [
+        ("Cy", "Late."),
+        ("Dee", "Row."),
+    ]
+
+
+def test_a_new_line_without_an_id_keeps_the_speaker_it_gives(reply):
+    reply(
+        {
+            "characters": [_with_media(ADA, name="Cy"), _with_media(CY, name="Dee")],
+            "beats": [{"speaker": "Cy", "line": "New."}],
+        }
+    )
+    assert apply_note_to_scene(TROUPE, "one line")
+    assert [b.speaker for b in apply_note_to_scene(TROUPE, "one line").beats] == ["Cy"]
+
+
+@pytest.mark.parametrize(
+    "voice", [{"name": "ada", "voice_id": "v-1", "style_notes": "low"}, None]
+)
+def test_a_new_name_is_seen_without_the_empty_fields_of_the_voice(reply, voice):
+    given = {"name": "Adele", "reference_image_url": ADA.reference_image_url}
+    reply({"characters": [{**given, **({"voice": voice} if voice else {})}]})
+    adele = apply_note_to_scene(SCENE, "call her Adele").characters[0]
+    assert (adele.name, adele.voice) == ("Adele", ADA.voice)
+
+
+def test_a_picture_that_two_share_does_not_tell_them_apart(reply):
+    twin = replace(ADA, name="Eda", voice=Voice(name="e", voice_id="v-2"))
+    scene = replace(SCENE, characters=(ADA, twin), beats=(), shots=())
+    reply(
+        {
+            "characters": [
+                {"name": "Una", "reference_image_url": ADA.reference_image_url}
+            ]
+        }
+    )
+    (una,) = apply_note_to_scene(scene, "only Una").characters
+    assert una.voice == Voice()
+
+
+def test_namesakes_of_voice_keep_their_own_words_when_the_order_changes(reply):
+    scene = replace(
+        SCENE,
+        characters=(replace(NAR, description="old"), replace(EVE, description="young")),
+        beats=(),
+        shots=(),
+    )
+    voice = _with_media(NAR)["voice"]
+    reply({"characters": [{"name": n, "voice": voice} for n in ("Eve", "Nar")]})
+    edited = apply_note_to_scene(scene, "Eve first").characters
+    assert [(c.name, c.description) for c in edited] == [
+        ("Eve", "young"),
+        ("Nar", "old"),
+    ]
+
+
+@pytest.mark.parametrize("value", [7, ["a"], {"a": 1}])
+def test_a_new_shot_or_line_with_a_value_of_another_form_is_made(reply, value):
+    reply(
+        {"shots": [{"description": value}], "beats": [{"line": value, "speaker": "Bo"}]}
+    )
+    try:
+        edited = apply_note_to_scene(SCENE, "start again")
+    except ValueError:
+        return  # said plainly; never an AttributeError
+    assert edited.beats[0].id and edited.beats[0].speaker == "Bo"
+
+
+def test_no_name_is_not_the_name_none(reply):
+    scene = replace(SCENE, beats=(replace(SCENE.beats[1], shot_id=None),))
+    reply({"title": "Again"})
+    assert apply_note_to_scene(scene, "retitle").beats[0].shot_id == ""
+
+
+def test_numbers_as_names_are_the_names(reply):
+    scene = replace(SCENE, characters=(Character(name=1, description="one"),), beats=())
+    reply({"characters": [{"name": 1}], "shots": [{"id": "s1", "characters": [1]}]})
+    edited = apply_note_to_scene(scene, "keep")
+    assert edited.characters[0].description == "one"
+    assert edited.shots[0].characters == ("1",)
