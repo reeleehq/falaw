@@ -6,7 +6,7 @@ import { FalError } from './errors';
 import { execute } from './execute';
 import { makePlan, planGenerateImage, planImageToVideo } from './plan';
 import { CONSTANTS } from './generated/constants';
-import { type ProgressEvent, type Transport, newLogLines, queueTransport } from './transport';
+import { type ProgressEvent, type QueueTransportOptions, type Transport, newLogLines, queueTransport } from './transport';
 
 describe('execute', () => {
   it('runs calls in order, parses results, and chains "<from N>" by the upstream asset URL', async () => {
@@ -399,28 +399,29 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
   const JOB = 'https://queue.fal.run/x/requests/r';
   const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status });
   const RESULT = { images: [{ url: 'https://v3.fal.media/out.png' }] };
+  type Answer = () => Response | Promise<Response>;
   const lost = () => {
     throw new TypeError('Failed to fetch');
   };
 
   /** fal's queue with scripted answers: the n-th status (or result) request gets the n-th answer, the last one repeats. */
-  function flaky(answers: { status?: (() => Response)[]; result?: (() => Response)[] }) {
+  function flaky(answers: { status?: Answer[]; result?: Answer[]; cancel?: Answer[] }) {
     const calls: string[] = [];
-    const next = (list: (() => Response)[], kind: string) => {
+    const next = (list: Answer[], kind: string) => {
       const n = calls.filter((c) => c === kind).length;
       calls.push(kind);
       return list[Math.min(n, list.length - 1)]!();
     };
     const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = pathOf(String(input));
-      if (init?.method === 'PUT') return next([() => json({})], url === `${JOB}/cancel` ? 'cancel' : 'stray PUT');
+      if (init?.method === 'PUT') return next(answers.cancel ?? [() => json({})], url === `${JOB}/cancel` ? 'cancel' : 'stray PUT');
       if (init?.method === 'POST') {
         return next([() => json({ request_id: 'r', status_url: `${JOB}/status`, response_url: JOB, cancel_url: `${JOB}/cancel` })], 'submit');
       }
       if (url.endsWith('/status')) return next(answers.status ?? [() => json({ status: 'COMPLETED' })], 'status');
       return next(answers.result ?? [() => json(RESULT)], 'result');
     }) as typeof globalThis.fetch;
-    const run = (opts: { maxRetries?: number; key?: () => string | null } = {}) =>
+    const run = (opts: Partial<QueueTransportOptions> = {}) =>
       queueTransport({ key: 'k', fetch, pollIntervalMs: 1, ...opts })(planGenerateImage({ prompt: 'x' }), {});
     return { calls, run };
   }
@@ -432,6 +433,63 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
     expect(error).toBeInstanceOf(FalError);
     return error as FalError;
   };
+
+  /** Runs `job` on a fake clock and says when it settled, in ms. */
+  async function clocked(job: () => Promise<unknown>): Promise<number> {
+    vi.useFakeTimers();
+    try {
+      const started = Date.now();
+      let settled = -1;
+      void job().then(
+        () => (settled = Date.now() - started),
+        () => (settled = Date.now() - started),
+      );
+      await vi.advanceTimersByTimeAsync(3_600_000);
+      return settled;
+    } finally {
+      vi.useRealTimers();
+    }
+  }
+
+  it('waits longer each time, never past timeoutMs, and 10 s at most', async () => {
+    const giveUpAfter = (opts: { maxRetries?: number; timeoutMs?: number }) =>
+      clocked(() => flaky({ status: [lost] }).run({ pollIntervalMs: 1000, ...opts }));
+    expect(await giveUpAfter({})).toBe(1000 + 2000 + 4000 + 8000);
+    expect(await giveUpAfter({ maxRetries: 6 })).toBe(1000 + 2000 + 4000 + 8000 + 10_000 + 10_000);
+    expect(await giveUpAfter({ timeoutMs: 5000 })).toBe(3000);
+    expect(await giveUpAfter({ maxRetries: Infinity, timeoutMs: 60_000 })).toBeLessThanOrEqual(60_000);
+  });
+
+  it('a cancel that hangs or fails does not hold the error back, and a failed one is sent again', async () => {
+    const hangs = flaky({ status: [() => json({}, 401)], cancel: [() => new Promise<Response>(() => {})] });
+    expect(await clocked(() => hangs.run())).toBe(0);
+    expect(hangs.calls.at(-1)).toBe('cancel');
+    const fails = flaky({ status: [() => json({}, 401)], cancel: [lost, lost, () => json({})] });
+    expect(await clocked(() => fails.run())).toBe(0);
+    expect(fails.calls.filter((c) => c === 'cancel')).toHaveLength(3);
+  });
+
+  it('a timeout, and a status fal does not document, cancel the job', async () => {
+    const slow = flaky({ status: [() => json({ status: 'IN_PROGRESS' })] });
+    expect((await caught(slow.run({ timeoutMs: 0 }))).message).toMatch(/timed out/);
+    expect(slow.calls.filter((c) => c === 'cancel')).toHaveLength(1);
+    const odd = flaky({ status: [() => json({ status: 'error' })] });
+    await caught(odd.run());
+    expect(odd.calls).toEqual(['submit', 'status', 'cancel']);
+  });
+
+  it.each([408, 425, 500, 503])('reads again after HTTP %i', async (status) => {
+    const q = flaky({ status: [() => json({}, status), () => json({ status: 'COMPLETED' })] });
+    expect((await q.run()).raw).toEqual(RESULT);
+  });
+
+  it("a fetch that times out by itself is a failure in passing, not the caller's abort", async () => {
+    const timedOut = () => {
+      throw new DOMException('The operation was aborted.', 'AbortError');
+    };
+    const q = flaky({ status: [timedOut, () => json({ status: 'COMPLETED' })] });
+    expect((await q.run()).raw).toEqual(RESULT);
+  });
 
   it.each([
     ['a lost connection', lost],
@@ -452,7 +510,13 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
     const error = await caught(q.run({ maxRetries: 2 }));
     expect(q.calls).toEqual(['submit', 'status', 'status', 'status', 'cancel']);
     expect(error.message).toMatch(/Failed to fetch/);
-    expect(error.job).toEqual({ application: expect.any(String), requestId: 'r', statusUrl: `${JOB}/status`, responseUrl: JOB });
+    expect(error.job).toEqual({
+      application: expect.any(String),
+      requestId: 'r',
+      statusUrl: `${JOB}/status`,
+      responseUrl: JOB,
+      cancelUrl: `${JOB}/cancel`,
+    });
   });
 
   it('gives up on the result of a finished job without cancelling it, and hands it back', async () => {
@@ -473,10 +537,11 @@ describe('a job fal accepted is not lost to a failure in passing', () => {
   });
 
   it('a key that is gone while polling is not a failure in passing', async () => {
-    const keys = ['k', null];
+    let asked = 0;
     const q = flaky({});
-    expect((await caught(q.run({ key: () => keys.shift() ?? null }))).message).toMatch(/needs a key/);
+    expect((await caught(q.run({ key: () => (asked++ ? null : 'k') }))).message).toMatch(/needs a key/);
     expect(q.calls).toEqual(['submit']);
+    expect(asked).toBe(3); // the submission, one status, one cancel
   });
 
   it('never submits twice', async () => {

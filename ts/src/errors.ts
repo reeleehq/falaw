@@ -9,11 +9,13 @@ export interface FalJob {
   readonly requestId?: string;
   readonly statusUrl: string;
   readonly responseUrl: string;
+  readonly cancelUrl?: string;
 }
 
 export class FalError extends Error {
-  /** Set when the call failed after fal accepted it. When only the reading failed, the
-   *  result can still be fetched from `responseUrl` (with the key, or through the relay). */
+  /** Set when the call failed after fal accepted it. If fal had finished the job, its result
+   *  can still be fetched from `responseUrl` (with the key, or through the relay). If not,
+   *  fal was asked to cancel it, and whether it did is not known: ask `statusUrl`. */
   job?: FalJob;
 
   constructor(

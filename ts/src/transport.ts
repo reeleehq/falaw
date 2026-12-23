@@ -74,7 +74,8 @@ export interface QueueTransportOptions {
   /**
    * How many times a status or result request that failed in passing (connection lost,
    * HTTP 5xx, 408, 425 or 429, a garbled reply) is sent again, waiting `pollIntervalMs`,
-   * then twice that, and so on (default 4). Submitting is never repeated: it would pay twice.
+   * then twice that, and so on up to 10 s (default 4). Waiting for a status ends at
+   * `timeoutMs` all the same. Submitting is never repeated: it would pay twice.
    */
   readonly maxRetries?: number;
   /** Ask fal for the runner's log lines and emit them as `log` events (default `true`, as the Python side does). */
@@ -85,6 +86,7 @@ const DFLT_QUEUE_BASE_URL = 'https://queue.fal.run';
 const DFLT_POLL_INTERVAL_MS = 1000;
 const DFLT_TIMEOUT_MS = 10 * 60 * 1000;
 const DFLT_MAX_RETRIES = 4;
+const MAX_RETRY_WAIT_MS = 10_000;
 /** 4xx codes that say "not now" rather than "no". */
 const TRANSIENT_CLIENT_STATUSES = [408, 425, 429];
 /** No queue position seen yet: unlike `null`, a value fal's JSON can never carry. */
@@ -139,7 +141,7 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
     try {
       response = await doFetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal });
     } catch (e) {
-      if (signal?.aborted || (e as Error).name === 'AbortError') throw abortError(signal);
+      if (signal?.aborted) throw abortError(signal);
       throw new FalError(`fal request failed: ${(e as Error).message ?? String(e)}`, null, { cause: e });
     }
     if (!response.ok) throw new FalError(`fal ${method} ${target}: ${await shortBody(response)}`, response.status);
@@ -156,23 +158,34 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
     return decoded as Json;
   }
 
-  /** GET, again after a failure in passing: the job is paid for, so one lost connection must not lose it. */
-  async function read(target: string, signal?: AbortSignal): Promise<Json> {
+  /**
+   * A request that is safe to repeat, sent again after a failure in passing: the job is
+   * paid for, so one lost connection must not lose it. `deadline` bounds the waits.
+   */
+  async function persist(
+    method: 'GET' | 'PUT',
+    target: string,
+    { signal, deadline = Infinity }: { signal?: AbortSignal; deadline?: number } = {},
+  ): Promise<Json> {
     for (let attempt = 0; ; attempt++) {
       try {
-        return await request('GET', target, undefined, signal);
+        return await request(method, target, undefined, signal);
       } catch (e) {
-        if (signal?.aborted || attempt >= maxRetries || !isTransient(e)) throw e;
-        await sleep(pollInterval * 2 ** attempt, signal);
+        const wait = Math.min(pollInterval * 2 ** attempt, Math.max(pollInterval, MAX_RETRY_WAIT_MS));
+        if (signal?.aborted || attempt >= maxRetries || Date.now() + wait > deadline || !isTransient(e)) throw e;
+        await sleep(wait, signal);
       }
     }
   }
 
-  /** Best-effort: tell fal to stop a job we will no longer collect, so it stops billing. */
-  async function cancel(submitted: QueueSubmission, signal?: AbortSignal): Promise<void> {
+  /**
+   * Best-effort: tell fal to stop a job we will no longer collect, so it stops billing.
+   * Not awaited by the run: the caller gets the error at once, on a dead line too.
+   */
+  async function cancel(submitted: QueueSubmission): Promise<void> {
     if (!submitted.cancel_url) return;
     try {
-      await request('PUT', submitted.cancel_url, undefined, signal);
+      await persist('PUT', submitted.cancel_url);
     } catch {
       // the caller is already on an error path; a failed cancel adds nothing actionable
     }
@@ -214,8 +227,8 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
         new FalError(`fal queue did not accept the request: ${JSON.stringify(submitted).slice(0, 300)}`),
       );
     }
-    job = { application, requestId, statusUrl: submitted.status_url, responseUrl: submitted.response_url };
-    let ended = false; // fal said the run is over, well or not: there is nothing left to cancel
+    job = { application, requestId, statusUrl: submitted.status_url, responseUrl: submitted.response_url, cancelUrl: submitted.cancel_url };
+    let ended = false; // fal said the run is over: there is nothing left to cancel
     emit({ kind: 'queued', application, requestId });
     const deadline = Date.now() + timeout;
     let lastPosition: unknown = NO_POSITION; // fal re-reports the line: say it on a change only
@@ -230,7 +243,7 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
     try {
       const statusUrl = pollUrl(submitted.status_url, { base, logs });
       for (;;) {
-        const status = (await read(statusUrl, signal)) as QueueStatus;
+        const status = (await persist('GET', statusUrl, { signal, deadline })) as QueueStatus;
         if (status.status === 'COMPLETED') {
           ended = true;
           emitNewLogLines(status); // the run's last lines arrive with COMPLETED; they were written while it ran
@@ -253,7 +266,6 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
             emit({ kind: 'progress', application, requestId, status: status.status, providerPhase: 'in_progress' });
           }
         } else if (status.status) {
-          ended = true;
           throw new FalError(`fal request ${requestId ?? ''} ended with status ${status.status}`);
         }
         if (Date.now() > deadline) {
@@ -261,12 +273,12 @@ export function queueTransport(opts: QueueTransportOptions = {}): Transport {
         }
         await sleep(pollInterval, signal);
       }
-      const raw = await read(submitted.response_url, signal);
+      const raw = await persist('GET', submitted.response_url, { signal });
       emit({ kind: 'done', application, requestId, ...(metrics ? { metrics } : {}) });
       return { raw, requestId };
     } catch (e) {
       const error = e instanceof FalError ? e : new FalError(String(e));
-      if (!ended) await cancel(submitted); // stop billing for a job nobody will collect
+      if (!ended) void cancel(submitted); // stop billing for a job nobody will collect
       return fail(error, metrics ? { metrics } : {});
     }
   };
