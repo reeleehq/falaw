@@ -63,7 +63,7 @@ append it to a scene-level Plan:
 from __future__ import annotations
 
 import warnings
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field, replace
 from functools import partial
@@ -1548,7 +1548,10 @@ def _execute_call(
         )
     else:
         run = partial(get_backend_executor(call.backend), on_event=on_event)
-    raw, metrics = _run_with_metrics(run, call.application, wire())
+    from .core import _without_call_cache
+
+    with nullcontext() if use_cache else _without_call_cache():
+        raw, metrics = _run_with_metrics(run, call.application, wire())
     try:
         artifact = converter(raw, call)
         stamped = _stamp_observed_cost(artifact, call, cache_hit=False, metrics=metrics)
