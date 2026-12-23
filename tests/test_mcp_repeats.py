@@ -10,6 +10,7 @@ import itertools
 import threading
 import typing
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -341,7 +342,9 @@ def test_the_served_schema_has_the_switch():
 
 
 @pytest.mark.parametrize("kind", ["queued", "done", "error"])
-def test_outside_the_context_a_subscriber_may_make_the_same_call(monkeypatch, kind):
+def test_outside_the_context_a_subscriber_may_make_the_same_call(
+    monkeypatch, fresh_locks, kind
+):
     import fal_client
 
     tries = []
@@ -366,10 +369,7 @@ def test_outside_the_context_a_subscriber_may_make_the_same_call(monkeypatch, ki
         except Exception:
             assert kind == "error"
 
-    thread = threading.Thread(target=run, daemon=True)
-    thread.start()
-    thread.join(10)
-    assert not thread.is_alive()
+    assert _ends(run)
 
 
 def test_outside_the_context_two_calls_at_once_pay_twice_as_before(paid, monkeypatch):
@@ -398,12 +398,18 @@ def test_outside_the_context_two_calls_at_once_pay_twice_as_before(paid, monkeyp
         ({"images": [], "seed": 42, "prompt": "a fox"}, False),
         ({"detail": [{"url": "https://x.test/help"}], "text": ""}, False),
         ({"error_url": "https://x.test/help"}, False),
+        ({"output": {"video": None}, "text": "  "}, False),
+        ({"video": None, "image_url": "https://x.test/in.png", "text": "hi"}, False),
+        ({"detailed_image": {"url": "https://x.test/a.png"}}, True),
     ],
 )
 def test_what_counts_as_a_result_beside_an_error(answer, is_result):
     from falaw.cache import _is_only_an_error
 
-    assert _is_only_an_error({**answer, "error": "late"}) is not is_result
+    arguments = {"prompt": "a fox"}
+    if "image_url" in answer:  # given back
+        arguments = {"image_url": answer["image_url"], "text": answer["text"]}
+    assert _is_only_an_error({**answer, "error": "late"}, arguments) is not is_result
 
 
 def test_a_key_given_to_the_call_has_its_own_results(paid, monkeypatch):
@@ -423,15 +429,101 @@ def test_a_key_given_to_the_call_has_its_own_results(paid, monkeypatch):
     assert len(paid) == 2 and seen[0] == seen[2] != seen[1] == seen[3]
 
 
-def test_a_switch_of_its_own_reaches_the_direct_verbs(paid):
-    def shoot(prompt: str, *, force: bool = False):
+@pytest.mark.parametrize("switch", ["force", "refresh"])
+def test_a_switch_of_its_own_reaches_the_direct_verbs(paid, switch):
+    def with_force(prompt: str, *, force: bool = False):
+        return falaw.generate_image(prompt)
+
+    def with_refresh(prompt: str, *, refresh: bool = False):
+        return falaw.generate_image(prompt)
+
+    def always(prompt: str, *, force: bool = True):
         return falaw.generate_image(prompt)
 
     server = _Server()
-    register_tools(server, tools=[replace(SPENDING[0], name="shoot", func=shoot)])
-    for force, expected in ((False, 1), (False, 1), (True, 2), (False, 2)):
-        server.tools["shoot"]("a fox", force=force)
+    func = with_force if switch == "force" else with_refresh
+    for name, tool in (("shoot", func), ("always", always)):
+        register_tools(server, tools=[replace(SPENDING[0], name=name, func=tool)])
+    for is_on, expected in ((False, 1), (False, 1), (True, 2), (False, 2)):
+        server.tools["shoot"]("a fox", **{switch: is_on})
         assert len(paid) == expected
+    server.tools["always"]("a fox")
+    assert len(paid) == 3
+
+
+@pytest.fixture
+def fresh_locks(monkeypatch):
+    """A lock that a failing test leaves behind does not stop the others."""
+    from weakref import WeakValueDictionary
+
+    monkeypatch.setattr("falaw.cache._locks", WeakValueDictionary())
+
+
+def _ends(function) -> bool:
+    thread = threading.Thread(target=function, daemon=True)
+    thread.start()
+    thread.join(10)
+    return not thread.is_alive()
+
+
+def test_a_subscriber_may_call_the_same_tool_from_within_its_call(tools, paid, fresh_locks):
+    again = []
+
+    def once_more(event):
+        if event.kind == "done" and not again:
+            again.append(event)
+            tools["generate_image"](prompt="a fox")
+
+    falaw.events.subscribe(once_more)
+    try:
+        assert _ends(lambda: tools["generate_image"](prompt="a fox"))
+    finally:
+        falaw.events.unsubscribe(once_more)
+    n_paid = len(paid)
+    tools["generate_image"](prompt="a fox")
+    assert again and len(paid) == n_paid
+
+
+def test_calls_that_ask_for_each_other_do_not_wait_for_ever(paid, fresh_locks):
+    both = threading.Barrier(2, timeout=10)
+
+    def ask(mine, other):
+        asked = []
+
+        def cross(event):
+            if event.kind == "done" and not asked:
+                asked.append(event)
+                both.wait()
+                with falaw.using_call_cache():
+                    falaw.cached_call_fal(other, {})
+
+        with falaw.using_call_cache():
+            falaw.cached_call_fal(mine, {}, on_event=cross)
+
+    def run():
+        with ThreadPoolExecutor(2) as pool:
+            for call in [pool.submit(ask, "x/a", "x/b"), pool.submit(ask, "x/b", "x/a")]:
+                call.result()
+
+    assert _ends(run)
+
+
+def test_an_explicit_refresh_takes_its_turn_in_the_context(paid, slow_first):
+    started, go_on = slow_first
+
+    def call(**kwargs):
+        with falaw.using_call_cache():
+            return falaw.cached_call_fal("fal-ai/x", {}, **kwargs)
+
+    with ThreadPoolExecutor(2) as pool:
+        pool.submit(call)
+        assert started.wait(10)
+        forced = pool.submit(call, refresh=True)
+        with pytest.raises(FutureTimeout):
+            forced.result(0.3)
+        go_on.set()
+        assert call() == forced.result(10)
+    assert len(paid) == 2
 
 
 def test_an_async_tool_gets_no_switch_that_does_nothing():

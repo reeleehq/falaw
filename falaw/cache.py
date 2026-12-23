@@ -43,6 +43,7 @@ import time
 import uuid
 import warnings
 from contextlib import contextmanager, nullcontext
+from contextvars import ContextVar
 from threading import Lock
 from typing import Any, Callable, Iterator, Mapping, Optional
 from weakref import WeakValueDictionary
@@ -343,6 +344,9 @@ def emit_cache_hit(application: str, on_event=None) -> None:
     )
 
 
+#: Set during the real call of :func:`cached_call_fal`, whose caller holds a lock.
+_in_real_call: ContextVar[bool] = ContextVar("falaw_in_real_call", default=False)
+
 #: One lock per cache key being computed in this process, gone with its last user.
 _locks: WeakValueDictionary = WeakValueDictionary()
 _locks_lock = Lock()
@@ -359,8 +363,9 @@ def _running(key: str) -> Iterator[None]:
         yield
 
 
-def _is_only_an_error(raw: Any) -> bool:
-    """Whether the response ``raw`` reports an error and holds no result (link or text).
+def _is_only_an_error(raw: Any, arguments: Any = None) -> bool:
+    """Whether the response ``raw`` reports an error and holds no result: no link and no
+    text but those of the ``arguments`` of the call, given back.
 
     >>> _is_only_an_error({"video": None, "error": "boom", "seed": 42})
     True
@@ -368,25 +373,41 @@ def _is_only_an_error(raw: Any) -> bool:
     False
     """
     return (
-        isinstance(raw, Mapping) and bool(raw.get("error")) and not _holds_a_result(raw)
+        isinstance(raw, Mapping)
+        and bool(raw.get("error"))
+        and not _holds_a_result(raw, given=set(_strings(arguments)))
     )
 
 
 #: Where a response holds its text (:func:`falaw.operations.llm._extract_llm_text`).
 _TEXT_KEYS = ("output", "text", "response", "completion", "content")
+_NO_RESULT_KEYS = ("detail", "details")
 
 
-def _holds_a_result(value: Any) -> bool:
-    """Whether ``value`` has a link or a text in it, outside of what it says of errors."""
+def _holds_a_result(value: Any, *, given: set, is_text: bool = False) -> bool:
     if isinstance(value, Mapping):
         return any(
-            bool(v) if k in _TEXT_KEYS else _holds_a_result(v)
+            _holds_a_result(v, given=given, is_text=k in _TEXT_KEYS)
             for k, v in value.items()
-            if not str(k).startswith(("error", "detail"))
+            if not str(k).startswith("error") and k not in _NO_RESULT_KEYS
         )
     if isinstance(value, str):
-        return value.startswith(("https:", "http:", "data:"))
-    return isinstance(value, (list, tuple)) and any(map(_holds_a_result, value))
+        is_link = value.startswith(("https:", "http:", "data:"))
+        return value not in given and (is_link or (is_text and bool(value.strip())))
+    return isinstance(value, (list, tuple)) and any(
+        _holds_a_result(v, given=given, is_text=is_text) for v in value
+    )
+
+
+def _strings(value: Any) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, Mapping):
+        for v in value.values():
+            yield from _strings(v)
+    elif isinstance(value, (list, tuple)):
+        for v in value:
+            yield from _strings(v)
 
 
 def cached_call_fal(
@@ -461,8 +482,12 @@ def cached_call_fal(
 
         with listening(_remember_metrics), _without_call_cache():
             call = execute or get_backend_executor(backend)
-            raw = call(application, arguments, on_event=on_event)
-        if is_retry_safe and _is_only_an_error(raw):  # asking again must be of use
+            token = _in_real_call.set(True)
+            try:
+                raw = call(application, arguments, on_event=on_event)
+            finally:
+                _in_real_call.reset(token)
+        if is_retry_safe and _is_only_an_error(raw, arguments):  # asking again must be of use
             return raw
         try:
             cache_put(
@@ -500,9 +525,10 @@ def cached_call_fal(
         return raw
 
     key = _key(application, key_args, backend=backend, key_extra=key_extra)
-    # Only in the context: the real call runs outside of it, so whoever holds a lock never
-    # waits for another one, whatever a subscriber calls.
-    with _running(key) if is_retry_safe else nullcontext():
+    # Not for a call made from within another one (by a subscriber, say): who holds a lock
+    # must never wait for another one.
+    takes_a_turn = is_retry_safe and not _in_real_call.get()
+    with _running(key) if takes_a_turn else nullcontext():
         hit = None
         if not refresh:
             hit = cache_get(application, key_args, backend=backend, key_extra=key_extra)

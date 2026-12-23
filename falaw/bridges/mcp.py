@@ -234,8 +234,9 @@ def _repeatable_tool(func):
 
         @functools.wraps(func)
         def with_its_own_switch(*args, **kwargs):
-            given = signature.bind(*args, **kwargs).arguments
-            is_new = bool(given.get("force") or given.get("refresh"))
+            given = signature.bind(*args, **kwargs)
+            given.apply_defaults()
+            is_new = any(given.arguments.get(name) for name in ("force", "refresh"))
             with using_call_cache(refresh=is_new):
                 return func(*args, **kwargs)
 
