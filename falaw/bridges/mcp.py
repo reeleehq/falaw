@@ -29,7 +29,7 @@ import inspect
 import re
 from dataclasses import fields, is_dataclass
 from fnmatch import fnmatch
-from typing import Any, Iterable, Optional
+from typing import Annotated, Any, Iterable, Optional
 
 from ..base import ToolSpec
 from ..core import using_call_cache
@@ -202,6 +202,14 @@ def serve(*, transport: str = "stdio", **kwargs) -> None:
 # ---------------------------------------------------------------------------
 
 
+#: The switch :func:`_repeatable_tool` adds, with what an agent reads about it.
+_REFRESH = Annotated[
+    bool,
+    "Make a new paid call instead of returning the cached result: for another take on "
+    "the same arguments, or when a cached link has expired.",
+]
+
+
 def _repeatable_tool(func):
     """Wrap a falaw tool so a repeat is served from the cache, unless ``refresh``.
 
@@ -209,23 +217,33 @@ def _repeatable_tool(func):
     session), and a repeat that bills again costs up to dollars for a video. A repeat
     served from the cache when another take was wanted costs one more message.
 
-    A tool with its own ``force`` keeps it, and gets no ``refresh``.
+    A tool with a ``force`` or ``refresh`` of its own keeps it, and gets no other.
     """
     signature = inspect.signature(func)
 
     @functools.wraps(func)
     def wrapper(*args, refresh: bool = False, **kwargs):
-        with using_call_cache(refresh=refresh or bool(kwargs.get("force"))):
+        with using_call_cache(refresh=refresh):
             return func(*args, **kwargs)
 
-    if "force" not in signature.parameters:
-        refresh = inspect.Parameter(
-            "refresh", inspect.Parameter.KEYWORD_ONLY, default=False, annotation=bool
-        )
-        wrapper.__signature__ = signature.replace(
-            parameters=[*signature.parameters.values(), refresh]
-        )
-        wrapper.__annotations__ = {**func.__annotations__, "refresh": bool}
+    parameters = list(signature.parameters.values())
+    if {"force", "refresh"} & set(signature.parameters):
+
+        @functools.wraps(func)
+        def with_its_own_switch(*args, **kwargs):
+            with using_call_cache():
+                return func(*args, **kwargs)
+
+        return with_its_own_switch
+    takes_any = (
+        bool(parameters) and parameters[-1].kind is inspect.Parameter.VAR_KEYWORD
+    )
+    refresh_parameter = inspect.Parameter(
+        "refresh", inspect.Parameter.KEYWORD_ONLY, default=False, annotation=_REFRESH
+    )
+    parameters.insert(len(parameters) - takes_any, refresh_parameter)
+    wrapper.__signature__ = signature.replace(parameters=parameters)
+    wrapper.__annotations__ = {**func.__annotations__, "refresh": _REFRESH}
     return wrapper
 
 

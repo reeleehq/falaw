@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import inspect
 import itertools
+import threading
 import typing
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 
 import pytest
 
@@ -118,6 +121,82 @@ def test_a_python_caller_still_gets_another_take(tools, paid):
     assert len(paid) == 3
 
 
+def test_a_repeat_while_the_first_call_runs_waits_for_it(tools, paid, monkeypatch):
+    import fal_client
+
+    answer = fal_client.subscribe
+    started, go_on = threading.Event(), threading.Event()
+
+    def slow(*args, **kwargs):
+        started.set()
+        assert go_on.wait(10)
+        return answer(*args, **kwargs)
+
+    monkeypatch.setattr(fal_client, "subscribe", slow)
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(tools["text_to_video"], prompt="a fox")
+        assert started.wait(10)
+        second = pool.submit(tools["text_to_video"], prompt="a fox")
+        go_on.set()
+        assert first.result(10) == second.result(10)
+    assert len(paid) == 1
+
+
+def test_an_answer_with_an_error_is_not_remembered(tools, monkeypatch):
+    import fal_client
+
+    video = {"url": "https://v3.fal.media/files/a.mp4"}
+    answers = [{"video": None, "error": "boom"}, {"video": video}]
+    monkeypatch.setattr(fal_client, "subscribe", lambda *a, **k: answers.pop(0))
+    assert not tools["text_to_video"](prompt="a fox")["assets"]
+    assert tools["text_to_video"](prompt="a fox")["assets"]
+
+
+def test_the_context_keeps_the_options_of_the_call(monkeypatch):
+    import fal_client
+
+    keys = []
+
+    class Client:
+        def __init__(self, key):
+            keys.append(key)
+
+        def subscribe(self, application, **_):
+            raise RuntimeError("down")
+
+    monkeypatch.setattr(fal_client, "SyncClient", Client, raising=False)
+    noted = len(falaw.journal.recent(1000))
+    with falaw.using_call_cache(), pytest.raises(Exception, match="down"):
+        falaw.call_fal("fal-ai/x", {}, api_key="theirs", journal_errors=False)
+    assert keys == ["theirs"]
+    assert len(falaw.journal.recent(1000)) == noted
+
+
+def test_a_plan_that_keeps_off_the_cache_does_so_in_the_context(paid):
+    plan = falaw.Plan(calls=(falaw.plan_generate_image("a fox"),))
+    with falaw.using_call_cache():
+        for _ in range(2):
+            falaw.execute_plan(plan, use_cache=False, fetch_bytes=False)
+    assert len(paid) == 2
+
+
+def test_a_tool_keeps_a_switch_of_its_own():
+    def with_refresh(prompt: str, *, refresh: bool = False):
+        return refresh
+
+    def with_any(prompt: str, **more):
+        return more
+
+    server = _Server()
+    for func in (with_refresh, with_any):
+        spec = replace(SPENDING[0], name=func.__name__, func=func)
+        register_tools(server, tools=[spec])
+    assert server.tools["with_refresh"]("x", refresh=True) is True
+    assert server.tools["with_any"]("x", refresh=True, seed=1) == {"seed": 1}
+    parameters = inspect.signature(server.tools["with_any"]).parameters
+    assert list(parameters) == ["prompt", "refresh", "more"]
+
+
 def test_every_tool_that_spends_offers_a_way_to_pay_again(tools):
     for spec in list_tools():
         tool = tools[spec.name]
@@ -139,4 +218,5 @@ def test_the_served_schema_has_the_switch():
     served = {t.name: t for t in asyncio.run(server.list_tools())}
     switch = served["generate_image"].parameters["properties"]["refresh"]
     assert switch["type"] == "boolean" and switch["default"] is False
+    assert "new paid call" in switch["description"]
     assert "refresh" not in served["render_scene"].parameters["properties"]

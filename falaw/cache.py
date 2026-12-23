@@ -42,7 +42,10 @@ import os
 import time
 import uuid
 import warnings
-from typing import Any, Mapping, Optional
+from contextlib import contextmanager
+from threading import Lock
+from typing import Any, Callable, Iterator, Mapping, Optional
+from weakref import WeakValueDictionary
 
 from .canonical import DFLT_BACKEND, cache_key_payload, canonical_blob, ensure_canonical
 
@@ -340,6 +343,37 @@ def emit_cache_hit(application: str, on_event=None) -> None:
     )
 
 
+#: One lock per cache key being computed in this process, gone with its last user.
+_locks: WeakValueDictionary = WeakValueDictionary()
+_locks_lock = Lock()
+
+
+@contextmanager
+def _running(key: str) -> Iterator[None]:
+    """Let one thread at a time compute the entry ``key``."""
+    with _locks_lock:
+        lock = _locks.get(key)
+        if lock is None:
+            lock = _locks[key] = Lock()
+    with lock:
+        yield
+
+
+def _is_only_an_error(raw: Any) -> bool:
+    """Whether the response ``raw`` reports an error and holds nothing else.
+
+    >>> _is_only_an_error({"video": None, "error": "boom", "error_type": "oom"})
+    True
+    >>> _is_only_an_error({"video": {"url": "https://..."}, "error": "late"})
+    False
+    """
+    return (
+        isinstance(raw, Mapping)
+        and bool(raw.get("error"))
+        and not any(v for k, v in raw.items() if not str(k).startswith("error"))
+    )
+
+
 def cached_call_fal(
     application: str,
     arguments: Mapping[str, Any],
@@ -349,6 +383,7 @@ def cached_call_fal(
     on_event=None,
     backend: str = DFLT_BACKEND,
     key_extra: Optional[Mapping[str, Any]] = None,
+    execute: Optional[Callable[..., dict]] = None,
 ) -> dict:
     """Call a fal model, but reuse the cached response when present.
 
@@ -373,6 +408,12 @@ def cached_call_fal(
             the name, this function is no longer fal-specific; the name is
             kept because "fal" is still the only backend and every existing
             call site already spells it this way.
+        execute: how to make the call on a miss, ``(application, arguments, on_event=)``;
+            defaults to the backend's own.
+
+    A call identical to one still running in this process waits for it and takes its
+    result, rather than pay for a second one (``refresh`` does not wait). A response that
+    holds an ``error`` and no result is returned, and not remembered.
 
     Returns:
         Raw response (whether from cache or network).
@@ -391,56 +432,65 @@ def cached_call_fal(
     # — raising there loses a response fal has already billed for.
     ensure_canonical(dict(key_args), context="key_arguments")
     refresh = refresh or bool(_call_cache_refresh.get())
-    if not refresh:
+    from .events import listening
+
+    def _call_and_remember() -> dict:
+        metrics: Optional[dict] = None
+
+        def _remember_metrics(event) -> None:
+            nonlocal metrics
+            if event.kind == "done" and event.metrics:
+                metrics = dict(event.metrics)
+
+        with listening(_remember_metrics), _without_call_cache():
+            call = execute or get_backend_executor(backend)
+            raw = call(application, arguments, on_event=on_event)
+        if _is_only_an_error(raw):  # asking again must be able to succeed
+            return raw
+        try:
+            cache_put(
+                application,
+                key_args,
+                raw,
+                wire_arguments=None if key_arguments is None else arguments,
+                backend=backend,
+                key_extra=key_extra,
+                metrics=metrics,
+            )
+        except Exception as e:
+            # A paid result is never discarded (see falaw.plan.execute's failure
+            # policy): fal has already run — and billed — this call, so a cache
+            # WRITE failure (a full disk, a permission error, a response json
+            # cannot encode at all) must degrade to "uncached", not destroy the response. On refresh=True the
+            # pre-refresh entry is dropped too — the caller explicitly asked for
+            # fresh, so letting the old entry keep serving would quietly undo the
+            # refresh on every later call.
+            if refresh:
+                try:
+                    drop_cache_entry(
+                        application, key_args, backend=backend, key_extra=key_extra
+                    )
+                except OSError:
+                    pass
+            warnings.warn(
+                f"falaw could not cache the response for {application!r} "
+                f"({type(e).__name__}: {e}); returning the billed response "
+                "uncached. Until the cause is fixed, re-running this call will "
+                "bill again.",
+                UserWarning,
+                stacklevel=3,
+            )
+        return raw
+
+    if refresh:
+        return _call_and_remember()
+    key = _key(application, key_args, backend=backend, key_extra=key_extra)
+    with _running(key):
         hit = cache_get(application, key_args, backend=backend, key_extra=key_extra)
         if hit is not None:
             emit_cache_hit(application, on_event)
             return hit
-    from .events import listening
-
-    metrics: Optional[dict] = None
-
-    def _remember_metrics(event) -> None:
-        nonlocal metrics
-        if event.kind == "done" and event.metrics:
-            metrics = dict(event.metrics)
-
-    with listening(_remember_metrics), _without_call_cache():
-        raw = get_backend_executor(backend)(application, arguments, on_event=on_event)
-    try:
-        cache_put(
-            application,
-            key_args,
-            raw,
-            wire_arguments=None if key_arguments is None else arguments,
-            backend=backend,
-            key_extra=key_extra,
-            metrics=metrics,
-        )
-    except Exception as e:
-        # A paid result is never discarded (see falaw.plan.execute's failure
-        # policy): fal has already run — and billed — this call, so a cache
-        # WRITE failure (a full disk, a permission error, a response json
-        # cannot encode at all) must degrade to "uncached", not destroy the response. On refresh=True the
-        # pre-refresh entry is dropped too — the caller explicitly asked for
-        # fresh, so letting the old entry keep serving would quietly undo the
-        # refresh on every later call.
-        if refresh:
-            try:
-                drop_cache_entry(
-                    application, key_args, backend=backend, key_extra=key_extra
-                )
-            except OSError:
-                pass
-        warnings.warn(
-            f"falaw could not cache the response for {application!r} "
-            f"({type(e).__name__}: {e}); returning the billed response "
-            "uncached. Until the cause is fixed, re-running this call will "
-            "bill again.",
-            UserWarning,
-            stacklevel=2,
-        )
-    return raw
+        return _call_and_remember()
 
 
 def materialize_asset(

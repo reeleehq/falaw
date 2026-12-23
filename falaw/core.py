@@ -19,6 +19,7 @@ import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any, Callable, Iterator, Mapping, Optional
 
 from ._credentials import current_credentials, resolve_credential, using_credentials
@@ -100,8 +101,10 @@ def using_call_cache(*, refresh: bool = False) -> Iterator[None]:
     By default the direct verbs (``generate_image`` …) pay for a new result on every
     call, which is how a Python caller asks for another take. Where a repeat is more
     likely a retry than a wish, as with an agent whose first call timed out, wrap the
-    work in this. ``refresh=True`` skips the cache once and stores the new result, for
-    :func:`falaw.cached_call_fal` too.
+    work in this. With ``refresh=True`` every call in the block is a new paid one, whose
+    result replaces the cached one; :func:`falaw.cached_call_fal` obeys it too. What keeps
+    results of its own (``execute_plan``, the ``render_*`` verbs) has its own ``refresh``
+    or ``force``.
     """
     token = _call_cache_refresh.set(refresh)
     try:
@@ -321,7 +324,18 @@ def call_fal(
     if _call_cache_refresh.get() is not None:
         from .cache import cached_call_fal
 
-        return cached_call_fal(application, arguments, on_event=on_event)
+        return cached_call_fal(
+            application,
+            arguments,
+            on_event=on_event,
+            execute=partial(
+                call_fal,
+                on_log=on_log,
+                with_logs=with_logs,
+                journal_errors=journal_errors,
+                api_key=api_key,
+            ),
+        )
     from .terms import check_terms, current_terms_context
 
     check_terms(application, "fal", current_terms_context(), arguments=arguments)
