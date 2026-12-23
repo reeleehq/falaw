@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-23 08:06 UTC** from commit 721ce26 on branch main, for **falaw 0.0.119** (from pyproject.toml).
+This documentation was built on **2026-12-23 08:15 UTC** from commit 073d3da on branch main, for **falaw 0.0.120** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.119) is behind the latest release on PyPI (0.0.120): `pip install falaw` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 721ce26f9b1859fa2704d11cd2684415d4ac4c53 |
+| Commit              | 073d3da40e04de9b05af7e55af04e544c1757f6f |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 51282417739                                                                   |
+| Run          | 51283943451                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 721ce26f9b1859fa2704d11cd2684415d4ac4c53 (in the history of the built commit) |
+| Event commit | 073d3da40e04de9b05af7e55af04e544c1757f6f (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.120, newer than the documented version (0.0.119).
+Latest release: 0.0.120, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 721ce26f9b1859fa2704d11cd2684415d4ac4c53
+git checkout 073d3da40e04de9b05af7e55af04e544c1757f6f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

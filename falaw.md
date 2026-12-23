@@ -1,4 +1,4 @@
-> built 2026-12-23 08:06 UTC from 721ce26 (main) · falaw 0.0.119. Details: build_info.json
+> built 2026-12-23 08:15 UTC from 073d3da (main) · falaw 0.0.120. Details: build_info.json
 
 # index.html.md
 
@@ -694,6 +694,15 @@ estimate labelled as such, not a vendor receipt.
 True
 ```
 
+#### *property* may_have_billed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
+
+Whether the vendor may have charged for this call.
+
+A succeeded call did, unless it was a cache hit. A failed one may have: it
+can raise after the run was paid for. The exceptions are a blocked call, which
+never ran, and a fal call that failed for want of any key: `fal_client` looks
+for one before it sends any billable request.
+
 #### metrics *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]]*
 
 fal’s own account of the run that produced the artifact (falaw#127).
@@ -1133,8 +1142,8 @@ unpriced call contributes `0.0` to the sum, so a report reading
 was spent”. Those are not the same answer, and a budget gate that
 cannot tell them apart approves the second one.
 
-“May have billed” is a succeeded call that was not a cache hit, \*\*or a
-failed call\*\* (falaw#141): a call that raised may have been billed
+“May have billed” ([`CallOutcome.may_have_billed`](_autosummary/falaw.html.md#falaw.CallOutcome.may_have_billed)) is a succeeded call
+that was not a cache hit, **or a failed call** (falaw#141): a call that raised may have been billed
 first (a paid request whose conversion failed, an in-process backend
 that spent before raising), and for an unpriced one there is no
 estimate to put a bound on that. A failed *priced* call is not unknown,
@@ -9186,6 +9195,15 @@ estimate labelled as such, not a vendor receipt.
 True
 ```
 
+#### *property* may_have_billed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
+
+Whether the vendor may have charged for this call.
+
+A succeeded call did, unless it was a cache hit. A failed one may have: it
+can raise after the run was paid for. The exceptions are a blocked call, which
+never ran, and a fal call that failed for want of any key: `fal_client` looks
+for one before it sends any billable request.
+
 #### metrics *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]]*
 
 fal’s own account of the run that produced the artifact (falaw#127).
@@ -9311,8 +9329,8 @@ unpriced call contributes `0.0` to the sum, so a report reading
 was spent”. Those are not the same answer, and a budget gate that
 cannot tell them apart approves the second one.
 
-“May have billed” is a succeeded call that was not a cache hit, \*\*or a
-failed call\*\* (falaw#141): a call that raised may have been billed
+“May have billed” ([`CallOutcome.may_have_billed`](_autosummary/falaw.outcomes.html.md#falaw.outcomes.CallOutcome.may_have_billed)) is a succeeded call
+that was not a cache hit, **or a failed call** (falaw#141): a call that raised may have been billed
 first (a paid request whose conversion failed, an in-process backend
 that spent before raising), and for an unpriced one there is no
 estimate to put a bound on that. A failed *priced* call is not unknown,
@@ -12588,18 +12606,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 08:06 UTC** from commit 721ce26 on branch main, for **falaw 0.0.119** (from pyproject.toml).
+This documentation was built on **2026-12-23 08:15 UTC** from commit 073d3da on branch main, for **falaw 0.0.120** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.119) is behind the latest release on PyPI (0.0.120): `pip install falaw` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 721ce26f9b1859fa2704d11cd2684415d4ac4c53 |
+| Commit              | 073d3da40e04de9b05af7e55af04e544c1757f6f |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -12610,9 +12626,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/falaw                                                                |
-| Run          | 51282417739                                                                   |
+| Run          | 51283943451                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 721ce26f9b1859fa2704d11cd2684415d4ac4c53 (in the history of the built commit) |
+| Event commit | 073d3da40e04de9b05af7e55af04e544c1757f6f (in the history of the built commit) |
 
 ## Tools
 
@@ -12637,13 +12653,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.120, newer than the documented version (0.0.119).
+Latest release: 0.0.120, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/falaw && cd falaw
-git checkout 721ce26f9b1859fa2704d11cd2684415d4ac4c53
+git checkout 073d3da40e04de9b05af7e55af04e544c1757f6f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=4309da3b"></script>
+    <script src="../_static/documentation_options.js?v=69b21de1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.119" />
+  <meta name="docsearch:version" content="0.0.120" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -610,6 +610,16 @@ estimate labelled as such, not a vendor receipt.</p>
 </div>
 </dd></dl>
 
+<dl class="py property">
+<dt class="sig sig-object py" id="falaw.outcomes.CallOutcome.may_have_billed">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">may_have_billed</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><a class="headerlink" href="#falaw.outcomes.CallOutcome.may_have_billed" title="Link to this definition">#</a></dt>
+<dd><p>Whether the vendor may have charged for this call.</p>
+<p>A succeeded call did, unless it was a cache hit. A failed one may have: it
+can raise after the run was paid for. The exceptions are a blocked call, which
+never ran, and a fal call that failed for want of any key: <code class="docutils literal notranslate"><span class="pre">fal_client</span></code> looks
+for one before it sends any billable request.</p>
+</dd></dl>
+
 <dl class="py attribute">
 <dt class="sig sig-object py" id="falaw.outcomes.CallOutcome.metrics">
 <span class="sig-name descname"><span class="pre">metrics</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><span class="pre">Optional</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#falaw.outcomes.CallOutcome.metrics" title="Link to this definition">#</a></dt>
@@ -757,8 +767,8 @@ unpriced call contributes <code class="docutils literal notranslate"><span class
 <code class="docutils literal notranslate"><span class="pre">$0.00</span></code> means <em>either</em> “nothing was spent” <em>or</em> “we do not know what
 was spent”. Those are not the same answer, and a budget gate that
 cannot tell them apart approves the second one.</p>
-<p>“May have billed” is a succeeded call that was not a cache hit, **or a
-failed call** (falaw#141): a call that raised may have been billed
+<p>“May have billed” (<a class="reference internal" href="#falaw.outcomes.CallOutcome.may_have_billed" title="falaw.outcomes.CallOutcome.may_have_billed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">CallOutcome.may_have_billed</span></code></a>) is a succeeded call
+that was not a cache hit, <strong>or a failed call</strong> (falaw#141): a call that raised may have been billed
 first (a paid request whose conversion failed, an in-process backend
 that spent before raising), and for an unpriced one there is no
 estimate to put a bound on that. A failed <em>priced</em> call is not unknown,
@@ -908,6 +918,7 @@ disagree.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.outcomes.CallOutcome.error"><code class="docutils literal notranslate"><span class="pre">CallOutcome.error</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.outcomes.CallOutcome.index"><code class="docutils literal notranslate"><span class="pre">CallOutcome.index</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.outcomes.CallOutcome.inference_time_s"><code class="docutils literal notranslate"><span class="pre">CallOutcome.inference_time_s</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.outcomes.CallOutcome.may_have_billed"><code class="docutils literal notranslate"><span class="pre">CallOutcome.may_have_billed</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.outcomes.CallOutcome.metrics"><code class="docutils literal notranslate"><span class="pre">CallOutcome.metrics</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.outcomes.CallOutcome.ok"><code class="docutils literal notranslate"><span class="pre">CallOutcome.ok</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#falaw.outcomes.CallOutcome.reason"><code class="docutils literal notranslate"><span class="pre">CallOutcome.reason</span></code></a></li>

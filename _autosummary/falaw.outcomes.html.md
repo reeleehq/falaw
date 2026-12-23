@@ -140,6 +140,15 @@ estimate labelled as such, not a vendor receipt.
 True
 ```
 
+#### *property* may_have_billed *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
+
+Whether the vendor may have charged for this call.
+
+A succeeded call did, unless it was a cache hit. A failed one may have: it
+can raise after the run was paid for. The exceptions are a blocked call, which
+never ran, and a fal call that failed for want of any key: `fal_client` looks
+for one before it sends any billable request.
+
 #### metrics *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]]*
 
 fal’s own account of the run that produced the artifact (falaw#127).
@@ -265,8 +274,8 @@ unpriced call contributes `0.0` to the sum, so a report reading
 was spent”. Those are not the same answer, and a budget gate that
 cannot tell them apart approves the second one.
 
-“May have billed” is a succeeded call that was not a cache hit, \*\*or a
-failed call\*\* (falaw#141): a call that raised may have been billed
+“May have billed” ([`CallOutcome.may_have_billed`](#falaw.outcomes.CallOutcome.may_have_billed)) is a succeeded call
+that was not a cache hit, **or a failed call** (falaw#141): a call that raised may have been billed
 first (a paid request whose conversion failed, an in-process backend
 that spent before raising), and for an unpriced one there is no
 estimate to put a bound on that. A failed *priced* call is not unknown,

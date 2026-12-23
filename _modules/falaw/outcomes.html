@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=4309da3b"></script>
+    <script src="../../_static/documentation_options.js?v=69b21de1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.119" />
+  <meta name="docsearch:version" content="0.0.120" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -941,6 +941,29 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">reported_inference_time_s</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span>
 
     <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">may_have_billed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the vendor may have charged for this call.</span>
+
+<span class="sd">        A succeeded call did, unless it was a cache hit. A failed one may have: it</span>
+<span class="sd">        can raise after the run was paid for. The exceptions are a blocked call, which</span>
+<span class="sd">        never ran, and a fal call that failed for want of any key: ``fal_client`` looks</span>
+<span class="sd">        for one before it sends any billable request.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"failed"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">completed</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_had_no_key</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"succeeded"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache_hit</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_had_no_key</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether there was no fal key at all. A key that is *rejected* proves less.</span>
+<span class="sd">        Read by name, since ``fal_client`` is loaded only when something runs."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.canonical</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_BACKEND</span>
+
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">call</span><span class="o">.</span><span class="n">backend</span> <span class="o">==</span> <span class="n">DFLT_BACKEND</span>
+            <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"MissingCredentialsError"</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_cost_usd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Estimated USD this call cost, or ``None`` when unknown.</span>
 
@@ -1110,8 +1133,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        was spent". Those are not the same answer, and a budget gate that</span>
 <span class="sd">        cannot tell them apart approves the second one.</span>
 
-<span class="sd">        "May have billed" is a succeeded call that was not a cache hit, **or a</span>
-<span class="sd">        failed call** (falaw#141): a call that raised may have been billed</span>
+<span class="sd">        "May have billed" (:attr:`CallOutcome.may_have_billed`) is a succeeded call</span>
+<span class="sd">        that was not a cache hit, **or a failed call** (falaw#141): a call that raised may have been billed</span>
 <span class="sd">        first (a paid request whose conversion failed, an in-process backend</span>
 <span class="sd">        that spent before raising), and for an unpriced one there is no</span>
 <span class="sd">        estimate to put a bound on that. A failed *priced* call is not unknown,</span>
@@ -1119,11 +1142,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        call never ran and cannot have billed. On a dry run nothing bills, but an</span>
 <span class="sd">        unpriced call there reads as unknown all the same: the report is a forecast.</span>
 <span class="sd">        """</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">_may_have_billed</span><span class="p">(</span><span class="n">o</span><span class="p">:</span> <span class="n">CallOutcome</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"failed"</span> <span class="ow">or</span> <span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"succeeded"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">o</span><span class="o">.</span><span class="n">cache_hit</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">run_cost_usd</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span> <span class="k">if</span> <span class="n">_may_have_billed</span><span class="p">(</span><span class="n">o</span><span class="p">))</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">run_cost_usd</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">outcomes</span> <span class="k">if</span> <span class="n">o</span><span class="o">.</span><span class="n">may_have_billed</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">cache_hit_savings_usd</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
