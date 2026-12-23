@@ -54,6 +54,7 @@ See [`ts/README.md`](ts/README.md). After changing a dataclass, the catalogue, a
 | `pick_model(*, category, quality_tier)` | Pick a sensible default. |
 | `call_fal(application, arguments, *, on_event)` | Escape hatch to any fal model. Emits `ProgressEvent`s + auto-journals on error. |
 | `cached_call_fal(...)` | Same, plus content-addressed cache; emits `cache_hit` events on reuse. |
+| `using_call_cache(refresh=False)` | Context in which the direct verbs (`generate_image`, …) serve a repeat from that cache too. Outside it, each of their calls is a new paid one. The MCP tools always run in it, and take `refresh`. |
 | `execute_plan(plan, *, concurrency=N)` | Run a `Plan` → `list[Artifact]`. Raises on the first failure, unwrapped. |
 | `execute_plan_isolated(plan, *, concurrency=N)` | Run a `Plan` → `ExecutionReport`: one outcome per call, so one bad call does not discard the rest. |
 | `plan_dependencies(plan)` | The Plan's `"<from N>"` dependency DAG, and its structural validator. |

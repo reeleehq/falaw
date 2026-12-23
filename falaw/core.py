@@ -17,7 +17,10 @@ from __future__ import annotations
 import time
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
+from functools import partial
+from hashlib import sha256
 from typing import Any, Callable, Iterator, Mapping, Optional
 
 from ._credentials import current_credentials, resolve_credential, using_credentials
@@ -84,6 +87,48 @@ def using_fal_credentials(key: Optional[str]) -> Iterator[None]:
     """
     with using_credentials({FAL_PROVIDER: key}):
         yield
+
+
+#: Set while repeats are served from the cache (:func:`using_call_cache`): its ``refresh``.
+_call_cache_refresh: ContextVar[Optional[bool]] = ContextVar(
+    "falaw_call_cache_refresh", default=None
+)
+
+
+@contextmanager
+def using_call_cache(*, refresh: bool = False) -> Iterator[None]:
+    """Serve a repeated :func:`call_fal` in this context from the cache, at no charge.
+
+    By default the direct verbs (``generate_image`` …) pay for a new result on every
+    call, which is how a Python caller asks for another take. Where a repeat is more
+    likely a retry than a wish, as with an agent whose first call timed out, wrap the
+    work in this. With ``refresh=True`` every call in the block is a new paid one, whose
+    result replaces the cached one; :func:`falaw.cached_call_fal` obeys it too. What keeps
+    results of its own (``execute_plan``, the ``render_*`` verbs) has its own ``refresh``
+    or ``force``.
+
+    A repeat waits for the same call if it still runs in this process; two processes that
+    share a cache folder can both pay. What a direct verb made with a key given to the
+    call, or bound with :func:`using_fal_credentials`, is served to that key only; what
+    was cached anyway (LLM calls, preproduction, plans, the ``render_*`` verbs) is shared
+    by all keys, as it is without this. Arguments that the cache cannot key (NaN, bytes)
+    are refused before the call.
+    """
+    token = _call_cache_refresh.set(refresh)
+    try:
+        yield
+    finally:
+        _call_cache_refresh.reset(token)
+
+
+@contextmanager
+def _without_call_cache() -> Iterator[None]:
+    """Suspend :func:`using_call_cache`, for the real call."""
+    token = _call_cache_refresh.set(None)
+    try:
+        yield
+    finally:
+        _call_cache_refresh.reset(token)
 
 
 def fal_client_for(api_key: Optional[str] = None) -> Any:
@@ -284,6 +329,25 @@ def call_fal(
         the ``done`` event's ``metrics`` (see :mod:`falaw.events`).
     """
     _check_against_catalogue(application, arguments)  # refuse before any network
+    if _call_cache_refresh.get() is not None:
+        from .cache import cached_call_fal
+
+        # Each account pays for its own results, and is not given another one's.
+        key = api_key or current_fal_key()
+        account = {"account": sha256(key.encode()).hexdigest()[:16]} if key else None
+        return cached_call_fal(
+            application,
+            arguments,
+            on_event=on_event,
+            key_extra=account,
+            execute=partial(
+                call_fal,
+                on_log=on_log,
+                with_logs=with_logs,
+                journal_errors=journal_errors,
+                api_key=api_key,
+            ),
+        )
     from .terms import check_terms, current_terms_context
 
     check_terms(application, "fal", current_terms_context(), arguments=arguments)

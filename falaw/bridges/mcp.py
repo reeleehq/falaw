@@ -25,12 +25,14 @@ should run it over its own composed preamble too.
 from __future__ import annotations
 
 import functools
+import inspect
 import re
 from dataclasses import fields, is_dataclass
 from fnmatch import fnmatch
-from typing import Any, Iterable, Optional
+from typing import Annotated, Any, Iterable, Optional
 
 from ..base import ToolSpec
+from ..core import using_call_cache
 from ..registry import list_tools
 
 #: Tag marking a tool that makes **no** vendor call — docs/registry upkeep only.
@@ -72,7 +74,9 @@ _INSTRUCTIONS = (
     "its price: confirm with the user before it. What is free is repetition: "
     "calls are content-addressed and cached, so re-running one with identical "
     "arguments returns the cached result at no charge, while changing any "
-    "argument makes it a new paid call."
+    "argument makes it a new paid call. For another take on the same arguments, "
+    "or when the link of a cached result has expired, pass `refresh` (`force` "
+    "on the tools that have it): that is a new paid call too."
 )
 
 #: A tool name or ``name_*`` family as it appears in prose. Two shapes: a glob
@@ -151,8 +155,9 @@ def register_tools(
     registered: list[str] = []
     for spec in tools:
         name = f"{prefix}{spec.name}"
+        func = spec.func if FREE_TAG in spec.tags else _repeatable_tool(spec.func)
         server.tool(
-            _jsonable_tool(spec.func),
+            _jsonable_tool(func),
             name=name,
             description=spec.description.strip(),
             tags=set(spec.tags),
@@ -195,6 +200,57 @@ def serve(*, transport: str = "stdio", **kwargs) -> None:
 # ---------------------------------------------------------------------------
 # Internals
 # ---------------------------------------------------------------------------
+
+
+#: The switch :func:`_repeatable_tool` adds, with what an agent reads about it.
+_REFRESH = Annotated[
+    bool,
+    "Make a new paid call instead of returning the cached result: for another take on "
+    "the same arguments, or when a cached link has expired.",
+]
+
+
+def _repeatable_tool(func):
+    """Wrap a falaw tool so a repeat is served from the cache, unless ``refresh``.
+
+    An agent repeats a call mostly because the first answer got lost (a timeout, a new
+    session), and a repeat that bills again costs up to dollars for a video. A repeat
+    served from the cache when another take was wanted costs one more message.
+
+    A tool with a ``force`` or ``refresh`` of its own keeps it, and gets no other. An
+    ``async`` tool is left as it is: this wraps the call, which is over before it runs.
+    """
+    if inspect.iscoroutinefunction(func):
+        return func
+    signature = inspect.signature(func)
+
+    @functools.wraps(func)
+    def wrapper(*args, refresh: bool = False, **kwargs):
+        with using_call_cache(refresh=refresh):
+            return func(*args, **kwargs)
+
+    parameters = list(signature.parameters.values())
+    if {"force", "refresh"} & set(signature.parameters):
+
+        @functools.wraps(func)
+        def with_its_own_switch(*args, **kwargs):
+            given = signature.bind(*args, **kwargs)
+            given.apply_defaults()
+            is_new = any(given.arguments.get(name) for name in ("force", "refresh"))
+            with using_call_cache(refresh=is_new):
+                return func(*args, **kwargs)
+
+        return with_its_own_switch
+    takes_any = (
+        bool(parameters) and parameters[-1].kind is inspect.Parameter.VAR_KEYWORD
+    )
+    refresh_parameter = inspect.Parameter(
+        "refresh", inspect.Parameter.KEYWORD_ONLY, default=False, annotation=_REFRESH
+    )
+    parameters.insert(len(parameters) - takes_any, refresh_parameter)
+    wrapper.__signature__ = signature.replace(parameters=parameters)
+    wrapper.__annotations__ = {**func.__annotations__, "refresh": _REFRESH}
+    return wrapper
 
 
 def _jsonable_tool(func):
