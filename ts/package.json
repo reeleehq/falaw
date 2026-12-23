@@ -1,6 +1,6 @@
 {
   "name": "falaw-client",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Plan and execute fal.ai media generation from the browser: the TypeScript twin of the Python `falaw` package (PyPI), with cost-honest plans, the model catalogue as data, and execution through a server relay.",
   "type": "module",
   "main": "./dist/index.cjs",
