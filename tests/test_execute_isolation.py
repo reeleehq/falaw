@@ -16,6 +16,7 @@ from dataclasses import replace
 from typing import Optional
 
 import pytest
+from fal_client.auth import MissingCredentialsError  # before a test stubs the package
 
 from falaw import (
     CallOutcome,
@@ -347,9 +348,8 @@ def test_an_unpriced_call_that_failed_is_an_unknown_cost_not_a_known_zero(fal):
 
 
 def test_an_unpriced_call_refused_for_want_of_a_key_is_a_known_zero(fal):
-    """``fal_client`` looks for a key before it sends anything, so nothing was billed.
+    """``fal_client`` looks for a key before any billable request, so nothing was billed.
     Another backend's error of that name says nothing about fal."""
-    from fal_client.auth import MissingCredentialsError
 
     def unpriced(**kwargs):
         return CallPlan(

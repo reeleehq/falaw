@@ -222,7 +222,7 @@ class CallOutcome:
         A succeeded call did, unless it was a cache hit. A failed one may have: it
         can raise after the run was paid for. The exceptions are a blocked call, which
         never ran, and a fal call that failed for want of any key: ``fal_client`` looks
-        for one before it sends anything, so nothing was requested.
+        for one before it sends any billable request.
         """
         if self.status == "failed":
             return self.completed or bool(self.metrics) or not self._had_no_key()
