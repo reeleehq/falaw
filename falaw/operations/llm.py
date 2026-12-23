@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, NamedTuple, Optional
 
 from ..cache import cached_call_fal
@@ -23,7 +23,7 @@ from ..llm_prices import llm_token_counts
 from ..llm_rates import llm_cost_bases
 from ..routing import ANY_LLM, routed_model
 from ..registry import get_model, register_tool
-from ..scene import Beat, Scene, beat_id, make_beat, make_shot, shot_id
+from ..scene import Beat, Character, Environment, Scene, Shot, beat_id, shot_id
 
 _DEFAULT_LLM = ANY_LLM
 # Valid any-llm OpenRouter ids (as of mid-2026); see fal-ai/any-llm schema.
@@ -443,7 +443,10 @@ def parse_screenplay(
     style: str = "",
     model: str = _DEFAULT_MODEL,
 ) -> Scene:
-    """Convert prose screenplay text into a Scene IR via an LLM call."""
+    """Convert prose screenplay text into a Scene IR via an LLM call.
+
+    ``title`` and ``style``, when given, are the scene's, whatever the LLM answers.
+    """
     user_prompt_lines = []
     if title:
         user_prompt_lines.append(f"Working title: {title}")
@@ -460,11 +463,8 @@ def parse_screenplay(
         temperature=0.2,
     )
     parsed = _parse_json_loose(response)
-    return _scene_from_llm_dict(
-        parsed,
-        default_title=title or parsed.get("title", "Untitled"),
-        default_style=style or parsed.get("style", ""),
-    )
+    scene = _scene_from_llm_dict(parsed, original=Scene(title="Untitled"))
+    return replace(scene, title=title or scene.title, style=style or scene.style)
 
 
 def _parse_json_loose(s: str) -> dict:
@@ -486,82 +486,102 @@ def _parse_json_loose(s: str) -> dict:
         ) from exc
 
 
-def _scene_from_llm_dict(d: dict, *, default_title: str, default_style: str) -> Scene:
-    from ..scene import Character, Environment
+#: What an LLM may write in each entity. The rest of an entity (a character's reference
+#: picture and voice, an environment's reference picture) is never taken from a reply: a
+#: link copied by a model may come back changed, and the next render is paid for.
+_LLM_FIELDS = {
+    Character: ("description", "style_notes"),
+    Environment: ("description", "time_of_day", "lighting"),
+    Shot: ("description", "framing", "environment", "characters", "camera", "notes"),
+    Beat: ("speaker", "line", "action", "emotion", "shot_id", "duration_s", "notes"),
+    Scene: ("title", "style", "notes"),
+}
 
-    chars = tuple(
-        Character(name=c["name"], description=c.get("description", ""))
-        for c in (d.get("characters") or [])
+
+def _with_llm_edits(entity, given: dict):
+    """``entity`` with the fields of the reply ``given`` that an LLM may write, null ones left out."""
+    edits = {k: given[k] for k in _LLM_FIELDS[type(entity)] if given.get(k) is not None}
+    if "characters" in edits:
+        edits["characters"] = tuple(edits["characters"])
+    return replace(entity, **edits)
+
+
+def _edited_entities(
+    originals: tuple, given: list | None, *, key: str, new, used
+) -> tuple:
+    """The entities of a reply: each one ``given``, laid over the original of the same ``key``.
+
+    ``new(item, index)`` makes the ones without an original. An original the reply leaves
+    out is dropped, unless its key is in ``used``: what still refers to it needs it.
+    """
+    if given is None:
+        return originals
+    by_key = {getattr(original, key): original for original in originals}
+    edited = [
+        _with_llm_edits(by_key.get(item.get(key)) or new(item, i), item)
+        for i, item in enumerate(given)
+    ]
+    kept = {getattr(entity, key) for entity in edited}
+    left_out = (v for k, v in by_key.items() if k in used and k not in kept)
+    return (*edited, *left_out)
+
+
+def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
+    """``original`` with the scene of an LLM reply laid over it.
+
+    What the reply does not say (a whole list, an entity's field) stays as it was.
+    """
+    beats = _edited_entities(
+        original.beats,
+        d.get("beats"),
+        key="id",
+        new=lambda b, i: Beat(id=b.get("id") or _new_beat_id(b, i)),
+        used=(),
     )
-    envs = tuple(
-        Environment(
-            name=e["name"],
-            description=e.get("description", ""),
-            time_of_day=e.get("time_of_day", ""),
-        )
-        for e in (d.get("environments") or [])
+    shots = _edited_entities(
+        original.shots,
+        d.get("shots"),
+        key="id",
+        new=lambda s, i: Shot(id=s.get("id") or _new_shot_id(s, i)),
+        used={beat.shot_id for beat in beats},
     )
-    shots = tuple(
-        make_shot(
-            description=s.get("description", ""),
-            framing=s.get("framing", "medium"),
-            environment=s.get("environment", ""),
-            characters=tuple(s.get("characters", [])),
-            camera=s.get("camera", ""),
-            index=i,
-        )._replace_id_with(s.get("id"))
-        if False  # placeholder; we set ids manually below
-        else _shot_with_explicit_id(s, i)
-        for i, s in enumerate(d.get("shots") or [])
+    characters = _edited_entities(
+        original.characters,
+        d.get("characters"),
+        key="name",
+        new=lambda c, _: Character(name=c["name"]),
+        used={beat.speaker for beat in beats}.union(*(s.characters for s in shots)),
     )
-    beats = tuple(
-        _beat_with_explicit_id(b, i) for i, b in enumerate(d.get("beats") or [])
+    environments = _edited_entities(
+        original.environments,
+        d.get("environments"),
+        key="name",
+        new=lambda e, _: Environment(name=e["name"]),
+        used={shot.environment for shot in shots},
     )
-    return Scene(
-        title=d.get("title", default_title),
-        style=d.get("style", default_style),
-        characters=chars,
-        environments=envs,
+    return replace(
+        _with_llm_edits(original, d),
+        characters=characters,
+        environments=environments,
         shots=shots,
         beats=beats,
-        notes=d.get("notes", ""),
     )
 
 
-def _shot_with_explicit_id(s: dict, idx: int):
-    from ..scene import Shot
-
-    sid = s.get("id") or shot_id(
-        description=s.get("description", ""),
-        framing=s.get("framing", ""),
+def _new_shot_id(s: dict, idx: int) -> str:
+    return shot_id(
+        description=s.get("description") or "",
+        framing=s.get("framing") or "",
         index=idx,
     )
-    return Shot(
-        id=sid,
-        description=s.get("description", ""),
-        framing=s.get("framing", "medium"),
-        environment=s.get("environment", ""),
-        characters=tuple(s.get("characters", [])),
-        camera=s.get("camera", ""),
-        notes=s.get("notes", ""),
-    )
 
 
-def _beat_with_explicit_id(b: dict, idx: int) -> Beat:
-    bid = b.get("id") or beat_id(
-        speaker=b.get("speaker", ""),
-        line=b.get("line", ""),
-        action=b.get("action", ""),
+def _new_beat_id(b: dict, idx: int) -> str:
+    return beat_id(
+        speaker=b.get("speaker") or "",
+        line=b.get("line") or "",
+        action=b.get("action") or "",
         index=idx,
-    )
-    return Beat(
-        id=bid,
-        speaker=b.get("speaker", ""),
-        line=b.get("line", ""),
-        action=b.get("action", ""),
-        emotion=b.get("emotion", ""),
-        shot_id=b.get("shot_id", ""),
-        notes=b.get("notes", ""),
     )
 
 
@@ -677,7 +697,11 @@ def apply_note_to_scene(
     *,
     model: str = _DEFAULT_MODEL,
 ) -> Scene:
-    """Apply a cross-cutting note: LLM proposes per-beat edits, we apply them."""
+    """Apply a cross-cutting note: the LLM proposes the edited scene, we lay it over ``scene``.
+
+    Reference pictures and voices stay those of ``scene``, whatever the LLM answers: change
+    them with ``Scene.with_character`` and ``Scene.with_environment``.
+    """
     from ..scene import scene_to_dict
 
     user_prompt = (
@@ -693,6 +717,4 @@ def apply_note_to_scene(
         temperature=0.2,
     )
     parsed = _parse_json_loose(response)
-    return _scene_from_llm_dict(
-        parsed, default_title=scene.title, default_style=scene.style
-    )
+    return _scene_from_llm_dict(parsed, original=scene)
