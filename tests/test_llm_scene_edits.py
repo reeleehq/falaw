@@ -1,6 +1,7 @@
 """Scenes made or edited by an LLM: the reply is laid over what is there, never instead of it."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -80,7 +81,8 @@ def _reply_like():
 
 
 def test_a_note_that_changes_nothing_changes_nothing(reply):
-    for d in (scene_to_dict(SCENE), _reply_like(), {}):
+    whole = scene_to_dict(SCENE)
+    for d in (whole, _reply_like(), {"scene": whole}, {"title": None}):
         reply(d)
         assert apply_note_to_scene(SCENE, "as it is") == SCENE
 
@@ -167,9 +169,103 @@ def test_what_a_reply_leaves_out_goes_unless_something_still_needs_it(reply):
     d["characters"], d["environments"], d["shots"] = [], [], d["shots"][1:]
     reply(d)
     edited = apply_note_to_scene(SCENE, "Bo is no longer in it")
-    assert edited.characters == (ADA,)
-    assert edited.environments == SCENE.environments
-    assert {s.id for s in edited.shots} == {"s1", "s2"}
+    assert edited.characters == (ADA,)  # she still speaks
+    assert edited.environments == SCENE.environments  # s1 plays there
+    assert [s.id for s in edited.shots] == ["s1", "s2"]  # b1 plays in s1: at its place
+
+
+def test_a_character_who_is_removed_leaves_the_shots_too(reply):
+    scene = replace(SCENE, shots=(replace(SCENE.shots[0], characters=("Ada", "Bo")),))
+    d = scene_to_dict(scene)
+    d["characters"] = d["characters"][:1]
+    for shots in (d["shots"], None):
+        reply({**d, "shots": shots})
+        edited = apply_note_to_scene(scene, "remove Bo")
+        assert [c.name for c in edited.characters] == ["Ada"]
+        assert edited.shot("s1").characters == ("Ada",)
+
+
+def test_a_new_name_keeps_the_picture_and_the_voice(reply):
+    d = scene_to_dict(SCENE)
+    d["characters"][0]["name"], d["environments"][0]["name"] = "Eve", "jetty"
+    reply(d)  # the shots and beats still use the old names
+    edited = apply_note_to_scene(SCENE, "call her Eve, and it is a jetty")
+    assert edited.characters == (replace(ADA, name="Eve"), SCENE.characters[1])
+    assert edited.environments == (replace(SCENE.environments[0], name="jetty"),)
+    assert edited.shot("s1").characters == ("Eve",)
+    assert edited.shot("s1").environment == "jetty"
+    assert edited.beat("b1").speaker == "Eve"
+
+
+def test_a_newcomer_does_not_take_the_face_of_who_leaves(reply):
+    d = scene_to_dict(SCENE)
+    newcomer = {"name": "Cy", "voice": scene_to_dict(SCENE)["characters"][0]["voice"]}
+    d["characters"] = [newcomer]
+    d["beats"][0]["speaker"] = "Cy"
+    reply(d)
+    assert apply_note_to_scene(SCENE, "Cy instead").characters == (
+        Character(name="Cy"),
+    )
+
+
+def test_beats_that_share_an_id_keep_their_own_fields(reply):
+    twins = (
+        Beat(id="b", speaker="Ada", line="No.", shot_id="s1", emotion="calm"),
+        Beat(id="b", speaker="Ada", line="No.", shot_id="s2", duration_s=5.0),
+    )
+    scene = replace(SCENE, beats=twins)
+    d = scene_to_dict(scene)
+    for beats in (
+        d["beats"],
+        [{k: b[k] for k in ("id", "speaker", "line")} for b in d["beats"]],
+    ):
+        reply({**d, "beats": beats})
+        assert apply_note_to_scene(scene, "as it is") == scene
+
+
+@pytest.mark.parametrize(
+    "given", ["3s", "", -2, 0, True, [2], float("nan"), float("inf")]
+)
+def test_what_is_no_duration_is_not_taken(reply, given):
+    d = scene_to_dict(SCENE)
+    d["beats"][0]["duration_s"] = given
+    reply(d)
+    assert apply_note_to_scene(SCENE, "x") == SCENE
+
+
+def test_a_whole_number_of_seconds_is_the_same_duration(reply):
+    d = scene_to_dict(SCENE)
+    d["beats"][1]["duration_s"] = 4
+    reply(d)
+    duration = apply_note_to_scene(SCENE, "x").beat("b2").duration_s
+    assert duration == 4.0 and isinstance(duration, float)
+
+
+@pytest.mark.parametrize(
+    "given, match",
+    [
+        ({}, "not a scene"),
+        ({"error": "I cannot"}, "not a scene"),
+        ({"characters": ["Ada"]}, "characters"),
+        ({"characters": [{"description": "tall"}]}, "without a name"),
+        ({"beats": "none"}, "beats"),
+        ({"beats": [{"id": "b1", "speaker": ["Ada"]}]}, "speaker"),
+        ({"shots": [{"id": "s1", "characters": "Ada"}]}, "characters"),
+        ({"shots": [{"id": "s1", "characters": [{"name": "Ada"}]}]}, "characters"),
+    ],
+)
+def test_a_reply_that_is_no_scene_is_an_error(reply, given, match):
+    reply(given)
+    with pytest.raises(ValueError, match=match):
+        apply_note_to_scene(SCENE, "x")
+
+
+def test_a_new_shot_without_an_id_gets_one(reply):
+    d = scene_to_dict(SCENE)
+    d["shots"] = [*d["shots"], {"description": "gulls", "framing": "close"}]
+    reply(d)
+    new = apply_note_to_scene(SCENE, "add gulls").shots[2]
+    assert new.id.startswith("002-close-") and new.description == "gulls"
 
 
 @pytest.mark.parametrize(

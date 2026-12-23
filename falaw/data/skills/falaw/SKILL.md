@@ -490,7 +490,7 @@ Examples:
 
 ### `falaw.apply_note_to_scene`
 
-Apply a directorial note to the whole Scene by asking the LLM for a JSON patch (which beats/shots to edit, with new content). Returns a new Scene. Use for cross-cutting notes like 'tighten the pacing in the middle' or 'add a reaction shot after beat 5'.
+Apply a directorial note to the whole Scene by asking the LLM for the whole edited Scene; characters keep their reference pictures and voices, and beats their durations. Returns a new Scene. Use for cross-cutting notes like 'tighten the pacing in the middle' or 'add a reaction shot after beat 5'.
 
 
 ### `falaw.cast_character`

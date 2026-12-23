@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from typing import Any, NamedTuple, Optional
 
 from ..cache import cached_call_fal
@@ -499,31 +499,89 @@ _LLM_FIELDS = {
 
 
 def _with_llm_edits(entity, given: dict):
-    """``entity`` with the fields of the reply ``given`` that an LLM may write, null ones left out."""
-    edits = {k: given[k] for k in _LLM_FIELDS[type(entity)] if given.get(k) is not None}
-    if "characters" in edits:
-        edits["characters"] = tuple(edits["characters"])
+    """``entity`` with the fields of the reply ``given`` that an LLM may write.
+
+    A null is no edit, nor is a duration that is not a number of seconds.
+    """
+    edits = {}
+    for name in _LLM_FIELDS[type(entity)]:
+        value = given.get(name)
+        if value is None:
+            continue
+        if name == "duration_s":
+            is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+            if not is_number or not 0 < value < math.inf:
+                continue
+            value = float(value)
+        elif name == "characters":
+            _check_list(value, of=str, name=name)
+            value = tuple(value)
+        elif isinstance(value, (dict, list)):
+            raise ValueError(f"The LLM's reply has no text in {name!r}: {value!r}")
+        else:
+            value = str(value)
+        edits[name] = value
     return replace(entity, **edits)
 
 
-def _edited_entities(
-    originals: tuple, given: list | None, *, key: str, new, used
-) -> tuple:
-    """The entities of a reply: each one ``given``, laid over the original of the same ``key``.
+def _check_list(value, *, of: type, name: str) -> None:
+    if not isinstance(value, list) or not all(isinstance(x, of) for x in value):
+        kind = {str: "names", dict: "objects"}[of]
+        raise ValueError(
+            f"The LLM's reply has no list of {kind} in {name!r}: {value!r}"
+        )
 
-    ``new(item, index)`` makes the ones without an original. An original the reply leaves
-    out is dropped, unless its key is in ``used``: what still refers to it needs it.
+
+def _has_its_media(item: dict, original) -> bool:
+    """Whether ``item`` carries the reference picture and the voice of ``original``."""
+    given = asdict(original)
+    media = [k for k in ("reference_image_url", "voice") if given.get(k)]
+    return bool(media) and all(item.get(k) == given[k] for k in media)
+
+
+def _edited_entities(
+    originals: tuple, given: list | None, *, name: str, key: str, new, used
+) -> tuple[tuple, dict]:
+    """The entities of a reply, and what became of the keys that are gone.
+
+    Each one ``given`` is laid over the original of the same ``key`` (the nth of that key
+    over the nth), else over one left out whose picture and voice it carries: a new name
+    for it. ``new(item, index)`` makes the others. An original left out is dropped, unless
+    its key is in ``used``: what still refers to it needs it.
+
+    The second value maps the key of each original that is gone to its new one, or to None.
     """
     if given is None:
-        return originals
-    by_key = {getattr(original, key): original for original in originals}
-    edited = [
-        _with_llm_edits(by_key.get(item.get(key)) or new(item, i), item)
-        for i, item in enumerate(given)
-    ]
+        return originals, {}
+    _check_list(given, of=dict, name=name)
+    left_out = list(enumerate(originals))
+
+    def take(fits):
+        for i, (_, original) in enumerate(left_out):
+            if fits(original):
+                return left_out.pop(i)[1]
+        return None
+
+    found = [take(lambda o: getattr(o, key) == item.get(key)) for item in given]
+    now = {}
+    edited = []
+    for i, (item, original) in enumerate(zip(given, found)):
+        if original is None and item.get(key):
+            original = take(lambda o: _has_its_media(item, o))
+            if original is not None:
+                now[getattr(original, key)] = item[key]
+                original = replace(original, **{key: item[key]})
+        edited.append(_with_llm_edits(original or new(item, i), item))
     kept = {getattr(entity, key) for entity in edited}
-    left_out = (v for k, v in by_key.items() if k in used and k not in kept)
-    return (*edited, *left_out)
+    for i, original in left_out:
+        its_key = getattr(original, key)
+        if its_key in kept:
+            continue
+        if its_key in used:
+            edited.insert(i, original)
+        else:
+            now.setdefault(its_key, None)
+    return tuple(edited), now
 
 
 def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
@@ -531,41 +589,70 @@ def _scene_from_llm_dict(d: dict, *, original: Scene) -> Scene:
 
     What the reply does not say (a whole list, an entity's field) stays as it was.
     """
-    beats = _edited_entities(
+    if set(d) == {"scene"} and isinstance(d["scene"], dict):
+        d = d["scene"]
+    if not {f.name for f in fields(Scene)} & set(d):
+        raise ValueError(f"The LLM's reply is not a scene: {str(d)[:200]}")
+    beats, _ = _edited_entities(
         original.beats,
         d.get("beats"),
+        name="beats",
         key="id",
         new=lambda b, i: Beat(id=b.get("id") or _new_beat_id(b, i)),
         used=(),
     )
-    shots = _edited_entities(
+    shots, _ = _edited_entities(
         original.shots,
         d.get("shots"),
+        name="shots",
         key="id",
         new=lambda s, i: Shot(id=s.get("id") or _new_shot_id(s, i)),
         used={beat.shot_id for beat in beats},
     )
-    characters = _edited_entities(
+    characters, characters_now = _edited_entities(
         original.characters,
         d.get("characters"),
+        name="characters",
         key="name",
-        new=lambda c, _: Character(name=c["name"]),
-        used={beat.speaker for beat in beats}.union(*(s.characters for s in shots)),
+        new=lambda c, _: Character(name=_name_in(c, "characters")),
+        used={beat.speaker for beat in beats},
     )
-    environments = _edited_entities(
+    environments, environments_now = _edited_entities(
         original.environments,
         d.get("environments"),
+        name="environments",
         key="name",
-        new=lambda e, _: Environment(name=e["name"]),
+        new=lambda e, _: Environment(name=_name_in(e, "environments")),
         used={shot.environment for shot in shots},
     )
     return replace(
         _with_llm_edits(original, d),
         characters=characters,
         environments=environments,
-        shots=shots,
-        beats=beats,
+        shots=tuple(
+            replace(
+                shot,
+                environment=environments_now.get(shot.environment) or shot.environment,
+                characters=_renamed(shot.characters, characters_now),
+            )
+            for shot in shots
+        ),
+        beats=tuple(
+            replace(beat, speaker=characters_now.get(beat.speaker) or beat.speaker)
+            for beat in beats
+        ),
     )
+
+
+def _name_in(item: dict, name: str) -> str:
+    if not isinstance(item.get("name"), str) or not item["name"]:
+        raise ValueError(f"The LLM's reply has {name!r} without a name: {item!r}")
+    return item["name"]
+
+
+def _renamed(names: tuple, now: dict) -> tuple:
+    """``names`` as they are ``now``: without those that are gone, and none twice."""
+    return tuple(dict.fromkeys(n for n in (now.get(n, n) for n in names) if n))
 
 
 def _new_shot_id(s: dict, idx: int) -> str:
@@ -674,7 +761,8 @@ def apply_note_to_beat(
     name="apply_note_to_scene",
     description=(
         "Apply a directorial note to the whole Scene by asking the LLM "
-        "for a JSON patch (which beats/shots to edit, with new content). "
+        "for the whole edited Scene; characters keep their reference pictures and "
+        "voices, and beats their durations. "
         "Returns a new Scene. Use for cross-cutting notes like 'tighten "
         "the pacing in the middle' or 'add a reaction shot after beat 5'."
     ),
@@ -707,8 +795,10 @@ def apply_note_to_scene(
     user_prompt = (
         f"SCENE (JSON):\n{json.dumps(scene_to_dict(scene), indent=2, default=str)}\n\n"
         f"NOTE: {note}\n\n"
-        "Return the edited Scene as strict JSON. Preserve ids where the "
-        "content is unchanged so the renderer can cache. Output ONLY the JSON object."
+        "Return the whole edited Scene as strict JSON: a character, environment, shot or "
+        "beat you leave out is removed. Keep the id of every shot and beat, edited ones "
+        "too, and copy reference_image_url and voice as they are, also when you rename. "
+        "Output ONLY the JSON object."
     )
     response = llm_complete(
         user_prompt,
