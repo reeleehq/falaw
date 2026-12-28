@@ -46,9 +46,10 @@ Random seed for reproducible outputs. The same seed with the same inputs produce
 | **Default** | Random |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "seed": 42}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "seed": 42
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -68,9 +69,10 @@ Number of images to generate per request. Higher values produce more results in 
 | **Range** | Typically 1-4 |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "num_images": 4}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "num_images": 4
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -93,15 +95,15 @@ Output image dimensions, used by models built with fal's [toolkit](https://fal.a
 | `landscape_16_9` | 1024x576 |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell",
-    arguments={"prompt": "a sunset", "image_size": "landscape_16_9"},
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset",
+    "image_size": "landscape_16_9"
+})
 
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell",
-    arguments={"prompt": "a sunset", "image_size": {"width": 1280, "height": 720}},
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset",
+    "image_size": {"width": 1280, "height": 720}
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -125,9 +127,10 @@ Some models (such as [Nano Banana 2](https://fal.ai/models/fal-ai/nano-banana-2)
 | **Common values** | `"1:1"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`, `"3:2"`, `"2:3"`, `"21:9"`, `"4:5"`, `"5:4"` |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "aspect_ratio": "16:9"}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "aspect_ratio": "16:9"
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -155,9 +158,10 @@ Use the same value for the same end user across requests. Hash or pseudonymize t
 fal includes the identifier in related safety reports. Keep a mapping in your system if you need it to investigate and take action.
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "user": "user_7f3a9c"}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "user": "user_7f3a9c"
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -170,7 +174,7 @@ const result = await fal.subscribe("fal-ai/nano-banana-2", {
 
 fal enables safety filtering by default. On models that expose `enable_safety_checker`, you can use this input to adjust the filter. fal must authorize your account before `false` can request relaxed filtering. Otherwise, fal keeps filtering on.
 
-Contact [support](mailto:support@fal.ai) to request authorization.
+[Contact support](https://fal.ai/dashboard?contact-support=1) to request authorization.
 
 | | |
 | - | - |
@@ -178,10 +182,10 @@ Contact [support](mailto:support@fal.ai) to request authorization.
 | **Default** | `true` |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2",
-    arguments={"prompt": "a sunset", "enable_safety_checker": True},
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "enable_safety_checker": True
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -193,10 +197,10 @@ const result = await fal.subscribe("fal-ai/nano-banana-2", {
 To request relaxed filtering, set the value to `false`:
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2",
-    arguments={"prompt": "a sunset", "enable_safety_checker": False},
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "enable_safety_checker": False
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -219,9 +223,10 @@ When enabled, fal runs your prompt through an LLM before passing it to the model
 The expansion adds an LLM inference step before generation, so expect slightly higher latency per request. The expanded prompt is not returned in the response, so if you want to see what the model actually received, run the model with expansion disabled and handle prompt enhancement in your own pipeline.
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "expand_prompt": True}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "expand_prompt": True
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -245,9 +250,10 @@ Format of the generated image file. Choose based on your use case: `jpeg` for sm
 | **Values** | `"jpeg"`, `"jpg"`, `"png"`, `"webp"`, `"gif"` |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset", "output_format": "png"}
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset",
+    "output_format": "png"
+})
 ```
 
 ```javascript JavaScript theme={null}

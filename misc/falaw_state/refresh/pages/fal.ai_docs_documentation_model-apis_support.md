@@ -34,11 +34,18 @@ agent:
 
 The fal team is here to help you build and scale your AI applications. Whether you have questions about integration, need help debugging, or want to discuss your use case, we offer several support channels.
 
-From direct email support to an active Discord community, you can get the assistance you need to make the most of the fal platform.
+From the Contact support form in your dashboard to an active Discord community, you can get the assistance you need to make the most of the fal platform.
 
 ## Contact Us
 
-If you need assistance, please reach out to us at [support@fal.ai](mailto:support@fal.ai).
+1. Sign in to fal.
+2. Open the [Contact support form](https://fal.ai/dashboard?contact-support=1).
+3. Choose a topic.
+4. Describe the issue.
+
+The form sends your account details with your request, so you do not need to include them.
+
+If you cannot sign in, send an email to [support@fal.ai](mailto:support@fal.ai).
 
 ## Join Our Community
 

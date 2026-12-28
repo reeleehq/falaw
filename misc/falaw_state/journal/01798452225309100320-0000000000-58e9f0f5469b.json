@@ -1,0 +1,15 @@
+{
+  "id": "58e9f0f5469b",
+  "timestamp": 1798452225.3091004,
+  "kind": "note",
+  "text": "refresh: llms-full changed",
+  "tags": [
+    "refresh",
+    "llms-full"
+  ],
+  "suggestion": "",
+  "context": {
+    "diff_preview": "--- llms-full.prev\n+++ llms-full\n@@ -229,7 +229,7 @@\n - [Contact sales](https://fal.ai/contact-sales): Reach the fal sales team\n - [Trust center](https://trust.fal.ai/): Certifications and security posture\n - [Status](https://status.fal.ai): Platform status and incidents\n-- [Support](https://fal.ai/docs/documentation/model-apis/support): Email support@fal.ai, or ask in the [fal Discord](https://discord.gg/fal-ai)\n+- [Support](https://fal.ai/docs/documentation/model-apis/support): Sign in and use the [Contact support form](https://fal.ai/dashboard?contact-support=1). If you can't sign in, email support@fal.ai. You can also ask in the [fal Discord](https://discord.gg/fal-ai)\n - [FAQ](https://fal.ai/docs/documentation/model-apis/faq): Rate limits, charges for failed requests, credit expiry, file storage, and commercial use\n - [Changelog](https://fal.ai/changelog): Platform and model updates\n - [Changelog Markdown](https://fal.ai/changelog.md): The changelog for agents, with every endpoint of each change, the removal schedule, and what each feed field means",
+    "diff_size": 1070
+  }
+}

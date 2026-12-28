@@ -189,10 +189,9 @@ TextToImage().generate.remote(prompt="a sunset")
 
 # fal
 import fal_client
-
-result = fal_client.subscribe(
-    "your-username/text-to-image", arguments={"prompt": "a sunset"}
-)
+result = fal_client.subscribe("your-username/text-to-image", arguments={
+    "prompt": "a sunset"
+})
 ```
 
 ***
@@ -223,19 +222,18 @@ Modal chains image methods (`Image.debian_slim().pip_install(...).apt_install(..
 ```python theme={null}
 # Modal
 image = (
-    modal.Image.debian_slim().apt_install("ffmpeg").pip_install("torch", "diffusers")
+    modal.Image.debian_slim()
+    .apt_install("ffmpeg")
+    .pip_install("torch", "diffusers")
 )
-
 
 # fal (simple)
 class MyApp(fal.App):
     requirements = ["torch", "diffusers"]
 
-
 # fal (Dockerfile)
 import fal
 from fal.container import ContainerImage
-
 
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str("""
@@ -253,10 +251,9 @@ Modal uses named `Volume` objects mounted at specific paths. fal provides `/data
 # Modal
 volume = modal.Volume.from_name("model-cache")
 
-
 @app.cls(volumes={"/cache": volume})
-class MyModel: ...
-
+class MyModel:
+    ...
 
 # fal -- /data is always available, no configuration needed
 class MyModel(fal.App):
