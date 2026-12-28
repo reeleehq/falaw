@@ -74,7 +74,6 @@ import fal_client
 # The client automatically reads FAL_KEY from environment
 # Or you can set it explicitly:
 import os
-
 os.environ["FAL_KEY"] = "your-api-key-here"
 ```
 

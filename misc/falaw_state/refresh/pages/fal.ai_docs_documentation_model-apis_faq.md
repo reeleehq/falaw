@@ -32,7 +32,7 @@ agent:
 
 > Answers to common fal Model APIs questions about rate limits, failed request charges, credit expiry, file storage and URLs, commercial use, and browser calls.
 
-Common questions about using fal. If you can't find the answer here, join our [Discord community](https://discord.gg/fal-ai) or [contact support](mailto:support@fal.ai).
+Common questions about using fal. If you can't find the answer here, join our [Discord community](https://discord.gg/fal-ai) or [contact support](https://fal.ai/docs/documentation/model-apis/support.md).
 
 > [accordion] Is there a rate limit?
 >

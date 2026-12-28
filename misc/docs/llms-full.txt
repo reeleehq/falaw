@@ -229,7 +229,7 @@ fal Serverless runs your own model, pipeline, or HTTP server on the GPU infrastr
 - [Contact sales](https://fal.ai/contact-sales): Reach the fal sales team
 - [Trust center](https://trust.fal.ai/): Certifications and security posture
 - [Status](https://status.fal.ai): Platform status and incidents
-- [Support](https://fal.ai/docs/documentation/model-apis/support): Email support@fal.ai, or ask in the [fal Discord](https://discord.gg/fal-ai)
+- [Support](https://fal.ai/docs/documentation/model-apis/support): Sign in and use the [Contact support form](https://fal.ai/dashboard?contact-support=1). If you can't sign in, email support@fal.ai. You can also ask in the [fal Discord](https://discord.gg/fal-ai)
 - [FAQ](https://fal.ai/docs/documentation/model-apis/faq): Rate limits, charges for failed requests, credit expiry, file storage, and commercial use
 - [Changelog](https://fal.ai/changelog): Platform and model updates
 - [Changelog Markdown](https://fal.ai/changelog.md): The changelog for agents, with every endpoint of each change, the removal schedule, and what each feed field means

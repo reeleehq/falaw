@@ -5965,9 +5965,12 @@ import fal_client
 
 result = fal_client.subscribe(
     "fal-ai/flux/dev",
-    arguments={"prompt": "a cat wearing a hat", "image_size": "landscape_4_3"},
+    arguments={
+        "prompt": "a cat wearing a hat",
+        "image_size": "landscape_4_3"
+    },
     with_logs=True,
-    on_queue_update=lambda status: print(f"Status: {status}"),
+    on_queue_update=lambda status: print(f"Status: {status}")
 )
 
 print(result["images"][0]["url"])
@@ -6223,10 +6226,14 @@ Using a key on the `API` preset:
 ```python theme={null}
 import requests
 
-headers = {"Authorization": "Key YOUR_API_KEY"}
+headers = {
+    "Authorization": "Key YOUR_API_KEY"
+}
 
 response = requests.get(
-    "https://api.fal.ai/v1/models", headers=headers, params={"limit": 10}
+    "https://api.fal.ai/v1/models",
+    headers=headers,
+    params={"limit": 10}
 )
 
 print(response.json())
@@ -7801,10 +7808,10 @@ Its namespaces and methods mirror the CLI so you can automate the same workflows
 from fal.api import SyncServerlessClient
 
 client = SyncServerlessClient(
-    host=None,  # Optional. Override API host
+    host=None,     # Optional. Override API host
     api_key=None,  # Optional. If omitted, read from env/profile
     profile=None,  # Optional. Named profile to use
-    team=None,  # Optional. Team context for runner ops
+    team=None,     # Optional. Team context for runner ops
 )
 ```
 
@@ -7839,10 +7846,8 @@ staging_apps = client.apps.list(environment_name="staging")
 app_runners = client.apps.runners("my-app")
 
 # Optional filters
-recent = client.apps.runners(
-    "my-app", since=datetime.now() - timedelta(hours=1)
-)  # last hour
-running_only = client.apps.runners("my-app", state=["running"])  # by state
+recent = client.apps.runners("my-app", since=datetime.now() - timedelta(hours=1)) # last hour
+running_only = client.apps.runners("my-app", state=["running"])                   # by state
 
 # List runners for an app in a specific environment
 staging_runners = client.apps.runners("my-app", environment_name="staging")
@@ -7855,12 +7860,12 @@ Maps to CLI flags in `fal apps scale`. Any omitted option keeps the current valu
 ```python theme={null}
 client.apps.scale(
     "my-app",
-    keep_alive=300,  # seconds
+    keep_alive=300,            # seconds
     max_multiplexing=1,
     max_concurrency=10,
     min_concurrency=1,
-    request_timeout=600,  # seconds
-    startup_timeout=900,  # seconds
+    request_timeout=600,       # seconds
+    startup_timeout=900,       # seconds
     machine_types=["GPU-H100", "GPU-H200"],
     regions=["us-east-1", "us-west-2"],
     concurrency_buffer=1,
@@ -7905,7 +7910,7 @@ from fal.sdk import KeyScope
 
 # ADMIN keys can manage resources; API keys are limited to app invocation.
 key_id, key_secret = client.keys.create(
-    scope=KeyScope.ADMIN,  # or KeyScope.API
+    scope=KeyScope.ADMIN,          # or KeyScope.API
     description="CI deploy key",
 )
 print(f"Store securely: {key_id}:{key_secret}")  # secret shown only once
@@ -8009,11 +8014,11 @@ client.deploy("my-app")
 client.deploy(
     app_ref="path/to/myfile.py::MyApp",
     app_name="myapp",
-    auth="public",  # "private" | "public"
-    strategy="rolling",  # "recreate" | "rolling"
-    reset_scale=True,  # use previous scaling if False
-    environment_name="staging",  # target environment
-    message="a1b2c3d fix cold-start",  # freeform message for this revision
+    auth="public",                        # "private" | "public"
+    strategy="rolling",                   # "recreate" | "rolling"
+    reset_scale=True,                     # use previous scaling if False
+    environment_name="staging",           # target environment
+    message="a1b2c3d fix cold-start",     # freeform message for this revision
     annotations={"GIT_SHA": "a1b2c3d4"},  # custom key/value pairs for this revision
 )
 ```
@@ -8572,7 +8577,6 @@ pip install fal
 
 ```python theme={null}
 import fal
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -9396,9 +9400,9 @@ from fal.exceptions import catch_gpu_exceptions
 with catch_gpu_exceptions():
     run_inference()
 
-
 @catch_gpu_exceptions()
-def run_inference(): ...
+def run_inference():
+    ...
 ```
 
 > **Inherits from:** `ContextDecorator`
@@ -9551,7 +9555,6 @@ Features:
 
 ```python theme={null}
 from fal.toolkit.pydantic import FalBaseModel, Field, Hidden
-
 
 class Input(FalBaseModel):
     FIELD_ORDERS = ["prompt", "image_url"]
@@ -10313,11 +10316,7 @@ agent:
 > API reference for fal.toolkit.image.nsfw_filter
 
 ```python theme={null}
-from fal.toolkit.image.nsfw_filter import (
-    NSFWImageDetectionInput,
-    NSFWImageDetectionOutput,
-    run_nsfw_estimation,
-)
+from fal.toolkit.image.nsfw_filter import NSFWImageDetectionInput, NSFWImageDetectionOutput, run_nsfw_estimation
 ```
 
 ## Classes
@@ -11154,7 +11153,6 @@ Example:
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field, Hidden, ImageField
 
-
 class TextToImageInput(FalBaseModel):
     FIELD_ORDERS = ["prompt", "negative_prompt", "image_size"]
 
@@ -11165,7 +11163,6 @@ class TextToImageInput(FalBaseModel):
     # Hidden from playground but accessible via API
     debug_mode: bool = Hidden(Field(default=False))
     internal_seed: int = Hidden(Field(default=-1))
-
 
 class ImageToImageInput(FalBaseModel):
     image_url: str = ImageField(description="Input image")
@@ -11271,7 +11268,6 @@ RUN pip install -r requirements.txt
 COPY src/ ./src/
 """
 
-
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str(dockerfile_str)
 ```
@@ -11286,7 +11282,7 @@ You can now skip retries for specific conditions using the `skip_retry_condition
 
 ```python theme={null}
 class MyApp(fal.App):
-    skip_retry_conditions = ["timeout"]  # This app won't retry on timeout
+    skip_retry_conditions=["timeout"]  # This app won't retry on timeout
     ...
 ```
 
@@ -12003,7 +11999,7 @@ print(f"GPU count: {torch.cuda.device_count()}")
 
 if torch.cuda.is_available():
     # Create large tensors on GPU
-    device = torch.device("cuda")
+    device = torch.device('cuda')
 
     # Simple matrix multiplication test
     print("Running GPU compute test...")
@@ -13730,7 +13726,6 @@ GPU/CPU instance type for your runners.
 class MyApp(fal.App):
     machine_type = "GPU-A100"
 
-
 # With fallback options (tried in order)
 class MyApp(fal.App):
     machine_type = ["GPU-H100", "GPU-A100"]
@@ -13823,7 +13818,6 @@ You can set scaling parameters in three ways.
 
 ```python theme={null}
 import fal
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -13975,10 +13969,8 @@ Use the `health_check` keyword argument in the `@fal.endpoint()` decorator to de
 import fal
 from pydantic import BaseModel
 
-
 class HealthResponse(BaseModel):
     status: str
-
 
 class MyApp(fal.App):
     def setup(self):
@@ -14238,14 +14230,11 @@ You write a Python class that inherits from `fal.App`. This class declares what 
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
 
-
 class Output(BaseModel):
     result: str
-
 
 class MyApp(fal.App):
     machine_type = "GPU-H100"
@@ -14253,7 +14242,6 @@ class MyApp(fal.App):
 
     def setup(self):
         from transformers import pipeline
-
         self.pipe = pipeline("text-generation", model="gpt2", device="cuda")
 
     @fal.endpoint("/")
@@ -14283,10 +14271,8 @@ import fal
 
 CONFIG = {"api_key": os.environ["MY_API_KEY"]}
 
-
 def helper(x):
     import torch
-
     return torch.tensor(x)
 ```
 
@@ -14303,17 +14289,15 @@ import fal
 
 CONFIG = {"model_name": "stabilityai/sdxl-base"}
 
-
 class MyApp(fal.App):
     machine_type = "GPU-A100"
     requirements = ["torch", "diffusers"]
 
     def setup(self):
         from diffusers import StableDiffusionXLPipeline
-
-        self.pipe = StableDiffusionXLPipeline.from_pretrained(CONFIG["model_name"]).to(
-            "cuda"
-        )
+        self.pipe = StableDiffusionXLPipeline.from_pretrained(
+            CONFIG["model_name"]
+        ).to("cuda")
 
     @fal.endpoint("/")
     def generate(self, input: dict) -> dict:
@@ -14392,7 +14376,6 @@ Because `teardown()` only runs once in-flight requests complete, it may be skipp
 ```python theme={null}
 import threading
 import fal
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -14914,7 +14897,6 @@ When you need full control over the environment, use a Dockerfile. This is the r
 ```python theme={null}
 from fal.container import ContainerImage
 
-
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str("""
         FROM pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
@@ -15274,7 +15256,11 @@ There are 3 ways to speed up downloads:
   os.environ["HF_XET_CHUNK_CACHE_SIZE_BYTES"] = "1000000000000"
   os.environ["HF_XET_NUM_CONCURRENT_RANGE_GETS"] = "32"
 
-  snapshot_download(repo_id=model_id, local_dir=model_dir, max_workers=32)
+  snapshot_download(
+      repo_id=model_id,
+      local_dir=model_dir,
+      max_workers=32
+  )
   ```
 
 * Download many models in parallel: when downloading multiple models, it helps to start a separate Fal run for each one. The different source IP address reduces the risk of rate limiting.
@@ -15368,14 +15354,11 @@ At minimum, an endpoint is a method on your `fal.App` class decorated with `@fal
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
 
-
 class Output(BaseModel):
     text: str
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -15394,10 +15377,12 @@ You can define multiple endpoints on the same app at different paths. Callers re
 ```python theme={null}
 class MyApp(fal.App):
     @fal.endpoint("/")
-    def generate(self, input: GenerateInput) -> GenerateOutput: ...
+    def generate(self, input: GenerateInput) -> GenerateOutput:
+        ...
 
     @fal.endpoint("/enhance")
-    def enhance(self, input: EnhanceInput) -> EnhanceOutput: ...
+    def enhance(self, input: EnhanceInput) -> EnhanceOutput:
+        ...
 ```
 
 ## What's in This Section
@@ -15451,7 +15436,6 @@ These platform variables are separate from your own [secrets](https://fal.ai/doc
 import os
 import fal
 
-
 class MyApp(fal.App):
     def setup(self):
         app_name = os.getenv("FAL_APP_NAME")
@@ -15474,17 +15458,15 @@ import fal
 import fal_client
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
     def run(self, input: Input):
-        result = fal_client.subscribe(
-            "fal-ai/flux/schnell", arguments={"prompt": input.prompt}
-        )
+        result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+            "prompt": input.prompt
+        })
         return result
 ```
 
@@ -15517,7 +15499,6 @@ import logging
 
 import fal
 
-
 class MyApp(fal.App):
     def setup(self):
         self.logger = logging.getLogger(os.getenv("FAL_APP_NAME", "app"))
@@ -15540,7 +15521,6 @@ fal sets this variable at each stage of the [runner lifecycle](https://fal.ai/do
 import os
 
 import fal
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -15568,7 +15548,6 @@ fal sets `HF_HOME` to a path on the [persistent /data filesystem](https://fal.ai
 ```python theme={null}
 import fal
 from transformers import AutoModel
-
 
 class MyApp(fal.App):
     def setup(self):
@@ -15633,15 +15612,18 @@ The `requirements` attribute in your `fal.App` class is where you specify the Py
 ```python theme={null}
 import fal
 
-
 class MyModel(fal.App):
     machine_type = "GPU-A100"
-
-    requirements = ["torch==2.4.0", "transformers", "diffusers", "accelerate"]
-
+    
+    requirements = [
+        "torch==2.4.0",
+        "transformers",
+        "diffusers",
+        "accelerate"
+    ]
+    
     def setup(self):
         import torch
-
         ...
 ```
 
@@ -15740,7 +15722,6 @@ fal secrets set PYPI_TOKEN=your-token-here
 
 ```python theme={null}
 import fal
-
 
 class MyApp(fal.App):
     requirements = [
@@ -15908,7 +15889,6 @@ When you need different wheels for different Python versions or platforms, use a
 ```python theme={null}
 def get_package_wheel():
     import sys
-
     wheels = {
         10: "https://example.com/wheels/mypackage-1.0.0-cp310-cp310-linux_x86_64.whl",
         11: "https://example.com/wheels/mypackage-1.0.0-cp311-cp311-linux_x86_64.whl",
@@ -15939,7 +15919,6 @@ The option requires the `uv` resolver, which `fal.App` uses by default:
 ```python theme={null}
 import fal
 
-
 class MyModel(fal.App, compile_bytecode=True):
     requirements = ["transformers==4.51.3"]
 ```
@@ -15954,7 +15933,6 @@ class MyModel(fal.App, compile_bytecode=True):
 )
 def package_version():
     import transformers
-
     return transformers.__version__
 ```
 
@@ -16042,17 +16020,14 @@ import fal
 from pydantic import BaseModel, Field
 from fal.toolkit import Image
 
-
 class Input(BaseModel):
     prompt: str = Field(
         description="The prompt to generate an image from",
         examples=["A beautiful image of a cat"],
     )
 
-
 class Output(BaseModel):
     image: Image
-
 
 class MyApp(fal.App):
     keep_alive = 300
@@ -16401,7 +16376,6 @@ Create a file called `hello_world.py` with this simple app:
 
 ```python theme={null}
 import fal
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -16836,7 +16810,6 @@ For the best experience defining inputs and outputs, use `FalBaseModel` from the
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field, Hidden
 
-
 class TextToImageInput(FalBaseModel):
     FIELD_ORDERS = ["prompt", "negative_prompt", "image_size"]
 
@@ -16858,14 +16831,12 @@ This is particularly useful when you have a base model with common fields that m
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field, ImageField
 
-
 # Base model with common fields
 class BaseTextInput(FalBaseModel):
     FIELD_ORDERS = ["prompt", "negative_prompt"]
 
     prompt: str = Field(description="Text prompt")
     negative_prompt: str = Field(default="", description="What to avoid")
-
 
 # Extended model for image-to-image
 class ImageToImageInput(BaseTextInput):
@@ -16874,7 +16845,6 @@ class ImageToImageInput(BaseTextInput):
 
     image_url: str = ImageField(description="Input image")
     strength: float = Field(default=0.8, description="How much to transform")
-
 
 # With FIELD_ORDERS, schema shows: prompt, negative_prompt, image_url, strength
 ```
@@ -16893,7 +16863,6 @@ Use `Hidden()` to wrap any field that should be available via API but hidden fro
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field, Hidden
-
 
 class MyInput(FalBaseModel):
     prompt: str = Field(description="User prompt")
@@ -16916,7 +16885,6 @@ For better playground rendering, use the specialized field helpers instead of pl
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, ImageField, AudioField
-
 
 class MyInput(FalBaseModel):
     # Renders as image upload in playground
@@ -16969,13 +16937,11 @@ import fal
 from fal.toolkit import download_file
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     file_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -16989,7 +16955,6 @@ Alternatively if that naming convention is not suitable, you can use the `FileFi
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, FileField
-
 
 class MyInput(FalBaseModel):
     document: str = FileField(description="Upload a document")
@@ -17021,7 +16986,6 @@ Use the `File` type from `fal.toolkit` in your output schema. The Playground ren
 from fal.toolkit import File
 from pydantic import BaseModel
 
-
 class MyOutput(BaseModel):
     file: File
 ```
@@ -17050,13 +17014,11 @@ import fal
 from pydantic import BaseModel
 from fal.toolkit import download_file
 
-
 class MyInput(BaseModel):
     image_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -17070,7 +17032,6 @@ Alternatively if that naming convention is not suitable, you can use the `ImageF
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, ImageField
-
 
 class MyInput(FalBaseModel):
     photo: str = ImageField(description="Upload a photo")
@@ -17101,7 +17062,6 @@ Use the `Image` type in your output schema. The Playground renders it as an imag
 ```python theme={null}
 from fal.toolkit import Image
 from pydantic import BaseModel
-
 
 class MyOutput(BaseModel):
     image: Image
@@ -17134,16 +17094,13 @@ from typing import List
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     prompt: str
     num_images: int = 1
 
-
 class MyOutput(BaseModel):
     images: List[Image]
     has_nsfw_concepts: List[bool]
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -17187,7 +17144,6 @@ Use `image_urls` suffix to render a dataset of images in the playground.
 from typing import List
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     image_urls: List[str]
 ```
@@ -17201,13 +17157,11 @@ import fal
 from fal.toolkit import download_file
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     audio_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -17221,7 +17175,6 @@ Alternatively if that naming convention is not suitable, you can use the `AudioF
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, AudioField
-
 
 class MyInput(FalBaseModel):
     voice_sample: str = AudioField(description="Upload a voice sample")
@@ -17253,7 +17206,6 @@ Use the `Audio` type in your output schema. The Playground renders it as an audi
 from fal.toolkit import Audio
 from pydantic import BaseModel
 
-
 class MyOutput(BaseModel):
     audio: Audio
 ```
@@ -17282,7 +17234,6 @@ from typing import List
 from fal.toolkit import Audio
 from pydantic import BaseModel
 
-
 class MyOutput(BaseModel):
     audios: List[Audio]
 ```
@@ -17297,7 +17248,6 @@ Use `audio_urls` suffix to render a dataset of audios in the playground.
 from typing import List
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     audio_urls: List[str]
 ```
@@ -17311,13 +17261,11 @@ import fal
 from fal.toolkit import download_file
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     video_url: str
 
-
-class MyOutput(BaseModel): ...
-
+class MyOutput(BaseModel):
+    ...
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -17331,7 +17279,6 @@ Alternatively if that naming convention is not suitable, you can use the `VideoF
 
 ```python theme={null}
 from fal.toolkit import FalBaseModel, VideoField
-
 
 class MyInput(FalBaseModel):
     clip: str = VideoField(description="Upload a video clip")
@@ -17363,7 +17310,6 @@ Use the `Video` type in your output schema. The Playground renders it as a video
 from fal.toolkit import Video
 from pydantic import BaseModel
 
-
 class MyOutput(BaseModel):
     video: Video
 ```
@@ -17392,7 +17338,6 @@ from typing import List
 from fal.toolkit import Video
 from pydantic import BaseModel
 
-
 class MyOutput(BaseModel):
     videos: List[Video]
 ```
@@ -17407,7 +17352,6 @@ Use `video_urls` suffix to render a dataset of videos in the playground.
 from typing import List
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     video_urls: List[str]
 ```
@@ -17418,7 +17362,6 @@ Name your field with a `mask_image_url` or `mask_url` suffix (or prefix) and the
 
 ```python theme={null}
 from pydantic import BaseModel
-
 
 class InpaintInput(BaseModel):
     image_url: str
@@ -17436,12 +17379,10 @@ If your input uses a Pydantic model named `RGBColor` with `r`, `g`, `b` integer 
 from pydantic import BaseModel, Field
 from typing import List
 
-
 class RGBColor(BaseModel):
     r: int = Field(ge=0, le=255)
     g: int = Field(ge=0, le=255)
     b: int = Field(ge=0, le=255)
-
 
 class MyInput(BaseModel):
     background_color: RGBColor = RGBColor(r=255, g=255, b=255)
@@ -17461,10 +17402,8 @@ import fal
 from fal.toolkit import ImageSizeInput, get_image_size
 from pydantic import BaseModel
 
-
 class MyInput(BaseModel):
     image_size: ImageSizeInput = "square_hd"
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -17483,7 +17422,6 @@ Name your field with a `face_image_url` suffix and the Playground renders a came
 ```python theme={null}
 from pydantic import BaseModel
 
-
 class FaceSwapInput(BaseModel):
     face_image_url: str
     target_image_url: str
@@ -17496,12 +17434,11 @@ Use `ui.field = "camera_control"` or name your field ending with `advanced_camer
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field
 
-
 class VideoInput(FalBaseModel):
     prompt: str
     camera_control: dict = Field(
         default={"movement_type": "default", "movement_value": 0},
-        json_schema_extra={"ui": {"field": "camera_control"}},
+        json_schema_extra={"ui": {"field": "camera_control"}}
     )
 ```
 
@@ -17511,7 +17448,6 @@ Name your field with a `model_url` suffix and the Playground renders a 3D model 
 
 ```python theme={null}
 from pydantic import BaseModel
-
 
 class TextureInput(BaseModel):
     model_url: str
@@ -17525,7 +17461,6 @@ Name your field with a `data_url` or `archive_url` suffix to render a dataset up
 ```python theme={null}
 from pydantic import BaseModel
 
-
 class TrainingInput(BaseModel):
     training_data_url: str
     trigger_word: str
@@ -17538,7 +17473,6 @@ Fields ending in `model_name` automatically render as a preset selector. The Pla
 ```python theme={null}
 from pydantic import BaseModel, Field
 
-
 class MyInput(BaseModel):
     model_name: str = Field(
         default="stabilityai/stable-diffusion-xl-base-1.0",
@@ -17546,7 +17480,7 @@ class MyInput(BaseModel):
             "stabilityai/stable-diffusion-xl-base-1.0",
             "runwayml/stable-diffusion-v1-5",
             "black-forest-labs/FLUX.1-dev",
-        ],
+        ]
     )
 ```
 
@@ -17564,21 +17498,17 @@ import numpy as np
 from pydantic import BaseModel
 from fal.toolkit import File
 
-
 class DepthInput(BaseModel):
     image_url: str
 
-
 class DepthOutput(BaseModel):
     depth_map: File
-
 
 class DepthApp(fal.App):
     machine_type = "GPU-A100"
 
     def setup(self):
         import cv2
-
         self.cv2 = cv2
 
     @fal.endpoint("/")
@@ -17620,14 +17550,11 @@ import fal
 from pydantic import BaseModel
 from fal.toolkit import File
 
-
 class MeshInput(BaseModel):
     image_url: str
 
-
 class MeshOutput(BaseModel):
     mesh: File
-
 
 class MeshApp(fal.App):
     machine_type = "GPU-A100"
@@ -17703,7 +17630,6 @@ class MyInput(BaseModel):
 ```python theme={null}
 from typing import Literal
 
-
 class MyInput(BaseModel):
     scheduler: Literal["euler", "ddim", "dpm++"] = "euler"
     image_size: Literal["square_hd", "landscape_16_9", "portrait_4_3"] = "square_hd"
@@ -17717,7 +17643,6 @@ If a field currently has one allowed value but will gain more options later, add
 from typing import Literal
 
 from fal.toolkit import FalBaseModel, Field
-
 
 class MyInput(FalBaseModel):
     example_field: Literal["value1"] = Field(
@@ -17741,11 +17666,11 @@ class MyInput(BaseModel):
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field
 
-
 class MyInput(FalBaseModel):
     prompt: str = Field(description="This automatically renders as textarea")
     system_message: str = Field(
-        default="", json_schema_extra={"ui": {"field": "textarea"}}
+        default="",
+        json_schema_extra={"ui": {"field": "textarea"}}
     )
 ```
 
@@ -17753,7 +17678,6 @@ class MyInput(FalBaseModel):
 
 ```python theme={null}
 from typing import List, Literal
-
 
 class MyInput(BaseModel):
     styles: List[Literal["photorealistic", "anime", "oil-painting", "watercolor"]] = []
@@ -17766,25 +17690,31 @@ You can control Playground behavior with `json_schema_extra` metadata on any fie
 ```python theme={null}
 from fal.toolkit import FalBaseModel, Field
 
-
 class MyInput(FalBaseModel):
     prompt: str = Field(description="Main prompt")
 
     # Override the widget type
-    notes: str = Field(default="", json_schema_extra={"ui": {"field": "textarea"}})
+    notes: str = Field(
+        default="",
+        json_schema_extra={"ui": {"field": "textarea"}}
+    )
 
     # Show helper text below the field
     lora_url: str = Field(
         default="",
-        json_schema_extra={"ui": {"hint": "Paste a HuggingFace or Civitai URL"}},
+        json_schema_extra={"ui": {"hint": "Paste a HuggingFace or Civitai URL"}}
     )
 
     # Mark as read-only in Playground (API-only parameter)
-    internal_config: str = Field(default="", json_schema_extra={"ui": {"frozen": True}})
+    internal_config: str = Field(
+        default="",
+        json_schema_extra={"ui": {"frozen": True}}
+    )
 
     # Force field into the main form (not "Additional Settings")
     negative_prompt: str = Field(
-        default="", json_schema_extra={"ui": {"important": True}}
+        default="",
+        json_schema_extra={"ui": {"important": True}}
     )
 ```
 
@@ -17804,10 +17734,8 @@ Add `ui.compare_with` to an output field to show the result next to the input in
 from pydantic import BaseModel, Field
 from fal.toolkit import Video
 
-
 class EnhanceInput(BaseModel):
     video_url: str = Field(description="Clip to enhance")
-
 
 class EnhanceOutput(BaseModel):
     video: Video = Field(json_schema_extra={"ui": {"compare_with": "video_url"}})
@@ -17946,7 +17874,8 @@ For `fal.function`, pass the same option to the decorator:
 
 ```python theme={null}
 @fal.function(requirements=[".[extra]"], requirements_context_dir="../projects/foo")
-def predict(input: MyInput) -> MyOutput: ...
+def predict(input: MyInput) -> MyOutput:
+    ...
 ```
 
 When using `pyproject.toml` app configuration, set the same fields on the app entry:
@@ -18124,7 +18053,6 @@ The `local_python_modules` attribute ships a Python module alongside your app by
 ```python theme={null}
 from mymodule import myfunction
 
-
 class MyApp(fal.App):
     local_python_modules = ["mymodule"]
 
@@ -18143,7 +18071,6 @@ Use `clone_repository` to pull code from a Git repository at runner startup. The
 ```python theme={null}
 from fal.toolkit import clone_repository
 
-
 class MyApp(fal.App):
     def setup(self):
         path = clone_repository(
@@ -18153,7 +18080,6 @@ class MyApp(fal.App):
         )
 
         import myproject
-
         ...
 ```
 
@@ -18169,7 +18095,6 @@ import os
 
 import fal
 from fal.toolkit import clone_repository
-
 
 class MyApp(fal.App):
     def setup(self):
@@ -18261,10 +18186,8 @@ Apps with `max_multiplexing > 1` return no request logs, even to the owner. Conc
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -18298,7 +18221,6 @@ For quick debugging, `print()` is the simplest approach. Both `stdout` and `stde
 ```python theme={null}
 import fal
 import sys
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -18454,15 +18376,12 @@ import os
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyApp(fal.App):
     def setup(self):
         import huggingface_hub
-
         huggingface_hub.login(token=os.getenv("HF_TOKEN"))
         self.pipe = load_gated_model()
 
@@ -18486,10 +18405,8 @@ import fal
 from openai import OpenAI
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyApp(fal.App):
     # Only OPENAI_API_KEY and HF_TOKEN are injected; all other
@@ -18535,9 +18452,10 @@ Instead, use the `${}` substitution syntax in your `requirements` list. fal repl
 ```python theme={null}
 import fal
 
-
 class MyApp(fal.App):
-    requirements = ["git+https://${GITHUB_TOKEN}@github.com/myorg/private-package"]
+    requirements = [
+        "git+https://${GITHUB_TOKEN}@github.com/myorg/private-package"
+    ]
 ```
 
 This is the only way to use secrets during dependency installation. The substitution happens server-side before pip runs, and the token is not stored in the final image.
@@ -18810,14 +18728,11 @@ RUN pip install --no-cache-dir fal requests
 
 SERVER_PORT = 8000
 
-
 class GenerateRequest(BaseModel):
     prompt: str = Field(description="Text prompt")
 
-
 class GenerateResponse(BaseModel):
     image: Image
-
 
 class MyServerProxy(fal.App, keep_alive=300, max_concurrency=1):
     machine_type = "GPU-A100"
@@ -19084,10 +18999,9 @@ TextToImage().generate.remote(prompt="a sunset")
 
 # fal
 import fal_client
-
-result = fal_client.subscribe(
-    "your-username/text-to-image", arguments={"prompt": "a sunset"}
-)
+result = fal_client.subscribe("your-username/text-to-image", arguments={
+    "prompt": "a sunset"
+})
 ```
 
 ***
@@ -19118,19 +19032,18 @@ Modal chains image methods (`Image.debian_slim().pip_install(...).apt_install(..
 ```python theme={null}
 # Modal
 image = (
-    modal.Image.debian_slim().apt_install("ffmpeg").pip_install("torch", "diffusers")
+    modal.Image.debian_slim()
+    .apt_install("ffmpeg")
+    .pip_install("torch", "diffusers")
 )
-
 
 # fal (simple)
 class MyApp(fal.App):
     requirements = ["torch", "diffusers"]
 
-
 # fal (Dockerfile)
 import fal
 from fal.container import ContainerImage
-
 
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str("""
@@ -19148,10 +19061,9 @@ Modal uses named `Volume` objects mounted at specific paths. fal provides `/data
 # Modal
 volume = modal.Volume.from_name("model-cache")
 
-
 @app.cls(volumes={"/cache": volume})
-class MyModel: ...
-
+class MyModel:
+    ...
 
 # fal -- /data is always available, no configuration needed
 class MyModel(fal.App):
@@ -19473,9 +19385,9 @@ Call the deployed app:
 ```python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "<your-username>/my-app", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("<your-username>/my-app", arguments={
+    "prompt": "a sunset over mountains"
+})
 print(result["image"]["url"])
 ```
 
@@ -19784,7 +19696,6 @@ class MyApp(fal.App):
 ```python theme={null}
 from fal.container import ContainerImage
 
-
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str("""
         FROM pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
@@ -19800,11 +19711,9 @@ RunPod offers three approaches for model weights: Hugging Face cache, baked into
 ```python theme={null}
 def setup(self):
     import os
-
     os.environ["HF_HOME"] = "/data/.cache/huggingface"
 
     from diffusers import StableDiffusionXLPipeline
-
     self.model = StableDiffusionXLPipeline.from_pretrained(
         "stabilityai/stable-diffusion-xl-base-1.0"
     ).to("cuda")
@@ -19936,12 +19845,10 @@ import fal
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
     width: int = 1024
     height: int = 1024
-
 
 class ImageGenStandard(fal.App):
     machine_type = "GPU-A100"
@@ -19949,7 +19856,6 @@ class ImageGenStandard(fal.App):
     def setup(self):
         from diffusers import StableDiffusionXLPipeline
         import torch
-
         self.pipe = StableDiffusionXLPipeline.from_pretrained(
             "stabilityai/stable-diffusion-xl-base-1.0",
             torch_dtype=torch.float16,
@@ -19957,9 +19863,9 @@ class ImageGenStandard(fal.App):
 
     @fal.endpoint("/")
     def generate(self, input: Input) -> dict:
-        image = self.pipe(input.prompt, width=input.width, height=input.height).images[
-            0
-        ]
+        image = self.pipe(
+            input.prompt, width=input.width, height=input.height
+        ).images[0]
         return {"image": Image.from_pil(image)}
 ```
 
@@ -19969,12 +19875,10 @@ import fal
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class HighResInput(BaseModel):
     prompt: str
     width: int = 2048
     height: int = 2048
-
 
 class ImageGenHighRes(fal.App):
     machine_type = "GPU-H100"
@@ -19982,7 +19886,6 @@ class ImageGenHighRes(fal.App):
     def setup(self):
         from diffusers import StableDiffusionXLPipeline
         import torch
-
         self.pipe = StableDiffusionXLPipeline.from_pretrained(
             "stabilityai/stable-diffusion-xl-base-1.0",
             torch_dtype=torch.float16,
@@ -19990,9 +19893,9 @@ class ImageGenHighRes(fal.App):
 
     @fal.endpoint("/")
     def generate(self, input: HighResInput) -> dict:
-        image = self.pipe(input.prompt, width=input.width, height=input.height).images[
-            0
-        ]
+        image = self.pipe(
+            input.prompt, width=input.width, height=input.height
+        ).images[0]
         return {"image": Image.from_pil(image)}
 ```
 
@@ -20013,12 +19916,10 @@ from pydantic import BaseModel
 
 STANDARD_THRESHOLD = 1024 * 1024  # 1 megapixel
 
-
 class Input(BaseModel):
     prompt: str
     width: int = 1024
     height: int = 1024
-
 
 class ImageRouter(fal.App):
     machine_type = "S"  # Lightweight CPU -- just routing, no GPU needed
@@ -20033,14 +19934,11 @@ class ImageRouter(fal.App):
         else:
             app_id = "your-username/image-gen-highres"
 
-        result = fal_client.subscribe(
-            app_id,
-            arguments={
-                "prompt": input.prompt,
-                "width": input.width,
-                "height": input.height,
-            },
-        )
+        result = fal_client.subscribe(app_id, arguments={
+            "prompt": input.prompt,
+            "width": input.width,
+            "height": input.height,
+        })
 
         return result
 ```
@@ -20063,10 +19961,8 @@ import fal_client
 import random
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class ABTestRouter(fal.App):
     machine_type = "S"
@@ -20080,12 +19976,9 @@ class ABTestRouter(fal.App):
         else:
             app_id = "your-username/model-v2"
 
-        result = fal_client.subscribe(
-            app_id,
-            arguments={
-                "prompt": input.prompt,
-            },
-        )
+        result = fal_client.subscribe(app_id, arguments={
+            "prompt": input.prompt,
+        })
 
         # Include which version was used in the response
         result["model_version"] = app_id
@@ -20103,10 +19996,8 @@ import fal
 import fal_client
 from pydantic import BaseModel
 
-
 class PipelineInput(BaseModel):
     image_url: str
-
 
 class PipelineRouter(fal.App):
     machine_type = "S"
@@ -20116,12 +20007,14 @@ class PipelineRouter(fal.App):
     def run_pipeline(self, input: PipelineInput) -> dict:
         # Step 1: Upscale
         upscaled = fal_client.subscribe(
-            "fal-ai/esrgan", arguments={"image_url": input.image_url, "scale": 4}
+            "fal-ai/esrgan",
+            arguments={"image_url": input.image_url, "scale": 4}
         )
 
         # Step 2: Remove background
         result = fal_client.subscribe(
-            "fal-ai/birefnet", arguments={"image_url": upscaled["image"]["url"]}
+            "fal-ai/birefnet",
+            arguments={"image_url": upscaled["image"]["url"]}
         )
 
         return result
@@ -20286,22 +20179,20 @@ import os
 import boto3
 import base64
 
-
 def get_ecr_token(region: str) -> str:
     ecr_client = boto3.client(
-        "ecr",
+        'ecr',
         aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
         aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
-        region_name=region,
+        region_name=region
     )
     response = ecr_client.get_authorization_token()
-    auth_data = response["authorizationData"][0]
-    token = auth_data["authorizationToken"]
+    auth_data = response['authorizationData'][0]
+    token = auth_data['authorizationToken']
     # Decode from base64, format is "AWS:password"
-    decoded_token = base64.b64decode(token).decode("utf-8")
-    _, password = decoded_token.split(":", 1)
+    decoded_token = base64.b64decode(token).decode('utf-8')
+    _, password = decoded_token.split(':', 1)
     return password
-
 
 class MyModel(fal.App):
     image = fal.container.ContainerImage.from_dockerfile_str(
@@ -20495,7 +20386,8 @@ A realtime client can send inputs faster than the app processes them. Examples a
 
 ```python theme={null}
 @fal.realtime("/realtime", buffering=2)
-def generate_rt(self, input: Input) -> Output: ...
+def generate_rt(self, input: Input) -> Output:
+    ...
 ```
 
 * A unary endpoint receives one input and returns one output, like `generate_rt` above. It keeps at most `buffering` unprocessed inputs for each connection. When the input buffer is full, a new input replaces the oldest input. The app always works on recent inputs. Without `buffering`, the app keeps every input and processes the inputs in order.
@@ -20528,13 +20420,11 @@ with fal_client.realtime("your-username/your-app-name") as connection:
 import asyncio
 import fal_client
 
-
 async def main():
     async with fal_client.realtime_async("your-username/your-app-name") as connection:
         await connection.send({"prompt": "Hello, world!"})
         result = await connection.recv()
         print(result)
-
 
 asyncio.run(main())
 ```
@@ -20559,16 +20449,12 @@ with fal_client.ws_connect("your-username/your-app-name", path="/echo") as ws:
 import asyncio
 import fal_client
 
-
 async def main():
-    async with fal_client.ws_connect_async(
-        "your-username/your-app-name", path="/echo"
-    ) as ws:
+    async with fal_client.ws_connect_async("your-username/your-app-name", path="/echo") as ws:
         await ws.send("Hello, world!")
         for _ in range(3):
             message = await ws.recv()
             print(message)
-
 
 asyncio.run(main())
 ```
@@ -20592,7 +20478,8 @@ The low-level pattern uses a bidirectional `@fal.realtime("/realtime")` endpoint
 @fal.realtime("/realtime", buffering=5)
 async def webrtc(
     self, inputs: AsyncIterator[RealtimeInput]
-) -> AsyncIterator[RealtimeOutput]: ...
+) -> AsyncIterator[RealtimeOutput]:
+    ...
 ```
 
 For new apps, use the experimental [fal WMA (World Model Accelerator)](https://fal.ai/docs/documentation/development/wma.md). It handles the signaling, ICE, tracks, and frame pacing for you. The examples below use WMA instead of this low-level pattern.
@@ -20664,10 +20551,8 @@ Request headers are per-request context, complementing [environment variables](h
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -20706,10 +20591,8 @@ Attach the request ID to Sentry events so you can find the exact fal request tha
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -20717,17 +20600,13 @@ class MyApp(fal.App):
 
     def setup(self):
         import sentry_sdk
-
         sentry_sdk.init(dsn="https://your-sentry-dsn")
         self.model = load_model()
 
     @fal.endpoint("/")
     def generate(self, input: Input) -> dict:
         import sentry_sdk
-
-        sentry_sdk.set_tag(
-            "fal_request_id", self.current_request.headers.get("x-fal-request-id")
-        )
+        sentry_sdk.set_tag("fal_request_id", self.current_request.headers.get("x-fal-request-id"))
         return {"image": self.model(input.prompt)}
 ```
 
@@ -20742,10 +20621,8 @@ from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -20769,18 +20646,18 @@ Callers can pass custom headers that are forwarded to your app:
 
 ```python theme={null}
 # Caller passes a custom header
-result = fal_client.subscribe(
-    "your-user/your-app",
-    arguments={"prompt": "a sunset"},
-    headers={"X-My-Trace-Id": "abc-123", "X-My-User-Tier": "premium"},
-)
+result = fal_client.subscribe("your-user/your-app", arguments={
+    "prompt": "a sunset"
+}, headers={
+    "X-My-Trace-Id": "abc-123",
+    "X-My-User-Tier": "premium"
+})
 ```
 
 ```python theme={null}
 # Your app reads it
 class Input(BaseModel):
     prompt: str
-
 
 @fal.endpoint("/")
 def generate(self, input: Input) -> dict:
@@ -20950,19 +20827,15 @@ class StreamingSDXLApp(fal.App):
             # Convert to base64 data URI
             buffer = BytesIO()
             image.save(buffer, format="JPEG", quality=70)
-            data_uri = (
-                f"data:image/jpeg;base64,{base64.b64encode(buffer.getvalue()).decode()}"
-            )
+            data_uri = f"data:image/jpeg;base64,{base64.b64encode(buffer.getvalue()).decode()}"
 
             # Stream the image in the format the playground expects
-            event_queue.put(
-                {
-                    "image": {
-                        "url": data_uri,
-                        "content_type": "image/jpeg",
-                    }
+            event_queue.put({
+                "image": {
+                    "url": data_uri,
+                    "content_type": "image/jpeg",
                 }
-            )
+            })
 
             return callback_kwargs
 
@@ -20988,14 +20861,12 @@ class StreamingSDXLApp(fal.App):
                 data_uri = f"data:image/jpeg;base64,{base64.b64encode(buffer.getvalue()).decode()}"
 
                 # Send final result in the same format
-                event_queue.put(
-                    {
-                        "image": {
-                            "url": data_uri,
-                            "content_type": "image/jpeg",
-                        }
+                event_queue.put({
+                    "image": {
+                        "url": data_uri,
+                        "content_type": "image/jpeg",
                     }
-                )
+                })
                 event_queue.put(None)  # Signal completion
 
             # Run pipeline in background thread
@@ -21185,11 +21056,9 @@ Now you can write comprehensive tests for this app:
 ```python theme={null}
 def test_myapp():
     with fal.app.AppClient.connect(MyApp) as client:
-        result = client.generate_image(
-            {"prompt": "A cat holding a sign that says hello world"}
-        )
+        result = client.generate_image({"prompt": "A cat holding a sign that says hello world"})
         assert result is not None
-        assert hasattr(result, "url")
+        assert hasattr(result, 'url')
 ```
 
 ## Running locally with `fal run --local`
@@ -21273,14 +21142,11 @@ RUN apt-get update && apt-get install -y ffmpeg curl && rm -rf /var/lib/apt/list
 RUN pip install --no-cache-dir diffusers transformers accelerate
 """
 
-
 class Input(BaseModel):
     prompt: str = Field(description="The prompt to generate an image from.")
 
-
 class Output(BaseModel):
     image: Image
-
 
 class MyApp(fal.App):
     machine_type = "GPU-A100"
@@ -21342,7 +21208,6 @@ RUN pip install -r requirements.txt
 COPY src/ ./src/
 """
 
-
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str(dockerfile_str)
 ```
@@ -21351,7 +21216,8 @@ You can customize the build context directory for monorepos or shared code:
 
 ```python theme={null}
 image = ContainerImage.from_dockerfile_str(
-    dockerfile_str, context_dir=Path(__file__).parent / "docker_context"
+    dockerfile_str,
+    context_dir=Path(__file__).parent / "docker_context"
 )
 ```
 
@@ -21383,13 +21249,13 @@ Create a `.dockerignore` file in your project to exclude files from the build co
 
 ```python theme={null}
 # Inline patterns
-image = ContainerImage.from_dockerfile_str(
-    dockerfile_str, dockerignore=[".git", "*.pyc", "__pycache__", ".env", "data/"]
-)
+image = ContainerImage.from_dockerfile_str(dockerfile_str, dockerignore=[
+    ".git", "*.pyc", "__pycache__", ".env", "data/"
+])
 
 # Or reference an external file
-image = ContainerImage.from_dockerfile_str(
-    dockerfile_str, dockerignore_path=".dockerignore"
+image = ContainerImage.from_dockerfile_str(dockerfile_str,
+    dockerignore_path=".dockerignore"
 )
 
 # Or use the add_dockerignore method
@@ -21445,16 +21311,13 @@ Use [BuildKit secret mounts](https://docs.docker.com/build/building/secrets/#sec
 
 ```python theme={null}
 class MyApp(fal.App):
-    image = ContainerImage.from_dockerfile_str(
-        """
+    image = ContainerImage.from_dockerfile_str("""
         FROM python:3.11
         RUN --mount=type=secret,id=pip_token \\
             pip install --extra-index-url \\
             https://$(cat /run/secrets/pip_token)@pypi.company.com/simple \\
             my-private-package
-    """,
-        secrets={"pip_token": "$MY_PIP_TOKEN"},
-    )
+    """, secrets={"pip_token": "$MY_PIP_TOKEN"})
 ```
 
 ## Build Args
@@ -21463,18 +21326,15 @@ Use `build_args` to pass standard Docker build arguments. Build args are not sec
 
 ```python theme={null}
 class MyApp(fal.App):
-    image = ContainerImage.from_dockerfile_str(
-        """
+    image = ContainerImage.from_dockerfile_str("""
         ARG PY_VERSION=3.11
         FROM python:${PY_VERSION}-slim
         ARG EXTRA_INDEX_URL
         RUN pip install --no-cache-dir --extra-index-url ${EXTRA_INDEX_URL} mypkg
-    """,
-        build_args={
-            "PY_VERSION": "3.11",
-            "EXTRA_INDEX_URL": "https://example.com/simple",
-        },
-    )
+    """, build_args={
+        "PY_VERSION": "3.11",
+        "EXTRA_INDEX_URL": "https://example.com/simple",
+    })
 ```
 
 ## Using Private Registries
@@ -21501,14 +21361,11 @@ Both `ContainerImage.from_dockerfile_str()` and `ContainerImage.from_dockerfile(
 Docker build arguments passed as `--build-arg` during image build. Use to parameterize your Dockerfile.
 
 ```python theme={null}
-image = ContainerImage.from_dockerfile_str(
-    """
+image = ContainerImage.from_dockerfile_str("""
     ARG CUDA_VERSION=12.1
     FROM nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu22.04
     RUN pip install torch
-""",
-    build_args={"CUDA_VERSION": "12.4"},
-)
+""", build_args={"CUDA_VERSION": "12.4"})
 ```
 
 ### secrets
@@ -21516,16 +21373,13 @@ image = ContainerImage.from_dockerfile_str(
 Build-time secrets mounted via BuildKit `--secret`. Unlike `build_args`, secrets are not baked into image layers. Use for private package indexes or git tokens. Values prefixed with `$` are resolved from your [fal secrets](https://fal.ai/docs/documentation/development/manage-secrets-securely.md) at build time.
 
 ```python theme={null}
-image = ContainerImage.from_dockerfile_str(
-    """
+image = ContainerImage.from_dockerfile_str("""
     FROM python:3.11
     RUN --mount=type=secret,id=pip_token \\
         pip install --extra-index-url \\
         https://$(cat /run/secrets/pip_token)@pypi.company.com/simple \\
         my-private-package
-""",
-    secrets={"pip_token": "$MY_PIP_TOKEN"},
-)
+""", secrets={"pip_token": "$MY_PIP_TOKEN"})
 ```
 
 ### context\_dir
@@ -21533,7 +21387,9 @@ image = ContainerImage.from_dockerfile_str(
 The build context directory. Files from this directory are available via `COPY` in your Dockerfile. Defaults to the current working directory.
 
 ```python theme={null}
-image = ContainerImage.from_dockerfile("docker/Dockerfile", context_dir="./my-project")
+image = ContainerImage.from_dockerfile("docker/Dockerfile",
+    context_dir="./my-project"
+)
 ```
 
 ### dockerignore / dockerignore\_path
@@ -21654,24 +21510,23 @@ import fal
 import json
 from fal.toolkit.kv import KVStore
 
-
 class MyApp(fal.App):
     def setup(self):
         self.kv = KVStore("myapp")
-
+    
     @fal.endpoint("/")
     def process(self, input: Input):
         # Check cache
         cache_key = f"result-{input.id}"
         cached = self.kv.get(cache_key)
-
+        
         if cached:
             return json.loads(cached)
-
+        
         # Compute and cache result
         result = self.expensive_operation(input)
         self.kv.set(cache_key, json.dumps(result))
-
+        
         return result
 ```
 
@@ -21787,7 +21642,6 @@ from pathlib import Path
 
 DATA_DIR = Path("/data/mnist")
 
-
 class MyModel(fal.App):
     requirements = ["torch>=2.0.0", "torchvision"]
     machine_type = "GPU"
@@ -21822,7 +21676,6 @@ from pathlib import Path
 
 WEIGHTS_FILE = Path("/data/weights.safetensors")
 
-
 class MyModel(fal.App):
     def setup(self):
         if not WEIGHTS_FILE.exists():
@@ -21849,7 +21702,7 @@ import subprocess
 MODEL_DIR = "/data/models/deepseek-ai"
 subprocess.call(
     f"find -L '{MODEL_DIR}' -type f -print0 | xargs -0 -r -P 32 -n 1 cat > /dev/null",
-    shell=True,
+    shell=True
 )
 ```
 
@@ -21885,14 +21738,12 @@ To upload files programmatically (for example, downloading weights from a URL to
 ```python theme={null}
 import fal
 
-
 @fal.function(machine_type="S")
 def upload_weights():
     import urllib.request
-
     urllib.request.urlretrieve(
         "https://example.com/model-weights.safetensors",
-        "/data/models/weights.safetensors",
+        "/data/models/weights.safetensors"
     )
     print("Weights uploaded to /data")
 ```
@@ -22084,10 +21935,7 @@ class EchoApp(fal.wma.App):
     async def create_backend(self, session):
         from aiortc import RTCConfiguration
 
-        (
-            servers,
-            _,
-        ) = await fal.wma.RunnerIceConfig.from_bridge().build_ice_servers_async(
+        servers, _ = await fal.wma.RunnerIceConfig.from_bridge().build_ice_servers_async(
             session.offer.ice_servers,
             forwarded_status=session.offer.ice_status,
         )
@@ -22446,10 +22294,8 @@ import fal
 from fal.toolkit import download_file
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     video_url: str
-
 
 class MyModel(fal.App):
     machine_type = "GPU-A100"
@@ -22507,12 +22353,9 @@ For the common pattern of downloading model weights to persistent storage, `down
 import fal
 from fal.toolkit import download_model_weights
 
-
 class MyModel(fal.App):
     def setup(self):
-        weights_path = download_model_weights(
-            "https://huggingface.co/org/model/resolve/main/weights.bin"
-        )
+        weights_path = download_model_weights("https://huggingface.co/org/model/resolve/main/weights.bin")
         self.model = load_from_weights(weights_path)
 ```
 
@@ -22529,10 +22372,8 @@ import fal
 from fal.toolkit import Image
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyModel(fal.App):
     machine_type = "GPU-A100"
@@ -22568,7 +22409,6 @@ class MyApp(fal.App):
 import fal
 from fal.ref import get_current_app
 from fal.toolkit import Image
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -22632,9 +22472,7 @@ audio = Audio.from_path("/tmp/output.wav")
 audio = Audio.from_bytes(raw_bytes, content_type="audio/wav", file_name="output.wav")
 
 generic = File.from_path("/tmp/result.obj")
-generic = File.from_bytes(
-    data, content_type="application/octet-stream", file_name="model.glb"
-)
+generic = File.from_bytes(data, content_type="application/octet-stream", file_name="model.glb")
 ```
 
 ### The Type System and Playground
@@ -22643,7 +22481,6 @@ Using `Image`, `Video`, or `Audio` in your Pydantic output schema tells the Play
 
 ```python theme={null}
 from fal.toolkit import Image, Video, Audio
-
 
 class Output(BaseModel):
     image: Image
@@ -22662,10 +22499,8 @@ import fal
 from fal.toolkit import CompressedFile
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     archive_url: str
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -22786,8 +22621,8 @@ Most users start here. Pick a model from the [Marketplace](https://fal.ai/models
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"}
+result = fal_client.subscribe("fal-ai/nano-banana-2", 
+    arguments={"prompt": "a sunset over mountains"}
 )
 print(result["images"][0]["url"])
 ```
@@ -22828,17 +22663,15 @@ A [fal.App](https://fal.ai/docs/documentation/development/app-setup.md) is a Pyt
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
 
-
 class MyModel(fal.App):
     machine_type = "GPU-H100"
-
+    
     def setup(self):
         self.model = load_my_model()
-
+    
     @fal.endpoint("/")
     def generate(self, input: Input):
         return self.model(input.prompt)
@@ -23014,10 +22847,10 @@ result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset"},
     headers={
-        "X-Fal-Object-Lifecycle-Preference": json.dumps(
-            {"expiration_duration_seconds": 3600}
-        )
-    },
+        "X-Fal-Object-Lifecycle-Preference": json.dumps({
+            "expiration_duration_seconds": 3600
+        })
+    }
 )
 ```
 
@@ -23064,7 +22897,7 @@ Prevent fal from retaining request payloads (JSON inputs and outputs) in request
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset"},
-    headers={"X-Fal-Store-IO": "0"},
+    headers={"X-Fal-Store-IO": "0"}
 )
 ```
 
@@ -23103,7 +22936,7 @@ Disable automatic retries for this request. By default, queue-based requests are
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset"},
-    headers={"X-Fal-No-Retry": "1"},
+    headers={"X-Fal-No-Retry": "1"}
 )
 ```
 
@@ -23148,7 +22981,7 @@ result = fal_client.subscribe(
         "X-Fal-Retry-Config": json.dumps(
             {"timeout": {"retries": 0}, "server_error": {"retries": 3}}
         )
-    },
+    }
 )
 ```
 
@@ -23191,7 +23024,7 @@ Disable automatic model fallbacks for this request. By default, fal may reroute 
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset"},
-    headers={"x-app-fal-disable-fallback": "true"},
+    headers={"x-app-fal-disable-fallback": "true"}
 )
 ```
 
@@ -23237,7 +23070,7 @@ Tag reporting covers per-request-billed calls to Model APIs. fal does not captur
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset"},
-    headers={"X-Fal-Tags": "team=design,env=prod"},
+    headers={"X-Fal-Tags": "team=design,env=prod"}
 )
 ```
 
@@ -23276,7 +23109,7 @@ Add the endpoint and the request ID of each step to the result of a [workflow](h
 handler = fal_client.submit(
     "workflows/<user>/<workflow>",
     arguments={"prompt": "a sunset"},
-    headers={"X-Fal-Workflow-Envelope": "true"},
+    headers={"X-Fal-Workflow-Envelope": "true"}
 )
 ```
 
@@ -23427,9 +23260,9 @@ The key difference is how the retry happens. With `subscribe()` (or `submit()`),
 import fal_client
 
 # Recommended: queue-based call handles concurrency limits server-side
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset over mountains"
+})
 ```
 
 If you are making raw HTTP requests without the SDK, a `429` response with the `concurrent_requests_limit` type indicates you have hit your concurrency limit. The response includes an `X-Fal-needs-retry: 1` header. You should retry with exponential backoff:
@@ -24460,13 +24293,10 @@ console.log(url);  // https://v3b.fal.media/files/b/0a98f887/YYbm6L.png
 Then pass the URL to any model:
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/flux/dev",
-    arguments={
-        "prompt": "a cat wearing sunglasses",
-        "image_url": url,  # CDN URL from upload
-    },
-)
+result = fal_client.subscribe("fal-ai/flux/dev", arguments={
+    "prompt": "a cat wearing sunglasses",
+    "image_url": url  # CDN URL from upload
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -24485,13 +24315,10 @@ You don't have to use fal's CDN. If you already have files hosted elsewhere, pas
 **Presigned URLs** from S3, GCS, or R2 work because the auth credentials are embedded in the URL itself:
 
 ```python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/flux/dev",
-    arguments={
-        "prompt": "enhance this image",
-        "image_url": "https://your-bucket.s3.amazonaws.com/image.png?X-Amz-Signature=...",
-    },
-)
+result = fal_client.subscribe("fal-ai/flux/dev", arguments={
+    "prompt": "enhance this image",
+    "image_url": "https://your-bucket.s3.amazonaws.com/image.png?X-Amz-Signature=..."
+})
 ```
 
 **Public URLs** from any web server also work, as long as they return the file directly without requiring cookies or auth headers.
@@ -24503,9 +24330,9 @@ result = fal_client.subscribe(
 Models also accept base64-encoded data URIs:
 
 ```python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/flux/dev", arguments={"image_url": "data:image/png;base64,iVBORw0KGgo..."}
-)
+result = fal_client.subscribe("fal-ai/flux/dev", arguments={
+    "image_url": "data:image/png;base64,iVBORw0KGgo..."
+})
 ```
 
 > [!WARNING]
@@ -24613,7 +24440,7 @@ agent:
 
 > Answers to common fal Model APIs questions about rate limits, failed request charges, credit expiry, file storage and URLs, commercial use, and browser calls.
 
-Common questions about using fal. If you can't find the answer here, join our [Discord community](https://discord.gg/fal-ai) or [contact support](mailto:support@fal.ai).
+Common questions about using fal. If you can't find the answer here, join our [Discord community](https://discord.gg/fal-ai) or [contact support](https://fal.ai/docs/documentation/model-apis/support.md).
 
 > [accordion] Is there a rate limit?
 >
@@ -24791,7 +24618,9 @@ No additional configuration is needed. The client reads `FAL_KEY` from the envir
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.run("fal-ai/flux/schnell", arguments={"prompt": "a sunset"})
+result = fal_client.run("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset"
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -24806,7 +24635,6 @@ In some environments (serverless functions, containers) you may not have access 
 
 ```python Python theme={null}
 import os
-
 os.environ["FAL_KEY"] = "your-api-key-here"
 
 import fal_client
@@ -24867,13 +24695,10 @@ Once configured, you can call any model:
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell",
-    arguments={
-        "prompt": "a futuristic cityscape at sunset",
-        "image_size": "landscape_16_9",
-    },
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a futuristic cityscape at sunset",
+    "image_size": "landscape_16_9"
+})
 
 print(result["images"][0]["url"])
 ```
@@ -24882,17 +24707,15 @@ print(result["images"][0]["url"])
 import asyncio
 import fal_client
 
-
 async def main():
     result = await fal_client.subscribe_async(
         "fal-ai/flux/schnell",
         arguments={
             "prompt": "a futuristic cityscape at sunset",
-            "image_size": "landscape_16_9",
+            "image_size": "landscape_16_9"
         },
     )
     print(result["images"][0]["url"])
-
 
 asyncio.run(main())
 ```
@@ -25087,9 +24910,9 @@ The simplest way to call a model. Sends a direct HTTP request to `fal.run` and r
 ```python theme={null}
 import fal_client
 
-result = fal_client.run(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.run("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset over mountains"
+})
 print(result["images"][0]["url"])
 ```
 
@@ -25112,9 +24935,9 @@ Like `run`, but uses the queue under the hood. Submits a request, polls automati
 ```python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset over mountains"
+})
 print(result["images"][0]["url"])
 ```
 
@@ -25136,9 +24959,9 @@ The recommended approach for production. Submit a request to the [queue](https:/
 import time
 import fal_client
 
-handler = fal_client.submit(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"}
-)
+handler = fal_client.submit("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset over mountains"
+})
 
 while True:
     status = handler.status()
@@ -25176,10 +24999,9 @@ In JavaScript, the equivalent types are `InQueueQueueStatus`, `InProgressQueueSt
 ```python theme={null}
 import fal_client
 
-handler = fal_client.submit(
-    "fal-ai/nano-banana-2",
+handler = fal_client.submit("fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset over mountains"},
-    webhook_url="https://your-server.com/api/webhook",
+    webhook_url="https://your-server.com/api/webhook"
 )
 ```
 
@@ -25198,9 +25020,9 @@ For models that produce output progressively. Each event arrives as it is genera
 ```python theme={null}
 import fal_client
 
-for event in fal_client.stream(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-):
+for event in fal_client.stream("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset over mountains"
+}):
     print(event)
 ```
 
@@ -25222,7 +25044,10 @@ For interactive applications that need the lowest possible latency. Opens a pers
 import fal_client
 
 with fal_client.realtime("fal-ai/fast-sdxl") as connection:
-    connection.send({"prompt": "a sunset over mountains", "num_inference_steps": 2})
+    connection.send({
+        "prompt": "a sunset over mountains",
+        "num_inference_steps": 2
+    })
     result = connection.recv()
     print(result)
 ```
@@ -25480,9 +25305,9 @@ Use `submit` to send a request to the queue and return immediately. In Python, `
 ```python Python theme={null}
 import fal_client
 
-handler = fal_client.submit(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-)
+handler = fal_client.submit("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset over mountains"
+})
 
 print(handler.request_id)
 ```
@@ -25491,13 +25316,11 @@ print(handler.request_id)
 import asyncio
 import fal_client
 
-
 async def main():
-    handler = await fal_client.submit_async(
-        "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-    )
+    handler = await fal_client.submit_async("fal-ai/flux/schnell", arguments={
+        "prompt": "a sunset over mountains"
+    })
     print(handler.request_id)
-
 
 asyncio.run(main())
 ```
@@ -25780,8 +25603,7 @@ Instead of polling, configure fal to POST results directly to your server when a
 ```python Python theme={null}
 import fal_client
 
-handler = fal_client.submit(
-    "fal-ai/flux/schnell",
+handler = fal_client.submit("fal-ai/flux/schnell",
     arguments={"prompt": "a sunset over mountains"},
     webhook_url="https://your-server.com/webhook",
 )
@@ -25792,8 +25614,7 @@ print(f"Request submitted: {handler.request_id}")
 ```python Python (async) theme={null}
 import fal_client
 
-handler = await fal_client.submit_async(
-    "fal-ai/flux/schnell",
+handler = await fal_client.submit_async("fal-ai/flux/schnell",
     arguments={"prompt": "a sunset over mountains"},
     webhook_url="https://your-server.com/webhook",
 )
@@ -25841,9 +25662,7 @@ The webhook `status` is `"OK"` for successful responses (HTTP 200) or `"ERROR"` 
 Endpoint path appended to the model ID. Most models expose a single root endpoint, so you can leave this empty. Use it when a model or your own app defines additional endpoints at sub-paths.
 
 ```python Python theme={null}
-handler = fal_client.submit(
-    "fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint"
-)
+handler = fal_client.submit("fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint")
 ```
 
 ```javascript JavaScript theme={null}
@@ -25882,9 +25701,7 @@ const { request_id } = await fal.queue.submit("fal-ai/nano-banana-2", {
 Routing hint sent as the `X-Fal-Runner-Hint` header. When you pass a hint string, fal tries to route the request to the same runner that handled a previous request with the same hint. This is useful for session affinity -- for example, keeping requests pinned to a runner that already has a specific model or adapter loaded in memory. For serverless apps that serve multiple models, your app can implement `provide_hints()` on the server side to tell fal what each runner is specialized for. See [Optimize Routing Behavior](https://fal.ai/docs/documentation/serverless/optimizations/optimize-routing-behavior.md) for the full pattern.
 
 ```python Python theme={null}
-handler = fal_client.submit(
-    "fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc"
-)
+handler = fal_client.submit("fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc")
 ```
 
 ```javascript JavaScript theme={null}
@@ -25937,9 +25754,7 @@ const { request_id } = await fal.queue.submit("fal-ai/nano-banana-2", {
 Additional HTTP headers passed with the request. Use this to set [platform-level headers](https://fal.ai/docs/documentation/model-apis/common-parameters.md) like `X-Fal-Store-IO` (disable payload storage), `X-Fal-No-Retry` (disable retries), or `X-Fal-Object-Lifecycle-Preference` (control media expiration).
 
 ```python Python theme={null}
-handler = fal_client.submit(
-    "fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"}
-)
+handler = fal_client.submit("fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"})
 ```
 
 ```javascript JavaScript theme={null}
@@ -26114,12 +25929,10 @@ connection.send({
 import fal_client
 
 with fal_client.realtime("fal-ai/flux-2/klein") as connection:
-    connection.send(
-        {
-            "prompt": "Turn this into a watercolor painting",
-            "image_url": "data:image/jpeg;base64,...",
-        }
-    )
+    connection.send({
+        "prompt": "Turn this into a watercolor painting",
+        "image_url": "data:image/jpeg;base64,..."
+    })
     result = connection.recv()
     print(result)
 ```
@@ -26128,18 +25941,14 @@ with fal_client.realtime("fal-ai/flux-2/klein") as connection:
 import asyncio
 import fal_client
 
-
 async def realtime():
     async with fal_client.realtime_async("fal-ai/flux-2/klein") as connection:
-        await connection.send(
-            {
-                "prompt": "Turn this into a watercolor painting",
-                "image_url": "data:image/jpeg;base64,...",
-            }
-        )
+        await connection.send({
+            "prompt": "Turn this into a watercolor painting",
+            "image_url": "data:image/jpeg;base64,..."
+        })
         result = await connection.recv()
         print(result)
-
 
 asyncio.run(realtime())
 ```
@@ -26312,9 +26121,7 @@ const connection = fal.realtime.connect("fal-ai/my-app", {
 In Python, pass the `path` parameter to `realtime()`:
 
 ```python theme={null}
-connection = fal_client.realtime(
-    "fal-ai/my-app", path="/my-custom-ws", on_result=handle_result
-)
+connection = fal_client.realtime("fal-ai/my-app", path="/my-custom-ws", on_result=handle_result)
 ```
 
 ***
@@ -26522,9 +26329,9 @@ Under the hood, `stream()` sends a direct HTTP request to `fal.run` using [Serve
 ```python Python theme={null}
 import fal_client
 
-for event in fal_client.stream(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-):
+for event in fal_client.stream("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset over mountains"
+}):
     print(event)
 ```
 
@@ -26532,13 +26339,11 @@ for event in fal_client.stream(
 import asyncio
 import fal_client
 
-
 async def main():
-    async for event in fal_client.stream_async(
-        "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-    ):
+    async for event in fal_client.stream_async("fal-ai/flux/schnell", arguments={
+        "prompt": "a sunset over mountains"
+    }):
         print(event)
-
 
 asyncio.run(main())
 ```
@@ -26639,9 +26444,9 @@ Both are good starting points for scripts, prototyping, and any situation where 
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.run(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.run("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset over mountains"
+})
 
 print(result["images"][0]["url"])
 ```
@@ -26650,13 +26455,11 @@ print(result["images"][0]["url"])
 import asyncio
 import fal_client
 
-
 async def main():
-    result = await fal_client.run_async(
-        "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-    )
+    result = await fal_client.run_async("fal-ai/flux/schnell", arguments={
+        "prompt": "a sunset over mountains"
+    })
     print(result["images"][0]["url"])
-
 
 asyncio.run(main())
 ```
@@ -26678,9 +26481,9 @@ console.log(result.data.images[0].url);
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset over mountains"
+})
 
 print(result["images"][0]["url"])
 ```
@@ -26689,13 +26492,11 @@ print(result["images"][0]["url"])
 import asyncio
 import fal_client
 
-
 async def main():
-    result = await fal_client.subscribe_async(
-        "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-    )
+    result = await fal_client.subscribe_async("fal-ai/flux/schnell", arguments={
+        "prompt": "a sunset over mountains"
+    })
     print(result["images"][0]["url"])
-
 
 asyncio.run(main())
 ```
@@ -26717,25 +26518,22 @@ Use the queue-update callback to track when a request is queued or processing. T
 ```python Python theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.Queued):
         print(f"Queue position: {update.position}")
     elif isinstance(update, fal_client.InProgress):
         print("Processing...")
 
-
 result = fal_client.subscribe(
     "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset over mountains"},
-    on_queue_update=on_queue_update,
+    on_queue_update=on_queue_update
 )
 ```
 
 ```python Python (async) theme={null}
 import asyncio
 import fal_client
-
 
 async def main():
     def on_queue_update(update):
@@ -26747,10 +26545,9 @@ async def main():
     result = await fal_client.subscribe_async(
         "fal-ai/flux/schnell",
         arguments={"prompt": "a sunset over mountains"},
-        on_queue_update=on_queue_update,
+        on_queue_update=on_queue_update
     )
     print(result["images"][0]["url"])
-
 
 asyncio.run(main())
 ```
@@ -26781,9 +26578,7 @@ const result = await fal.subscribe("fal-ai/flux/schnell", {
 Endpoint path appended to the model ID. Leave empty for the default root endpoint. See [`path` reference](https://fal.ai/docs/documentation/model-apis/inference/queue#path).
 
 ```python Python theme={null}
-result = fal_client.run(
-    "fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint"
-)
+result = fal_client.run("fal-ai/nano-banana-2", arguments={...}, path="/custom-endpoint")
 ```
 
 ```javascript JavaScript theme={null}
@@ -26822,9 +26617,7 @@ const result = await fal.run("fal-ai/nano-banana-2", {
 Routing hint for session affinity -- routes requests to the same runner. See [`hint` reference](https://fal.ai/docs/documentation/model-apis/inference/queue#hint).
 
 ```python Python theme={null}
-result = fal_client.run(
-    "fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc"
-)
+result = fal_client.run("fal-ai/nano-banana-2", arguments={...}, hint="user-session-abc")
 ```
 
 ```javascript JavaScript theme={null}
@@ -26840,9 +26633,7 @@ const { request_id } = await fal.queue.submit("fal-ai/nano-banana-2", {
 Additional HTTP headers for [platform-level controls](https://fal.ai/docs/documentation/model-apis/common-parameters.md) like disabling retries or payload storage. See [`headers` reference](https://fal.ai/docs/documentation/model-apis/inference/queue#headers).
 
 ```python Python theme={null}
-result = fal_client.run(
-    "fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"}
-)
+result = fal_client.run("fal-ai/nano-banana-2", arguments={...}, headers={"X-Fal-No-Retry": "1"})
 ```
 
 ```javascript JavaScript theme={null}
@@ -26913,7 +26704,6 @@ A callback function that fires once, immediately after the request enters the qu
 def save_request_id(request_id):
     print(f"Enqueued: {request_id}")
 
-
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
     arguments={"prompt": "a sunset"},
@@ -26942,7 +26732,6 @@ def on_update(update):
         print(f"Queue position: {update.position}")
     elif isinstance(update, fal_client.InProgress):
         print("Processing...")
-
 
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
@@ -27020,8 +26809,7 @@ Setting up a webhook is straightforward. Pass a `webhook_url` when submitting a 
 ```python Python theme={null}
 import fal_client
 
-handler = fal_client.submit(
-    "fal-ai/flux/dev",
+handler = fal_client.submit("fal-ai/flux/dev",
     arguments={"prompt": "Photo of a cute dog"},
     webhook_url="https://url.to.your.app/api/fal/webhook",
 )
@@ -27032,8 +26820,7 @@ print(f"Request submitted: {handler.request_id}")
 ```python Python (async) theme={null}
 import fal_client
 
-handler = await fal_client.submit_async(
-    "fal-ai/flux/dev",
+handler = await fal_client.submit_async("fal-ai/flux/dev",
     arguments={"prompt": "Photo of a cute dog"},
     webhook_url="https://url.to.your.app/api/fal/webhook",
 )
@@ -27560,10 +27347,10 @@ result = fal_client.subscribe(
     "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset"},
     headers={
-        "X-Fal-Object-Lifecycle-Preference": json.dumps(
-            {"expiration_duration_seconds": 3600}
-        )
-    },
+        "X-Fal-Object-Lifecycle-Preference": json.dumps({
+            "expiration_duration_seconds": 3600
+        })
+    }
 )
 ```
 
@@ -27612,7 +27399,7 @@ To prevent fal from retaining inputs and outputs in request history, add the `X-
 result = fal_client.subscribe(
     "fal-ai/flux/schnell",
     arguments={"prompt": "a sunset"},
-    headers={"X-Fal-Store-IO": "0"},
+    headers={"X-Fal-Store-IO": "0"}
 )
 ```
 
@@ -27711,9 +27498,10 @@ Random seed for reproducible outputs. The same seed with the same inputs produce
 | **Default** | Random |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "seed": 42}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "seed": 42
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27733,9 +27521,10 @@ Number of images to generate per request. Higher values produce more results in 
 | **Range** | Typically 1-4 |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "num_images": 4}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "num_images": 4
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27758,15 +27547,15 @@ Output image dimensions, used by models built with fal's [toolkit](https://fal.a
 | `landscape_16_9` | 1024x576 |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell",
-    arguments={"prompt": "a sunset", "image_size": "landscape_16_9"},
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset",
+    "image_size": "landscape_16_9"
+})
 
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell",
-    arguments={"prompt": "a sunset", "image_size": {"width": 1280, "height": 720}},
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset",
+    "image_size": {"width": 1280, "height": 720}
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27790,9 +27579,10 @@ Some models (such as [Nano Banana 2](https://fal.ai/models/fal-ai/nano-banana-2)
 | **Common values** | `"1:1"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`, `"3:2"`, `"2:3"`, `"21:9"`, `"4:5"`, `"5:4"` |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "aspect_ratio": "16:9"}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "aspect_ratio": "16:9"
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27820,9 +27610,10 @@ Use the same value for the same end user across requests. Hash or pseudonymize t
 fal includes the identifier in related safety reports. Keep a mapping in your system if you need it to investigate and take action.
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "user": "user_7f3a9c"}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "user": "user_7f3a9c"
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27835,7 +27626,7 @@ const result = await fal.subscribe("fal-ai/nano-banana-2", {
 
 fal enables safety filtering by default. On models that expose `enable_safety_checker`, you can use this input to adjust the filter. fal must authorize your account before `false` can request relaxed filtering. Otherwise, fal keeps filtering on.
 
-Contact [support](mailto:support@fal.ai) to request authorization.
+[Contact support](https://fal.ai/dashboard?contact-support=1) to request authorization.
 
 | | |
 | - | - |
@@ -27843,10 +27634,10 @@ Contact [support](mailto:support@fal.ai) to request authorization.
 | **Default** | `true` |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2",
-    arguments={"prompt": "a sunset", "enable_safety_checker": True},
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "enable_safety_checker": True
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27858,10 +27649,10 @@ const result = await fal.subscribe("fal-ai/nano-banana-2", {
 To request relaxed filtering, set the value to `false`:
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2",
-    arguments={"prompt": "a sunset", "enable_safety_checker": False},
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "enable_safety_checker": False
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27884,9 +27675,10 @@ When enabled, fal runs your prompt through an LLM before passing it to the model
 The expansion adds an LLM inference step before generation, so expect slightly higher latency per request. The expanded prompt is not returned in the response, so if you want to see what the model actually received, run the model with expansion disabled and handle prompt enhancement in your own pipeline.
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset", "expand_prompt": True}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a sunset",
+    "expand_prompt": True
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27910,9 +27702,10 @@ Format of the generated image file. Choose based on your use case: `jpeg` for sm
 | **Values** | `"jpeg"`, `"jpg"`, `"png"`, `"webp"`, `"gif"` |
 
 ```python Python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset", "output_format": "png"}
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset",
+    "output_format": "png"
+})
 ```
 
 ```javascript JavaScript theme={null}
@@ -27969,9 +27762,9 @@ Generate an image in three lines of code. Install the client, set your [API key]
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a futuristic cityscape at sunset"}
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a futuristic cityscape at sunset"
+})
 print(result["images"][0]["url"])
 ```
 
@@ -28199,10 +27992,10 @@ Use the input-mode selector to switch from **Form** or **JSON** to **Python**, *
 ```python Python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2",
-    arguments={"prompt": "a futuristic cityscape at sunset", "aspect_ratio": "16:9"},
-)
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={
+    "prompt": "a futuristic cityscape at sunset",
+    "aspect_ratio": "16:9"
+})
 print(result["images"][0]["url"])
 ```
 
@@ -29162,11 +28955,18 @@ agent:
 
 The fal team is here to help you build and scale your AI applications. Whether you have questions about integration, need help debugging, or want to discuss your use case, we offer several support channels.
 
-From direct email support to an active Discord community, you can get the assistance you need to make the most of the fal platform.
+From the Contact support form in your dashboard to an active Discord community, you can get the assistance you need to make the most of the fal platform.
 
 ## Contact Us
 
-If you need assistance, please reach out to us at [support@fal.ai](mailto:support@fal.ai).
+1. Sign in to fal.
+2. Open the [Contact support form](https://fal.ai/dashboard?contact-support=1).
+3. Choose a topic.
+4. Describe the issue.
+
+The form sends your account details with your request, so you do not need to include them.
+
+If you cannot sign in, send an email to [support@fal.ai](mailto:support@fal.ai).
 
 ## Join Our Community
 
@@ -29418,7 +29218,7 @@ handler = fal_client.submit(
     "workflows/<user>/<workflow>",
     arguments={"prompt": "a dancer on a rooftop at sunset"},
     webhook_url="https://your-server.com/webhook",
-    headers={"X-Fal-Workflow-Envelope": "true"},
+    headers={"X-Fal-Workflow-Envelope": "true"}
 )
 ```
 
@@ -30277,14 +30077,12 @@ DistributedRunner(
 ```python theme={null}
 from fal.distributed import DistributedRunner, DistributedWorker
 
-
 class MyWorker(DistributedWorker):
     def setup(self, **kwargs):
         self.model = load_model().to(self.device)
-
+    
     def __call__(self, prompt: str, **kwargs):
         return self.model.generate(prompt)
-
 
 # Create runner for 4 GPUs
 runner = DistributedRunner(
@@ -30383,15 +30181,13 @@ async def invoke(
 @fal.endpoint("/generate")
 async def generate(self, request: GenerateRequest) -> GenerateResponse:
     # Invoke workers to generate images
-    result = await self.runner.invoke(
-        {
-            "prompt": request.prompt,
-            "num_steps": request.num_steps,
-            "width": 1024,
-            "height": 1024,
-        }
-    )
-
+    result = await self.runner.invoke({
+        "prompt": request.prompt,
+        "num_steps": request.num_steps,
+        "width": 1024,
+        "height": 1024,
+    })
+    
     return GenerateResponse(image=result["image"])
 ```
 
@@ -30616,18 +30412,22 @@ def __call__(self, streaming: bool = False, **kwargs: Any) -> Any
 ```python theme={null}
 class FluxWorker(DistributedWorker):
     def __call__(
-        self, prompt: str, num_steps: int = 20, streaming: bool = False, **kwargs
+        self,
+        prompt: str,
+        num_steps: int = 20,
+        streaming: bool = False,
+        **kwargs
     ) -> dict:
         """Generate an image on this GPU"""
         import torch.distributed as dist
-
+        
         # Each GPU generates independently
         image = self.pipeline(
             prompt=prompt,
             num_inference_steps=num_steps,
             output_type="pt",
         ).images[0]
-
+        
         # Gather all images to rank 0
         if self.rank == 0:
             gather_list = [
@@ -30636,14 +30436,14 @@ class FluxWorker(DistributedWorker):
             ]
         else:
             gather_list = None
-
+        
         dist.gather(image, gather_list, dst=0)
-
+        
         # Only rank 0 returns the result
         if self.rank == 0:
             combined_image = create_grid(gather_list)
             return {"image": combined_image}
-
+        
         return {}  # Other ranks return empty dict
 ```
 
@@ -30677,19 +30477,16 @@ def __call__(self, prompt: str, num_steps: int = 20, streaming: bool = False):
     for step in range(num_steps):
         # Generate intermediate result
         latent = self.model.step(prompt)
-
+        
         # Stream progress (only rank 0)
         if streaming and self.rank == 0 and step % 5 == 0:
             preview_image = self.decode_latent(latent)
-            self.add_streaming_result(
-                {
-                    "step": step,
-                    "progress": (step + 1) / num_steps,
-                    "preview": preview_image,
-                },
-                as_text_event=True,
-            )
-
+            self.add_streaming_result({
+                "step": step,
+                "progress": (step + 1) / num_steps,
+                "preview": preview_image,
+            }, as_text_event=True)
+    
     # Return final result
     return {"image": final_image}
 ```
@@ -30763,45 +30560,45 @@ All GPUs have the same model, process different batches, and sync gradients:
 class DDPWorker(DistributedWorker):
     def setup(self, **kwargs):
         from torch.nn.parallel import DistributedDataParallel as DDP
-
+        
         self.model = MyModel().to(self.device)
-
+        
         # Wrap with DDP for gradient synchronization
         self.model = DDP(
             self.model,
             device_ids=[self.rank],
             output_device=self.rank,
         )
-
+        
         self.optimizer = torch.optim.Adam(self.model.parameters())
-
+    
     def __call__(self, data_path: str, **kwargs):
         import torch.distributed as dist
-
+        
         # Load and distribute data
         if self.rank == 0:
             data = load_data(data_path)
         else:
             data = None
-
+        
         # Broadcast to all ranks
         data = dist.broadcast_object_list([data], src=0)[0]
-
+        
         # Each GPU processes different batch
-        local_batch = data[self.rank :: self.world_size]
-
+        local_batch = data[self.rank::self.world_size]
+        
         # Training loop
         for batch in local_batch:
             loss = self.model(batch)
             loss.backward()  # DDP syncs gradients automatically
             self.optimizer.step()
             self.optimizer.zero_grad()
-
+        
         # Only rank 0 saves checkpoint
         if self.rank == 0:
             torch.save(self.model.state_dict(), "checkpoint.pt")
             return {"checkpoint": "checkpoint.pt"}
-
+        
         return {}
 ```
 
@@ -30815,23 +30612,20 @@ Stream intermediate results during long-running operations:
 class StreamingWorker(DistributedWorker):
     def __call__(self, prompt: str, steps: int = 50, streaming: bool = False):
         import torch.distributed as dist
-
+        
         for step in range(steps):
             result = self.model.step(prompt)
-
+            
             # Stream progress every 5 steps
             if streaming and self.rank == 0 and step % 5 == 0:
-                self.add_streaming_result(
-                    {
-                        "step": step,
-                        "progress": step / steps,
-                    },
-                    as_text_event=True,
-                )
-
+                self.add_streaming_result({
+                    "step": step,
+                    "progress": step / steps,
+                }, as_text_event=True)
+            
             # Sync all workers
             dist.barrier()
-
+        
         # Return final result
         if self.rank == 0:
             return {"output": result}
@@ -30969,33 +30763,32 @@ Returns an async iterator that streams intermediate results from workers. Use th
 ```python theme={null}
 from fal.distributed import DistributedRunner, DistributedWorker
 
-
 class MyWorker(DistributedWorker):
     def setup(self, model_path):
         # Load model on this GPU (called once per worker)
         self.model = load_model(model_path).to(self.device)
-
+    
     def __call__(self, prompt, **kwargs):
         # Process request (called for each request)
         return self.model.generate(prompt)
 
-
 class MyApp(fal.App):
     num_gpus = 4  # Use 4 GPUs
-
+    
     async def setup(self):
         # Create and start the runner
-        self.runner = DistributedRunner(worker_cls=MyWorker, world_size=self.num_gpus)
+        self.runner = DistributedRunner(
+            worker_cls=MyWorker,
+            world_size=self.num_gpus
+        )
         await self.runner.start(model_path="/data/model")
-
+    
     @fal.endpoint("/")
     async def run(self, request: MyRequest):
         # Invoke workers for each request
-        result = await self.runner.invoke(
-            {
-                "prompt": request.prompt,
-            }
-        )
+        result = await self.runner.invoke({
+            "prompt": request.prompt,
+        })
         return result
 ```
 
@@ -31271,24 +31064,20 @@ In your `DistributedWorker`, use `add_streaming_result()` to send intermediate r
 from fal.distributed import DistributedWorker
 import torch.distributed as dist
 
-
 class StreamingWorker(DistributedWorker):
     def __call__(self, prompt: str, steps: int = 20):
         for step in range(steps):
             # Do some processing
             result = self.model.step(prompt)
-
+            
             # Only rank 0 streams to avoid duplicates
             if self.rank == 0:
-                self.add_streaming_result(
-                    {
-                        "step": step,
-                        "progress": (step + 1) / steps,
-                        "message": f"Processing step {step + 1}/{steps}",
-                    },
-                    as_text_event=True,
-                )
-
+                self.add_streaming_result({
+                    "step": step,
+                    "progress": (step + 1) / steps,
+                    "message": f"Processing step {step + 1}/{steps}"
+                }, as_text_event=True)
+        
         # Return final result
         return {"output": final_result}
 ```
@@ -31308,16 +31097,15 @@ import fal
 from fal.distributed import DistributedRunner
 from fastapi.responses import StreamingResponse
 
-
 class MyApp(fal.App):
     num_gpus = 2
-
+    
     def setup(self):
         self.runner = DistributedRunner(
             worker_cls=StreamingWorker,
             world_size=self.num_gpus,
         )
-
+    
     @fal.endpoint("/stream")
     async def stream(self, request: MyRequest) -> StreamingResponse:
         """Endpoint that streams results"""
@@ -31367,7 +31155,7 @@ import fal_client
 
 for event in fal_client.stream(
     "username/app-name",
-    arguments={"prompt": "A sunset", "steps": 20},
+    arguments={"prompt": "A sunset", "steps": 20}
     # path="/stream"  # Optional: defaults to "/stream", change if your endpoint uses a different path
 ):
     print(f"Step {event['step']}: {event['progress'] * 100}%")
@@ -31387,7 +31175,7 @@ class MultiGPUStreamingWorker(DistributedWorker):
         for step in range(0, num_steps, 5):  # Stream every 5 steps
             # Generate intermediate result on this GPU
             intermediate = self.model.step(prompt)
-
+            
             # Gather from all workers
             if self.rank == 0:
                 gather_list = [
@@ -31396,24 +31184,21 @@ class MultiGPUStreamingWorker(DistributedWorker):
                 ]
             else:
                 gather_list = None
-
+            
             dist.gather(intermediate, gather_list, dst=0)
-
+            
             # Only rank 0 streams the combined result
             if self.rank == 0:
                 combined = self.combine_results(gather_list)
-                self.add_streaming_result(
-                    {
-                        "step": step,
-                        "preview": combined,
-                        "num_gpus": self.world_size,
-                    },
-                    as_text_event=True,
-                )
-
+                self.add_streaming_result({
+                    "step": step,
+                    "preview": combined,
+                    "num_gpus": self.world_size,
+                }, as_text_event=True)
+            
             # Synchronize before next step
             dist.barrier()
-
+        
         return {"final": final_result}
 ```
 
@@ -31454,12 +31239,10 @@ Stream minimal data for responsiveness:
 
 ```python theme={null}
 # Good: Small progress updates
-self.add_streaming_result(
-    {
-        "step": step,
-        "progress": 0.5,
-    }
-)
+self.add_streaming_result({
+    "step": step,
+    "progress": 0.5,
+})
 
 # Avoid: Large data in every update
 # self.add_streaming_result({"large_array": [...]})
@@ -31478,9 +31261,9 @@ buffer = io.BytesIO()
 image.save(buffer, format="JPEG")
 image_b64 = base64.b64encode(buffer.getvalue()).decode()
 
-self.add_streaming_result(
-    {"preview": f"data:image/jpeg;base64,{image_b64}"}, as_text_event=True
-)
+self.add_streaming_result({
+    "preview": f"data:image/jpeg;base64,{image_b64}"
+}, as_text_event=True)
 ```
 
 ## Complete Example
@@ -31682,7 +31465,6 @@ If you have a Docker image with your model and dependencies baked in but not a f
 import fal
 from fal.container import ContainerImage
 
-
 class MyModel(fal.App):
     image = ContainerImage.from_dockerfile_str("""
         FROM pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
@@ -31694,7 +31476,6 @@ class MyModel(fal.App):
 
     def setup(self):
         from diffusers import StableDiffusionXLPipeline
-
         self.pipe = StableDiffusionXLPipeline.from_pretrained(
             "stabilityai/stable-diffusion-xl-base-1.0"
         ).to("cuda")
@@ -31715,14 +31496,11 @@ If you are building from scratch, use a native `fal.App` with pip requirements. 
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
 
-
 class Output(BaseModel):
     result: str
-
 
 class MyModel(fal.App):
     machine_type = "GPU-H100"
@@ -31730,7 +31508,6 @@ class MyModel(fal.App):
 
     def setup(self):
         from transformers import pipeline
-
         self.pipe = pipeline("text-generation", model="gpt2", device="cuda")
 
     @fal.endpoint("/")
@@ -32228,9 +32005,10 @@ Every webhook delivery includes an `X-Fal-Signature` header containing an HMAC-S
 import hmac
 import hashlib
 
-
 def verify_signature(body: bytes, signature: str, secret: str) -> bool:
-    expected = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    expected = hmac.new(
+        secret.encode(), body, hashlib.sha256
+    ).hexdigest()
     return hmac.compare_digest(signature, expected)
 ```
 
@@ -32462,7 +32240,6 @@ def setup_tracer(service_name: str):
 
 # App 1: ImagePipeline - validates and preprocesses the prompt, then calls TextToImageWorker
 
-
 class PipelineInput(BaseModel):
     prompt: str = Field(description="The prompt to generate an image from")
     worker_app: str = Field(description="Deployed app id of TextToImageWorker")
@@ -32482,9 +32259,7 @@ class ImagePipeline(fal.App):
     ]
 
     def setup(self):
-        from opentelemetry.trace.propagation.tracecontext import (
-            TraceContextTextMapPropagator,
-        )
+        from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
         self.tracer, self.tracer_provider = setup_tracer("image-pipeline")
         self._propagator = TraceContextTextMapPropagator()
@@ -32521,7 +32296,6 @@ class ImagePipeline(fal.App):
 
 # App 2: TextToImageWorker - receives context and runs SDXL inference
 
-
 class WorkerInput(BaseModel):
     prompt: str
     trace_context: dict  # W3C traceparent injected by ImagePipeline
@@ -32549,9 +32323,7 @@ class TextToImageWorker(fal.App):
 
         import torch
         from diffusers import StableDiffusionXLPipeline
-        from opentelemetry.trace.propagation.tracecontext import (
-            TraceContextTextMapPropagator,
-        )
+        from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
         self.tracer, self.tracer_provider = setup_tracer("text-to-image-worker")
         self._propagator = TraceContextTextMapPropagator()
@@ -32759,7 +32531,6 @@ import fal
 from fal.toolkit import Image
 from pydantic import BaseModel, Field
 
-
 def setup_tracer(service_name: str):
     from opentelemetry import trace
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -32834,9 +32605,7 @@ class ProductionApp(fal.App):
             root.set_attribute("model.name", "stable-diffusion-xl-base-1.0")
 
             with self.tracer.start_as_current_span("inference"):
-                result = self.pipe(
-                    input.prompt, num_inference_steps=input.num_inference_steps
-                )
+                result = self.pipe(input.prompt, num_inference_steps=input.num_inference_steps)
 
             with self.tracer.start_as_current_span("upload"):
                 image = Image.from_pil(result.images[0])
@@ -33526,10 +33295,9 @@ Add `FlashPackMixin` to your module for `save_flashpack` and `from_flashpack` me
 ```python theme={null}
 from flashpack import FlashPackMixin
 
-
 class MyModule(nn.Module, FlashPackMixin):
-    def __init__(self, some_arg: int = 4) -> None: ...
-
+    def __init__(self, some_arg: int = 4) -> None:
+        ...
 
 module = MyModule(some_arg=4)
 module.save_flashpack("model.flashpack")
@@ -33545,10 +33313,8 @@ Use `FlashPackDiffusersModelMixin` for diffusers models with `from_pretrained_fl
 from flashpack.integrations.diffusers import FlashPackDiffusersModelMixin
 from diffusers.models import AutoencoderKL
 
-
 class FlashPackAutoencoderKL(FlashPackDiffusersModelMixin, AutoencoderKL):
     pass
-
 
 # Load from original weights
 sdxl_vae = FlashPackAutoencoderKL.from_pretrained(
@@ -33579,10 +33345,8 @@ Works the same way with `FlashPackTransformersModelMixin`:
 from flashpack.integrations.transformers import FlashPackTransformersModelMixin
 from transformers import CLIPTextModel
 
-
 class FlashPackCLIPTextModel(FlashPackTransformersModelMixin, CLIPTextModel):
     pass
-
 
 # Load, convert, and save
 clip = FlashPackCLIPTextModel.from_pretrained(
@@ -33649,25 +33413,20 @@ from transformers import (
     CLIPVisionModelWithProjection,
 )
 
-
 # Define FlashPack-enabled classes
 class FlashPackCLIPTextModel(FlashPackTransformersModelMixin, CLIPTextModel):
     pass
-
 
 class FlashPackCLIPTextModelWithProjection(
     FlashPackTransformersModelMixin, CLIPTextModelWithProjection
 ):
     pass
 
-
 class FlashPackAutoencoderKL(FlashPackDiffusersModelMixin, AutoencoderKL):
     pass
 
-
 class FlashPackUNet2DConditionModel(FlashPackDiffusersModelMixin, UNet2DConditionModel):
     pass
-
 
 class FlashPackStableDiffusionXLPipeline(
     FlashPackDiffusionPipeline, StableDiffusionXLPipeline
@@ -33699,7 +33458,6 @@ class FlashPackStableDiffusionXLPipeline(
             add_watermarker=add_watermarker,
             force_zeros_for_empty_prompt=force_zeros_for_empty_prompt,
         )
-
 
 # Save entire pipeline as FlashPack
 pipeline = FlashPackStableDiffusionXLPipeline.from_pretrained(
@@ -33768,10 +33526,8 @@ import fal
 from flashpack import assign_from_file
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class MyModel(fal.App):
     machine_type = "GPU-A100"
@@ -33795,10 +33551,8 @@ Or with the Diffusers integration:
 import fal
 from pydantic import BaseModel
 
-
 class Input(BaseModel):
     prompt: str
-
 
 class SDXLApp(fal.App):
     machine_type = "GPU-A100"
@@ -34188,12 +33942,11 @@ The simplest way to use Inductor caching is with the `synchronized_inductor_cach
 ```python theme={null}
 from fal.toolkit import synchronized_inductor_cache
 
-
 class MyApp(fal.App):
     def setup(self):
         # Load model
         self.model = load_model()
-
+        
         # Wrap compilation + warmup in cache context
         with synchronized_inductor_cache("my-model/v1"):
             self.model = torch.compile(self.model)
@@ -34272,7 +34025,6 @@ import fal
 from fal.toolkit import Image, synchronized_inductor_cache
 from pydantic import BaseModel, Field
 
-
 class Input(BaseModel):
     prompt: str = Field(
         description="Text prompt for image generation",
@@ -34287,10 +34039,8 @@ class Input(BaseModel):
         description="Image height",
     )
 
-
 class Output(BaseModel):
     image: Image
-
 
 class SDTurbo(fal.App):
     machine_type = "GPU-H100"
@@ -34310,7 +34060,7 @@ class SDTurbo(fal.App):
         import ctypes
         import os
         from nvidia.cuda_nvrtc import lib as nvrtc_lib
-
+        
         nvrtc_lib_path = os.path.dirname(nvrtc_lib.__file__)
         nvrtc_lib_so = os.path.join(nvrtc_lib_path, "libnvrtc.so.12")
         ctypes.CDLL(nvrtc_lib_so, mode=ctypes.RTLD_GLOBAL)
@@ -34331,7 +34081,7 @@ class SDTurbo(fal.App):
             print("Compiling UNet with torch.compile()...")
             self.pipeline.unet = torch.compile(
                 self.pipeline.unet,
-                mode="default",
+                mode="default",  
                 dynamic=True,
             )
 
@@ -34346,7 +34096,7 @@ class SDTurbo(fal.App):
                     guidance_scale=0.0,  # SD-Turbo doesn't use guidance
                 )
             print("Warmup complete!")
-
+            
             # Prevent recompilation and CUDA graphs threading issues
             self.pipeline.unet.forward = torch._dynamo.run(self.pipeline.unet.forward)
 
@@ -34386,16 +34136,15 @@ For more control over cache loading and syncing, you can use the explicit API:
 ```python theme={null}
 from fal.toolkit import load_inductor_cache, sync_inductor_cache
 
-
 class MyApp(fal.App):
     def setup(self):
         # Load existing cache (if available)
         dir_hash = load_inductor_cache("my-model/v1")
-
+        
         # Compile and warmup
         self.model = torch.compile(self.model)
         self.warmup()
-
+        
         # Sync back any new kernels
         sync_inductor_cache("my-model/v1", dir_hash)
 ```
@@ -34513,13 +34262,13 @@ with synchronized_inductor_cache("model/v1"):
 ```python theme={null}
 # ❌ Without dynamic - compiles separately for each shape
 model = torch.compile(model, mode="max-autotune")
-warmup(512, 512)  # Compiles for 512x512
+warmup(512, 512)   # Compiles for 512x512
 # Later: different size triggers recompilation
 generate(768, 768)  # Recompiles for 768x768!
 
 # ✅ With dynamic - handles shape variations
 model = torch.compile(model, mode="max-autotune", dynamic=True)
-warmup(512, 512)  # Compiles with dynamic shapes
+warmup(512, 512)   # Compiles with dynamic shapes
 generate(768, 768)  # Uses cached kernels! ✓
 ```
 
@@ -34542,7 +34291,6 @@ Enable verbose logging to see what PyTorch is doing:
 
 ```python theme={null}
 import os
-
 os.environ["TORCH_LOGS"] = "recompiles"
 os.environ["TORCHINDUCTOR_VERBOSE"] = "1"
 
@@ -34641,7 +34389,8 @@ Runners that process one request at a time have idle gaps between sequential req
 `max_multiplexing` allows a single runner to process multiple requests concurrently, filling idle time while one request waits on I/O.
 
 ```python theme={null}
-class MyApp(fal.App, max_multiplexing=4): ...
+class MyApp(fal.App, max_multiplexing=4):
+    ...
 ```
 
 This is especially effective for workloads with I/O waits (network calls, file downloads) where the GPU would otherwise sit idle between operations.
@@ -34651,7 +34400,8 @@ This is especially effective for workloads with I/O waits (network calls, file d
 `concurrency_buffer` pre-warms runners before existing ones reach capacity. This reduces latency spikes but keeps more runners alive.
 
 ```python theme={null}
-class MyApp(fal.App, max_multiplexing=4, concurrency_buffer=2): ...
+class MyApp(fal.App, max_multiplexing=4, concurrency_buffer=2):
+    ...
 ```
 
 Use conservatively — each buffered runner is billed while alive.
@@ -34786,7 +34536,7 @@ MODEL_DIR = "/data/models/my-model"
 # call, not check_call: one unreadable file should not fail setup
 subprocess.call(
     f"find -L '{MODEL_DIR}' -type f -print0 | xargs -0 -r -P 32 -n 1 cat > /dev/null",
-    shell=True,
+    shell=True
 )
 ```
 
@@ -34802,7 +34552,6 @@ Add the pre-read step at the beginning of your `setup()` method, before model lo
 import fal
 import subprocess
 
-
 class MyModel(fal.App):
     machine_type = "GPU-H100"
 
@@ -34815,7 +34564,7 @@ class MyModel(fal.App):
         # Pre-read all model files in parallel
         subprocess.call(
             f"find -L '{model_dir}' -type f -print0 | xargs -0 -r -P 32 -n 1 cat > /dev/null",
-            shell=True,
+            shell=True
         )
 
         # Now load the model -- files are already in page cache
@@ -34833,12 +34582,11 @@ For a cleaner approach, wrap it in a function:
 import subprocess
 from pathlib import Path
 
-
 def preload_files(directory: str, parallelism: int = 32):
     """Pre-read all files in a directory into the OS page cache."""
     subprocess.call(
         f"find -L '{directory}' -type f -print0 | xargs -0 -r -P {parallelism} -n 1 cat > /dev/null",
-        shell=True,
+        shell=True
     )
 ```
 
@@ -35064,8 +34812,12 @@ response.headers["x-fal-billable-units"] = str(input.num_images)
 Scale the charge with output resolution. Higher resolutions cost proportionally more:
 
 ```python theme={null}
-resolution_factor = math.ceil((image_size.width * image_size.height) / (1024 * 1024))
-response.headers["x-fal-billable-units"] = str(resolution_factor * input.num_images)
+resolution_factor = math.ceil(
+    (image_size.width * image_size.height) / (1024 * 1024)
+)
+response.headers["x-fal-billable-units"] = str(
+    resolution_factor * input.num_images
+)
 ```
 
 **Per video second**
@@ -35125,7 +34877,6 @@ A WebSocket endpoint sends one HTTP response, the `101` upgrade. Set the billing
 ```python theme={null}
 import fal
 from fastapi import WebSocket
-
 
 @fal.endpoint("/transcribe", is_websocket=True)
 async def transcribe(self, websocket: WebSocket) -> None:
@@ -35211,19 +34962,15 @@ Platform monitoring catches hardware-level failures, but it cannot detect applic
 ```python theme={null}
 import fal
 
-
 class MyApp(fal.App):
     def setup(self):
         self.model = load_model()
         self.db = connect_to_database()
 
-    @fal.endpoint(
-        "/health",
-        health_check=fal.HealthCheck(
-            failure_threshold=3,
-            call_regularly=True,
-        ),
-    )
+    @fal.endpoint("/health", health_check=fal.HealthCheck(
+        failure_threshold=3,
+        call_regularly=True,
+    ))
     def health(self) -> dict:
         if not self.db.is_alive():
             raise RuntimeError("Database connection lost")
@@ -35239,13 +34986,10 @@ Health checks with `call_regularly=True` run in parallel with request processing
 For more thorough checks that need exclusive GPU access (e.g., running a test inference), set `call_regularly=False`. In this mode, the health check only runs when the gateway sends an `x-fal-runner-health-check` header, which happens between requests or after specific error conditions.
 
 ```python theme={null}
-@fal.endpoint(
-    "/health",
-    health_check=fal.HealthCheck(
-        call_regularly=False,
-        timeout_seconds=10,
-    ),
-)
+@fal.endpoint("/health", health_check=fal.HealthCheck(
+    call_regularly=False,
+    timeout_seconds=10,
+))
 def health(self) -> dict:
     test_result = self.model.run(self.test_input)
     if not validate(test_result):
@@ -35265,7 +35009,6 @@ def predict(self, input: dict) -> dict:
     except RuntimeError as e:
         if "out of memory" in str(e).lower() or "CUDA" in str(e):
             from fastapi.responses import JSONResponse
-
             return JSONResponse(status_code=503, content={"detail": "GPU error"})
         raise
 ```
@@ -35364,7 +35107,6 @@ The status code your endpoint returns determines what happens to the [runner](ht
 ```python theme={null}
 import fal
 from fastapi.responses import JSONResponse
-
 
 class MyApp(fal.App):
     @fal.endpoint("/")
@@ -35476,7 +35218,6 @@ Override the default retry behavior on a per-response basis by returning the `X-
 import fal
 from fastapi.responses import JSONResponse
 
-
 class MyApp(fal.App):
     @fal.endpoint("/")
     def run(self, input: Input) -> Output:
@@ -35510,7 +35251,6 @@ Use this when you want to decouple retry behavior from runner termination. For e
 
 ```python theme={null}
 from fastapi.responses import JSONResponse
-
 
 @fal.endpoint("/")
 def predict(self, input: dict) -> dict:
@@ -35905,7 +35645,6 @@ import fal_client
 # The client automatically reads FAL_KEY from environment
 # Or you can set it explicitly:
 import os
-
 os.environ["FAL_KEY"] = "your-api-key-here"
 ```
 
@@ -36700,7 +36439,9 @@ fal teams set my-team
 # Automatically uses your login-based identity (no FAL_KEY needed)
 import fal_client
 
-result = fal_client.subscribe("fal-ai/flux/schnell", arguments={"prompt": "a sunset"})
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={
+    "prompt": "a sunset"
+})
 ```
 
 If `FAL_KEY` is set, it takes priority over login tokens. To force login-based auth even when `FAL_KEY` is present, set `FAL_FORCE_AUTH_BY_USER=1`.
@@ -36766,12 +36507,8 @@ agent:
 import fal_client
 
 # Switch models by changing one string
-result = fal_client.subscribe(
-    "fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"}
-)
-result = fal_client.subscribe(
-    "fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("fal-ai/flux/schnell", arguments={"prompt": "a sunset over mountains"})
+result = fal_client.subscribe("fal-ai/nano-banana-2", arguments={"prompt": "a sunset over mountains"})
 ```
 
 **Fastest inference for generative media.** Speed is where fal started and where it continues to invest the most. Proprietary optimizations, including custom CUDA kernels, optimized attention layers, and inference engine tuning, consistently deliver the fastest inference for diffusion and generative media workloads. Reliability matches the speed: 99.99% historical uptime, fault tolerance, and intelligent request queuing are built in.
@@ -36964,7 +36701,7 @@ class TextToMusicInput(BaseModel):
 """,
         ],
         ui={
-            "field": "textarea",  # Set the input field to textarea for better user experience
+            "field": "textarea", # Set the input field to textarea for better user experience
         },
     )
     reference_audio_url: str = Field(
@@ -36974,9 +36711,7 @@ class TextToMusicInput(BaseModel):
         examples=[
             "https://storage.googleapis.com/falserverless/model_tests/diffrythm/rock_en.wav",
         ],
-        ui={
-            "important": True
-        },  # Mark as important to not list it in the advanced options section
+        ui={"important": True}, # Mark as important to not list it in the advanced options section
     )
     style_prompt: str = Field(
         title="Style Prompt",
@@ -37066,7 +36801,6 @@ def extract_segments(text):
 
     return result
 
-
 # Custom Docker Image to install apt packages like espeak-ng
 DOCKER_STRING = """
 FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-devel
@@ -37122,9 +36856,7 @@ class DiffRhythm(fal.App):
     min_concurrency = 1
     max_concurrency = 2
     app_name = "diffrhythm"
-    image = fal.ContainerImage.from_dockerfile_str(
-        DOCKER_STRING
-    )  # Use the custom Docker image
+    image = fal.ContainerImage.from_dockerfile_str(DOCKER_STRING)  # Use the custom Docker image
     machine_type = "GPU-H100"
 
     def setup(self):
@@ -37151,7 +36883,7 @@ class DiffRhythm(fal.App):
             "https://huggingface.co/spaces/ASLP-lab/DiffRhythm/resolve/main/diffrhythm/g2p/sources/g2p_chinese_model/poly_bert_model.onnx",
             target_dir=f"{repo_path}/diffrhythm/g2p/sources/g2p_chinese_model",
         )
-
+        
         # Download eval model files required by prepare_model
         download_file(
             "https://huggingface.co/spaces/ASLP-lab/DiffRhythm/resolve/main/pretrained/eval.yaml",
@@ -37161,13 +36893,13 @@ class DiffRhythm(fal.App):
             "https://huggingface.co/spaces/ASLP-lab/DiffRhythm/resolve/main/pretrained/eval.safetensors",
             target_dir=f"{repo_path}/pretrained",
         )
-
+        
         from diffrhythm.infer.infer_utils import prepare_model
 
         device = "cuda"
         # Load model with max_frames=6144 (supports both 95s and 285s durations)
-        self.cfm, self.tokenizer, self.muq, self.vae, self.eval_model, self.eval_muq = (
-            prepare_model(max_frames=6144, device=device)
+        self.cfm, self.tokenizer, self.muq, self.vae, self.eval_model, self.eval_muq = prepare_model(
+            max_frames=6144, device=device
         )
         # Compile the model for better performance
         self.cfm = torch.compile(self.cfm)
@@ -37253,19 +36985,13 @@ class DiffRhythm(fal.App):
                     raise FieldException(
                         "style_prompt", "The style prompt could not be processed."
                     )
-
+            
             # Import and call get_negative_style_prompt
             from diffrhythm.infer.infer_utils import get_negative_style_prompt
-
             negative_style_prompt = get_negative_style_prompt("cuda")
 
             latent_prompt, pred_frames = get_reference_latent(
-                "cuda",
-                max_frames,
-                edit=False,
-                pred_segments=None,
-                ref_song=ref_audio_path,
-                vae_model=self.vae,
+                "cuda", max_frames, edit=False, pred_segments=None, ref_song=ref_audio_path, vae_model=self.vae
             )
             batch_infer_num = 3  # Number of songs to generate for selection
             # inference returns (sample_rate, audio_array) when file_type='wav'
@@ -37711,7 +37437,6 @@ def _generate(self, input: TextToMusicInput, response: Response) -> Output:
 
         return Output(audio=File.from_path(output_path))
 
-
 @fal.endpoint("/")
 def generate(self, input: TextToMusicInput, response: Response) -> Output:
     return self._generate(input, response)
@@ -37756,7 +37481,10 @@ repo_path = clone_repository(
 
 ```python theme={null}
 # Download external files
-download_file("https://example.com/model.bin", target_dir="/path/to/target")
+download_file(
+    "https://example.com/model.bin",
+    target_dir="/path/to/target"
+)
 
 # Use temporary directories for processing
 with tempfile.TemporaryDirectory() as output_dir:
@@ -37822,7 +37550,7 @@ result = await fal_client.submit_async(
         "reference_audio_url": "https://example.com/reference.wav",
         "music_duration": "95s",
         "num_inference_steps": 32,
-    },
+    }
 )
 
 # Download the generated audio
@@ -38002,11 +37730,7 @@ class BrEnglishRequest(BaseModel):
 
 
 class JapaneseRequest(BaseModel):
-    prompt: str = Field(
-        examples=[
-            "夢を追いかけることを恐れないでください。努力すれば、必ず道は開けます！"
-        ]
-    )
+    prompt: str = Field(examples=["夢を追いかけることを恐れないでください。努力すれば、必ず道は開けます！"])
     voice: Literal[
         "jf_alpha",
         "jf_gongitsune",
@@ -38248,7 +37972,7 @@ class AmEnglishRequest(BaseModel):
         ],
     )
     voice: Literal[
-        "af_heart",  # American Female voices
+        "af_heart",    # American Female voices
         "af_alloy",
         "af_aoede",
         "af_bella",
@@ -38259,7 +37983,7 @@ class AmEnglishRequest(BaseModel):
         "af_river",
         "af_sarah",
         "af_sky",
-        "am_adam",  # American Male voices
+        "am_adam",     # American Male voices
         "am_echo",
         "am_eric",
         "am_fenrir",
@@ -38280,7 +38004,6 @@ class AmEnglishRequest(BaseModel):
         description="Speed of the generated audio. Default is 1.0.",
     )
 
-
 class BrEnglishRequest(BaseModel):
     prompt: str = Field(
         examples=[
@@ -38288,11 +38011,11 @@ class BrEnglishRequest(BaseModel):
         ]
     )
     voice: Literal[
-        "bf_alice",  # British Female voices
+        "bf_alice",    # British Female voices
         "bf_emma",
         "bf_isabella",
         "bf_lily",
-        "bm_daniel",  # British Male voices
+        "bm_daniel",   # British Male voices
         "bm_fable",
         "bm_george",
         "bm_lewis",
@@ -38307,19 +38030,16 @@ class BrEnglishRequest(BaseModel):
         description="Speed of the generated audio. Default is 1.0.",
     )
 
-
 class JapaneseRequest(BaseModel):
     prompt: str = Field(
-        examples=[
-            "夢を追いかけることを恐れないでください。努力すれば、必ず道は開けます！"
-        ]
+        examples=["夢を追いかけることを恐れないでください。努力すれば、必ず道は開けます！"]
     )
     voice: Literal[
-        "jf_alpha",  # Japanese Female voices
+        "jf_alpha",    # Japanese Female voices
         "jf_gongitsune",
         "jf_nezumi",
         "jf_tebukuro",
-        "jm_kumo",  # Japanese Male voices
+        "jm_kumo",     # Japanese Male voices
     ] = Field(
         examples=["jf_alpha"],
         description="Voice ID for the desired voice.",
@@ -38345,7 +38065,6 @@ class AmEngOutput(BaseModel):
         ],
     )
 
-
 class BrEngOutput(BaseModel):
     audio: File = Field(
         description="The generated audio",
@@ -38355,7 +38074,6 @@ class BrEngOutput(BaseModel):
             )
         ],
     )
-
 
 class JapaneseOutput(BaseModel):
     audio: File = Field(
@@ -38452,7 +38170,7 @@ async def _generate(
             audio=File.from_path(
                 f.name,
                 content_type="audio/wav",
-                repository="cdn",  # Upload to CDN for fast access
+                repository="cdn"  # Upload to CDN for fast access
             )
         )
 ```
@@ -38463,9 +38181,10 @@ Define language-specific endpoints using the shared generation logic:
 
 ```python theme={null}
 @fal.endpoint("/")
-async def generate(self, request: AmEnglishRequest, response: Response) -> AmEngOutput:
+async def generate(
+    self, request: AmEnglishRequest, response: Response
+) -> AmEngOutput:
     return await self._generate(request, response, language="American English")
-
 
 @fal.endpoint("/american-english")
 async def generate_am_english(
@@ -38473,13 +38192,11 @@ async def generate_am_english(
 ) -> AmEngOutput:
     return await self._generate(request, response, language="American English")
 
-
 @fal.endpoint("/british-english")
 async def generate_br_english(
     self, request: BrEnglishRequest, response: Response
 ) -> BrEngOutput:
     return await self._generate(request, response, language="British English")
-
 
 @fal.endpoint("/japanese")
 async def generate_japanese(
@@ -38532,7 +38249,7 @@ with tempfile.NamedTemporaryFile(suffix=".wav") as f:
         audio=File.from_path(
             f.name,
             content_type="audio/wav",
-            repository="cdn",  # Auto-upload to CDN
+            repository="cdn"  # Auto-upload to CDN
         )
     )
 ```
@@ -38554,22 +38271,14 @@ self.pipelines = {
 ```python theme={null}
 # American English voices
 voice: Literal[
-    "af_heart",
-    "af_alloy",
-    "af_aoede",  # Female
-    "am_adam",
-    "am_echo",
-    "am_eric",  # Male
+    "af_heart", "af_alloy", "af_aoede",  # Female
+    "am_adam", "am_echo", "am_eric",     # Male
 ]
 
 # British English voices
 voice: Literal[
-    "bf_alice",
-    "bf_emma",
-    "bf_lily",  # Female
-    "bm_daniel",
-    "bm_george",
-    "bm_lewis",  # Male
+    "bf_alice", "bf_emma", "bf_lily",    # Female
+    "bm_daniel", "bm_george", "bm_lewis" # Male
 ]
 ```
 
@@ -38627,8 +38336,8 @@ result = await fal_client.submit_async(
     arguments={
         "prompt": "Hello, this is a test of American English text-to-speech!",
         "voice": "af_heart",
-        "speed": 1.2,
-    },
+        "speed": 1.2
+    }
 )
 ```
 
@@ -38640,8 +38349,8 @@ result = await fal_client.submit_async(
     arguments={
         "prompt": "Cheerio! This is British English text-to-speech.",
         "voice": "bf_alice",
-        "speed": 1.0,
-    },
+        "speed": 1.0
+    }
 )
 ```
 
@@ -38653,8 +38362,8 @@ result = await fal_client.submit_async(
     arguments={
         "prompt": "こんにちは、これは日本語の音声合成です。",
         "voice": "jf_alpha",
-        "speed": 0.9,
-    },
+        "speed": 0.9
+    }
 )
 ```
 
@@ -38681,7 +38390,7 @@ for i, (gs, ps, audio) in enumerate(generator):
 
 ```python theme={null}
 machine_type = "L"  # CPU is sufficient and cost-effective
-keep_alive = 3000  # Longer keep-alive reduces cold starts
+keep_alive=3000     # Longer keep-alive reduces cold starts
 ```
 
 ## Key Takeaways
@@ -38812,9 +38521,7 @@ Alternatively, you can use a Dockerfile path to specify the Dockerfile location:
 
 ```python theme={null}
 import pathlib
-
 PWD = Path(__file__).resolve().parent
-
 
 class Test(fal.App):
     image = ContainerImage.from_dockerfile(f"{PWD}/Dockerfile")
@@ -38979,7 +38686,6 @@ WORKFLOW_URL = File.from_path(str(WORKFLOW_PATH), repository="cdn").url
 # PYDANTIC MODELS
 # =============================================================================
 
-
 class ImageRequest(BaseModel):
     prompt: str = Field(
         description="The text prompt describing the image to generate.",
@@ -39032,7 +38738,8 @@ RUN pip install --no-cache-dir boto3==1.35.74 protobuf==4.25.1 pydantic==2.10.6
 # =============================================================================
 
 MODELS = {
-    "checkpoints/sd_xl_turbo_1.0_fp16.safetensors": "https://huggingface.co/stabilityai/sdxl-turbo/resolve/main/sd_xl_turbo_1.0_fp16.safetensors",
+    "checkpoints/sd_xl_turbo_1.0_fp16.safetensors": 
+        "https://huggingface.co/stabilityai/sdxl-turbo/resolve/main/sd_xl_turbo_1.0_fp16.safetensors",
 }
 
 
@@ -39040,43 +38747,35 @@ MODELS = {
 # FAL APP
 # =============================================================================
 
-
 class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
     machine_type = "GPU-A100"
     image = ContainerImage.from_dockerfile_str(DOCKERFILE_STR)
-
+    
     COMFYUI_HOST = "127.0.0.1"
     COMFYUI_PORT = 8188
     COMFYUI_DIR = Path("/app/ComfyUI")
-
+    
     def setup(self):
         self.process = None
         self.workflow_template = None
-
+        
         # Download models to persistent /data storage
         self._download_models()
         self._link_models()
-
+        
         # Start ComfyUI server in background (non-blocking)
         self.process = subprocess.Popen(
-            [
-                "python",
-                "main.py",
-                "--listen",
-                self.COMFYUI_HOST,
-                "--port",
-                str(self.COMFYUI_PORT),
-            ],
+            ["python", "main.py", "--listen", self.COMFYUI_HOST, "--port", str(self.COMFYUI_PORT)],
             cwd=str(self.COMFYUI_DIR),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
         )
         self._wait_for_server(timeout=120)
-
+        
         # Load workflow template
         with open("/app/workflow.json", encoding="utf-8") as f:
             self.workflow_template = json.load(f)
-
+    
     def _download_models(self):
         """Download models using fal toolkit (handles atomic writes automatically)."""
         self._downloaded_paths = {}
@@ -39084,7 +38783,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
             # download_model_weights handles caching and atomic writes
             downloaded_path = download_model_weights(url)
             self._downloaded_paths[model_path] = downloaded_path
-
+    
     def _link_models(self):
         """Symlink models from downloaded paths to ComfyUI's models directory."""
         for model_path in MODELS:
@@ -39094,22 +38793,19 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
             if comfy_path.exists() or comfy_path.is_symlink():
                 comfy_path.unlink()
             comfy_path.symlink_to(downloaded_path)
-
+    
     def _wait_for_server(self, timeout: int = 120):
         start = time.time()
         while time.time() - start < timeout:
             try:
-                resp = requests.get(
-                    f"http://{self.COMFYUI_HOST}:{self.COMFYUI_PORT}/system_stats",
-                    timeout=5,
-                )
+                resp = requests.get(f"http://{self.COMFYUI_HOST}:{self.COMFYUI_PORT}/system_stats", timeout=5)
                 if resp.status_code == 200:
                     return
             except requests.ConnectionError:
                 pass
             time.sleep(1)
         raise TimeoutError("ComfyUI server did not start")
-
+    
     def _build_workflow(self, request: ImageRequest) -> dict:
         workflow = deepcopy(self.workflow_template)
         workflow["6"]["inputs"]["text"] = request.prompt
@@ -39119,7 +38815,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
         workflow["13"]["inputs"]["noise_seed"] = request.seed
         workflow["22"]["inputs"]["steps"] = request.num_inference_steps
         return workflow
-
+    
     def _queue_prompt(self, prompt: dict) -> str:
         resp = requests.post(
             f"http://{self.COMFYUI_HOST}:{self.COMFYUI_PORT}/prompt",
@@ -39128,7 +38824,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
         )
         resp.raise_for_status()
         return resp.json()["prompt_id"]
-
+    
     def _poll_for_completion(self, prompt_id: str, timeout: int = 120) -> dict:
         start = time.time()
         while time.time() - start < timeout:
@@ -39144,7 +38840,7 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
                     return prompt_history
             time.sleep(0.5)
         raise TimeoutError("Generation did not complete")
-
+    
     def _get_output_image(self, history: dict) -> str | None:
         for node_output in history.get("outputs", {}).values():
             if "images" in node_output and node_output["images"]:
@@ -39155,17 +38851,17 @@ class ComfyUISDXLTurbo(fal.App, keep_alive=300, max_concurrency=1):
                         return f"{self.COMFYUI_DIR}/output/{subfolder}/{filename}"
                     return f"{self.COMFYUI_DIR}/output/{filename}"
         return None
-
+    
     @fal.endpoint("/generate")
     def generate_image(self, input: ImageRequest, request: Request) -> ImageResponse:
         workflow = self._build_workflow(input)
         prompt_id = self._queue_prompt(workflow)
         history = self._poll_for_completion(prompt_id)
-
+        
         image_path = self._get_output_image(history)
         if not image_path:
             raise RuntimeError("No image output found")
-
+        
         image = Image.from_path(image_path, request=request)
         return ImageResponse(image=image, seed=input.seed)
 ```
@@ -39234,7 +38930,6 @@ Large model weights are downloaded to `/data` (persistent storage) at runtime us
 
 ```python theme={null}
 from fal.toolkit import download_model_weights
-
 
 def _download_models(self):
     self._downloaded_paths = {}
@@ -39333,15 +39028,13 @@ When you export a workflow, each node has an ID. Update `_build_workflow()` to m
 ```python theme={null}
 def _build_workflow(self, request: ImageRequest) -> dict:
     workflow = deepcopy(self.workflow_template)
-
+    
     # Find the correct node IDs by inspecting your workflow JSON
-    workflow["6"]["inputs"]["text"] = request.prompt  # CLIP Text Encode (Positive)
-    workflow["7"]["inputs"]["text"] = (
-        request.negative_prompt
-    )  # CLIP Text Encode (Negative)
-    workflow["5"]["inputs"]["width"] = request.width  # EmptyLatentImage
+    workflow["6"]["inputs"]["text"] = request.prompt      # CLIP Text Encode (Positive)
+    workflow["7"]["inputs"]["text"] = request.negative_prompt  # CLIP Text Encode (Negative)
+    workflow["5"]["inputs"]["width"] = request.width      # EmptyLatentImage
     # ... etc
-
+    
     return workflow
 ```
 
@@ -39446,7 +39139,6 @@ from fal.toolkit.image.safety_checker import postprocess_images
 from fastapi import Response
 from pydantic import Field, BaseModel
 
-
 # Base Output Model, it can be reused for image endpoints
 class Output(BaseModel):
     images: list[Image] = Field(description="The generated image files info.")
@@ -39530,11 +39222,9 @@ class BaseInput(BaseModel):
         description="The format of the generated image.",
     )
 
-
 # For the base endpoint
 class TextToImageInput(BaseInput):
     pass
-
 
 # For the sprint endpoint, we can reuse the base input model and override the fields that we want to change
 class SprintInput(BaseInput):
@@ -39562,7 +39252,6 @@ class SanaOutput(Output):
         ],
     )
 
-
 class SanaSprintOutput(Output):
     images: list[Image] = Field(
         description="The generated image files info.",
@@ -39584,10 +39273,7 @@ class Sana(fal.App):
     """
     Specify requirements as follows and make sure to pin the versions of packages and commit hashes to ensure reliability.
     """
-
-    keep_alive = (
-        60  # The worker will be kept alive for 10 minutes after the last request
-    )
+    keep_alive = 60  # The worker will be kept alive for 10 minutes after the last request
     min_concurrency = 0  # The minimum number of concurrent workers to keep alive, if set to 0, the app will startup when the first request is received
     max_concurrency = 2  # The maximum number of concurrent workers to acquire, it helps limit the number of concurrent requests to the app
     app_name = "sana"  # set the app name, the endpoint will be served at username/sana
@@ -39602,7 +39288,7 @@ class Sana(fal.App):
         "--extra-index-url",
         "https://download.pytorch.org/whl/cu124",
     ]
-    machine_type = "GPU-H100"  # Choose machine type from https://docs.fal.ai/private-serverless-models/resources/
+    machine_type = "GPU-H100" # Choose machine type from https://docs.fal.ai/private-serverless-models/resources/
 
     def setup(self):
         """
@@ -39621,9 +39307,7 @@ class Sana(fal.App):
 
         self.pipes["sprint"] = SanaSprintPipeline.from_pretrained(
             "Efficient-Large-Model/Sana_Sprint_1.6B_1024px_diffusers",
-            text_encoder=self.pipes[
-                "base"
-            ].text_encoder,  # Reuse the text encoder from the base pipeline
+            text_encoder=self.pipes["base"].text_encoder, # Reuse the text encoder from the base pipeline
             torch_dtype=torch.bfloat16,
         ).to("cuda")
 
@@ -39659,17 +39343,19 @@ class Sana(fal.App):
         if model_id == "sprint":
             # Negative prompt is not supported in the sprint pipeline
             model_input.pop("negative_prompt")
+        
 
         # Generate the images
         images = self.pipes[model_id](**model_input).images
 
+
         # Perform the safety check
         postprocessed_images = postprocess_images(
-            images,
-            input.enable_safety_checker,
-        )
+                images,
+                input.enable_safety_checker,
+            )
 
-        # Pricing
+        # Pricing 
         resolution_factor = math.ceil(
             (image_size.width * image_size.height) / (1024 * 1024)
         )
@@ -39692,28 +39378,25 @@ class Sana(fal.App):
     @fal.endpoint("/")
     async def generate(
         self,
-        input: TextToImageInput,  # This will be used to autgenerate the OpenAPI spec and the playground form
-        response: Response,  # This is the response object that will be used to set the headers for setting the billing units
-    ) -> (
-        SanaOutput
-    ):  # This is the output object that will be used to autgenerate the OpenAPI spec
+        input: TextToImageInput, # This will be used to autgenerate the OpenAPI spec and the playground form
+        response: Response, # This is the response object that will be used to set the headers for setting the billing units
+    ) -> SanaOutput: # This is the output object that will be used to autgenerate the OpenAPI spec
         return await self._generate(input, response, "base")
 
     @fal.endpoint("/sprint")
     async def generate_sprint(
         self,
-        input: SprintInput,  # Use a different input class for the sprint endpoint to change example values and remove the negative prompt
+        input: SprintInput, # Use a different input class for the sprint endpoint to change example values and remove the negative prompt
         response: Response,
     ) -> SanaSprintOutput:
         return await self._generate(input, response, "sprint")
-
 
 # Run the app with:
 #   cd fal_demos/image
 #   fal run sana
 #
 # Or directly with:
-#   fal run fal_demos/image/sana.py::Sana
+#   fal run fal_demos/image/sana.py::Sana 
 #
 # The app will be served on an ephemeral URL, example: https://fal.ai/dashboard/sdk/fal-ai/9fe9b6fc-534d-4926-95b1-87b7f15a67de
 # Visit https://fal.ai/dashboard/sdk/fal-ai/9fe9b6fc-534d-4926-95b1-87b7f15a67de to test the root endpoint
@@ -39848,11 +39531,9 @@ class BaseInput(BaseModel):
         description="The format of the generated image.",
     )
 
-
 # Endpoint-specific input models
 class TextToImageInput(BaseInput):
     pass
-
 
 class SprintInput(BaseInput):
     # Override settings for the faster endpoint
@@ -39883,7 +39564,6 @@ class SanaOutput(Output):
             ],
         ],
     )
-
 
 class SanaSprintOutput(Output):
     images: list[Image] = Field(
@@ -39952,59 +39632,61 @@ class Sana(fal.App):
 Create a reusable generation method for both endpoints:
 
 ```python theme={null}
-async def _generate(
-    self,
-    input: TextToImageInput,
-    response: Response,
-    model_id: str,
-) -> Output:
-    import torch
+    async def _generate(
+        self,
+        input: TextToImageInput,
+        response: Response,
+        model_id: str,
+    ) -> Output:
+        import torch
 
-    # Preprocess input
-    image_size = get_image_size(input.image_size)
-    seed = input.seed or torch.seed()
-    generator = torch.Generator("cuda").manual_seed(seed)
+        # Preprocess input
+        image_size = get_image_size(input.image_size)
+        seed = input.seed or torch.seed()
+        generator = torch.Generator("cuda").manual_seed(seed)
 
-    # Prepare model input
-    model_input = {
-        "prompt": input.prompt,
-        "negative_prompt": input.negative_prompt,
-        "num_inference_steps": input.num_inference_steps,
-        "guidance_scale": input.guidance_scale,
-        "height": image_size.height,
-        "width": image_size.width,
-        "num_images_per_prompt": input.num_images,
-        "generator": generator,
-    }
+        # Prepare model input
+        model_input = {
+            "prompt": input.prompt,
+            "negative_prompt": input.negative_prompt,
+            "num_inference_steps": input.num_inference_steps,
+            "guidance_scale": input.guidance_scale,
+            "height": image_size.height,
+            "width": image_size.width,
+            "num_images_per_prompt": input.num_images,
+            "generator": generator,
+        }
 
-    # Handle model-specific differences
-    if model_id == "sprint":
-        model_input.pop("negative_prompt")  # Not supported in sprint
+        # Handle model-specific differences
+        if model_id == "sprint":
+            model_input.pop("negative_prompt")  # Not supported in sprint
 
-    # Generate images
-    images = self.pipes[model_id](**model_input).images
+        # Generate images
+        images = self.pipes[model_id](**model_input).images
 
-    # Apply safety checking
-    postprocessed_images = postprocess_images(
-        images,
-        input.enable_safety_checker,
-    )
+        # Apply safety checking
+        postprocessed_images = postprocess_images(
+            images,
+            input.enable_safety_checker,
+        )
 
-    # Calculate billing
-    resolution_factor = math.ceil(
-        (image_size.width * image_size.height) / (1024 * 1024)
-    )
-    response.headers["x-fal-billable-units"] = str(resolution_factor * input.num_images)
+        # Calculate billing
+        resolution_factor = math.ceil(
+            (image_size.width * image_size.height) / (1024 * 1024)
+        )
+        response.headers["x-fal-billable-units"] = str(
+            resolution_factor * input.num_images
+        )
 
-    return Output(
-        images=[
-            Image.from_pil(image, input.output_format)
-            for image in postprocessed_images["images"]
-        ],
-        seed=seed,
-        has_nsfw_concepts=postprocessed_images["has_nsfw_concepts"],
-        prompt=input.prompt,
-    )
+        return Output(
+            images=[
+                Image.from_pil(image, input.output_format)
+                for image in postprocessed_images["images"]
+            ],
+            seed=seed,
+            has_nsfw_concepts=postprocessed_images["has_nsfw_concepts"],
+            prompt=input.prompt,
+        )
 ```
 
 ## Endpoint Definitions
@@ -40012,22 +39694,21 @@ async def _generate(
 Define multiple endpoints using the shared generation logic:
 
 ```python theme={null}
-@fal.endpoint("/")
-async def generate(
-    self,
-    input: TextToImageInput,
-    response: Response,
-) -> SanaOutput:
-    return await self._generate(input, response, "base")
+    @fal.endpoint("/")
+    async def generate(
+        self,
+        input: TextToImageInput,
+        response: Response,
+    ) -> SanaOutput:
+        return await self._generate(input, response, "base")
 
-
-@fal.endpoint("/sprint")
-async def generate_sprint(
-    self,
-    input: SprintInput,
-    response: Response,
-) -> SanaSprintOutput:
-    return await self._generate(input, response, "sprint")
+    @fal.endpoint("/sprint")
+    async def generate_sprint(
+        self,
+        input: SprintInput,
+        response: Response,
+    ) -> SanaSprintOutput:
+        return await self._generate(input, response, "sprint")
 ```
 
 ## Running the Application
@@ -40573,8 +40254,10 @@ List each model by its path under ComfyUI's `models/` directory, so the workflow
 
 ```python theme={null}
 MODELS = {
-    "checkpoints/sd_xl_base_1.0.safetensors": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors",
-    "loras/my_style_lora.safetensors": "https://huggingface.co/<owner>/<repo>/resolve/main/my_style_lora.safetensors",
+    "checkpoints/sd_xl_base_1.0.safetensors":
+        "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors",
+    "loras/my_style_lora.safetensors":
+        "https://huggingface.co/<owner>/<repo>/resolve/main/my_style_lora.safetensors",
 }
 ```
 
@@ -40675,7 +40358,7 @@ class ComfyWorkflow(fal.App):
     def _build_workflow(self, input: Input) -> dict:
         workflow = deepcopy(self.workflow)
         workflow["6"]["inputs"]["text"] = input.prompt  # CLIPTextEncode (positive)
-        workflow["3"]["inputs"]["seed"] = input.seed  # KSampler
+        workflow["3"]["inputs"]["seed"] = input.seed    # KSampler
         return workflow
 
     @fal.endpoint("/generate")
@@ -40700,9 +40383,7 @@ class ComfyWorkflow(fal.App):
                 break
             if time.time() > deadline:
                 # Stop the prompt so it does not delay the next request.
-                requests.post(
-                    f"{self.COMFY_URL}/queue", json={"delete": [prompt_id]}, timeout=30
-                )
+                requests.post(f"{self.COMFY_URL}/queue", json={"delete": [prompt_id]}, timeout=30)
                 requests.post(f"{self.COMFY_URL}/interrupt", timeout=30)
                 raise TimeoutError("The workflow did not complete")
             time.sleep(0.5)
@@ -40712,12 +40393,7 @@ class ComfyWorkflow(fal.App):
             for item in node_output.get("images", []):
                 if item.get("type") != "output":
                     continue  # skip PreviewImage files in temp/
-                path = (
-                    self.COMFY_DIR
-                    / "output"
-                    / item.get("subfolder", "")
-                    / item["filename"]
-                )
+                path = self.COMFY_DIR / "output" / item.get("subfolder", "") / item["filename"]
                 images.append(Image.from_path(str(path), request=request))
         if not images:
             raise RuntimeError("The workflow produced no images")
@@ -41259,14 +40935,11 @@ RUN pip install --no-cache-dir fal requests
 
 SERVER_PORT = 8000
 
-
 class GenerateRequest(BaseModel):
     prompt: str = Field(description="Text prompt")
 
-
 class GenerateResponse(BaseModel):
     image: Image
-
 
 class MyServerProxy(fal.App, keep_alive=300, max_concurrency=1):
     machine_type = "GPU-A100"
@@ -41533,10 +41206,9 @@ TextToImage().generate.remote(prompt="a sunset")
 
 # fal
 import fal_client
-
-result = fal_client.subscribe(
-    "your-username/text-to-image", arguments={"prompt": "a sunset"}
-)
+result = fal_client.subscribe("your-username/text-to-image", arguments={
+    "prompt": "a sunset"
+})
 ```
 
 ***
@@ -41567,19 +41239,18 @@ Modal chains image methods (`Image.debian_slim().pip_install(...).apt_install(..
 ```python theme={null}
 # Modal
 image = (
-    modal.Image.debian_slim().apt_install("ffmpeg").pip_install("torch", "diffusers")
+    modal.Image.debian_slim()
+    .apt_install("ffmpeg")
+    .pip_install("torch", "diffusers")
 )
-
 
 # fal (simple)
 class MyApp(fal.App):
     requirements = ["torch", "diffusers"]
 
-
 # fal (Dockerfile)
 import fal
 from fal.container import ContainerImage
-
 
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str("""
@@ -41597,10 +41268,9 @@ Modal uses named `Volume` objects mounted at specific paths. fal provides `/data
 # Modal
 volume = modal.Volume.from_name("model-cache")
 
-
 @app.cls(volumes={"/cache": volume})
-class MyModel: ...
-
+class MyModel:
+    ...
 
 # fal -- /data is always available, no configuration needed
 class MyModel(fal.App):
@@ -41922,9 +41592,9 @@ Call the deployed app:
 ```python theme={null}
 import fal_client
 
-result = fal_client.subscribe(
-    "<your-username>/my-app", arguments={"prompt": "a sunset over mountains"}
-)
+result = fal_client.subscribe("<your-username>/my-app", arguments={
+    "prompt": "a sunset over mountains"
+})
 print(result["image"]["url"])
 ```
 
@@ -42233,7 +41903,6 @@ class MyApp(fal.App):
 ```python theme={null}
 from fal.container import ContainerImage
 
-
 class MyApp(fal.App):
     image = ContainerImage.from_dockerfile_str("""
         FROM pytorch/pytorch:2.1.0-cuda12.1-cudnn8-runtime
@@ -42249,11 +41918,9 @@ RunPod offers three approaches for model weights: Hugging Face cache, baked into
 ```python theme={null}
 def setup(self):
     import os
-
     os.environ["HF_HOME"] = "/data/.cache/huggingface"
 
     from diffusers import StableDiffusionXLPipeline
-
     self.model = StableDiffusionXLPipeline.from_pretrained(
         "stabilityai/stable-diffusion-xl-base-1.0"
     ).to("cuda")
@@ -42932,7 +42599,6 @@ PORT = 8080
 PERSISTENCE_DIR = "/data/pushgateway"
 PERSISTENCE_FILE = f"{PERSISTENCE_DIR}/metrics.dat"
 
-
 @fal.function(
     image=ContainerImage.from_dockerfile_str(
         r"""
@@ -43165,7 +42831,6 @@ import fal
 from fal.container import ContainerImage
 from fastapi.responses import StreamingResponse
 
-
 class SAM3DStreamApp(
     fal.App,
     keep_alive=600,
@@ -43177,7 +42842,7 @@ class SAM3DStreamApp(
     def setup(self):
         # Download model weights and initialize pipeline
         from huggingface_hub import snapshot_download
-
+        
         snapshot_download(
             "jetjodh/sam-3d-objects",
             local_dir=str(CACHE_DIR),
@@ -43187,28 +42852,24 @@ class SAM3DStreamApp(
     @fal.endpoint("/stream")
     def stream_3d_reconstruction(self, input: SAM3DStreamInput, request: Request):
         """Stream 3D reconstruction with real-time voxel visualization."""
-
+        
         def geometry_callback(stage, step, total_steps, coords, **kwargs):
             # Encode and queue voxel data for streaming
             voxel_data = encode_voxels_binary(coords)
-            progress_queue.put(
-                {
-                    "stage": "geometry",
-                    "step": step,
-                    "voxel_data": voxel_data,
-                }
-            )
+            progress_queue.put({
+                "stage": "geometry",
+                "step": step,
+                "voxel_data": voxel_data,
+            })
 
         def appearance_callback(stage, step, total_steps, coords, colors, **kwargs):
             # Stream colored voxels during appearance diffusion
             voxel_data = encode_voxels_binary(coords, colors)
-            progress_queue.put(
-                {
-                    "stage": "appearance",
-                    "step": step,
-                    "voxel_data": voxel_data,
-                }
-            )
+            progress_queue.put({
+                "stage": "appearance",
+                "step": step,
+                "voxel_data": voxel_data,
+            })
 
         # Run pipeline with streaming callbacks
         outputs = self.pipeline.run(
@@ -43342,7 +43003,6 @@ RUN git clone https://github.com/rehan-remade/sam-3d-objects.git && \
 # Additional 3D libraries
 RUN pip install kaolin pytorch3d gsplat
 """
-
 
 class SAM3DStreamApp(
     fal.App,
@@ -43711,9 +43371,9 @@ class ExampleDistributedApp(fal.App):
         warmup_result = await self.runner.invoke(
             ExampleRequest(prompt="a cat wearing a hat").dict()
         )
-        assert "image" in warmup_result, (
-            "Warm-up failed, no image returned from the worker"
-        )
+        assert (
+            "image" in warmup_result
+        ), "Warm-up failed, no image returned from the worker"
 
     @fal.endpoint("/")
     async def run(self, request: ExampleRequest, response: Response) -> ExampleResponse:
@@ -43901,7 +43561,8 @@ def __call__(
     # Prepare gather list on rank 0
     if self.rank == 0:
         gather_list = [
-            torch.zeros_like(image, device=self.device) for _ in range(self.world_size)
+            torch.zeros_like(image, device=self.device)
+            for _ in range(self.world_size)
         ]
     else:
         gather_list = None
@@ -43954,7 +43615,8 @@ def pipeline_callback(
     # Gather previews from all workers
     if self.rank == 0:
         gather_list = [
-            torch.zeros_like(image, device=self.device) for _ in range(self.world_size)
+            torch.zeros_like(image, device=self.device)
+            for _ in range(self.world_size)
         ]
     else:
         gather_list = None
@@ -44058,7 +43720,6 @@ class ExampleRequest(BaseModel):
     width: int = Field(default=1024)
     height: int = Field(default=1024)
 
-
 class ExampleResponse(BaseModel):
     image: File = Field()
 ```
@@ -44103,8 +43764,8 @@ result = fal_client.submit(
     "username/app-name",  # Replace with your deployed app name
     arguments={
         "prompt": "A serene mountain landscape at sunset",
-        "num_inference_steps": 30,
-    },
+        "num_inference_steps": 30
+    }
 )
 
 # Get the result
@@ -44121,9 +43782,9 @@ for event in fal_client.stream(
     "username/app-name",  # Replace with your deployed app name
     arguments={
         "prompt": "A serene mountain landscape at sunset",
-        "num_inference_steps": 30,
+        "num_inference_steps": 30
     },
-    path="/stream",
+    path="/stream"
 ):
     print(f"Step {event['step']}: {event['progress'] * 100}%")
     if event.get("preview_image"):
@@ -44272,8 +43933,6 @@ class Prompt(BaseModel):
         max_length=400,
         description="Style prompt. The stream restarts to apply it.",
     )
-
-
 # ...
 ServerMessage = Annotated[Union[Status, Rejected], Field(discriminator="type")]
 ```
@@ -44288,7 +43947,7 @@ class RestyleApp(fal.wma.App, python_version="3.11"):
     machine_type = "GPU-H100"
     requirements = [
         "fal[wma]==1.82.1",
-        # ...
+# ...
         "aiortc",
     ]
     startup_timeout = 1800  # Weights download and kernel compilation take minutes.
@@ -44350,34 +44009,32 @@ It also ends the session after `MAX_SESSION_SECONDS`.
 The lines that build the ICE servers (the `RunnerIceConfig` call) are boilerplate. Copy them as they are.
 
 ```python theme={null}
-def connect(pc):
-    attached = False
+        def connect(pc):
+            attached = False
 
-    @pc.on("track")
-    def incoming(track):
-        nonlocal attached
-        if track.kind == "video" and not attached:
-            attached = True
-            pc.addTrack(
-                fal.wma.make_video_queue_track(
-                    restyle.out, fps=FPS, rebase_after_stall=True
-                )
-            )
-            restyle.start(track)
+            @pc.on("track")
+            def incoming(track):
+                nonlocal attached
+                if track.kind == "video" and not attached:
+                    attached = True
+                    pc.addTrack(
+                        fal.wma.make_video_queue_track(
+                            restyle.out, fps=FPS, rebase_after_stall=True
+                        )
+                    )
+                    restyle.start(track)
 
+        async def expire():
+            await asyncio.sleep(MAX_SESSION_SECONDS)
+            await session.close()
 
-async def expire():
-    await asyncio.sleep(MAX_SESSION_SECONDS)
-    await session.close()
-
-
-session.create_task(expire())
-return fal.wma.AiortcPeer(
-    session,
-    connect,
-    rtc_configuration=RTCConfiguration(iceServers=servers),
-    disconnected_grace_seconds=10,
-)
+        session.create_task(expire())
+        return fal.wma.AiortcPeer(
+            session,
+            connect,
+            rtc_configuration=RTCConfiguration(iceServers=servers),
+            disconnected_grace_seconds=10,
+        )
 ```
 
 ## How the App Works
@@ -44775,7 +44432,9 @@ CONTRACT = fal.wma.RealtimeContract(
             name="Turn right while walking",
             payload={"type": "commands", "active": ["forward", "look_right"]},
         ),
-        fal.wma.MessageExample(name="Stop", payload={"type": "commands", "active": []}),
+        fal.wma.MessageExample(
+            name="Stop", payload={"type": "commands", "active": []}
+        ),
         fal.wma.MessageExample(name="Restart", payload={"type": "reset"}),
     ),
 )
@@ -45594,7 +45253,6 @@ class WanT2VRequest(BaseModel):
         description="Whether to enable prompt expansion.",
     )
 
-
 class WanT2VResponse(BaseModel):
     video: File = Field(
         description="The generated video file.",
@@ -45719,7 +45377,6 @@ def _is_nsfw_prompt(self, prompt: str) -> bool:
     else:
         return "yes" in response["output"].lower()
 
-
 def _is_nsfw_request(self, image: str) -> bool:
     """Multi-stage image NSFW detection."""
     import fal_client
@@ -45730,7 +45387,8 @@ def _is_nsfw_request(self, image: str) -> bool:
 
         # Primary check with specialized NSFW detector
         response = fal_client.subscribe(
-            "fal-ai/imageutils/nsfw", {"image_url": image_url}
+            "fal-ai/imageutils/nsfw",
+            {"image_url": image_url}
         )
     except Exception:
         return True
@@ -45775,7 +45433,6 @@ def _expand_prompt(self, prompt: str) -> str:
         )
     except Exception:
         import traceback
-
         traceback.print_exc()
         return prompt  # Return original if expansion fails
     else:
@@ -45832,7 +45489,10 @@ def generate_image_to_video(self, request: WanT2VRequest) -> WanT2VResponse:
             value_range=(-1, 1),
         )
 
-        return WanT2VResponse(video=File.from_path(save_path), seed=seed)
+        return WanT2VResponse(
+            video=File.from_path(save_path),
+            seed=seed
+        )
 ```
 
 ## Key Concepts and Best Practices
@@ -45856,7 +45516,10 @@ response = fal_client.subscribe(
 
 ```python theme={null}
 image_url = fal_client.upload_image(image)
-response = fal_client.subscribe("fal-ai/imageutils/nsfw", {"image_url": image_url})
+response = fal_client.subscribe(
+    "fal-ai/imageutils/nsfw",
+    {"image_url": image_url}
+)
 ```
 
 **Vision-Language Models:**
@@ -45951,8 +45614,8 @@ result = await fal_client.subscribe_async(
         "num_inference_steps": 30,
         "enable_safety_checker": True,
         "enable_prompt_expansion": True,
-        "seed": 42,
-    },
+        "seed": 42
+    }
 )
 
 # The response includes the video file and seed
@@ -45973,15 +45636,15 @@ seed_used = result["seed"]
 ### Memory Management
 
 ```python theme={null}
-offload_model = False  # Keep model in VRAM for better performance
-use_usp = False  # Optimize for single-user scenarios
+offload_model=False  # Keep model in VRAM for better performance
+use_usp=False       # Optimize for single-user scenarios
 ```
 
 ### Storage Efficiency
 
 ```python theme={null}
-local_dir_use_symlinks = True  # Avoid duplicate model weights
-FAL_MODEL_WEIGHTS_DIR  # Use managed storage location
+local_dir_use_symlinks=True  # Avoid duplicate model weights
+FAL_MODEL_WEIGHTS_DIR       # Use managed storage location
 ```
 
 ## Key Takeaways
@@ -46107,12 +45770,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/hunyuan-3d/v3.1/part",
@@ -46978,12 +46639,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/hunyuan-3d/v3.1/smart-topology",
@@ -47176,12 +46835,10 @@ Get started with **Trellis 2**:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/trellis-2",
@@ -47620,9 +47277,9 @@ const result = await fal.subscribe("fal-ai/trellis", {
 Python:
 
 ```python theme={null}
-result = fal_client.subscribe(
-    "fal-ai/trellis", {"image_url": "https://example.com/your-image.jpg"}
-)
+result = fal_client.subscribe("fal-ai/trellis", {
+    "image_url": "https://example.com/your-image.jpg"
+})
 ```
 
 ### Advanced Features
@@ -47848,12 +47505,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/trellis-2",
@@ -48128,12 +47783,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/create-voice",
@@ -48253,16 +47906,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/v1/tts",
-    arguments={"text": "Hello world! Kling TTS is available on FAL!"},
+    arguments={
+        "text": "Hello world! Kling TTS is available on FAL!"
+    },
     with_logs=True,
     on_queue_update=on_queue_update,
 )
@@ -48401,12 +48054,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/video-to-audio",
@@ -48579,12 +48230,10 @@ Get started with **Whisper**:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/whisper",
@@ -48668,12 +48317,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/whisper",
@@ -48874,16 +48521,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "xai/tts/v1",
-    arguments={"text": "Hello! This is xAI text to speech, brought to you by Fal AI."},
+    arguments={
+        "text": "Hello! This is xAI text to speech, brought to you by Fal AI."
+    },
     with_logs=True,
     on_queue_update=on_queue_update,
 )
@@ -49773,12 +49420,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bria/embed-product",
@@ -49956,18 +49601,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bria/eraser",
     arguments={
         "image_url": "https://storage.googleapis.com/falserverless/bria/bria_eraser_img.png",
-        "mask_url": "https://storage.googleapis.com/falserverless/bria/bria_eraser_mask.png",
+        "mask_url": "https://storage.googleapis.com/falserverless/bria/bria_eraser_mask.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -50133,18 +49776,19 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bria/expand",
     arguments={
         "image_url": "https://storage.googleapis.com/falserverless/model_tests/orange.png",
-        "canvas_size": [1200, 674],
+        "canvas_size": [
+            1200,
+            674
+        ]
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -50356,12 +50000,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bria/fibo/generate",
@@ -51998,12 +51640,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bria/fibo-lite/generate",
@@ -52232,19 +51872,17 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bria/genfill",
     arguments={
         "image_url": "https://storage.googleapis.com/falserverless/bria/bria_genfill_img.png",
         "mask_url": "https://storage.googleapis.com/falserverless/bria/bria_genfill_mask.png",
-        "prompt": "A red delicious cherry",
+        "prompt": "A red delicious cherry"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -52439,12 +52077,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bria/product-shot",
@@ -52656,16 +52292,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bria/reimagine",
-    arguments={"prompt": "A 2d illustration of a dog in a vibrant park"},
+    arguments={
+        "prompt": "A 2d illustration of a dog in a vibrant park"
+    },
     with_logs=True,
     on_queue_update=on_queue_update,
 )
@@ -52842,12 +52478,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bria/replace-background",
@@ -53563,12 +53197,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bytedance/dreamina/v3.1/text-to-image",
@@ -53736,12 +53368,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bytedance/seedream/v3/text-to-image",
@@ -58608,18 +58238,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/flux-pro/kontext",
     arguments={
         "prompt": "Put a donut next to the flour.",
-        "image_url": "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png",
+        "image_url": "https://v3.fal.media/files/rabbit/rmgBxhwGYb2d3pl3x9sKf_output.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -58733,13 +58361,10 @@ For Python:
 from fal_client import FalClient
 
 client = FalClient("YOUR_FAL_KEY")
-result = client.subscribe(
-    "fal-ai/flux-pro/kontext",
-    {
-        "prompt": "Change the red car to blue while keeping everything else the same",
-        "image_url": "https://your-image-url.com/image.jpg",
-    },
-)
+result = client.subscribe("fal-ai/flux-pro/kontext", {
+    "prompt": "Change the red car to blue while keeping everything else the same",
+    "image_url": "https://your-image-url.com/image.jpg"
+})
 ```
 
 ### Technical Specifications
@@ -59592,12 +59217,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/flux-pro/kontext/multi",
@@ -59605,8 +59228,8 @@ result = fal_client.subscribe(
         "prompt": "Put the little duckling on top of the woman's t-shirt.",
         "image_urls": [
             "https://v3.fal.media/files/penguin/XoW0qavfF-ahg-jX4BMyL_image.webp",
-            "https://v3.fal.media/files/tiger/bml6YA7DWJXOigadvxk75_image.webp",
-        ],
+            "https://v3.fal.media/files/tiger/bml6YA7DWJXOigadvxk75_image.webp"
+        ]
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -59828,17 +59451,15 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/flux-pro/kontext/text-to-image",
     arguments={
-        "prompt": 'Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word "FLUX" is painted over it in big, white brush strokes with visible texture.'
+        "prompt": "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -61496,18 +61117,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/flux-pro/v1.1-ultra-finetuned",
     arguments={
-        "prompt": 'Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word "FLUX" is painted over it in big, white brush strokes with visible texture.',
-        "finetune_id": "",
+        "prompt": "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture.",
+        "finetune_id": ""
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -64036,16 +63655,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/ideogram/upscale",
-    arguments={"image_url": "https://fal.media/files/monkey/e6RtJf_ue0vyWzeiEmTby.png"},
+    arguments={
+        "image_url": "https://fal.media/files/monkey/e6RtJf_ue0vyWzeiEmTby.png"
+    },
     with_logs=True,
     on_queue_update=on_queue_update,
 )
@@ -64214,17 +63833,15 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/ideogram/v2",
     arguments={
-        "prompt": 'A comic style illustration of a skeleton sitting on a toilet in a bathroom. The bathroom has a Halloween decoration with a pumpkin jack-o-lantern and bats flying around. There is a text above the skeleton that says "Just Waiting for Halloween with Ideogram 2.0 at fal.ai"'
+        "prompt": "A comic style illustration of a skeleton sitting on a toilet in a bathroom. The bathroom has a Halloween decoration with a pumpkin jack-o-lantern and bats flying around. There is a text above the skeleton that says \"Just Waiting for Halloween with Ideogram 2.0 at fal.ai\""
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -64408,19 +64025,17 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/ideogram/v2/edit",
     arguments={
-        "prompt": 'A knight in shining armour holding a greatshield with "FAL" on it',
+        "prompt": "A knight in shining armour holding a greatshield with \"FAL\" on it",
         "image_url": "https://storage.googleapis.com/falserverless/flux-lora/example-images/knight.jpeg",
-        "mask_url": "https://storage.googleapis.com/falserverless/flux-lora/example-images/mask_knight.jpeg",
+        "mask_url": "https://storage.googleapis.com/falserverless/flux-lora/example-images/mask_knight.jpeg"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -64594,18 +64209,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/ideogram/v2/remix",
     arguments={
         "prompt": "An ice field in north atlantic",
-        "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png",
+        "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -65226,17 +64839,15 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/ideogram/v2a",
     arguments={
-        "prompt": 'A comic style illustration of a skeleton sitting on a toilet in a bathroom. The bathroom has a Halloween decoration with a pumpkin jack-o-lantern and bats flying around. There is a text above the skeleton that says "Just Waiting for Halloween with Ideogram 2.0 at fal.ai"'
+        "prompt": "A comic style illustration of a skeleton sitting on a toilet in a bathroom. The bathroom has a Halloween decoration with a pumpkin jack-o-lantern and bats flying around. There is a text above the skeleton that says \"Just Waiting for Halloween with Ideogram 2.0 at fal.ai\""
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -65401,18 +65012,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/ideogram/v2a/remix",
     arguments={
         "prompt": "An ice field in north atlantic",
-        "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png",
+        "image_url": "https://fal.media/files/lion/FHOx4y4a0ef7Sgmo-sOUR_image.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -68740,12 +68349,10 @@ Get started with **Nano Banana 2**:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/nano-banana-2",
@@ -69159,12 +68766,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/topaz/upscale/image",
@@ -70108,12 +69713,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/z-image/turbo",
@@ -71856,12 +71459,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/z-image/turbo/lora",
@@ -72695,12 +72296,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/birefnet/v2/video",
@@ -73171,18 +72770,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bytedance/dreamactor/v2",
     arguments={
         "image_url": "https://v3b.fal.media/files/b/0a8d6292/E9WNRJh8K8DF9lSV0bkXs_image.png",
-        "video_url": "https://v3b.fal.media/files/b/0a8d633f/u5Ye7jXL0Cfo0ijz5M6YY_input_example_dreamactor.mp4",
+        "video_url": "https://v3b.fal.media/files/b/0a8d633f/u5Ye7jXL0Cfo0ijz5M6YY_input_example_dreamactor.mp4"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -74117,18 +73714,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bytedance/seedance-2.0/image-to-video",
     arguments={
         "prompt": "An octopus finds a football in the ocean and excitedly calls its octopus friends to come and play. Cut scene to an octopus football game under the sea.",
-        "image_url": "https://v3b.fal.media/files/b/0a8eba37/Cqg-4Uwzyz4DELfceT1CF_a17e588773ec45b1a9e6f100a787b80b.jpg",
+        "image_url": "https://v3b.fal.media/files/b/0a8eba37/Cqg-4Uwzyz4DELfceT1CF_a17e588773ec45b1a9e6f100a787b80b.jpg"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -74326,12 +73921,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bytedance/seedance-2.0/reference-to-video",
@@ -74537,12 +74130,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bytedance/seedance-2.0/text-to-video",
@@ -74665,7 +74256,7 @@ result = fal_client.subscribe(
         "duration": "5",
         "resolution": "720p",
         "aspect_ratio": "16:9",
-    },
+    }
 )
 
 print(result["video"]["url"])
@@ -76011,12 +75602,9 @@ For Python developers:
 from fal_client import FalClient
 
 client = FalClient("YOUR_FAL_KEY")
-result = client.subscribe(
-    "fal-ai/bytedance/seedance/v1/pro/fast/text-to-video",
-    {
-        "prompt": "Inside a quiet dojo, a martial artist moves with precision and grace. The performance highlights the beauty and discipline inherent in the ancient practice. Each form unfolds clearly, a testament to dedication and skill."
-    },
-)
+result = client.subscribe("fal-ai/bytedance/seedance/v1/pro/fast/text-to-video", {
+    "prompt": "Inside a quiet dojo, a martial artist moves with precision and grace. The performance highlights the beauty and discipline inherent in the ancient practice. Each form unfolds clearly, a testament to dedication and skill."
+})
 
 # Access the generated video
 print(result["video"]["url"])
@@ -76196,18 +75784,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bytedance/seedance/v1/pro/image-to-video",
     arguments={
         "prompt": "A skier glides over fresh snow, joyously smiling while kicking up large clouds of snow as he turns. Accelerating gradually down the slope, the camera moves smoothly alongside.",
-        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/seedance_pro_i2v_img.jpg",
+        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/seedance_pro_i2v_img.jpg"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -76516,12 +76102,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bytedance/seedance/v1/pro/text-to-video",
@@ -77134,18 +76718,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/bytedance/video-stylize",
     arguments={
         "style": "Manga style",
-        "image_url": "https://v3.fal.media/files/kangaroo/-KmSPIcXeGA3Z_iiH4C75_tmph2ry_0_8.png",
+        "image_url": "https://v3.fal.media/files/kangaroo/-KmSPIcXeGA3Z_iiH4C75_tmph2ry_0_8.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -77881,18 +77463,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o1/image-to-video",
     arguments={
         "prompt": "Create a magical timelapse transition. The snow melts rapidly to reveal green grass, and the tree branches burst into bloom with pink flowers in real-time. The lighting shifts from cold winter light to warm spring sunshine. The camera pushes in slowly towards the tree. Disney-style magical transformation, cinematic, 8k.",
-        "start_image_url": "https://v3b.fal.media/files/b/rabbit/NaslJIC7F2WodS6DFZRRJ.png",
+        "start_image_url": "https://v3b.fal.media/files/b/rabbit/NaslJIC7F2WodS6DFZRRJ.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -78102,12 +77682,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o1/reference-to-video",
@@ -78348,18 +77926,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o1/standard/image-to-video",
     arguments={
         "prompt": "Create a magical timelapse transition. The snow melts rapidly to reveal green grass, and the tree branches burst into bloom with pink flowers in real-time. The lighting shifts from cold winter light to warm spring sunshine. The camera pushes in slowly towards the tree. Disney-style magical transformation, cinematic, 8k.",
-        "start_image_url": "https://v3b.fal.media/files/b/rabbit/NaslJIC7F2WodS6DFZRRJ.png",
+        "start_image_url": "https://v3b.fal.media/files/b/rabbit/NaslJIC7F2WodS6DFZRRJ.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -78516,12 +78092,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o1/standard/reference-to-video",
@@ -79388,12 +78962,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o3/pro/image-to-video",
@@ -79570,12 +79142,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o3/pro/reference-to-video",
@@ -79772,12 +79342,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o3/pro/text-to-video",
@@ -80263,12 +79831,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o3/standard/image-to-video",
@@ -80439,12 +80005,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o3/standard/reference-to-video",
@@ -80644,12 +80208,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/o3/standard/text-to-video",
@@ -81136,18 +80698,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/v1/pro/ai-avatar",
     arguments={
         "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_ai_avatar_input.jpg",
-        "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3",
+        "audio_url": "https://v3.fal.media/files/rabbit/9_0ZG_geiWjZOmn9yscO6_output.mp3"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -84210,18 +83770,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/v2.1/pro/image-to-video",
     arguments={
         "prompt": "Warm, incandescent streetlights paint the rain-slicked cobblestones in pools of amber light as a couple walks hand-in-hand, their silhouettes stark against the blurry backdrop of a city shrouded in a gentle downpour; the camera lingers on the subtle textures of their rain-soaked coats and the glistening reflections dancing on the wet pavement, creating a sense of intimate vulnerability and shared quietude.",
-        "image_url": "https://v3.fal.media/files/lion/_I_io6Gtk83c72d-afXf8_image.webp",
+        "image_url": "https://v3.fal.media/files/lion/_I_io6Gtk83c72d-afXf8_image.webp"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -84565,18 +84123,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/v2.1/standard/image-to-video",
     arguments={
         "prompt": "As the sun dips below the horizon, painting the sky in fiery hues of orange and purple, powerful waves relentlessly crash against jagged, dark rocks, their white foam a stark contrast to the deepening twilight; the textured surface of the rocks, wet and glistening, reflects the vibrant colors, creating a mesmerizing spectacle of nature's raw power and breathtaking beauty",
-        "image_url": "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg",
+        "image_url": "https://storage.googleapis.com/falserverless/model_tests/kling/kling-image-to-video.jpg"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -85188,18 +84744,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/v2.5-turbo/standard/image-to-video",
     arguments={
         "prompt": "In a dimly lit room, a playful cat's eyes light up, fixated on a dancing red dot. With boundless energy, it pounces and leaps, chasing the elusive beam across the floor and up the walls. The simple joy of the hunt unfolds in clear, uncomplicated visuals.",
-        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_v25_std_i2v_input.png",
+        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/kling_v25_std_i2v_input.png"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -85815,19 +85369,17 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/kling-video/v2.6/standard/motion-control",
     arguments={
         "image_url": "https://v3b.fal.media/files/b/0a875302/8NaxQrQxDNHppHtqcchMm.png",
         "video_url": "https://v3b.fal.media/files/b/0a8752bc/2xrNS217ngQ3wzXqA7LXr_output.mp4",
-        "character_orientation": "video",
+        "character_orientation": "video"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -86944,12 +86496,10 @@ Get started with **Bytedance Seedance 2.0 Text To Video**:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "bytedance/seedance-2.0/text-to-video",
@@ -87033,12 +86583,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/seedvr/upscale/video",
@@ -87235,16 +86783,17 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/sora-2/characters",
-    arguments={"video_url": "", "name": ""},
+    arguments={
+        "video_url": "",
+        "name": ""
+    },
     with_logs=True,
     on_queue_update=on_queue_update,
 )
@@ -88118,18 +87667,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/sora-2/video-to-video/remix",
     arguments={
         "video_id": "video_123",
-        "prompt": "Change the cat's fur color to purple.",
+        "prompt": "Change the cat's fur color to purple."
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -88274,12 +87821,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/topaz/upscale/video",
@@ -88682,18 +88227,16 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/veo3.1/extend-video",
     arguments={
         "prompt": "Continue the scene naturally, maintaining the same style and motion.",
-        "video_url": "https://v3b.fal.media/files/b/0a8670fe/pY8UGl4_C452wOm9XUBYO_9ae04df8771c4f3f979fa5cabeca6ada.mp4",
+        "video_url": "https://v3b.fal.media/files/b/0a8670fe/pY8UGl4_C452wOm9XUBYO_9ae04df8771c4f3f979fa5cabeca6ada.mp4"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -89510,19 +89053,17 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/veo3.1/first-last-frame-to-video",
     arguments={
-        "prompt": 'A woman looks into the camera, breathes in, then exclaims energetically, "have you guys checked out Veo3.1 First-Last-Frame-to-Video on Fal? It\'s incredible!"',
+        "prompt": "A woman looks into the camera, breathes in, then exclaims energetically, \"have you guys checked out Veo3.1 First-Last-Frame-to-Video on Fal? It's incredible!\"",
         "first_frame_url": "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-1.jpeg",
-        "last_frame_url": "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-2.jpeg",
+        "last_frame_url": "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-2.jpeg"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -90432,12 +89973,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/veo3.1/reference-to-video",
@@ -90446,8 +89985,8 @@ result = fal_client.subscribe(
         "image_urls": [
             "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-1.png",
             "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-2.png",
-            "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-3.png",
-        ],
+            "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-3.png"
+        ]
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -91914,12 +91453,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "fal-ai/imageutils/nsfw",
@@ -92029,12 +91566,10 @@ agent:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "openrouter/router/vision",
@@ -92043,7 +91578,7 @@ result = fal_client.subscribe(
             "https://fal.media/files/tiger/4Ew1xYW6oZCs6STQVC7V8_86440216d0fe42e4b826d03a2121468e.jpg"
         ],
         "prompt": "Caption this image for a text-to-image model with as much detail as possible.",
-        "model": "google/gemini-2.5-flash",
+        "model": "google/gemini-2.5-flash"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
@@ -92182,10 +91717,7 @@ response = client.chat.completions.create(
         {
             "role": "user",
             "content": [
-                {
-                    "type": "text",
-                    "text": "Caption this image for a text-to-image model with as much detail as possible.",
-                },
+                {"type": "text", "text": "Caption this image for a text-to-image model with as much detail as possible."},
                 {
                     "type": "image_url",
                     "image_url": "https://fal.media/files/tiger/4Ew1xYW6oZCs6STQVC7V8_86440216d0fe42e4b826d03a2121468e.jpg",
@@ -92223,10 +91755,7 @@ stream = client.chat.completions.create(
         {
             "role": "user",
             "content": [
-                {
-                    "type": "text",
-                    "text": "Caption this image for a text-to-image model with as much detail as possible.",
-                },
+                {"type": "text", "text": "Caption this image for a text-to-image model with as much detail as possible."},
                 {
                     "type": "image_url",
                     "image_url": "https://fal.media/files/tiger/4Ew1xYW6oZCs6STQVC7V8_86440216d0fe42e4b826d03a2121468e.jpg",
@@ -92324,12 +91853,10 @@ Get started with **OpenRouter \[Vision]**:
 ```python title="Python" theme={null}
 import fal_client
 
-
 def on_queue_update(update):
     if isinstance(update, fal_client.InProgress):
         for log in update.logs:
-            print(log["message"])
-
+           print(log["message"])
 
 result = fal_client.subscribe(
     "openrouter/router/vision",
@@ -92338,7 +91865,7 @@ result = fal_client.subscribe(
             "https://fal.media/files/tiger/4Ew1xYW6oZCs6STQVC7V8_86440216d0fe42e4b826d03a2121468e.jpg"
         ],
         "prompt": "Caption this image for a text-to-image model with as much detail as possible.",
-        "model": "google/gemini-2.5-flash",
+        "model": "google/gemini-2.5-flash"
     },
     with_logs=True,
     on_queue_update=on_queue_update,
